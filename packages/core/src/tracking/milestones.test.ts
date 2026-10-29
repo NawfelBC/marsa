@@ -274,3 +274,41 @@ describe('zone offset', () => {
     expect(zoneOffsetMinutes(new Date('2026-10-27T05:46:30Z'), zone)).toBe(minutes);
   });
 });
+
+describe('milestone words and keys in their less common forms', () => {
+  it('titles for estimates, expected events and a place-less report', () => {
+    const base = { locationCode: null, locationName: 'Jebel Ali' };
+    expect(milestoneTitle({ ...base, kind: 'arrived', classifier: 'estimated' })).toBe('Arrives Jebel Ali');
+    expect(milestoneTitle({ ...base, kind: 'departed', classifier: 'estimated' })).toMatch(/^Departs /);
+    expect(milestoneTitle({ ...base, kind: 'discharged', classifier: 'estimated' })).toMatch(
+      /\(expected\) Jebel Ali$/,
+    );
+    expect(
+      milestoneTitle({ kind: 'delivered', classifier: 'actual', locationCode: null, locationName: null }),
+    ).not.toMatch(/ $/);
+  });
+
+  it('dedup by name without a code, by day for a date, and with no place at all', () => {
+    const m = {
+      kind: 'arrived' as const,
+      classifier: 'actual' as const,
+      at: new Date('2026-10-27T12:00:00Z'),
+      dateOnly: true,
+      containerNumber: null,
+      locationCode: null,
+      locationName: 'Jebel Ali',
+    };
+    expect(dedupKey('s', m)).toBe('s|-|arrived|actual|JEBEL ALI|2026-10-27');
+    expect(dedupKey('s', { ...m, locationName: null })).toBe('s|-|arrived|actual|-|2026-10-27');
+  });
+
+  it('status tables per source; unknown statuses and unreadable times are not milestones', () => {
+    expect(translateStatus('road_email', 'nonsense')).toBeNull();
+    expect(translateStatus('delivery_order', 'released')).toBe('released');
+    expect(translateStatus('delivery_order', 'other')).toBeNull();
+    expect(translateStatus('arrival_notice', 'departed')).toBeNull();
+    expect(toMilestone(ev({ status: 'nonsense' }))).toBeNull();
+    expect(toMilestone(ev({ time: 'next week' }))).toBeNull();
+    expect(toMilestone(ev({ time: '2026-13-45' }))).toBeNull();
+  });
+});

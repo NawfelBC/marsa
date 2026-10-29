@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   briefScheduleWords,
   bucketCounts,
+  isStalled,
   CrewEventSchema,
   elapsedLabel,
   elapsedSeconds,
@@ -175,5 +176,48 @@ describe('briefScheduleWords', () => {
       line: 'Morning brief off · weekly report on Mondays',
       next: null,
     });
+  });
+});
+
+describe('reduceLane: endings of a task it never saw, failures, a done task keeping its link', () => {
+  const ending = (type: 'task.done' | 'task.waiting_approval' | 'task.failed', taskId = 't1'): CrewEvent =>
+    ({
+      type,
+      id: '20',
+      at: '2026-10-27T05:42:00.000Z',
+      roleKey: 'pricing_officer',
+      taskId,
+      title: 'Q-1194',
+      summary: 'x',
+      ...(type === 'task.waiting_approval' ? { approvalId: 'a1', href: '/app/approvals/a1' } : {}),
+      ...(type === 'task.failed' ? { error: 'boom' } : {}),
+    }) as CrewEvent;
+
+  it('ignores an ending for a task it never saw start', () => {
+    for (const t of ['task.done', 'task.waiting_approval', 'task.failed'] as const)
+      expect(reduceLane(empty, ending(t))).toBe(empty);
+  });
+
+  it('a failure ends the task; a done without its own link keeps the task link', () => {
+    const lane = reduceLane(empty, started);
+    expect(reduceLane(lane, ending('task.failed')).task).toMatchObject({ status: 'failed' });
+    expect(reduceLane(lane, ending('task.done')).task?.href).toBe('/app/quotes/q1');
+  });
+
+  it('a running task with no step for ten minutes has stalled', () => {
+    const lane = reduceLane(empty, started);
+    expect(isStalled(lane.task!, new Date('2026-10-27T05:50:00.000Z'))).toBe(false);
+    expect(isStalled(lane.task!, new Date('2026-10-27T05:52:00.000Z'))).toBe(true);
+  });
+
+  it('the brief schedule with no days set has no next brief', () => {
+    expect(
+      briefScheduleWords({
+        brief: { enabled: true, time: '07:30', days: [], weeklyReportDay: 'sun' },
+        lastSent: { at: new Date('2026-10-20T03:30:00Z'), to: 'Mr. Khalid' },
+        now: new Date('2026-10-27T05:46:00Z'),
+        timeZone: 'Asia/Dubai',
+      }),
+    ).toEqual({ line: 'Morning brief at 07:30 · weekly report on Sundays', next: null });
   });
 });

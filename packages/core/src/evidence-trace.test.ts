@@ -132,3 +132,19 @@ describe('quote traces (Approvals §8, Replay §2)', () => {
     expect(bare).toEqual({ sources: [], items: [] });
   });
 });
+
+describe('draft marks at the edges of the text', () => {
+  it('a number at the very start and the very end is marked; nothing left over makes no tail', () => {
+    const items = [
+      { id: 'a', text: '420 kg', sourceId: 's', rowId: 'r', note: '' },
+      { id: 'b', text: 'AED 5,816', sourceId: 's', rowId: 'r', note: '' },
+    ];
+    expect(draftSegments('420 kg for AED 5,816', items)).toEqual([
+      { text: '420 kg', traceId: 'a' },
+      { text: ' for ' },
+      { text: 'AED 5,816', traceId: 'b' },
+    ]);
+    // Found only inside a longer number: never marked.
+    expect(draftSegments('1420 kg', [items[0]!])).toEqual([{ text: '1420 kg' }]);
+  });
+});

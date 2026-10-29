@@ -91,3 +91,61 @@ describe('lane clustering above 60 shipments', () => {
     expect(clusterLanes(items.slice(0, 60)).clustered).toBe(false);
   });
 });
+
+describe('map position: the other cases, each said as it is', () => {
+  it('a date-only arrival notice shows the date, never a made-up time; a transhipment discharge is not arrival', () => {
+    const notice: StoredMilestone = {
+      ...departed,
+      kind: 'arrived',
+      at: new Date('2026-10-26T12:00:00Z'),
+      dateOnly: true,
+      source: 'arrival_notice',
+      locationCode: 'AEJEA',
+      locationName: 'Jebel Ali',
+    };
+    expect(mapPosition({ ...base, destinationCode: 'AEJEA', milestones: [notice] }).label).toBe(
+      'Arrived Jebel Ali 26 Oct · from the arrival notice',
+    );
+    const colombo: StoredMilestone = {
+      ...departed,
+      kind: 'discharged',
+      at: new Date('2026-10-25T06:00:00Z'),
+      locationCode: 'LKCMB',
+      locationName: 'Colombo',
+    };
+    const p = mapPosition({ ...base, destinationCode: 'AEJEA', milestones: [colombo] });
+    expect(p.kind).toBe('estimate');
+    expect(p.label).toContain('Colombo');
+  });
+
+  it('a departure without a milestone, a future sailing, the schedule alone, nothing at all', () => {
+    expect(mapPosition({ ...base, atd: new Date('2026-10-21T06:00:00Z') }).label).toBe(
+      'Departed Ningbo 21 Oct · estimated position',
+    );
+    expect(
+      mapPosition({ ...base, etd: new Date('2026-11-02T00:00:00Z'), eta: new Date('2026-11-12T00:00:00Z') }),
+    ).toEqual({ kind: 'planned', progress: 0, label: 'Not departed · ETD 2 Nov' });
+    expect(mapPosition(base)).toMatchObject({
+      kind: 'estimate',
+      label: 'Estimated from the schedule · no departure reported',
+    });
+    expect(mapPosition({ ...base, etd: null, eta: null })).toEqual({
+      kind: 'unknown',
+      progress: null,
+      label: 'No departure or arrival reported yet',
+    });
+    expect(
+      mapPosition({ ...base, live: { progress: 0.4, at: new Date(now.getTime() - 5 * 60_000) } }),
+    ).toEqual({
+      kind: 'live',
+      progress: 0.4,
+      label: 'live · 5 min ago',
+    });
+  });
+
+  it('ATA given: arrived at the destination, with its time', () => {
+    expect(mapPosition({ ...base, ata: new Date('2026-10-26T08:30:00Z') }).label).toBe(
+      'Arrived Jebel Ali 12:30',
+    );
+  });
+});
