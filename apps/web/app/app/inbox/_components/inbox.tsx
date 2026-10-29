@@ -5,11 +5,13 @@ import { clockTime, shortDate } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
 import { sanitizeEmailHtml } from '@marsa/integrations';
 import { Badge, Button, EmptyState, Notice, type Tone } from '@marsa/ui';
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Check, FileText, Inbox, Link2, Mail, MessageCircle, TriangleAlert } from 'lucide-react';
 import { dotTone } from '../../_components/tones';
 import { StartTenderButton } from '../../tenders/forms';
 import { DismissEmailButton, LinkEmailForm, RelinkButton, RetryEmailButton } from '../[id]/forms';
+import { InboxListScroll } from './list-scroll';
 import type { InboxData, MessageData } from '../_lib/load';
 import { rowFacts } from '../_lib/load';
 import { inboxHref, type InboxQuery, type InboxView } from '../_lib/list-query';
@@ -139,7 +141,8 @@ export function InboxList({
 }) {
   const { list } = data;
   return (
-    <section className="inb-list" aria-label="Messages">
+    <section id="inbox-list" className="inb-list" aria-label="Messages">
+      <InboxListScroll listId="inbox-list" />
       {list.rows.length === 0 ? (
         <div className="inb-list-empty">{emptyFor(query.view)}</div>
       ) : (
@@ -147,9 +150,13 @@ export function InboxList({
           const facts = rowFacts(r);
           const on = r.id === selectedId;
           return (
-            <a
+            // A client-side navigation (no page load, no scroll to the top) so the list stays put
+            // while the message beside it changes; InboxListScroll covers the remount.
+            <Link
               key={r.id}
               href={inboxHref(query, { id: r.id })}
+              prefetch={false}
+              scroll={false}
               className={on ? 'inb-row on' : 'inb-row'}
               aria-current={on ? 'true' : undefined}
             >
@@ -176,7 +183,7 @@ export function InboxList({
                 </span>
                 <Tags facts={facts} />
               </span>
-            </a>
+            </Link>
           );
         })
       )}

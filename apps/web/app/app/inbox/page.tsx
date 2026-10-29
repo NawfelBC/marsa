@@ -25,7 +25,7 @@ export default async function InboxPage({
   return (
     <AppScreen
       active="inbox"
-      mainClassName="flush"
+      mainClassName="flush inbox"
       desktop={
         <InboxDesktop data={p.data} query={p.query} message={message} now={p.now} timeZone={p.timeZone}>
           {message ? (
@@ -40,7 +40,7 @@ export default async function InboxPage({
               justLinked={false}
             />
           ) : (
-            <div className="ib-read" />
+            <div className="inb-read" />
           )}
         </InboxDesktop>
       }
