@@ -1,4 +1,4 @@
-import { Button, Divider } from '@marsa/ui/legacy';
+import { Button } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { entraConfigured } from '@/auth';
@@ -8,7 +8,7 @@ import { allow } from '@/lib/rate-limit';
 import { requestIp } from '@/lib/request-context';
 import { env } from '@/lib/server';
 import { getSignedInUser } from '@/lib/session';
-import { AuthCard, AuthNotice } from '../_components/auth-card';
+import { AuthFrame, AuthNotice, MicrosoftMark } from '../_components/auth-frame';
 import { microsoftLoginAction } from './actions';
 import { DemoLoginForm, LoginForm } from './login-form';
 
@@ -55,25 +55,34 @@ export default async function LoginPage({
   const microsoft = entraConfigured();
 
   return (
-    <AuthCard title="Sign in" footer={<a href="/login/forgot">Forgot your password?</a>}>
+    <AuthFrame
+      title="Sign in to Marsa"
+      sub="Use your work account. Your company is picked automatically."
+      phoneSub="Your crew's work, waiting for your OK."
+      after="New here? Your company admin sends you an invite."
+    >
       {notice ? <AuthNotice tone={notice.tone}>{notice.text}</AuthNotice> : null}
-      <LoginForm next={next} />
       {microsoft || demoKey ? (
         <>
-          <Divider />
-          {microsoft ? (
-            <form action={microsoftLoginAction}>
-              <input type="hidden" name="next" value={next} />
-              <Button type="submit" variant="secondary" size="lg" block>
-                Sign in with Microsoft
-              </Button>
-            </form>
-          ) : null}
-          {demoKey ? (
-            <DemoLoginForm demoKey={demoKey} />
-          ) : null}
+          <div className="auth-sso">
+            {microsoft ? (
+              <form action={microsoftLoginAction}>
+                <input type="hidden" name="next" value={next} />
+                <Button type="submit" variant="secondary" size="lg" block>
+                  <MicrosoftMark />
+                  Sign in with Microsoft
+                </Button>
+              </form>
+            ) : null}
+            {demoKey ? <DemoLoginForm demoKey={demoKey} /> : null}
+          </div>
+          <div className="auth-or" role="separator">
+            <span className="only-desktop">or</span>
+            <span className="only-mobile">or with email</span>
+          </div>
         </>
       ) : null}
-    </AuthCard>
+      <LoginForm next={next} />
+    </AuthFrame>
   );
 }

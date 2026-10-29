@@ -7490,3 +7490,254 @@ a.nt-row:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- Sign-in family (design/screens/Login, PhoneLogin: /login, forgot, reset, invite) ---------- */
+.auth {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 28px;
+}
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+.auth-top .icon-btn {
+  width: 36px;
+  height: 36px;
+}
+.auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px 64px;
+}
+.auth-col {
+  width: 380px;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.auth-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.auth-head h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.auth-head p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.auth-mark {
+  display: none;
+}
+.auth .btn-lg {
+  height: 40px;
+  font-size: 14px;
+}
+.auth .inp {
+  height: 40px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.auth .inp:focus {
+  outline-offset: 1px;
+}
+.auth .flbl {
+  font-size: 13px;
+}
+.auth-sso {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.auth-sso .btn svg {
+  color: var(--text-2);
+}
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.auth-or::before,
+.auth-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.auth-form > .btn {
+  margin-top: 4px;
+}
+.auth-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.auth-label-row .lnk {
+  font-size: 12.5px;
+}
+.auth a.lnk,
+.auth a.lnk:hover {
+  color: var(--accent-text);
+}
+.auth-after {
+  margin: 0;
+  text-align: center;
+}
+.auth-note {
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  color: var(--text-2);
+  background: var(--subtle);
+  border: 1px solid var(--line);
+}
+.auth-note.crit {
+  color: var(--crit);
+  background: var(--crit-tint);
+  border-color: transparent;
+}
+.auth-note.ok {
+  color: var(--ok);
+  background: var(--ok-tint);
+  border-color: transparent;
+}
+.auth-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 28px;
+  border-top: 1px solid var(--line);
+}
+.auth-data {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.auth-data svg {
+  flex: none;
+}
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.auth-links a {
+  color: inherit;
+  text-decoration: none;
+}
+.auth-links a:hover {
+  color: var(--text);
+}
+@media (max-width: 767px) {
+  .auth {
+    font-size: 15px;
+  }
+  .auth-top {
+    justify-content: flex-end;
+    height: 56px;
+    padding: 0 8px;
+  }
+  .auth-brand {
+    display: none;
+  }
+  .auth-top .icon-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+  .auth-top .icon-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+  .auth-main {
+    align-items: flex-start;
+    padding: 24px 24px 0;
+  }
+  .auth-col {
+    width: 100%;
+    gap: 28px;
+  }
+  .auth-mark {
+    display: block;
+    margin-bottom: 10px;
+  }
+  .auth-mark .logo {
+    display: inline-flex;
+  }
+  .auth-head h1 {
+    font-size: 26px;
+  }
+  .auth-head p {
+    font-size: 15px;
+    color: var(--text-2);
+  }
+  .auth .btn-lg {
+    height: 48px;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+  .auth .inp {
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+  .auth .flbl,
+  .auth-label-row .lnk {
+    font-size: 14px;
+  }
+  .auth-or {
+    font-size: 13px;
+  }
+  .auth-after {
+    font-size: 13px;
+  }
+  .auth-foot {
+    border-top: 0;
+    padding: 32px 24px;
+  }
+  .auth-data {
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .auth-data svg {
+    margin-top: 2px;
+    color: var(--ok);
+  }
+  .auth-links {
+    display: none;
+  }
+}

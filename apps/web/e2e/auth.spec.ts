@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { rawDb, schema } from '@marsa/db/admin';
 import { and, desc, eq, gte, inArray } from 'drizzle-orm';
@@ -18,9 +19,12 @@ async function withDb<T>(fn: (db: ReturnType<typeof testDb>) => Promise<T>): Pro
 test.describe('sign-in', () => {
   test('the sign-in page is built in the kit and accessible', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
-    await expect(page.getByLabel('Email')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Forgot your password?' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Sign in to Marsa' })).toBeVisible();
+    await expect(page.getByLabel('Work email')).toBeVisible();
+    await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/login/forgot');
+    await expect(page.getByRole('button', { name: /Switch to (light|dark) mode/ })).toBeVisible();
+    await expect(page.getByText(DATA_LOCATION_STATEMENT)).toBeVisible();
     const results = await new AxeBuilder({ page }).analyze();
     expect(
       results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),

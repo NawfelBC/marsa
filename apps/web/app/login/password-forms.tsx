@@ -1,8 +1,8 @@
 'use client';
 
-import { Button, Input, Label } from '@marsa/ui/legacy';
+import { Button, Input, Label } from '@marsa/ui';
 import { useActionState } from 'react';
-import { AuthNotice } from '../_components/auth-card';
+import { AuthNotice } from '../_components/auth-notice';
 import {
   acceptInviteAction,
   requestPasswordResetAction,
@@ -24,10 +24,10 @@ export function ForgotForm() {
     );
   }
   return (
-    <form action={action} className="m-stack" style={{ gap: 14 }} noValidate>
+    <form action={action} className="auth-form" noValidate>
       {state.error ? <AuthNotice tone="crit">{state.error}</AuthNotice> : null}
-      <Label label="Email">
-        <Input type="email" name="email" autoComplete="username" required autoFocus />
+      <Label label="Work email">
+        <Input type="email" name="email" autoComplete="username" placeholder="you@company.ae" required autoFocus />
       </Label>
       <Button type="submit" variant="primary" size="lg" block loading={pending}>
         Send reset link
@@ -44,7 +44,7 @@ export function SetPasswordForm({ token, mode }: { token: string; mode: 'reset' 
     },
   );
   return (
-    <form action={action} className="m-stack" style={{ gap: 14 }} noValidate>
+    <form action={action} className="auth-form" noValidate>
       <input type="hidden" name="token" value={token} />
       {state.error ? <AuthNotice tone="crit">{state.error}</AuthNotice> : null}
       <Label label="New password" help="At least 10 characters.">
