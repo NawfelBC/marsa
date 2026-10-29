@@ -13625,6 +13625,17 @@ a.hm-cm:hover {
   background: var(--xr-stage);
   overflow: auto;
 }
+/* Desktop: a viewport that pans by drag; at 100% the pages fit without scrolling, zoomed in they scroll. */
+.xr-stage-wrap.pan {
+  max-height: max(480px, calc(100dvh - 140px));
+  cursor: grab;
+  overscroll-behavior: contain;
+}
+.xr-stage-wrap.pan.grabbing,
+.xr-stage-wrap.pan.grabbing * {
+  cursor: grabbing;
+  user-select: none;
+}
 .xr-grid {
   position: absolute;
   inset: 0;
