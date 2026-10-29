@@ -745,8 +745,7 @@ export async function insertDataset(
           typeof c.details.duplicateOfId === 'string'
             ? {
                 ...c.details,
-                duplicateOfId:
-                  supplierInvoiceId.get(`${inv.supplier}|${c.details.duplicateOfId}`) ?? null,
+                duplicateOfId: supplierInvoiceId.get(`${inv.supplier}|${c.details.duplicateOfId}`) ?? null,
               }
             : c.details,
         createdAt: t(inv.checked),
