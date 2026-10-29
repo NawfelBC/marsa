@@ -2,6 +2,42 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Home: "Today at a glance" (2026-10-30, merged into `redesign-v2` at `f771295b`)
+
+The design update (phone `PhoneHome` and FEATURES-WOW §7) replaced the dot field and the money tile with one
+panel; `Main.dc.html` arrived unchanged, so its desktop panel was drawn from the phone's classes (B184). Built
+on branch `home-v3` (worktree), then fast-forwarded into `redesign-v2`.
+
+- [x] Design files moved into `design/` (no `v2` folder), Main + PhoneHome references re-rendered (`b84e5f7c`).
+- [x] Core: `needYou` / `needYouText` / `attentionTone` / `attentionIssue` (`home.ts`), `routeBadge` +
+  `nearDay` (`geo/route-badge.ts`, position from `mapPosition` so Home and the Map agree), tests first.
+- [x] Loader + UI: three headline numbers (owner: money first), chips, one live caption (stable live
+  region), up to four cards = the Needs attention tab's first rows, phone swipe row; "quote requests answered";
+  captions name the supplier; demo KCS-10342 gate-in carrier email ("Loading").
+- [x] Independent review (14 findings): fixed the card semantics (list of real links), never-departed
+  shipments at sea, past dates said as future, stale stops, arrival dated by ETA, owner phone column, the
+  destination dot, label overflow, quote named for the wrong approval, non-uuid quote ids, weak tests. Kept
+  (B184): the badge pulse and "All n →" (both designs draw them), owner order tied to the role.
+
+Verified (2026-10-30, on `f771295b`): `pnpm lint` ✓, `typecheck` ✓, `test` ✓, `test:integration` ✓ (incl.
+"on track and need you agree with the Needs attention tab": 138 of 142, KCS-10291/10318/10342/10377,
+"1 urgent · 2 to check · 1 waiting on you"), `build` ✓, `e2e` ✓ (347 passed: `home.spec.ts` at 1440/390 in
+light and dark, reduced motion, a live catch on its own tenant counting 0 → 410 with one caption, reduced
+motion jumping straight to 410; `home-design.spec.ts` pixel-compares the panel with the references:
+0.60% desktop, 1.01% phone, limits 1% / 1.5%), `TZ=UTC pnpm demo:check` ✓ (7), `seed:verify --test` ✓ on a
+fresh seed at `2026-10-27T09:46`.
+
+Still differs from the design (data, deliberately; B184): KCS-10318's badge sits near 90% (real dates) where
+the design draws 72%; "Left Sun 25" (seeded departure) not "Mon 26"; chips read overcharges AED 3,120 /
+unbilled AED 0 (INV-3307 is an overcharge) not 2,150 / 970; "21 quote requests answered today" (23 arrived,
+three drafts wait) not 23; "Weight mismatch on B/L" not "…on the draft B/L"; free-time fees avoided stays
+AED 0 (no provable source yet). Shell-level, not Home: the phone top bar is 12 px taller than PhoneHome's; the
+LIVE pill reads "Crew quiet right now" when no seeded task is working.
+
+Needs Nawfel: a designer's desktop `Main.dc.html` for the glance panel (ours is derived), and whether to
+record the page-background grid removal (`c1bc5b1d`) in DECISIONS / FEATURES-WOW §9 (the references still
+draw the grid).
+
 ## Wow features (branch `redesign-v2`, started 2026-10-29)
 
 The contract is `design/FEATURES-WOW.md` (moved from `design/v2/`, whose screens replaced `design/screens`; the
