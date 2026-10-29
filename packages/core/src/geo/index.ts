@@ -4,3 +4,4 @@ export * from './great-circle';
 export * from './map-arc';
 export * from './progress';
 export * from './ports';
+export * from './position';

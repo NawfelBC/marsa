@@ -314,3 +314,20 @@ export async function flagForDelay(scope: TenantDb, shipmentId: string, now: Dat
       tenantWhere(scope, shipments.tenantId, eq(shipments.id, shipmentId), eq(shipments.statusFlag, 'ok')),
     );
 }
+
+/** Ports, dates and vessel of shipments (the map places each one between its two ports). */
+export async function mapShipments(scope: TenantDb, ids: string[]) {
+  if (ids.length === 0) return [];
+  return unwrap(scope)
+    .select({
+      id: shipments.id,
+      originCode: shipments.originCode,
+      destinationCode: shipments.destinationCode,
+      etd: shipments.etd,
+      eta: shipments.eta,
+      atd: shipments.atd,
+      ata: shipments.ata,
+    })
+    .from(shipments)
+    .where(tenantWhere(scope, shipments.tenantId, inArray(shipments.id, ids)));
+}
