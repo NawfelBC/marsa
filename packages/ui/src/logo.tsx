@@ -60,13 +60,7 @@ export function LogoAvatar({ size = 36, className }: { size?: number; className?
 /**
  * The lockup: mark + `marsa` at font size `size` (mark = size, gap = 0.27 × size).
  */
-export function Logo({
-  size = 20,
-  className,
-}: {
-  size?: number;
-  className?: string;
-}) {
+export function Logo({ size = 20, className }: { size?: number; className?: string }) {
   const tracking = size >= 32 ? -0.05 : -0.04;
   return (
     <span

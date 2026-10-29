@@ -101,7 +101,10 @@ function PageCanvas({
         const p = await doc.getPage(Math.min(page, doc.numPages));
         const base = p.getViewport({ scale: 1 });
         // Sharp at the largest zoom on a retina screen, without re-rendering on zoom.
-        const scale = Math.min(4, (PAPER * (ZMAX / 100) * Math.max(window.devicePixelRatio || 1, 2)) / base.width);
+        const scale = Math.min(
+          4,
+          (PAPER * (ZMAX / 100) * Math.max(window.devicePixelRatio || 1, 2)) / base.width,
+        );
         const viewport = p.getViewport({ scale });
         const canvas = ref.current;
         const ctx = canvas?.getContext('2d');
@@ -260,7 +263,10 @@ export function DocumentXray({
     if (e.pointerType === 'touch' || e.button !== 0 || !w) return;
     // A press on the stage's own scrollbar is the browser's to handle.
     const r = w.getBoundingClientRect();
-    if (e.clientX - r.left >= w.clientLeft + w.clientWidth || e.clientY - r.top >= w.clientTop + w.clientHeight)
+    if (
+      e.clientX - r.left >= w.clientLeft + w.clientWidth ||
+      e.clientY - r.top >= w.clientTop + w.clientHeight
+    )
       return;
     drag.current = {
       id: e.pointerId,
