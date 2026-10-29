@@ -167,51 +167,55 @@ export default async function AiCallsPage({ searchParams }: { searchParams: Sear
             Clear
           </Button>
         ) : null}
+        <details className="ops-more" open={more}>
+          <summary>More filters</summary>
+          <form method="get" className="ops-more-form" aria-label="More filters">
+            {Object.entries(sp).map(([k, v]) =>
+              ['version', 'minLatency', 'minCost', 'from', 'to', 'subject', 'cursor'].includes(k) ||
+              typeof v !== 'string' ? null : (
+                <input key={k} type="hidden" name={k} value={v} />
+              ),
+            )}
+            <label className="flbl">
+              <span>Version</span>
+              <input className="inp" name="version" inputMode="numeric" defaultValue={value('version')} />
+            </label>
+            <label className="flbl">
+              <span>Latency over (ms)</span>
+              <input
+                className="inp"
+                name="minLatency"
+                inputMode="numeric"
+                defaultValue={value('minLatency')}
+              />
+            </label>
+            <label className="flbl">
+              <span>Cost over (USD)</span>
+              <input className="inp" name="minCost" inputMode="decimal" defaultValue={value('minCost')} />
+            </label>
+            <label className="flbl">
+              <span>From</span>
+              <input className="inp" name="from" type="date" defaultValue={value('from')} />
+            </label>
+            <label className="flbl">
+              <span>To</span>
+              <input className="inp" name="to" type="date" defaultValue={value('to')} />
+            </label>
+            <label className="flbl">
+              <span>Subject type</span>
+              <input
+                className="inp"
+                name="subject"
+                defaultValue={value('subject')}
+                placeholder="quote, replay…"
+              />
+            </label>
+            <Button type="submit" variant="secondary" size="sm">
+              Filter
+            </Button>
+          </form>
+        </details>
       </div>
-
-      <details className="ops-more" open={more}>
-        <summary>More filters</summary>
-        <form method="get" className="ops-more-form" aria-label="More filters">
-          {Object.entries(sp).map(([k, v]) =>
-            ['version', 'minLatency', 'minCost', 'from', 'to', 'subject', 'cursor'].includes(k) ||
-            typeof v !== 'string' ? null : (
-              <input key={k} type="hidden" name={k} value={v} />
-            ),
-          )}
-          <label className="flbl">
-            <span>Version</span>
-            <input className="inp" name="version" inputMode="numeric" defaultValue={value('version')} />
-          </label>
-          <label className="flbl">
-            <span>Latency over (ms)</span>
-            <input className="inp" name="minLatency" inputMode="numeric" defaultValue={value('minLatency')} />
-          </label>
-          <label className="flbl">
-            <span>Cost over (USD)</span>
-            <input className="inp" name="minCost" inputMode="decimal" defaultValue={value('minCost')} />
-          </label>
-          <label className="flbl">
-            <span>From</span>
-            <input className="inp" name="from" type="date" defaultValue={value('from')} />
-          </label>
-          <label className="flbl">
-            <span>To</span>
-            <input className="inp" name="to" type="date" defaultValue={value('to')} />
-          </label>
-          <label className="flbl">
-            <span>Subject type</span>
-            <input
-              className="inp"
-              name="subject"
-              defaultValue={value('subject')}
-              placeholder="quote, replay…"
-            />
-          </label>
-          <Button type="submit" variant="secondary" size="sm">
-            Filter
-          </Button>
-        </form>
-      </details>
 
       <FactsStrip>
         <Fact label="Calls" value={agg.count.toLocaleString('en-US')} />

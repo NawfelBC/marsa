@@ -96,42 +96,41 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
             })),
           ]}
         />
+        <details className="ops-more" open={MORE.some((k) => param(sp, k))}>
+          <summary>More filters</summary>
+          <form method="get" className="ops-more-form" aria-label="Filter the audit log">
+            {Object.entries(sp).map(([k, v]) =>
+              [...MORE, 'cursor', 'open'].includes(k) || typeof v !== 'string' ? null : (
+                <input key={k} type="hidden" name={k} value={v} />
+              ),
+            )}
+            <label className="flbl">
+              <span>Action</span>
+              <input className="inp" name="action" defaultValue={value('action')} placeholder="operator." />
+            </label>
+            <label className="flbl">
+              <span>Subject type</span>
+              <input className="inp" name="subjectType" defaultValue={value('subjectType')} />
+            </label>
+            <label className="flbl">
+              <span>Subject id</span>
+              <input className="inp" name="subjectId" defaultValue={value('subjectId')} />
+            </label>
+            <label className="flbl">
+              <span>From</span>
+              <input className="inp" name="from" type="date" defaultValue={value('from')} />
+            </label>
+            <label className="flbl">
+              <span>To</span>
+              <input className="inp" name="to" type="date" defaultValue={value('to')} />
+            </label>
+            <Button type="submit" variant="secondary" size="sm">
+              Filter
+            </Button>
+            <span className="meta">An action is exact, or a prefix ending in &ldquo;.&rdquo;</span>
+          </form>
+        </details>
       </div>
-
-      <details className="ops-more" open={MORE.some((k) => param(sp, k))}>
-        <summary>More filters</summary>
-        <form method="get" className="ops-more-form" aria-label="Filter the audit log">
-          {Object.entries(sp).map(([k, v]) =>
-            [...MORE, 'cursor', 'open'].includes(k) || typeof v !== 'string' ? null : (
-              <input key={k} type="hidden" name={k} value={v} />
-            ),
-          )}
-          <label className="flbl">
-            <span>Action</span>
-            <input className="inp" name="action" defaultValue={value('action')} placeholder="operator." />
-          </label>
-          <label className="flbl">
-            <span>Subject type</span>
-            <input className="inp" name="subjectType" defaultValue={value('subjectType')} />
-          </label>
-          <label className="flbl">
-            <span>Subject id</span>
-            <input className="inp" name="subjectId" defaultValue={value('subjectId')} />
-          </label>
-          <label className="flbl">
-            <span>From</span>
-            <input className="inp" name="from" type="date" defaultValue={value('from')} />
-          </label>
-          <label className="flbl">
-            <span>To</span>
-            <input className="inp" name="to" type="date" defaultValue={value('to')} />
-          </label>
-          <Button type="submit" variant="secondary" size="sm">
-            Filter
-          </Button>
-          <span className="meta">An action is exact, or a prefix ending in &ldquo;.&rdquo;</span>
-        </form>
-      </details>
 
       <Panel>
         <div className="tbl-wrap" tabIndex={0}>

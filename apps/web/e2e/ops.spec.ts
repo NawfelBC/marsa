@@ -219,7 +219,10 @@ test.describe('Operator console', () => {
     await expect(table).toContainText('rate limited');
     await expect(page.getByText('Error rate')).toBeVisible();
     await page.getByRole('button', { name: 'Error kind' }).click();
-    await page.getByRole('region', { name: 'Error kind filter' }).getByRole('link', { name: 'Any error' }).click();
+    await page
+      .getByRole('region', { name: 'Error kind filter' })
+      .getByRole('link', { name: 'Any error' })
+      .click();
     await expect(table.getByRole('row')).toHaveCount(2);
 
     await page.goto(`/ops/ai-calls/${seeded.geminiCallId}`);
@@ -292,7 +295,9 @@ test.describe('Operator console', () => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
     await operator(page, '/ops/errors');
     // A group opens under the list (design/screens/OpsErrors); triage returns to the list.
-    const link = page.getByRole('table', { name: 'Error groups' }).locator(`a[href*="fp=${seeded.fingerprint}"]`);
+    const link = page
+      .getByRole('table', { name: 'Error groups' })
+      .locator(`a[href*="fp=${seeded.fingerprint}"]`);
     await link.click();
     const group = page.getByRole('region', { name: 'Selected error group' });
     await expect(group.getByRole('region', { name: 'Occurrences' })).toBeVisible();
