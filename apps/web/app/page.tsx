@@ -1,16 +1,15 @@
 import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
-import { Logo } from '@marsa/ui';
-import { ArrowRight, ChevronDown, Menu } from 'lucide-react';
+import { Check, MessageCircle } from 'lucide-react';
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { env } from '@/lib/server';
 import { plexArabic } from './fonts-arabic';
-import { MenuCloser } from './_components/menu-closer';
-import { SiteClip } from './_components/site-clip';
+import { InsideClips, type Clip } from './_components/inside-clips';
 import { SiteFooter } from './_components/site-footer';
+import { SiteHeader } from './_components/site-header';
 
-// The landing page (02 §2.18, design/screens/site): static and server-rendered. Copy follows the mockup
-// with 02's corrections (data stored in the UAE, DATA_LOCATION_STATEMENT); the hero's approval cards are an
-// illustration with sample data, labelled as such. Contacts come from SITE_* settings.
+// The landing page (design/screens/Landing, 02 §2.18): static and server-rendered. The hero's approval
+// cards are an illustration with sample data, labelled as such. Contacts come from SITE_* settings.
 
 export function generateMetadata(): Metadata {
   return {
@@ -34,37 +33,164 @@ export function generateMetadata(): Metadata {
 // Rendered per request (no database): the contacts are runtime settings (SITE_*), not build-time ones.
 export const dynamic = 'force-dynamic';
 
-const LINKS: Array<[string, string]> = [
-  ['#crew', 'The crew'],
-  ['#how', 'How it works'],
-  ['#packages', 'Packages'],
-  ['#trust', 'Security'],
-];
-
-const CLIPS = [
+// Recorded on the seeded demo by e2e/site-clips.spec.ts, so they match the product.
+const CLIPS: Clip[] = [
   {
     name: 'clip-quote',
+    title: 'Quotes',
+    caption: 'Drafted from the customer’s email and your rate sheet. Approved in one click.',
     label:
-      'From Mission Control to a sent quote: the team opens the quote the Pricing Officer drafted, checks the highlighted email and the price breakdown, and approves it.',
-    title: 'Quotes.',
-    caption:
-      'Drafted from the customer’s email and your rate sheet. A person checks it and approves it in one click.',
+      'A quote request turned into a priced draft: the team opens the quote the Pricing Officer drafted, checks the highlighted email and the price breakdown, and approves it.',
   },
   {
     name: 'clip-check',
+    title: 'Document checks',
+    caption: 'A typo on the B/L caught before sailing, with the correction email written.',
     label:
       'A document check: the draft bill of lading shows 18,400 kg against 18,040 kg on the packing list and invoice, and the team sends the drafted correction request to the carrier.',
-    title: 'Document checks.',
-    caption: 'A typo on the B/L caught before sailing, with the correction email already written.',
   },
   {
     name: 'clip-invoice',
+    title: 'Supplier invoices',
+    caption: 'An overcharge flagged before payment, and the supplier asked to fix it.',
     label:
       'A supplier invoice whose total is AED 2,150 more than its lines: the team asks the supplier to correct it instead of paying.',
-    title: 'Supplier invoices.',
-    caption: 'An overcharge flagged before payment, and the supplier asked to fix it.',
   },
 ];
+
+const CREW: Array<{ team: string; pkg: string; roles: Array<[string, string]> }> = [
+  {
+    team: 'Operations',
+    pkg: 'Core',
+    roles: [
+      ['Operations Coordinator', 'Links every email and file to the right shipment'],
+      ['Documentation Officer', 'Cross-checks B/Ls, invoices and packing lists'],
+      ['Shipment Controller', 'Chases missing documents before they cause delays'],
+      ['Accounts Payable Officer', 'Checks supplier invoices and VAT, posts them'],
+      ['Chief of Staff', 'Sends the owner a brief every morning'],
+    ],
+  },
+  {
+    team: 'Sales',
+    pkg: 'Growth',
+    roles: [
+      ['Pricing Officer', 'Prices quote requests from your own rate sheets'],
+      ['Procurement Officer', 'Gets and compares rates from overseas partners'],
+      ['Sales Coordinator', 'Follows up every quote and quiet customer'],
+      ['Customer Service Officer', 'Answers your customers on WhatsApp, day and night'],
+    ],
+  },
+  {
+    team: 'Finance and more',
+    pkg: 'Full',
+    roles: [
+      ['Cost Controller', 'Finds costs never billed to customers'],
+      ['Credit Controller', 'Politely chases overdue customer invoices'],
+      ['Tender Analyst', 'Prices big Excel tenders in hours, not weeks'],
+      ['Knowledge Officer', 'Answers your staff’s process questions'],
+    ],
+  },
+];
+
+const STEPS: Array<[string, string, string]> = [
+  [
+    '01 · 20 minutes, in your office',
+    'Free assessment',
+    'A live demo on your own emails, and where AI would save you most.',
+  ],
+  [
+    '02 · Within 7 days',
+    'First crew member live',
+    'We start with the Documentation Officer. Forward your B/Ls, invoices and packing lists to one address. No IT approval, no system to connect.',
+  ],
+  [
+    '03 · One by one',
+    'Add the rest of the crew',
+    'We import your rate sheets and connect your inbox. Each crew member is tested on last month’s real requests before it drafts live work.',
+  ],
+  [
+    '04 · Every month',
+    'Run and improve',
+    'We watch quality every week, send you a results report every month, and add improvements every quarter.',
+  ],
+];
+
+const PACKAGES: Array<{ name: string; sub: string; items: string[]; featured?: boolean }> = [
+  {
+    name: 'Core',
+    sub: 'Operations, documents and invoices',
+    items: CREW[0]?.roles.map(([role]) => role) ?? [],
+  },
+  {
+    name: 'Growth',
+    sub: 'Everything in Core, plus sales',
+    items: ['All 5 Core crew members', ...(CREW[1]?.roles.map(([role]) => role) ?? [])],
+    featured: true,
+  },
+  {
+    name: 'Full',
+    sub: 'The whole crew, including finance',
+    items: [
+      'All 9 Growth crew members',
+      'Cost Controller',
+      'Credit Controller',
+      'Tender Analyst',
+      'Knowledge Officer and system connection',
+    ],
+  },
+];
+
+const FAQ: Array<[string, string]> = [
+  [
+    'Do we have to change our system?',
+    'No. Marsa runs alongside whatever you use today, whether that’s CargoWise, Logi-Sys, Zoho Books or Excel. Approved work comes back as a file your system imports in one click, and where your system allows it, we connect it directly during setup.',
+  ],
+  [
+    'What if the AI makes a mistake?',
+    'Your team approves every draft and sees its sources. Prices are calculated from your rates, never made up.',
+  ],
+  [
+    'How fast will we see results?',
+    'The first crew member goes live within 7 days, and you get a results report every month.',
+  ],
+  [
+    'Does it understand Arabic?',
+    'Yes. The crew reads Arabic emails and documents. Arabic replies to customers are available on request. The screens are in English.',
+  ],
+];
+
+function Tick({ children }: { children: ReactNode }) {
+  return (
+    <li className="site-ck">
+      <Check size={15} strokeWidth={2.4} aria-hidden />
+      {children}
+    </li>
+  );
+}
+
+function SectionHead({
+  id,
+  eyebrow,
+  title,
+  note,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  note?: string;
+}) {
+  return (
+    <div className={note ? 'site-sec-head site-sec-head--note' : 'site-sec-head'}>
+      <div className="site-sec-title">
+        <span className="site-eyebrow">{eyebrow}</span>
+        <h2 id={id} className="site-h2">
+          {title}
+        </h2>
+      </div>
+      {note ? <p className="site-sec-note">{note}</p> : null}
+    </div>
+  );
+}
 
 export default function HomePage() {
   const e = env();
@@ -74,378 +200,162 @@ export default function HomePage() {
       )}`
     : null;
   const contactEmail = e.SITE_CONTACT_EMAIL;
+  const mailHref = `mailto:${contactEmail}?subject=${encodeURIComponent('A 20-minute visit')}`;
   return (
-    <div className={`l-page ${plexArabic.variable}`}>
-      <header className="l-sec l-header">
-        <a className="m-brand" href="#top">
-          <Logo size={20} bilingual className="en-on-phone" />
-        </a>
-        <nav aria-label="Main" className="l-nav">
-          {LINKS.map(([href, label]) => (
-            <a key={href} className="l-navlink" href={href}>
-              {label}
-            </a>
-          ))}
-        </nav>
-        {/* Not in the mockup: the way in for client teams and operators (on the phone it sits in the menu). */}
-        <div className="l-header-actions">
-          <a className="m-btn l-signin l-d" href="/login">
-            Sign in
-            <ArrowRight size={15} strokeWidth={2.25} aria-hidden="true" />
-          </a>
-          <a className="m-btn m-btn--primary l-header-cta" href="#visit">
-            <span className="l-d">Book a 20-minute visit</span>
-            <span className="l-m">Book a visit</span>
-          </a>
-        </div>
-        {/* The phone's menu (landing-mobile mockup), without JavaScript. */}
-        <details className="l-menu">
-          <summary className="mm-ib" aria-label="Menu">
-            <Menu size={18} strokeWidth={2} aria-hidden="true" />
-          </summary>
-          <nav aria-label="Menu" className="m-card">
-            {LINKS.map(([href, label]) => (
-              <a key={href} className="l-navlink" href={href}>
-                {label}
-              </a>
-            ))}
-            <a className="l-navlink" href="/login">
-              Sign in
-            </a>
-          </nav>
-        </details>
-        <MenuCloser />
-      </header>
-      <main className="l-main" id="main">
-        <section
-          id="top"
-          className="l-sec"
-          aria-label="Introduction"
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            gap: '48px',
-            alignItems: 'center',
-            paddingTop: '56px',
-          }}
-        >
-          <div
-            style={{
-              flex: '1.4 1 480px',
-              minWidth: '0',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '24px',
-            }}
+    <div className={`site ${plexArabic.variable}`}>
+      <SiteHeader onLanding />
+      <main id="main">
+        <div className="site-hero">
+          <div className="site-hero-grid" aria-hidden="true" />
+          <div className="site-hero-glow" aria-hidden="true" />
+          <svg
+            className="site-waves"
+            viewBox="0 0 1440 150"
+            preserveAspectRatio="none"
+            fill="none"
+            aria-hidden="true"
           >
-            <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
-              AI operations for Gulf freight forwarders
-            </span>
-            <h1 className="l-h1">
-              <span>Send quotes in minutes.</span>{' '}
-              <span className="l-h1-quiet">Catch costly mistakes before they happen.</span>
-            </h1>
-            <p className="l-lead">
-              Marsa is the AI back office for Gulf freight forwarders. It reads your emails, documents and
-              invoices, prices quotes from your own rate sheets and flags errors. Your team approves every
-              step. We set it up and run it for you.
-            </p>
-            <div className="l-ctas">
-              <a className="m-btn m-btn--primary m-btn--lg" href="#visit">
-                Book a 20-minute visit
-              </a>
-              <a className="m-btn m-btn--secondary m-btn--lg" href="#crew">
-                Meet the crew
-              </a>
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                gap: '18px',
-                flexWrap: 'wrap',
-                fontSize: '13px',
-                color: 'var(--muted)',
-              }}
-            >
-              <span style={{ display: 'inline-flex', gap: '8px', alignItems: 'center' }}>
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#6BD196"
-                  strokeWidth="2.4"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-                Data stored in the UAE
-              </span>
-              <span style={{ display: 'inline-flex', gap: '8px', alignItems: 'center' }}>
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#6BD196"
-                  strokeWidth="2.4"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-                Nothing sent without your approval
-              </span>
-              <span style={{ display: 'inline-flex', gap: '8px', alignItems: 'center' }}>
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#6BD196"
-                  strokeWidth="2.4"
-                  aria-hidden="true"
-                >
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-                Keeps your current systems
-              </span>
-            </div>
-          </div>
+            <path
+              d="M0 40 C 180 10, 360 70, 540 40 S 900 10, 1080 40 S 1300 70, 1440 40"
+              className="site-wave"
+            />
+            <path
+              d="M0 70 C 200 42, 380 98, 580 70 S 940 42, 1120 70 S 1320 98, 1440 70"
+              className="site-wave"
+            />
+            <path
+              d="M0 100 C 220 74, 400 126, 620 100 S 980 74, 1160 100 S 1340 126, 1440 100"
+              className="site-wave site-wave--accent"
+            />
+            <path
+              d="M0 128 C 240 106, 420 150, 660 128 S 1020 106, 1200 128 S 1360 150, 1440 128"
+              className="site-wave"
+            />
+          </svg>
 
-          <div
-            style={{
-              flex: '1 1 460px',
-              minWidth: '0',
-              position: 'relative',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '14px',
-            }}
-          >
-            <div className="m-card l-float">
-              <div className="m-head">
-                <span className="m-h3">Waiting for your decision</span>
-                <span className="m-chip m-chip--accent">3</span>
+          <section id="top" className="site-wrap site-hero-row" aria-labelledby="hero-h">
+            <div className="site-hero-copy">
+              <span className="site-eyebrow">AI operations for Gulf freight forwarders</span>
+              <h1 id="hero-h" className="site-h1">
+                Send quotes in minutes. Catch costly mistakes before they happen.
+              </h1>
+              <p className="site-lead">
+                Marsa reads your emails, documents and invoices, prices quotes from your own rate sheets and
+                flags errors. Your team approves every step. We set it up and run it for you.
+              </p>
+              <div className="site-ctas">
+                <a className="btn btn-primary" href="#visit">
+                  Book a 20-minute visit
+                </a>
+                <a className="btn btn-secondary" href="#crew">
+                  Meet the crew
+                </a>
               </div>
-              <div className="m-row is-on">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="17"
-                    height="17"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M20 12l-8 8-9-9V3h8l9 9z" />
-                    <path d="M7.5 7.5h.01" />
-                  </svg>
-                </span>
-                <div className="m-row-main">
-                  <span className="m-meta" style={{ color: 'var(--accent-text)' }}>
-                    Pricing Officer · drafted in 41 s
-                  </span>
-                  <span className="m-title">Air, Dubai → Frankfurt · AED 5,816</span>
-                </div>
-                <span className="m-btn m-btn--primary m-btn--sm">Approve</span>
-              </div>
-              <div className="m-row">
-                <span className="m-tile m-tile--warn">
-                  <svg
-                    width="17"
-                    height="17"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M14 3H6v18h12V7l-4-4z" />
-                    <path d="M14 3v4h4M9 13h6M9 17h6" />
-                  </svg>
-                </span>
-                <div className="m-row-main">
-                  <span className="m-meta">Documentation Officer</span>
-                  <span className="m-title">B/L says 18,400 kg, packing list 18,040 kg</span>
-                </div>
-              </div>
-              <div className="m-row">
-                <span className="m-tile m-tile--warn">
-                  <svg
-                    width="17"
-                    height="17"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z" />
-                    <path d="M9 7h6M9 11h6M9 15h4" />
-                  </svg>
-                </span>
-                <div className="m-row-main">
-                  <span className="m-meta">Accounts Payable Officer</span>
-                  <span className="m-title">Invoice total AED 2,150 above its lines</span>
-                </div>
-              </div>
+              <ul className="site-trust">
+                {[
+                  'Data stored in the UAE',
+                  'Nothing sent without your approval',
+                  'Keeps your current systems',
+                ].map((t) => (
+                  <li key={t}>
+                    <Check size={14} strokeWidth={2.2} aria-hidden />
+                    {t}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap' }}>
-              <div
-                className="m-card m-glow"
-                style={{
-                  flex: '1 1 200px',
-                  padding: '18px',
-                  borderRadius: '20px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '6px',
-                }}
-              >
-                <span style={{ fontSize: '12.5px', color: 'var(--text-2)', fontWeight: '600' }}>
-                  Median first reply to a quote request
-                </span>
-                <span
-                  className="m-num"
-                  style={{ fontSize: '36px', fontWeight: '700', letterSpacing: '-0.03em' }}
-                >
-                  14 min
-                </span>
-                <span style={{ fontSize: '12px', color: 'var(--faint)' }}>illustration · sample data</span>
+
+            <figure className="site-hero-art" aria-label="Illustration with sample data">
+              <div className="site-panel site-approvals">
+                <div className="site-approvals-head">
+                  <span>Waiting for your decision</span>
+                  <span className="site-count">3</span>
+                </div>
+                <div className="site-prow">
+                  <span className="site-dot" aria-hidden="true" />
+                  <div className="site-prow-main">
+                    <span>Pricing Officer · drafted in 41 s</span>
+                    <b>
+                      Air, Dubai → Frankfurt · <span className="num">AED 5,816</span>
+                    </b>
+                  </div>
+                  <span className="btn btn-primary site-fake-btn" aria-hidden="true">
+                    Approve
+                  </span>
+                </div>
+                <div className="site-prow">
+                  <span className="site-dot" aria-hidden="true" />
+                  <div className="site-prow-main">
+                    <span>Documentation Officer</span>
+                    <b>
+                      B/L says <span className="num">18,400 kg</span>, packing list{' '}
+                      <span className="num">18,040 kg</span>
+                    </b>
+                  </div>
+                </div>
+                <div className="site-prow">
+                  <span className="site-dot" aria-hidden="true" />
+                  <div className="site-prow-main">
+                    <span>Accounts Payable Officer</span>
+                    <b>
+                      Invoice total <span className="num">AED 2,150</span> above its lines
+                    </b>
+                  </div>
+                </div>
+                <div className="site-approvals-foot">
+                  <span>
+                    Median first reply to a quote request <strong className="num">14 min</strong>
+                  </span>
+                  <span>Sample data</span>
+                </div>
               </div>
-              <div
-                className="m-card"
-                style={{
-                  flex: '1 1 200px',
-                  padding: '18px',
-                  borderRadius: '20px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '8px',
-                }}
-              >
-                <span style={{ fontSize: '12.5px', color: 'var(--muted)', fontWeight: '600' }}>
+              <div className="site-panel site-float">
+                <span className="site-float-meta">
+                  <MessageCircle size={14} strokeWidth={1.8} aria-hidden />
                   07:30 · WhatsApp to the owner
                 </span>
-                <span style={{ fontSize: '13.5px', lineHeight: '1.5', color: 'var(--text-2)' }}>
-                  Yesterday: 41 shipments moved, 23 quote requests, 6 won. 3 decisions need you today.
+                <span className="site-float-text">
+                  Yesterday: <span className="num">41</span> shipments moved, <span className="num">23</span>{' '}
+                  quote requests, <span className="num">6</span> won. 3 decisions need you today.
                 </span>
               </div>
-            </div>
-          </div>
-        </section>
+            </figure>
+          </section>
 
-        <section
-          className="l-sec"
-          aria-label="Works with"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '18px',
-            alignItems: 'center',
-            marginTop: '-60px',
-          }}
-        >
-          <span style={{ fontSize: '13px', color: 'var(--faint)', fontWeight: '600' }}>
-            Runs alongside the tools your team already uses
-          </span>
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
-            <span className="m-chip m-chip--muted" style={{ padding: '10px 18px', fontSize: '13.5px' }}>
-              Outlook
-            </span>
-            <span className="m-chip m-chip--muted" style={{ padding: '10px 18px', fontSize: '13.5px' }}>
-              WhatsApp
-            </span>
-            <span className="m-chip m-chip--muted" style={{ padding: '10px 18px', fontSize: '13.5px' }}>
-              Excel
-            </span>
-          </div>
-        </section>
+          <section className="site-wrap site-tools-row" aria-label="Tools">
+            <p className="site-tools">
+              <span>Runs alongside the tools your team already uses</span>
+              <b>Outlook</b>
+              <b>WhatsApp</b>
+              <b>Excel</b>
+            </p>
+          </section>
+        </div>
 
-        <section
-          className="l-sec"
-          aria-label="The problem"
-          style={{ display: 'flex', flexDirection: 'column', gap: '36px' }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '760px' }}>
-            <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
-              The problem
-            </span>
-            <h2 className="l-h2">Your best people spend their day copying, checking and chasing.</h2>
-          </div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))',
-              gap: '16px',
-            }}
-          >
-            <div className="m-card m-pad" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <span className="m-tile m-tile--lg m-tile--accent">
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3 2" />
-                </svg>
-              </span>
-              <span className="m-h3" style={{ fontSize: '17px' }}>
-                Quotes go out hours later
-              </span>
-              <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
+        <section className="site-wrap site-problem" aria-labelledby="problem-h">
+          <SectionHead
+            id="problem-h"
+            eyebrow="The problem"
+            title="Your best people spend their day copying, checking and chasing."
+          />
+          <div className="site-grid3">
+            <div className="site-cell">
+              <h3>Quotes go out hours later</h3>
+              <p>
                 Someone reads the email, opens the rate sheet, asks overseas partners, builds the price. The
                 fastest forwarder often wins the job.
               </p>
             </div>
-            <div className="m-card m-pad" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <span className="m-tile m-tile--lg m-tile--accent">
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <path d="M14 3H6v18h12V7l-4-4z" />
-                  <path d="M14 3v4h4M9 13h6M9 17h6" />
-                </svg>
-              </span>
-              <span className="m-h3" style={{ fontSize: '17px' }}>
-                Documents are checked by eye
-              </span>
-              <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
+            <div className="site-cell">
+              <h3>Documents are checked by eye</h3>
+              <p>
                 One swapped digit between the B/L and the packing list means amendment fees, customs holds and
                 storage costs.
               </p>
             </div>
-            <div className="m-card m-pad" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <span className="m-tile m-tile--lg m-tile--accent">
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z" />
-                  <path d="M9 7h6M9 11h6M9 15h4" />
-                </svg>
-              </span>
-              <span className="m-h3" style={{ fontSize: '17px' }}>
-                Supplier invoices are paid on trust
-              </span>
-              <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
+            <div className="site-cell">
+              <h3>Supplier invoices are paid on trust</h3>
+              <p>
                 Totals that don’t add up, missing tax numbers, charges never billed to the customer. Nobody
                 has time to check every line.
               </p>
@@ -453,948 +363,207 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section
-          id="crew"
-          className="l-sec"
-          aria-label="The crew"
-          style={{ display: 'flex', flexDirection: 'column', gap: '36px' }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '20px',
-              justifyContent: 'space-between',
-              alignItems: 'flex-end',
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '700px' }}>
-              <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
-                Meet the crew
-              </span>
-              <h2 className="l-h2">Thirteen AI crew members, each with one clear job.</h2>
-              <p className="l-lead">
-                Every crew member assists one of your teams. They draft and check; your people decide.
-              </p>
-            </div>
-          </div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))',
-              gap: '20px',
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: '800',
-                  color: 'var(--faint)',
-                  letterSpacing: '.06em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Operations
-              </span>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 13l3-8h12l3 8v6H3v-6z" />
-                    <path d="M3 13h5l1 3h6l1-3h5" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Operations Coordinator</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Links every email and file to the right shipment
-                  </span>
+        <section id="crew" className="site-wrap site-sec" aria-labelledby="crew-h">
+          <SectionHead
+            id="crew-h"
+            eyebrow="Meet the crew"
+            title="Thirteen AI crew members, each with one clear job."
+            note="Every crew member assists one of your teams. They draft and check; your people decide."
+          />
+          <div className="site-crew">
+            {CREW.map((group) => (
+              <div key={group.team}>
+                <div className="site-crew-head">
+                  <h3>{group.team}</h3>
+                  <span className="site-tag">{group.pkg}</span>
                 </div>
+                <ul className="site-roles">
+                  {group.roles.map(([role, job]) => (
+                    <li key={role} className="site-role">
+                      <b>{role}</b>
+                      <span>{job}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M14 3H6v18h12V7l-4-4z" />
-                    <path d="M14 3v4h4M9 13h6M9 17h6" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Documentation Officer</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Cross-checks B/Ls, invoices and packing lists
-                  </span>
-                </div>
-              </div>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M22 2L11 13" />
-                    <path d="M22 2l-7 20-4-9-9-4 20-7z" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Shipment Controller</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Chases missing documents before they cause delays
-                  </span>
-                </div>
-              </div>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z" />
-                    <path d="M9 7h6M9 11h6M9 15h4" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Accounts Payable Officer</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Checks supplier invoices and VAT, posts them
-                  </span>
-                </div>
-              </div>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 7h18v13H3z" />
-                    <path d="M8 7V4h8v3M3 13h18" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Chief of Staff</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Sends the owner a brief every morning
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: '800',
-                  color: 'var(--faint)',
-                  letterSpacing: '.06em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Sales
-              </span>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M20 12l-8 8-9-9V3h8l9 9z" />
-                    <path d="M7.5 7.5h.01" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Pricing Officer</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Prices quote requests from your own rate sheets
-                  </span>
-                </div>
-              </div>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Procurement Officer</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Gets and compares rates from overseas partners
-                  </span>
-                </div>
-              </div>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Sales Coordinator</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Follows up every quote and quiet customer
-                  </span>
-                </div>
-              </div>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Customer Service Officer</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Answers your customers on WhatsApp, day and night
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span
-                style={{
-                  fontSize: '13px',
-                  fontWeight: '800',
-                  color: 'var(--faint)',
-                  letterSpacing: '.06em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Finance and more
-              </span>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Cost Controller</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Finds costs never billed to customers
-                  </span>
-                </div>
-              </div>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 5h18v16H3z" />
-                    <path d="M3 10h18M8 3v4M16 3v4" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Credit Controller</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Politely chases overdue customer invoices
-                  </span>
-                </div>
-              </div>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 3h18v18H3z" />
-                    <path d="M3 9h18M3 15h18M9 3v18" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Tender Analyst</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Prices big Excel tenders in hours, not weeks
-                  </span>
-                </div>
-              </div>
-              <div className="l-crew">
-                <span className="m-tile m-tile--accent">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4z" />
-                    <path d="M18 20h2" />
-                  </svg>
-                </span>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                  <span style={{ fontSize: '14.5px', fontWeight: '700' }}>Knowledge Officer</span>
-                  <span style={{ fontSize: '13px', color: 'var(--muted)' }}>
-                    Answers your staff’s process questions
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section
-          className="l-sec"
-          aria-label="Evidence"
-          style={{ display: 'flex', flexWrap: 'wrap', gap: '48px', alignItems: 'center' }}
-        >
-          <div
-            style={{
-              flex: '1 1 400px',
-              minWidth: '0',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '18px',
-            }}
-          >
-            <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
-              Trust, built in
-            </span>
-            <h2 className="l-h2">Every number shows where it came from.</h2>
-            <p className="l-lead">
-              The AI reads and writes. Prices come from your rate sheets through your margin rules, never
-              invented. Your team sees the source of every field before approving.
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div className="l-li">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#FF8F63"
-                  strokeWidth="2.2"
-                  aria-hidden="true"
-                  style={{ flex: 'none' }}
-                >
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-                <span>The original email, with the words it used highlighted</span>
-              </div>
-              <div className="l-li">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#FF8F63"
-                  strokeWidth="2.2"
-                  aria-hidden="true"
-                  style={{ flex: 'none' }}
-                >
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-                <span>A price breakdown line by line, with rate sheet and validity</span>
-              </div>
-              <div className="l-li">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#FF8F63"
-                  strokeWidth="2.2"
-                  aria-hidden="true"
-                  style={{ flex: 'none' }}
-                >
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-                <span>Automatic checks: hazardous cargo, expired rates, margin floor</span>
-              </div>
-              <div className="l-li">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#FF8F63"
-                  strokeWidth="2.2"
-                  aria-hidden="true"
-                  style={{ flex: 'none' }}
-                >
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-                <span>Every correction your team makes teaches the crew</span>
-              </div>
-            </div>
-          </div>
-          <div
-            style={{
-              flex: '1 1 460px',
-              minWidth: '0',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '12px',
-            }}
-          >
-            <div
-              className="m-card m-pad"
-              style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderRadius: '22px' }}
-            >
-              <span className="m-meta">Original request · 09:38</span>
-              <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.75', color: 'var(--text)' }}>
-                Hi, pls quote air freight <mark>DXB to Frankfurt</mark>, <mark>3 pallets 120x80x100 cm</mark>,
-                total <mark>420 kg</mark>, <mark>spare parts</mark>, ready <mark>Thursday</mark>. Thanks
-              </p>
-            </div>
-            <div
-              className="m-card m-pad m-glow"
-              style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderRadius: '22px' }}
-            >
-              <div className="m-head">
-                <span className="m-h3">Priced draft · 41 seconds later</span>
-                <span className="m-chip m-chip--ok">
-                  <i></i>4 checks passed
-                </span>
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: '13.5px',
-                  color: 'var(--text-2)',
-                }}
-              >
-                <span>Chargeable weight</span>
-                <span className="m-num" style={{ color: 'var(--text)', fontWeight: '700' }}>
-                  480 kg
-                </span>
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: '13.5px',
-                  color: 'var(--text-2)',
-                }}
-              >
-                <span>Option A · direct, 1 day</span>
-                <span className="m-num" style={{ color: 'var(--text)', fontWeight: '700' }}>
-                  AED 6,692
-                </span>
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: '13.5px',
-                  color: 'var(--text-2)',
-                }}
-              >
-                <span>Option B · via Doha, 2 days</span>
-                <span className="m-num" style={{ color: 'var(--accent-text)', fontWeight: '800' }}>
-                  AED 5,816
-                </span>
-              </div>
-              <div style={{ display: 'flex', gap: '8px' }}>
-                <span className="m-btn m-btn--primary">Approve &amp; send</span>
-                <span className="m-btn m-btn--secondary">Edit</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="how"
-          className="l-sec"
-          aria-label="How it works"
-          style={{ display: 'flex', flexDirection: 'column', gap: '36px' }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '760px' }}>
-            <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
-              How it works
-            </span>
-            <h2 className="l-h2">We build it, run it, and keep improving it.</h2>
-            <p className="l-lead">
-              No software to learn, no system to replace. The first crew member is live within 7 days.
-            </p>
-          </div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))',
-              gap: '16px',
-            }}
-          >
-            <div className="l-step">
-              <span className="l-stepnum">1</span>
-              <span className="m-h3" style={{ fontSize: '17px' }}>
-                Free assessment
-              </span>
-              <span style={{ fontSize: '13px', color: 'var(--accent-text)', fontWeight: '700' }}>
-                20 minutes, in your office
-              </span>
-              <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                A live demo on your own emails, and where AI would save you most.
-              </p>
-            </div>
-            <div className="l-step">
-              <span className="l-stepnum">2</span>
-              <span className="m-h3" style={{ fontSize: '17px' }}>
-                First crew member live
-              </span>
-              <span style={{ fontSize: '13px', color: 'var(--accent-text)', fontWeight: '700' }}>
-                Within 7 days
-              </span>
-              <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                We start with the Documentation Officer. Forward your B/Ls, invoices and packing lists to one
-                address. No IT approval, no system to connect.
-              </p>
-            </div>
-            <div className="l-step">
-              <span className="l-stepnum">3</span>
-              <span className="m-h3" style={{ fontSize: '17px' }}>
-                Add the rest of the crew
-              </span>
-              <span style={{ fontSize: '13px', color: 'var(--accent-text)', fontWeight: '700' }}>
-                One by one
-              </span>
-              <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                We import your rate sheets and connect your inbox. Each crew member is tested on last month’s
-                real requests before it drafts live work. Your team is trained on site.
-              </p>
-            </div>
-            <div className="l-step l-step--on">
-              <span className="l-stepnum">4</span>
-              <span className="m-h3" style={{ fontSize: '17px' }}>
-                Run and improve
-              </span>
-              <span style={{ fontSize: '13px', color: 'var(--accent-text)', fontWeight: '700' }}>
-                Every month
-              </span>
-              <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--text-2)' }}>
-                We watch quality every week, send you a results report every month, and add improvements every
-                quarter.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section
-          id="inside"
-          className="l-sec"
-          aria-label="Inside Marsa"
-          style={{ display: 'flex', flexDirection: 'column', gap: '36px' }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '760px' }}>
-            <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
-              Inside Marsa
-            </span>
-            <h2 className="l-h2">What your team sees every day.</h2>
-            <p className="l-lead">
-              Real flows from our demo company. Every draft waits for a person, and every number shows where
-              it came from.
-            </p>
-          </div>
-          {/* Recorded on the seeded demo by e2e/site-clips.spec.ts, so they match the product. */}
-          <div className="l-shots">
-            {CLIPS.map((clip) => (
-              <figure key={clip.name} className="l-shot">
-                <div className="l-shot-frame">
-                  <SiteClip name={clip.name} label={clip.label} />
-                </div>
-                <figcaption>
-                  <strong>{clip.title}</strong> {clip.caption}
-                </figcaption>
-              </figure>
             ))}
           </div>
         </section>
 
-        <section
-          id="packages"
-          className="l-sec"
-          aria-label="Packages"
-          style={{ display: 'flex', flexDirection: 'column', gap: '36px' }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '760px' }}>
-            <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
-              Packages
-            </span>
-            <h2 className="l-h2">Start with operations. Grow from there.</h2>
+        <div className="site-evidence">
+          <div className="site-evidence-grid" aria-hidden="true" />
+          <div className="site-evidence-glow" aria-hidden="true" />
+          <section className="site-wrap site-evidence-row" aria-labelledby="trust-h">
+            <div className="site-evidence-copy">
+              <span className="site-eyebrow">Trust, built in</span>
+              <h2 id="trust-h" className="site-h2">
+                Every number shows where it came from.
+              </h2>
+              <p className="site-lead site-lead--17">
+                The AI reads and writes. Prices come from your rate sheets through your margin rules, never
+                invented. Your team sees the source of every field before approving.
+              </p>
+              <ul className="site-cks">
+                <Tick>The original email, with the words it used highlighted</Tick>
+                <Tick>A price breakdown line by line, with rate sheet and validity</Tick>
+                <Tick>Automatic checks: hazardous cargo, expired rates, margin floor</Tick>
+                <Tick>Every correction your team makes teaches the crew</Tick>
+              </ul>
+            </div>
+            <figure className="site-evidence-art" aria-label="Illustration with sample data">
+              <div className="site-panel site-email">
+                <span>Original request · 09:38</span>
+                <p>
+                  Hi, pls quote air freight <mark>DXB to Frankfurt</mark>, <mark>3 pallets</mark>{' '}
+                  <mark>120x80x100 cm</mark>, total <mark>420 kg</mark>, <mark>spare parts</mark>, ready{' '}
+                  <mark>Thursday</mark>. Thanks
+                </p>
+              </div>
+              <div className="site-panel site-draft">
+                <div className="site-draft-head">
+                  <span>Priced draft · 41 seconds later</span>
+                  <span className="site-tag site-tag--ok">4 checks passed</span>
+                </div>
+                <dl className="site-draft-lines">
+                  <div>
+                    <dt>Chargeable weight</dt>
+                    <dd className="num">480 kg</dd>
+                  </div>
+                  <div>
+                    <dt>Option A · direct, 1 day</dt>
+                    <dd className="num">AED 6,692</dd>
+                  </div>
+                  <div>
+                    <dt>Option B · via Doha, 2 days</dt>
+                    <dd className="num">AED 5,816</dd>
+                  </div>
+                </dl>
+                <div className="site-draft-actions" aria-hidden="true">
+                  <span className="btn btn-primary">Approve and send</span>
+                  <span className="btn btn-secondary">Edit</span>
+                </div>
+              </div>
+            </figure>
+          </section>
+        </div>
+
+        <section id="how" className="site-wrap site-sec" aria-labelledby="how-h">
+          <SectionHead
+            id="how-h"
+            eyebrow="How it works"
+            title="We build it, run it, and keep improving it."
+            note="No software to learn, no system to replace. The first crew member is live within 7 days."
+          />
+          <ol className="site-steps">
+            {STEPS.map(([when, title, text]) => (
+              <li key={title}>
+                <span className="num">{when}</span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <div className="site-band">
+          <section id="inside" className="site-wrap" aria-labelledby="inside-h">
+            <SectionHead id="inside-h" eyebrow="Inside Marsa" title="What your team sees every day." />
+            <InsideClips clips={CLIPS} />
+          </section>
+        </div>
+
+        <section id="packages" className="site-wrap site-sec" aria-labelledby="pk-h">
+          <SectionHead id="pk-h" eyebrow="Packages" title="Start with operations. Grow from there." />
+          <div className="site-packages">
+            {PACKAGES.map((p) => (
+              <div
+                key={p.name}
+                className={p.featured ? 'site-panel site-package is-featured' : 'site-panel site-package'}
+              >
+                <div className="site-package-head">
+                  <div className="site-package-name">
+                    <h3>{p.name}</h3>
+                    {p.featured ? <span className="site-tag site-tag--accent">Recommended</span> : null}
+                  </div>
+                  <span>{p.sub}</span>
+                </div>
+                <ul className="site-cks site-package-list">
+                  {p.items.map((item) => (
+                    <Tick key={item}>{item}</Tick>
+                  ))}
+                </ul>
+                <a className={p.featured ? 'btn btn-primary' : 'btn btn-secondary'} href="#visit">
+                  {p.featured ? 'Book a visit' : 'Talk to us'}
+                </a>
+              </div>
+            ))}
           </div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
-              gap: '16px',
-              alignItems: 'stretch',
-            }}
-          >
-            <div
-              className="m-card"
-              style={{
-                padding: '28px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '18px',
-                borderRadius: '24px',
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '22px', fontWeight: '700' }}>Core</span>
-                <span style={{ fontSize: '14px', color: 'var(--muted)' }}>
-                  Operations, documents and invoices
-                </span>
-              </div>
-              <hr className="m-divider" />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Operations Coordinator</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Documentation Officer</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Shipment Controller</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Accounts Payable Officer</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Chief of Staff</span>
-                </div>
-              </div>
-              <a className="m-btn m-btn--secondary m-btn--lg" href="#visit" style={{ marginTop: 'auto' }}>
-                Talk to us
-              </a>
+        </section>
+
+        <section id="security" className="site-wrap site-sec" aria-labelledby="sec-h">
+          <SectionHead id="sec-h" eyebrow="Your data" title="Built for how Gulf businesses handle data." />
+          <div className="site-grid4">
+            <div className="site-cell">
+              <h3>Stored in the UAE</h3>
+              <p>{DATA_LOCATION_STATEMENT}</p>
             </div>
-            <div className="m-card l-pkg l-pkg--on">
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '22px', fontWeight: '700' }}>Growth</span>
-                  <span className="m-chip m-chip--accent">Recommended</span>
-                </div>
-                <span style={{ fontSize: '14px', color: 'var(--text-2)' }}>
-                  Everything in Core, plus sales
-                </span>
-              </div>
-              <hr className="m-divider" />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>All 5 Core crew members</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Pricing Officer</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Procurement Officer</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Sales Coordinator</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Customer Service Officer</span>
-                </div>
-              </div>
-              <a className="m-btn m-btn--primary m-btn--lg" href="#visit" style={{ marginTop: 'auto' }}>
-                Book a visit
-              </a>
+            <div className="site-cell">
+              <h3>You approve everything</h3>
+              <p>Nothing reaches a customer, carrier or your accounts without a person’s OK.</p>
             </div>
-            <div
-              className="m-card"
-              style={{
-                padding: '28px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '18px',
-                borderRadius: '24px',
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <span style={{ fontSize: '22px', fontWeight: '700' }}>Full</span>
-                <span style={{ fontSize: '14px', color: 'var(--muted)' }}>
-                  The whole crew, including finance
-                </span>
-              </div>
-              <hr className="m-divider" />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>All 9 Growth crew members</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Cost Controller</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Credit Controller</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Tender Analyst</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Knowledge Officer and system connection</span>
-                </div>
-              </div>
-              <a className="m-btn m-btn--secondary m-btn--lg" href="#visit" style={{ marginTop: 'auto' }}>
-                Talk to us
-              </a>
+            <div className="site-cell">
+              <h3>Every action logged</h3>
+              <p>Who or what did each step, when, and from which document.</p>
+            </div>
+            <div className="site-cell">
+              <h3>Not used for AI training</h3>
+              <p>Your data is not used to train AI models, and leaves with you if you go.</p>
             </div>
           </div>
         </section>
 
-        <section
-          id="trust"
-          className="l-sec"
-          aria-label="Security"
-          style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '760px' }}>
-            <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
-              Your data
-            </span>
-            <h2 className="l-h2">Built for how Gulf businesses handle data.</h2>
+        <section className="site-wrap site-sec site-faq-row" aria-labelledby="faq-h">
+          <div className="site-sec-title site-faq-title">
+            <span className="site-eyebrow">Questions</span>
+            <h2 id="faq-h" className="site-h2 site-h2--32">
+              Questions owners ask us
+            </h2>
           </div>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
-              gap: '16px',
-            }}
-          >
-            <div className="m-card m-pad" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span className="m-tile m-tile--ok">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />
-                </svg>
-              </span>
-              <span className="m-h3">Stored in the UAE</span>
-              <span style={{ fontSize: '13.5px', color: 'var(--muted)' }}>{DATA_LOCATION_STATEMENT}</span>
-            </div>
-            <div className="m-card m-pad" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span className="m-tile m-tile--ok">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" />
-                  <path d="M8 12l3 3 5-6" />
-                </svg>
-              </span>
-              <span className="m-h3">You approve everything</span>
-              <span style={{ fontSize: '13.5px', color: 'var(--muted)' }}>
-                Nothing reaches a customer, carrier or your accounts without a person’s OK.
-              </span>
-            </div>
-            <div className="m-card m-pad" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span className="m-tile m-tile--ok">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <path d="M4 6h16M4 12h16M4 18h10" />
-                </svg>
-              </span>
-              <span className="m-h3">Every action logged</span>
-              <span style={{ fontSize: '13.5px', color: 'var(--muted)' }}>
-                Who or what did each step, when, and from which document.
-              </span>
-            </div>
-            <div className="m-card m-pad" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span className="m-tile m-tile--ok">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  aria-hidden="true"
-                >
-                  <rect x="5" y="11" width="14" height="10" rx="2" />
-                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                </svg>
-              </span>
-              <span className="m-h3">Not used for AI training</span>
-              <span style={{ fontSize: '13.5px', color: 'var(--muted)' }}>
-                Your data is not used to train AI models, and leaves with you if you go.
-              </span>
-            </div>
+          <div className="site-faqs">
+            {FAQ.map(([q, a], i) => (
+              <details key={q} className="site-faq" open={i === 0}>
+                <summary>
+                  {q}
+                  <span className="site-pm" aria-hidden="true" />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
           </div>
         </section>
 
-        <section
-          className="l-sec"
-          aria-label="Questions"
-          style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}
-        >
-          <h2 className="l-h2">Questions owners ask us</h2>
-          <div className="l-faqs">
-            <details className="l-faq">
-              <summary>
-                Do we have to change our system?
-                <ChevronDown size={18} aria-hidden="true" />
-              </summary>
+        <section id="visit" className="site-wrap site-visit" aria-labelledby="visit-h">
+          <div className="site-cta">
+            <div className="site-cta-grid" aria-hidden="true" />
+            <div className="site-cta-glow" aria-hidden="true" />
+            <div className="site-cta-copy">
+              <h2 id="visit-h">See your own emails turned into quotes, in 20 minutes.</h2>
               <p>
-                No. Marsa runs alongside whatever you use today, whether that’s CargoWise, Logi-Sys, Zoho
-                Books or Excel. Approved work comes back as a file your system imports in one click, and where
-                your system allows it, we connect it directly during setup.
-              </p>
-            </details>
-            <details className="l-faq">
-              <summary>
-                What if the AI makes a mistake?
-                <ChevronDown size={18} aria-hidden="true" />
-              </summary>
-              <p>
-                Your team approves every draft and sees its sources. Prices are calculated from your rates,
-                never made up.
-              </p>
-            </details>
-            <details className="l-faq">
-              <summary>
-                How fast will we see results?
-                <ChevronDown size={18} aria-hidden="true" />
-              </summary>
-              <p>The first crew member goes live within 7 days, and you get a results report every month.</p>
-            </details>
-            <details className="l-faq">
-              <summary>
-                Does it understand Arabic?
-                <ChevronDown size={18} aria-hidden="true" />
-              </summary>
-              <p>
-                Yes. The crew reads Arabic emails and documents. Arabic replies to customers are available on
-                request. The screens are in English.
-              </p>
-            </details>
-          </div>
-        </section>
-
-        <section id="visit" className="l-sec" aria-label="Book a visit">
-          <div className="m-card l-cta">
-            <div style={{ flex: '1 1 460px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <h2 className="l-h2">See your own emails turned into quotes, in 20 minutes.</h2>
-              <p className="l-lead" style={{ color: 'var(--text-2)' }}>
                 We come to your office in Dubai, run a live demo on your real requests, and show you where
                 your crew would save the most.
               </p>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', flex: '0 1 300px' }}>
+            <div className="site-cta-actions">
               {whatsappHref ? (
-                <a
-                  className="m-btn m-btn--primary m-btn--lg"
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ width: '100%' }}
-                >
-                  Book a visit on WhatsApp
+                <a className="btn site-cta-btn" href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                  Book a 20-minute visit<span className="sr-only"> on WhatsApp</span>
                 </a>
-              ) : null}
-              <a
-                className="m-btn m-btn--secondary m-btn--lg"
-                href={`mailto:${contactEmail}?subject=${encodeURIComponent('A 20-minute visit')}`}
-                style={{ width: '100%' }}
-              >
+              ) : (
+                <a className="btn site-cta-btn" href={mailHref}>
+                  Book a 20-minute visit<span className="sr-only"> by email</span>
+                </a>
+              )}
+              <a className="site-cta-mail" href={mailHref}>
                 {contactEmail}
               </a>
             </div>

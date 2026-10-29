@@ -526,8 +526,51 @@ reviewer subagent on the diff, and a note here.
     full e2e 292 passed, 0 failed (156 one-width skips). Every `/ops` page measured at 390 px: no page wider
     than the phone.
 
-**R5 is closed.** **Next step (resume here):** R6 landing (also
-`app/page.tsx` and `_components/legal-page.tsx`), R7 QA.
+**R5 is closed.**
+
+- [x] **R6 Landing (`/`, `/privacy`, `/terms`).**
+  - Landing from `design/screens/Landing`: Landing 1.0% dark, 7.5% light (the light reference's clip frame
+    is a white placeholder; we show the clip). Its own tokens (`.site`, copied from the design's `.lt`/`.dk`;
+    light unless chosen, through the route's theme), the hero grid/glow/waves, the evidence glow and the dark
+    call-to-action card (fixed colours as `--cta-*` tokens). `SiteHeader` (shared with the legal pages, whose
+    anchors point to `/#…`): the bilingual logo (08 §12: English lockup on a phone; the design's tile is
+    replaced by our mark, as everywhere), section links, theme switch, Sign in, Book a visit; pinned and
+    clear over the hero at rest, filling in as the page scrolls. The design's long sections (crew, how,
+    packages, security, questions) run the full 1180 px because its `.sec` drops the side padding: matched
+    from 1245 px wide, narrower windows keep the gutter. Sections: hero with the sample-data approvals and the
+    owner's 07:30 brief, tools strip, problem, crew (13 in three groups), evidence, how it works, Inside Marsa
+    (three ARIA tabs over one clip, arrow keys), packages, security (`DATA_LOCATION_STATEMENT`), questions as
+    `<details>` (first open, +/−), call to action (WhatsApp when `SITE_WHATSAPP_NUMBER` is set, otherwise
+    email; the address under it), footer (bilingual logo, Privacy / Terms / Sign in with 36 px targets). The
+    security anchor is `#security` as designed (was `#trust`; the evidence section has no anchor).
+  - Beyond the design (it has no phone frame; its 760 px query only shrinks h1/h2 and unpins the brief
+    card): below 901 px the section links and Sign in move into a menu (the links need about 810 px; the
+    design only hides them, which would leave the anchors unreachable); it closes on a link, a tap outside it
+    or Escape (focus back on its button). At ≤760 px: 20 px gutters, shorter section paddings, a smaller CTA
+    card, the questions heading at 30 like the other h2s, the hero buttons share the row. Below 1048 px the
+    brief card no longer hangs 36 px left of the panel (the hero clipped it). Figures never break ("AED
+    5,816"), tags stay on one line.
+  - Clips re-recorded from the new UI at 16:9, the design's frame (`site-clips.spec.ts`: quote and document
+    check at 1440×810, invoice at 1120×630; at 1120 the check's table scrolled and cut its Result column),
+    always with controls (a looping clip must be pausable, WCAG 2.2.2). The quote clip glides to the Price
+    breakdown region (the text also matched a hidden caption, which hung the recorder).
+  - Legal pages: the landing header and footer around a 760 px column; links in the text are underlined
+    (axe link-in-text-block).
+  - Reviewer + visual pass (phone shots, posters) fixed: the menu's outside tap and Escape focus, the
+    761–900 px header, the clipped brief card, clip controls, footer targets, the bilingual logo, the crew
+    groups' spacing on a phone, wrapping figures and tags. Not changed: the mailto fallback (no WhatsApp
+    number) is not e2e-tested (the E2E server always has one); the clips' Approvals counts differ by one
+    between clips (recorded one after another on one database).
+  - New e2e (m12 "R6"): clip tabs by click and arrow keys (src, one tab in the tab order, controls), the
+    landing opens light and its switch carries to /privacy, the phone menu closes outside and on Escape, no
+    side scroll and the header links on one line at 360/768/900/901/1024/1280 on `/` and `/terms`.
+  - Checks: lint, typecheck (all packages), web unit (376), build, e2e site / pinned-bars / m12 landing at both
+    widths (22 passed). Full e2e runs in R7.
+
+**R6 is closed.** **Next step (resume here):** R7 QA: delete `packages/ui/styles/legacy/` (including the now
+unused `.l-*` landing rules and `html:has(.l-header)`), `src/legacy/` and the TEMPORARY token aliases, grep for
+`m-`, `mm-`, `legacy`, `harbour`, `v2`, then every check (full e2e at both widths, demo:check in UTC), a
+reviewer, and a final visual pass.
 
 Working notes (redesign):
 - The kit's phone icon button is `.ib`: page prefixes avoid `ib-` (the Inbox uses `inb-`, Notifications `nt-`).
