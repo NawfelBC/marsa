@@ -1,94 +1,64 @@
 'use client';
 
-import { Button, Chip, ConfirmButton, Input, Label, Select } from '@marsa/ui/legacy';
-import { useActionState, useState } from 'react';
-import {
-  backToGrowthAction,
-  advanceTimeAction,
-  clearOutboxAction,
-  resetDemoAction,
-  setAiModeAction,
-  setCrewPausedAction,
-  shiftDemoAction,
-  showFullPackageAction,
-  type DemoState,
-  type ResetState,
-} from './actions';
+import { Button, ConfirmButton, StatusDot } from '@marsa/ui';
+import { useActionState, useState, type ReactNode } from 'react';
+import { clearOutboxAction, resetDemoAction, type DemoState, type ResetState } from './actions';
 
-const initial: DemoState = { error: null };
+// The Demo page's own forms (design/screens/OpsDemo): the reset with its anchor, and clearing the outbox.
+// The control rows it shares with the Overview are in ./controls.
 
-/** "Show Full package" / "Back to Growth" (09 §3.6). */
-export function PackageSwitch({ tenantId, full }: { tenantId: string; full: boolean }) {
-  const [state, action, pending] = useActionState(full ? backToGrowthAction : showFullPackageAction, initial);
-  return (
-    <form action={action} className="m-cluster" style={{ gap: 10 }}>
-      <input type="hidden" name="tenantId" value={tenantId} />
-      <Button type="submit" variant={full ? 'secondary' : 'primary'} loading={pending}>
-        {full ? 'Back to Growth' : 'Show Full package'}
-      </Button>
-      {state.error ? (
-        <span className="m-field-error" role="alert">
-          {state.error}
-        </span>
-      ) : state.done ? (
-        <span className="m-meta" role="status">
-          {state.done}
-        </span>
-      ) : pending && !full ? (
-        <span className="m-meta" role="status">
-          Hiring the Full crew and pricing the tender…
-        </span>
-      ) : null}
-    </form>
-  );
-}
+const ANCHORS = [
+  { value: 'today', label: 'Working day, now' },
+  { value: 'now', label: 'Now' },
+  { value: 'canonical', label: 'Tue 27 Oct, 09:46' },
+  { value: 'custom', label: 'Custom' },
+] as const;
 
-/** "Reset to canonical state" with the anchor choice (09 §3.1). */
-export function ResetDemo() {
+/** "Reset to canonical state" with the anchor choice (09 §3.1), then seed:verify's answer. */
+export function ResetDemo({ last }: { last: ReactNode }) {
   const [state, action, pending] = useActionState<ResetState, FormData>(resetDemoAction, { error: null });
-  const [when, setWhen] = useState('today');
+  const [when, setWhen] = useState<string>('today');
   return (
-    <form action={action} className="m-stack" style={{ gap: 12 }}>
-      <fieldset className="m-stack" style={{ gap: 8, border: 0, padding: 0, margin: 0 }}>
-        <legend className="m-label" style={{ marginBottom: 6 }}>
-          &ldquo;Today&rdquo; is
-        </legend>
-        {(
-          [
-            ['today', 'Now, on a working day (default)'],
-            ['now', 'Now, whatever the day'],
-            ['canonical', 'Tuesday 27 October 2026, 09:46 (the mockups)'],
-            ['custom', 'A date and time of my choice'],
-          ] as const
-        ).map(([value, label]) => (
-          // The radio stays beside its label when the label wraps (phone).
-          <label
-            key={value}
-            className="m-cluster"
-            style={{ gap: 8, fontSize: 14, flexWrap: 'nowrap', alignItems: 'baseline' }}
-          >
-            <input
-              type="radio"
-              name="when"
-              value={value}
-              checked={when === value}
-              onChange={() => setWhen(value)}
-            />
-            {label}
-          </label>
-        ))}
-      </fieldset>
-      {when === 'custom' ? (
-        <div className="st-fields">
-          <Label label="Date">
-            <Input type="date" name="date" required />
-          </Label>
-          <Label label="Time">
-            <Input type="time" name="time" required />
-          </Label>
+    <form action={action} className="ops-reset">
+      <div className="ops-reset-main">
+        <div className="ops-two-line">
+          <h2 className="h2">Reset to canonical state</h2>
+          <span className="meta">
+            Re-seeds the demo tenant around the anchor, then runs <span className="mono">seed:verify</span>.
+            Under 60 seconds.
+          </span>
         </div>
-      ) : null}
-      <div className="m-cluster" style={{ gap: 10 }}>
+        <fieldset className="ops-inline-field ops-anchor">
+          <legend className="meta">Anchor</legend>
+          <div className="seg">
+            {ANCHORS.map((a) => (
+              <label key={a.value}>
+                <input
+                  type="radio"
+                  name="when"
+                  value={a.value}
+                  checked={when === a.value}
+                  onChange={() => setWhen(a.value)}
+                />
+                {a.label}
+              </label>
+            ))}
+          </div>
+          {when === 'custom' ? (
+            <span className="ops-btns">
+              <label>
+                <span className="sr-only">Date</span>
+                <input className="inp" type="date" name="date" required />
+              </label>
+              <label>
+                <span className="sr-only">Time</span>
+                <input className="inp" type="time" name="time" required />
+              </label>
+            </span>
+          ) : null}
+        </fieldset>
+      </div>
+      <div className="ops-reset-side">
         <ConfirmButton
           variant="primary"
           loading={pending}
@@ -96,170 +66,65 @@ export function ResetDemo() {
           description="Everything in the demo tenant is wiped and seeded again, including approvals, edits and the outbox."
           confirmLabel="Reset"
         >
-          Reset to canonical state
+          Reset demo
         </ConfirmButton>
         {pending ? (
-          <span className="m-meta" role="status">
+          <span className="meta" role="status">
             Wiping and loading the demo, then checking the canonical values…
           </span>
         ) : state.error ? (
-          <span className="m-field-error" role="alert">
+          <span className="err" role="alert">
             {state.error}
           </span>
-        ) : state.done ? (
-          <span className="m-meta" role="status">
-            {state.done}
-          </span>
-        ) : null}
-      </div>
-      {state.verify ? (
-        state.verify.ok ? (
-          <span className="m-cluster" style={{ gap: 8 }}>
-            <Chip tone="ok" dot>
-              seed:verify passed
-            </Chip>
-            {state.verify.dateDependent > 0 ? (
-              <span className="m-meta">
-                {state.verify.dateDependent} values tied to the date or the time of day (before 09:46) were
-                not compared.
-              </span>
-            ) : null}
+        ) : state.verify ? (
+          <span className="meta" role="status">
+            {state.done}{' '}
+            {state.verify.ok ? (
+              <StatusDot tone="ok">seed:verify passed</StatusDot>
+            ) : (
+              <StatusDot tone="crit">
+                seed:verify found {state.verify.differences.length} differences
+              </StatusDot>
+            )}
           </span>
         ) : (
-          <div className="m-stack" style={{ gap: 6 }} role="alert">
-            <Chip tone="crit" dot>
-              seed:verify found {state.verify.differences.length} differences
-            </Chip>
-            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
-              {state.verify.differences.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          </div>
-        )
-      ) : null}
-    </form>
-  );
-}
-
-/** "Make it today" (09 §3.2). */
-export function MakeItToday({ tenantId }: { tenantId: string }) {
-  const [state, action, pending] = useActionState(shiftDemoAction, initial);
-  return (
-    <form action={action} className="m-cluster" style={{ gap: 10 }}>
-      <input type="hidden" name="tenantId" value={tenantId} />
-      <Button type="submit" variant="secondary" loading={pending}>
-        Make it today
-      </Button>
-      {state.error ? (
-        <span className="m-field-error" role="alert">
-          {state.error}
-        </span>
-      ) : state.done ? (
-        <span className="m-meta" role="status">
-          {state.done}
+          <span className="meta">{last}</span>
+        )}
+      </div>
+      {state.verify && !state.verify.ok ? (
+        <ul className="ops-diffs" role="alert">
+          {state.verify.differences.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+      ) : state.verify?.ok && state.verify.dateDependent > 0 ? (
+        <span className="meta ops-diffs">
+          {state.verify.dateDependent} values tied to the date or the time of day (before 09:46) were not
+          compared.
         </span>
       ) : null}
     </form>
   );
 }
 
-/** Live or offline AI (09 §3.5): one button to switch to the other mode. */
-export function AiModeSwitch({ tenantId, offline }: { tenantId: string; offline: boolean }) {
-  const [state, action, pending] = useActionState(setAiModeAction, initial);
-  return (
-    <form action={action} className="m-cluster" style={{ gap: 10 }}>
-      <input type="hidden" name="tenantId" value={tenantId} />
-      <input type="hidden" name="mode" value={offline ? 'live' : 'offline'} />
-      <Button type="submit" variant="secondary" loading={pending}>
-        {offline ? 'Switch to live AI' : 'Switch to offline'}
-      </Button>
-      {state.error ? (
-        <span className="m-field-error" role="alert">
-          {state.error}
-        </span>
-      ) : state.done ? (
-        <span className="m-meta" role="status">
-          {state.done}
-        </span>
-      ) : null}
-    </form>
-  );
-}
-
-function Outcome({ state, pending, busy }: { state: DemoState; pending: boolean; busy?: string }) {
-  return state.error ? (
-    <span className="m-field-error" role="alert">
-      {state.error}
-    </span>
-  ) : state.done ? (
-    <span className="m-meta" role="status">
-      {state.done}
-    </span>
-  ) : pending && busy ? (
-    <span className="m-meta" role="status">
-      {busy}
-    </span>
-  ) : null;
-}
-
-/** "Pause crew" / "Resume crew" (09 §3.4). */
-export function PauseCrew({ tenantId, paused }: { tenantId: string; paused: boolean }) {
-  const [state, action, pending] = useActionState(setCrewPausedAction, initial);
-  return (
-    <form action={action} className="m-cluster" style={{ gap: 10 }}>
-      <input type="hidden" name="tenantId" value={tenantId} />
-      <input type="hidden" name="paused" value={paused ? 'false' : 'true'} />
-      <Button type="submit" variant={paused ? 'primary' : 'secondary'} loading={pending}>
-        {paused ? 'Resume crew' : 'Pause crew'}
-      </Button>
-      <Outcome state={state} pending={pending} />
-    </form>
-  );
-}
-
-/** "Advance time" (09 §3.4): the clock jumps and the scheduled scans run on it. */
-export function AdvanceTime({ tenantId }: { tenantId: string }) {
-  const [state, action, pending] = useActionState(advanceTimeAction, initial);
-  return (
-    <form action={action} className="m-cluster" style={{ gap: 10 }}>
-      <input type="hidden" name="tenantId" value={tenantId} />
-      <Label label="Advance by">
-        <Select
-          name="hours"
-          defaultValue="48"
-          options={[
-            { value: '6', label: '6 hours' },
-            { value: '24', label: '1 day' },
-            { value: '48', label: '2 days' },
-            { value: '72', label: '3 days' },
-            { value: '168', label: '1 week' },
-          ]}
-        />
-      </Label>
-      <ConfirmButton
-        variant="secondary"
-        loading={pending}
-        title="Advance the demo clock?"
-        description="The clock jumps forward and the follow-up, document and overdue scans run on the new time. Only a reset takes it back."
-      >
-        Advance time
-      </ConfirmButton>
-      <Outcome state={state} pending={pending} />
-    </form>
-  );
-}
-
-/** "Clear demo outbox" (09 §3.4). */
+/** "Clear outbox" (09 §3.4): the outbox starts empty from now; nothing is deleted. */
 export function ClearOutbox({ tenantId }: { tenantId: string }) {
-  const [state, action, pending] = useActionState(clearOutboxAction, initial);
+  const [state, action, pending] = useActionState<DemoState, FormData>(clearOutboxAction, { error: null });
   return (
-    <form action={action} className="m-cluster" style={{ gap: 10 }}>
+    <form action={action} className="ops-form inline">
       <input type="hidden" name="tenantId" value={tenantId} />
-      <Button type="submit" variant="secondary" loading={pending}>
-        Clear demo outbox
+      {state.error ? (
+        <span className="err" role="alert">
+          {state.error}
+        </span>
+      ) : state.done ? (
+        <span className="ok-note" role="status">
+          {state.done}
+        </span>
+      ) : null}
+      <Button type="submit" variant="ghost" size="sm" loading={pending}>
+        Clear outbox
       </Button>
-      <Outcome state={state} pending={pending} />
     </form>
   );
 }

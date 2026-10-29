@@ -674,12 +674,12 @@ test.describe('Full package switch (M11)', () => {
     }
     await signedIn(page, DEMO.operator, `/ops/demo?tenant=${tenantId}`);
     const m = main(page);
-    const pkg = m.getByRole('region', { name: 'Package' });
-    await expect(pkg).toContainText('Not hired');
-    await pkg.getByRole('button', { name: 'Show Full package' }).click();
-    await expect(pkg.getByRole('status')).toContainText('Full package on');
-    await expect(pkg.getByRole('button', { name: 'Back to Growth' })).toBeVisible();
-    await expect(pkg).not.toContainText('Not hired');
+    const controls = m.getByRole('region', { name: 'Controls' });
+    const pkg = controls.getByRole('group', { name: 'Package' });
+    await expect(pkg.getByRole('button', { name: 'Growth' })).toHaveAttribute('aria-pressed', 'true');
+    await pkg.getByRole('button', { name: 'Full' }).click();
+    await expect(controls.getByRole('status')).toContainText('Full package on');
+    await expect(pkg.getByRole('button', { name: 'Full' })).toHaveAttribute('aria-pressed', 'true');
     await axe(page);
 
     // The company's own people now see the Full crew's screens in the bar.
@@ -690,8 +690,8 @@ test.describe('Full package switch (M11)', () => {
     await expect(nav.getByRole('link', { name: 'Ask' })).toBeVisible();
     await owner.close();
 
-    await pkg.getByRole('button', { name: 'Back to Growth' }).click();
-    await expect(pkg.getByRole('status')).toContainText('Back to Growth');
-    await expect(pkg).toContainText('Not hired');
+    await pkg.getByRole('button', { name: 'Growth' }).click();
+    await expect(controls.getByRole('status')).toContainText('Back to Growth');
+    await expect(pkg.getByRole('button', { name: 'Growth' })).toHaveAttribute('aria-pressed', 'true');
   });
 });

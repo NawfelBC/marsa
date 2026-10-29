@@ -1,6 +1,8 @@
 import { parseTraceRef } from '@marsa/core/trace';
 import { opsConsoleRepo } from '@marsa/db';
-import { Card, DataTable, EmptyState, PageHead } from '@marsa/ui/legacy';
+import { DataTable, EmptyState, Panel, SearchField } from '@marsa/ui';
+import { Search } from 'lucide-react';
+import { OpsHead } from '../_components/ops-head';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { opsContext, param, type SearchParams } from '../_lib/context';
@@ -8,7 +10,7 @@ import { shortTrace } from '../_lib/format';
 
 export const metadata: Metadata = { title: 'Search' };
 
-// The header search (07 §4): a trace short code or ULID, a shipment ref, a quote or invoice number, or an
+// The header search (07 §4; no design of its own, the console's list pattern): a trace short code or ULID, a shipment ref, a quote or invoice number, or an
 // email address. One match jumps straight to its page.
 
 const KIND_LABEL = {
@@ -57,14 +59,18 @@ export default async function OpsSearch({ searchParams }: { searchParams: Search
   }
   return (
     <>
-      <PageHead
-        eyebrow="Marsa operator"
-        title="Search"
-        sub={q ? `Results for “${q}”` : 'Type something to search.'}
-      />
-      <Card>
+      <OpsHead title="Search" meta={q ? `Results for “${q}”` : 'Type something to search.'} />
+      <form method="get" role="search" className="ops-search wide">
+        <SearchField
+          label="Search the console"
+          name="q"
+          defaultValue={q}
+          placeholder="Trace, ref, quote, email"
+        />
+      </form>
+      <Panel padded={hits.length === 0}>
         {hits.length === 0 ? (
-          <EmptyState title={q ? 'Nothing found' : 'Search'}>
+          <EmptyState icon={<Search size={18} aria-hidden />} title={q ? 'Nothing found' : 'Search'}>
             Search accepts a reference like MR-7K2Q-9XH4 or a full trace id, a shipment ref, a quote or
             invoice number, or an email address. Short codes look back 30 days.
           </EmptyState>
@@ -73,14 +79,15 @@ export default async function OpsSearch({ searchParams }: { searchParams: Search
             caption="Search results"
             rows={hits}
             rowKey={(h) => h.href}
+            rowHref={(h) => h.href}
             columns={[
+              { key: 'label', header: 'Match', mono: true, strong: true, render: (h) => h.label },
               { key: 'kind', header: 'Kind', render: (h) => KIND_LABEL[h.kind] },
-              { key: 'label', header: 'Match', mono: true, render: (h) => <a href={h.href}>{h.label}</a> },
               { key: 'tenant', header: 'Tenant', render: (h) => h.tenant },
             ]}
           />
         )}
-      </Card>
+      </Panel>
     </>
   );
 }
