@@ -2,14 +2,15 @@
 
 import type { FieldBox } from '@marsa/core/xray';
 import { cx, usePrefersReducedMotion } from '@marsa/ui';
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 // Document X-ray (FEATURES-WOW §3, design/screens/DocXray): the real pages of the compared documents,
 // rendered in the browser with pdf.js, and a box on each field the crew read, where its evidence quote
 // sits (stored with the document). Green where the documents agree, amber where they don't; the mismatch
 // pulses on both pages, joined by a dashed connector to its "18,400 ≠ 18,040" chip. A beam sweeps each
 // page once, then the boxes fade in in reading order. A field without a stored box is listed with
-// "location not found" and never drawn. Arrow keys move between fields.
+// "location not found" and never drawn. Arrow keys move between fields. On desktop the stage pans by
+// click-and-drag and zooms by trackpad pinch (or ctrl + wheel) around the cursor.
 
 export interface XrayDoc {
   id: string;
@@ -42,7 +43,12 @@ export interface XrayChip {
   note: string | null;
 }
 
-const ZOOMS = [75, 90, 100, 110, 125, 150] as const;
+/** Steps of the zoom buttons; a pinch zooms anywhere between the first and the last. */
+const ZOOMS = [50, 75, 90, 100, 110, 125, 150, 200, 250] as const;
+const ZMIN = ZOOMS[0];
+const ZMAX = ZOOMS[ZOOMS.length - 1]!;
+/** A press that moves less than this is a click (picks a box), not a drag. */
+const DRAG_SLOP = 4;
 const PAPER = 400;
 const GAP = 64;
 /** Paper height before a page has loaded: A4. */
@@ -95,7 +101,7 @@ function PageCanvas({
         const p = await doc.getPage(Math.min(page, doc.numPages));
         const base = p.getViewport({ scale: 1 });
         // Sharp at the largest zoom on a retina screen, without re-rendering on zoom.
-        const scale = Math.min(4, (PAPER * 1.5 * Math.max(window.devicePixelRatio || 1, 2)) / base.width);
+        const scale = Math.min(4, (PAPER * (ZMAX / 100) * Math.max(window.devicePixelRatio || 1, 2)) / base.width);
         const viewport = p.getViewport({ scale });
         const canvas = ref.current;
         const ctx = canvas?.getContext('2d');
@@ -142,10 +148,15 @@ export function DocumentXray({
   const [picked, setPicked] = useState<string | null>(chip?.fieldId ?? fields[0]?.id ?? null);
   const [hovered, setHovered] = useState<string | null>(null);
   const [onlyProblems, setOnlyProblems] = useState(false);
-  const [zoom, setZoom] = useState<(typeof ZOOMS)[number]>(100);
+  const [zoom, setZoom] = useState<number>(100);
   const [page, setPage] = useState(1);
   const [ratios, setRatios] = useState<Record<string, number>>({});
   const list = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  // Where the cursor was on the stage when a pinch changed the zoom, so the same spot stays under it.
+  const anchor = useRef<{ x: number; y: number; dx: number; dy: number; k: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
   const sel = hovered ?? picked;
   const pages = Math.max(1, ...docs.map((d) => d.pageEnd - d.pageStart + 1));
   const matchCount = fields.filter((f) => f.state === 'ok').length;
@@ -177,6 +188,119 @@ export function DocumentXray({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [move]);
+
+  const zoomAt = (next: number, x?: number, y?: number) => {
+    const z = Math.round(Math.min(ZMAX, Math.max(ZMIN, next)) * 10) / 10;
+    if (z === zoom) return;
+    const r = stage.current?.getBoundingClientRect();
+    const v = wrap.current?.getBoundingClientRect();
+    // The buttons zoom around the middle of what is in view.
+    const ax = x ?? (v ? v.left + v.width / 2 : undefined);
+    const ay = y ?? (v ? v.top + v.height / 2 : undefined);
+    anchor.current =
+      r && ax !== undefined && ay !== undefined
+        ? { x: ax, y: ay, dx: ax - r.left, dy: ay - r.top, k: z / zoom }
+        : null;
+    setZoom(z);
+  };
+  const gestureBase = useRef(zoom);
+  const pinchBy = useEffectEvent((factor: number, x: number, y: number) => zoomAt(zoom * factor, x, y));
+  const pinchStart = useEffectEvent(() => (gestureBase.current = zoom));
+  const pinchTo = useEffectEvent((scale: number, x: number, y: number) =>
+    zoomAt(gestureBase.current * scale, x, y),
+  );
+
+  useLayoutEffect(() => {
+    const a = anchor.current;
+    const w = wrap.current;
+    const r = stage.current?.getBoundingClientRect();
+    anchor.current = null;
+    if (!a || !w || !r) return;
+    w.scrollLeft += r.left + a.dx * a.k - a.x;
+    w.scrollTop += r.top + a.dy * a.k - a.y;
+  }, [zoom]);
+
+  // A trackpad pinch arrives as a ctrl + wheel event (Chrome, Firefox, Edge) or as gesture events
+  // (Safari). Both need a non-passive listener so the browser does not zoom the whole page instead.
+  useEffect(() => {
+    const w = wrap.current;
+    if (!w || variant === 'phone') return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      pinchBy(Math.exp(-dy * 0.01), e.clientX, e.clientY);
+    };
+    type Gesture = UIEvent & { scale: number; clientX: number; clientY: number };
+    const onGestureStart = (e: Event) => {
+      e.preventDefault();
+      pinchStart();
+    };
+    const onGestureChange = (e: Event) => {
+      e.preventDefault();
+      const g = e as Gesture;
+      pinchTo(g.scale, g.clientX, g.clientY);
+    };
+    w.addEventListener('wheel', onWheel, { passive: false });
+    w.addEventListener('gesturestart', onGestureStart);
+    w.addEventListener('gesturechange', onGestureChange);
+    return () => {
+      w.removeEventListener('wheel', onWheel);
+      w.removeEventListener('gesturestart', onGestureStart);
+      w.removeEventListener('gesturechange', onGestureChange);
+    };
+  }, [variant]);
+
+  // Click-and-drag pans the stage. A press that barely moves stays a click, so boxes can still be picked.
+  const drag = useRef<{ id: number; x: number; y: number; left: number; top: number; moved: boolean } | null>(
+    null,
+  );
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const w = wrap.current;
+    if (e.pointerType === 'touch' || e.button !== 0 || !w) return;
+    // A press on the stage's own scrollbar is the browser's to handle.
+    const r = w.getBoundingClientRect();
+    if (e.clientX - r.left >= w.clientLeft + w.clientWidth || e.clientY - r.top >= w.clientTop + w.clientHeight)
+      return;
+    drag.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      left: w.scrollLeft,
+      top: w.scrollTop,
+      moved: false,
+    };
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    const w = wrap.current;
+    if (!d || !w || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved) {
+      if (Math.hypot(dx, dy) < DRAG_SLOP) return;
+      d.moved = true;
+      w.setPointerCapture(e.pointerId);
+      setDragging(true);
+    }
+    w.scrollLeft = d.left - dx;
+    w.scrollTop = d.top - dy;
+  };
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (wrap.current?.hasPointerCapture(e.pointerId)) wrap.current.releasePointerCapture(e.pointerId);
+    setDragging(false);
+    // Keep the flag until the click that follows this pointerup has been swallowed.
+    if (d.moved) setTimeout(() => (drag.current = null));
+    else drag.current = null;
+  };
+  const swallowDragClick = (e: React.MouseEvent) => {
+    if (drag.current?.moved) {
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  };
 
   const width = variant === 'phone' ? null : Math.round((PAPER * zoom) / 100);
   const heightOf = (d: XrayDoc) => (width ?? PAPER) * (ratios[d.id] ?? A4);
@@ -335,17 +459,17 @@ export function DocumentXray({
             <button
               type="button"
               aria-label="Zoom out"
-              disabled={zoom === ZOOMS[0]}
-              onClick={() => setZoom(ZOOMS[Math.max(0, ZOOMS.indexOf(zoom) - 1)]!)}
+              disabled={zoom <= ZMIN}
+              onClick={() => zoomAt(ZOOMS.findLast((z) => z < zoom) ?? ZMIN)}
             >
               −
             </button>
-            <span className="num">{zoom}%</span>
+            <span className="num">{Math.round(zoom)}%</span>
             <button
               type="button"
               aria-label="Zoom in"
-              disabled={zoom === ZOOMS.at(-1)}
-              onClick={() => setZoom(ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoom) + 1)]!)}
+              disabled={zoom >= ZMAX}
+              onClick={() => zoomAt(ZOOMS.find((z) => z > zoom) ?? ZMAX)}
             >
               +
             </button>
@@ -437,10 +561,23 @@ export function DocumentXray({
       {fieldList}
       <section className="xr-docs" aria-label="Documents">
         {toolbar}
-        <div className="xr-stage-wrap" tabIndex={0} role="region" aria-label="Document pages">
+        <div
+          ref={wrap}
+          className={cx('xr-stage-wrap', 'pan', dragging && 'grabbing')}
+          tabIndex={0}
+          role="region"
+          aria-label="Document pages"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onClickCapture={swallowDragClick}
+          onDragStart={(e) => e.preventDefault()}
+        >
           <div className="xr-grid" aria-hidden="true" />
           <div className="xr-glow" aria-hidden="true" />
           <div
+            ref={stage}
             className="xr-stage"
             style={{ width: stageWidth ?? undefined, height: stageHeight ?? undefined }}
           >

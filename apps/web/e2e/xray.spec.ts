@@ -95,6 +95,29 @@ test.describe('Document X-ray (KCS-10342)', () => {
     await expect(m.locator('.xr-zoom')).toContainText('110%');
     expect((await m.locator('.xr-paper').first().boundingBox())!.width).toBeCloseTo(440, 0);
 
+    // A trackpad pinch (ctrl + wheel) zooms in around the cursor; a drag pans without picking a box.
+    const stage = m.getByRole('region', { name: 'Document pages' });
+    const sb = (await stage.boundingBox())!;
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0, -100);
+    await page.keyboard.up('Control');
+    await expect
+      .poll(async () => Number((await m.locator('.xr-zoom span').textContent())!.replace('%', '')))
+      .toBeGreaterThan(200);
+    const picked = await rows.nth(1).getAttribute('data-field');
+    const before = await stage.evaluate((el) => [el.scrollLeft, el.scrollTop]);
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(sb.x + sb.width / 2 - 120, sb.y + sb.height / 2 - 80, { steps: 6 });
+    await page.mouse.up();
+    const after = await stage.evaluate((el) => [el.scrollLeft, el.scrollTop]);
+    expect(after[0]! - before[0]!).toBeCloseTo(120, -1);
+    expect(after[1]! - before[1]!).toBeCloseTo(80, -1);
+    await expect(m.locator(`[data-field="${picked}"]`)).toHaveAttribute('aria-pressed', 'true');
+    await m.getByRole('button', { name: 'Zoom out' }).click();
+    await expect(m.locator('.xr-zoom')).toContainText('200%');
+
     const concluded = m.getByRole('region', { name: 'What the crew concluded' });
     await expect(concluded).toContainText('agree on 18,040 kg');
     await expect(concluded).toContainText('the 0 and 4 look swapped, a typing error');
