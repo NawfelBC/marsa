@@ -2,6 +2,7 @@ import { draftSegments, tracedCount } from '@marsa/core/evidence-trace';
 import { elapsedLabel } from '@marsa/core/live';
 import { agoLabel, clockTime } from '@marsa/core/metrics';
 import { Button } from '@marsa/ui';
+import { Play } from 'lucide-react';
 import { EvidenceBoard } from './evidence-board';
 import { AskCustomer } from './ask-customer';
 import { formatMoney } from '@marsa/core/format';
@@ -146,6 +147,7 @@ export function ApprovalDetail({
   const replay =
     detail.replaySeconds !== null ? (
       <Button variant="ghost" href={`/app/approvals/${approval.id}/replay`}>
+        <Play size={12} fill="currentColor" strokeWidth={0} aria-hidden />
         Replay · {elapsedLabel(detail.replaySeconds)}
       </Button>
     ) : null;

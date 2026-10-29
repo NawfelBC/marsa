@@ -36,6 +36,29 @@ function href(view: MapView, mode: MapMode) {
   return s ? `/app/map?${s}` : '/app/map';
 }
 
+const RATIO = 448 / 700;
+
+function phoneBox(data: MapData, sel: MapData['shipments'][number] | null): string {
+  const at = (code: string) => data.ports.find((p) => p.code === code) ?? null;
+  const ends = sel ? sel.portCodes.map(at).filter((p): p is NonNullable<typeof p> => p !== null) : [];
+  const hub = data.ports.find((p) => p.hub);
+  let w = 700;
+  let cx = hub?.x ?? 700;
+  let cy = hub?.y ?? 357;
+  if (ends.length === 2) {
+    const [a, b] = ends as [(typeof ends)[number], (typeof ends)[number]];
+    cx = (a.x + b.x) / 2;
+    cy = (a.y + b.y) / 2;
+    // The route spans ~70% of the width (and fits the height); a short route keeps the region around it.
+    w = Math.max(520, Math.abs(a.x - b.x) / 0.7, Math.abs(a.y - b.y) / 0.6 / RATIO);
+  }
+  w = Math.min(w, 1400);
+  const h = w * RATIO;
+  const x = Math.min(Math.max(cx - w / 2, 0), 1400 - w);
+  const y = Math.min(Math.max(cy - h / 2, 0), Math.max(0, 714 - h));
+  return [x, y, w, h].map((v) => Math.round(v)).join(' ');
+}
+
 export function ShipmentMap({
   data,
   view,
@@ -54,12 +77,9 @@ export function ShipmentMap({
   const sel = data.shipments.find((s) => s.id === selId) ?? null;
   const listed = data.lanes && !lane ? data.shipments : visible;
 
-  // The phone shows half the world, centred on the hub (design/screens/PhoneMap: 700 × 448).
-  const hub = data.ports.find((p) => p.hub);
-  const box =
-    variant === 'phone' && hub
-      ? `${Math.round(Math.min(Math.max(hub.x - 350, 0), 700))} ${Math.round(Math.min(Math.max(hub.y - 224, 0), 266))} 700 448`
-      : '0 0 1400 714';
+  // The phone frames the selected shipment's route, about 70% of the width (design/screens/PhoneMap),
+  // at the design's 700 × 448 proportions; without a selection, half the world around the hub.
+  const box = variant === 'phone' ? phoneBox(data, sel) : '0 0 1400 714';
   const svg = (
     <svg
       viewBox={box}

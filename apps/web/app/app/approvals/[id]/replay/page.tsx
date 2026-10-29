@@ -41,11 +41,13 @@ export default async function ReplayPage({ params }: { params: Promise<{ id: str
   if (!approval) notFound();
   const trace = await liveRepo.traceFor(scope, { approvalId: id });
   const back = `/app/approvals/${id}`;
+  const quoteId = typeof approval.payload?.quoteId === 'string' ? approval.payload.quoteId : null;
+  const quote = quoteId ? await quotesRepo.getQuoteDetail(scope, quoteId) : null;
   const crumbs = (
     <Breadcrumbs
       items={[
         { label: 'Approvals', href: '/app/approvals' },
-        { label: approval.title, href: back },
+        { label: quote?.number ?? approval.title, href: back },
         { label: 'Replay' },
       ]}
     />
@@ -87,8 +89,6 @@ export default async function ReplayPage({ params }: { params: Promise<{ id: str
     at: Math.max(0, (Date.parse(s.at) - start) / 1000),
   }));
 
-  const quoteId = typeof approval.payload?.quoteId === 'string' ? approval.payload.quoteId : null;
-  const quote = quoteId ? await quotesRepo.getQuoteDetail(scope, quoteId) : null;
   const checks = quoteId ? await quotesRepo.checksFor(scope, 'quote', quoteId) : [];
   const stats = quote?.customerId
     ? await quotesRepo.customerQuoteStats(scope, quote.customerId, { now: new Date(), timeZone: tz })

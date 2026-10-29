@@ -28,6 +28,7 @@ export default async function MapPage({
         title: 'Map',
         subtitle: `${data.counts.active} active · ${data.counts.attention} need attention`,
         back: { href: '/app/shipments', label: 'Back to Shipments' },
+        tabBar: true,
         body: <ShipmentMap data={data} view={view} mode={mode} variant="phone" />,
       }}
     />
