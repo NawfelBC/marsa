@@ -63,10 +63,16 @@ export async function latestReport(scope: TenantDb, periodKind: ReportPeriodKind
   return row ?? null;
 }
 
-/** The report periods there are, newest first (the period picker). */
+/** The report periods there are, newest first ("Earlier reports"). */
 export async function listReports(scope: TenantDb, periodKind: ReportPeriodKind, limit = 26) {
   return unwrap(scope)
-    .select({ id: reports.id, periodStart: reports.periodStart, periodEnd: reports.periodEnd })
+    .select({
+      id: reports.id,
+      periodKind: reports.periodKind,
+      periodStart: reports.periodStart,
+      periodEnd: reports.periodEnd,
+      createdAt: reports.createdAt,
+    })
     .from(reports)
     .where(tenantWhere(scope, reports.tenantId, eq(reports.periodKind, periodKind)))
     .orderBy(desc(reports.periodStart))

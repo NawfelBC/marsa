@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Chip } from '@marsa/ui/legacy';
+import { Button, StatusDot, cx } from '@marsa/ui';
+import { MessageCircle } from 'lucide-react';
 import { useActionState } from 'react';
 import { sendReportAction, writeReportAction, type ReportActionState } from './actions';
 
@@ -19,39 +20,41 @@ function Hidden({ kind, start, slug }: { kind: string; start: string; slug: stri
 function Result({ state }: { state: ReportActionState }) {
   if (state.error) {
     return (
-      <span className="m-field-error" role="alert">
+      <span className="rp-err" role="alert">
         {state.error}
       </span>
     );
   }
   return state.done ? (
-    <Chip tone="ok" role="status">
-      {state.done}
-    </Chip>
+    <span role="status">
+      <StatusDot tone="ok">{state.done}</StatusDot>
+    </span>
   ) : null;
 }
 
-/** "Send to owner on WhatsApp": an internal send to the owner (internalNotify, D4). */
+/** "Send to owner": an internal send on the brief's channel, WhatsApp or email (internalNotify, D4). */
 export function SendReportButton(props: {
   kind: string;
   start: string;
   slug: string;
   actingAs: string | null;
+  /** The phone: full width at the end of the report. */
   block?: boolean;
 }) {
   const [state, action, pending] = useActionState(sendReportAction, initial);
   return (
-    <form action={action} className="m-cluster" style={{ gap: 8, ...(props.block ? { width: '100%' } : {}) }}>
+    <form action={action} className={cx('cluster', 'rp-send', props.block && 'block')}>
       <Hidden kind={props.kind} start={props.start} slug={props.slug} />
       {props.actingAs ? (
-        <label className="m-cluster" style={{ gap: 6, fontSize: 12.5 }}>
+        <label className="check">
           <input type="checkbox" name="operatorConfirmed" value="true" required />
           As {props.actingAs}
         </label>
       ) : null}
       <Result state={state} />
-      <Button type="submit" variant="primary" size="lg" loading={pending} block={props.block}>
-        Send to owner on WhatsApp
+      <Button type="submit" variant="secondary" loading={pending} block={props.block}>
+        <MessageCircle size={14} strokeWidth={1.8} aria-hidden="true" />
+        Send to owner
       </Button>
     </form>
   );
@@ -61,7 +64,7 @@ export function SendReportButton(props: {
 export function WriteReportButton(props: { kind: string; start: string; slug: string; label: string }) {
   const [state, action, pending] = useActionState(writeReportAction, initial);
   return (
-    <form action={action} className="m-cluster" style={{ gap: 8 }}>
+    <form action={action} className="cluster rp-send">
       <Hidden kind={props.kind} start={props.start} slug={props.slug} />
       <Result state={state} />
       <Button type="submit" variant="secondary" loading={pending}>

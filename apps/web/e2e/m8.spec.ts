@@ -28,14 +28,18 @@ test.describe('Reports (demo)', () => {
     await signedIn(page, DEMO.khalid, '/app/reports');
     const m = main(page);
     await expect(m.getByRole('heading', { level: 1, name: 'Week 43 · 19 to 25 October' })).toBeVisible();
-    const headline = m.getByRole('region', { name: 'Headline' });
-    await expect(headline).toContainText('3,412tasks handled by the crew');
-    await expect(headline).toContainText('~186 hof staff time freed, estimated');
-    await expect(headline).toContainText('AED 6,910in errors caught before payment');
-    await expect(headline.getByRole('img', { name: /Tasks per day/ })).toHaveAccessibleName(
+    await expect(m).toContainText('Weekly results · written by your Chief of Staff');
+    await expect(m).toContainText(
+      'Compared with the numbers we measured during your diagnostic, 8 to 19 September.',
+    );
+    const figures = m.getByRole('region', { name: 'This week' });
+    await expect(figures).toContainText('3,412tasks handled by the crew');
+    await expect(figures).toContainText('~186 hof staff time freed (estimated)');
+    await expect(figures).toContainText('AED 6,910in errors caught before payment');
+    await expect(m.getByRole('region', { name: 'Tasks per day' }).getByRole('img')).toHaveAccessibleName(
       'Tasks per day: Mon 612, Tue 571, Wed 598, Thu 640, Fri 452, Sat 389, Sun 150',
     );
-    await headline.getByRole('button', { name: 'How the hours are estimated' }).focus();
+    await figures.getByRole('button', { name: 'How the hours are estimated' }).focus();
     await expect(page.getByRole('tooltip').filter({ visible: true })).toContainText('Quote drafted: 12 min');
     const crew = m.getByRole('region', { name: 'By crew member' });
     await expect(crew).toContainText('Operations Coordinator1,840');
@@ -45,11 +49,16 @@ test.describe('Reports (demo)', () => {
       '3 h 20 min14 min14× faster',
     );
     await expect(table.getByRole('row', { name: /answered the same day/ })).toContainText('61%97%+36 points');
-    await expect(table.getByRole('row', { name: /Document errors/ })).toContainText('not measured19new');
-    await expect(m).toContainText('measured during your diagnostic, 8 to 19 September');
+    await expect(table.getByRole('row', { name: /Document errors/ })).toContainText('Not measured19New');
+    await expect(m).toContainText('"Before" was measured during your diagnostic, 8 to 19 September');
     const narrative = m.getByRole('region', { name: 'From your Chief of Staff' });
     await expect(narrative).toContainText('Quote replies went out in a median of 14 min this week');
-    await expect(m.getByRole('navigation', { name: 'Earlier reports' })).toContainText('Week 42');
+    // Weekly and monthly together, newest period first, with when the Chief of Staff wrote each.
+    const earlier = m.getByRole('region', { name: 'Earlier reports' }).getByRole('link');
+    await expect(earlier.first()).toHaveText('Week 42 · 12 to 18 OctoberWeekly · written Monday 06:00');
+    const september = earlier.filter({ hasText: /^September/ });
+    await expect(september).toHaveText('SeptemberMonthly · written 1 October');
+    await expect(september).toHaveAttribute('href', '/app/reports/2026-09');
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     await narrative.getByRole('link', { name: 'العربية' }).click();
@@ -84,18 +93,30 @@ test.describe('Reports (demo)', () => {
     expect(anonymous.status()).not.toBe(200);
   });
 
-  test('phone: the figures, before and after as a list, send at the end', async ({ page }, info) => {
+  test('phone: the figures, tasks per day, before and after, earlier reports, send at the end', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'phone layout');
     await signedIn(page, DEMO.khalid, '/app/reports');
     const m = main(page);
-    await expect(m.getByRole('heading', { name: 'Week 43' })).toBeVisible();
-    await expect(m.getByText('19 to 25 October')).toBeVisible();
-    await expect(m.getByRole('region', { name: 'Headline' })).toContainText('3,412');
-    await expect(m.getByText('~186 h', { exact: true })).toBeVisible();
-    const list = m.getByRole('group', { name: 'Before and after Marsa' });
-    await expect(list).toContainText('Median first reply to a quote3 h 20 min → 14 min14× faster');
-    await expect(list).toContainText('Invoices checked line by linespot checks → 100%all');
-    await expect(m.getByRole('button', { name: 'Send to owner on WhatsApp' })).toBeVisible();
+    await expect(page.getByRole('banner')).toContainText('Weekly report');
+    await expect(page.getByRole('banner')).toContainText('Week 43 · 19 to 25 October');
+    await expect(m.getByRole('heading', { level: 1, name: 'Week 43 · 19 to 25 October' })).toBeAttached();
+    const figures = m.getByRole('region', { name: 'This week' });
+    await expect(figures).toContainText('3,412 tasks');
+    await expect(figures).toContainText('~186 h of staff time freed (estimated)');
+    await expect(figures).toContainText('AED 6,910 in errors caught before payment');
+    await expect(m.getByRole('region', { name: 'Tasks per day' }).getByRole('img')).toHaveAccessibleName(
+      /^Tasks per day: Mon 612/,
+    );
+    const list = m.getByRole('region', { name: 'Before and after Marsa' });
+    await expect(list.getByRole('listitem').first()).toHaveText('Median first reply3 h 20 min → 14 min');
+    await expect(list).toContainText('Invoices checked line by lineSpot checks → 100%');
+    const earlier = m.getByRole('region', { name: 'Earlier reports' });
+    await expect(earlier.getByRole('link').first()).toHaveText('Week 4212 to 18 Oct');
+    await expect(earlier.getByRole('link', { name: 'September Monthly' })).toHaveAttribute(
+      'href',
+      '/app/reports/2026-09',
+    );
+    await expect(m.getByRole('button', { name: 'Send to owner' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Download PDF' })).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
@@ -122,11 +143,11 @@ test('a manager sends the report to the owner; staff cannot', async ({ page }, i
 
   await signedIn(page, staff, '/app/reports', password);
   await expect(main(page).getByRole('heading', { level: 1, name: /Week 43/ })).toBeVisible();
-  await expect(main(page).getByRole('button', { name: 'Send to owner on WhatsApp' })).toHaveCount(0);
+  await expect(main(page).getByRole('button', { name: 'Send to owner' })).toHaveCount(0);
 
   await page.context().clearCookies();
   await signedIn(page, manager, '/app/reports', password);
-  await main(page).getByRole('button', { name: 'Send to owner on WhatsApp' }).click();
+  await main(page).getByRole('button', { name: 'Send to owner' }).click();
   await expect(main(page).getByRole('status')).toContainText('Sent to');
   // The owner has no WhatsApp number here, so internalNotify sends it by email instead.
   expect(await linkFromEmail(ownerEmail, /Results · Week 43/, '/app/reports/')).toBe('/app/reports/2026-W43');

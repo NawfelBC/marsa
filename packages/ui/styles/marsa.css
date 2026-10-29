@@ -5122,3 +5122,403 @@ ul.plain-list {
 .crew-decide.phone .crew-decide-buttons > form:first-child > * {
   width: 100%;
 }
+
+/* ---------- Reports (design/screens/Reports, PhoneReports) ---------- */
+.main-panel.reports {
+  padding-top: 28px;
+  gap: 32px;
+}
+.rp-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.rp-kpis > div {
+  background: var(--surface);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rp-kpis > div:first-child {
+  border-radius: 8px 0 0 8px;
+}
+.rp-kpis > div:last-child {
+  border-radius: 0 8px 8px 0;
+}
+.rp-kpis b {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.rp-kpis span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.rp-charts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  align-items: flex-start;
+}
+.rp-charts > :first-child {
+  flex: 1 1 440px;
+}
+.rp-charts > :last-child {
+  flex: 1 1 400px;
+}
+.rp-section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rp-section.narrow {
+  max-width: 560px;
+  gap: 10px;
+}
+.rp-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rp-section-head.baseline {
+  align-items: baseline;
+}
+.rp-section:has(> .rp-section-head.baseline) {
+  gap: 12px;
+}
+/* Bars: the tallest reaches 76% of the area (desktop) or 71% (phone), leaving room for its figure. */
+.rp-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--rp-days, 7), minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+  height: 210px;
+  padding: 0 4px;
+}
+.rp-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+}
+.rp-bar span {
+  font-size: 12px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.rp-bar i {
+  display: block;
+  width: 100%;
+  max-width: 44px;
+  height: calc(var(--h) * 0.76%);
+  border-radius: 4px 4px 0 0;
+  background: var(--text-2);
+}
+.rp-days {
+  display: grid;
+  grid-template-columns: repeat(var(--rp-days, 7), minmax(0, 1fr));
+  gap: 14px;
+  padding: 8px 4px 0;
+  border-top: 1px solid var(--line-2);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+/* A month: 28 to 31 bars, so no figures over them (each bar's title has it) and a day label every five. */
+.rp-bars.month,
+.rp-days.month {
+  gap: 3px;
+}
+.rp-bars.month .rp-bar span {
+  display: none;
+}
+.rp-bars.month .rp-bar i {
+  height: calc(var(--h) * 0.9%);
+  border-radius: 2px 2px 0 0;
+}
+.rp-days.month {
+  text-align: left;
+  font-size: 11px;
+}
+.rp-bars.phone {
+  gap: 8px;
+  height: 112px;
+  padding: 0;
+}
+.rp-bars.phone .rp-bar {
+  gap: 4px;
+}
+.rp-bars.phone .rp-bar span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.rp-bars.phone .rp-bar i {
+  max-width: none;
+  height: calc(var(--h) * 0.71%);
+  border-radius: 3px 3px 0 0;
+  background: var(--line-2);
+}
+.rp-bars.phone .rp-bar.top i {
+  background: var(--accent);
+}
+.rp-bars.phone.month,
+.rp-days.phone.month {
+  gap: 2px;
+}
+.rp-bars.phone.month .rp-bar i {
+  height: calc(var(--h) * 0.9%);
+}
+.rp-days.phone {
+  gap: 8px;
+  padding: 10px 0 0;
+  border-top: 0;
+  font-size: 11.5px;
+}
+.rp-hb {
+  display: grid;
+  grid-template-columns: 190px 1fr 52px;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  padding: 7px 0;
+}
+.rp-hb i {
+  display: block;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--text-2);
+}
+.rp-hb > :last-child {
+  text-align: right;
+}
+.rp-hb.muted > :first-child {
+  color: var(--muted);
+}
+.rp-hb.muted i {
+  opacity: 0.5;
+}
+.tbl.rp-tbl th,
+.tbl.rp-tbl td {
+  padding: 0 16px;
+}
+.tbl.rp-tbl th {
+  height: 36px;
+}
+.tbl.rp-tbl td,
+.tbl.rp-tbl tbody th {
+  height: 46px;
+}
+.tbl.rp-tbl tbody th {
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--text);
+}
+.tbl.rp-tbl tbody tr:last-child th {
+  border-bottom: 0;
+}
+.tbl.rp-tbl tbody tr:hover td,
+.tbl.rp-tbl tbody tr:hover th {
+  background: transparent;
+}
+.tbl.rp-tbl .rp-now {
+  color: var(--text);
+  font-weight: 550;
+}
+.tbl.rp-tbl .rp-change {
+  font-weight: 500;
+}
+.rp-narrative {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 720px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.rp-narrative p {
+  margin: 0;
+}
+.rp-narrative .rp-narrative-head {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.rp-kept {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rp-kept .cell {
+  justify-content: space-between;
+}
+.rp-kept-name {
+  font-weight: 550;
+}
+.rp-earlier {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+}
+.rp-earlier ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rp-prev {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.rp-earlier li:last-child .rp-prev {
+  border-bottom: 0;
+}
+.rp-prev:hover > span:first-child {
+  text-decoration: underline;
+}
+.rp-send {
+  gap: 8px;
+}
+.rp-send.block {
+  flex-direction: column;
+  align-items: stretch;
+}
+.rp-err {
+  font-size: 13px;
+  color: var(--crit);
+}
+/* The hours estimate's minutes table (02 §2.12 info tooltip), on hover or keyboard focus. */
+.rp-tip {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+.rp-tip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: help;
+}
+.rp-tip-btn:hover {
+  color: var(--text);
+}
+/* The icon sits in a line of text without making it taller. */
+.rp-tip-btn {
+  margin: -4px 0;
+}
+.rp-tip-pop {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -8px;
+  z-index: 20;
+  width: 260px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  box-shadow: var(--pop);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.rp-tip-pop strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.rp-tip:hover .rp-tip-pop,
+.rp-tip:focus-within .rp-tip-pop {
+  display: flex;
+}
+/* Phone */
+.rp-p-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rp-p-tasks {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+.rp-p-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  font-size: 14.5px;
+  color: var(--text-2);
+}
+.rp-p-lines .rp-tip-pop {
+  width: min(260px, calc(100vw - 48px));
+  left: auto;
+  right: -8px;
+}
+.rp-p-bars {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rp-p-section {
+  gap: 10px;
+}
+.rp-p-section .group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rp-ba {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.rp-ba:last-child {
+  border-bottom: 0;
+}
+.rp-ba-label {
+  min-width: 0;
+  color: var(--text-2);
+}
+.rp-ba > .num {
+  flex: none;
+  white-space: nowrap;
+}
+.rp-ba strong {
+  font-weight: 600;
+}
+.rp-p-section .cell .rp-cell-title {
+  flex: 1;
+}
+.rp-p-narrative {
+  padding: 14px;
+}
