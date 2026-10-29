@@ -1,6 +1,6 @@
 import { paidTierRequired } from '@marsa/ai';
 import { platformSettingsRepo, type OperatorDb } from '@marsa/db';
-import { Card, CardHeader, Chip, Stack } from '@marsa/ui/legacy';
+import { Panel, Section, StatusDot } from '@marsa/ui';
 import { env } from '@/lib/server';
 import { setGeminiPaidTierAction } from '../actions';
 import { opsAgo } from '../_lib/format';
@@ -19,26 +19,26 @@ export async function GeminiTierCard({ op, now }: { op: OperatorDb; now: Date })
     ? `set in /ops ${opsAgo(setting.updatedAt, now)}`
     : `from GEMINI_PAID_TIER_CONFIRMED=${e.GEMINI_PAID_TIER_CONFIRMED}`;
   return (
-    <Card as="section" aria-label="Gemini paid tier" style={{ marginTop: 16 }}>
-      <Stack gap={12}>
-        <CardHeader
-          title="Gemini paid tier"
-          subtitle={
-            deployed
-              ? `Client tenants' AI calls need it confirmed · ${source}`
-              : `Not enforced on APP_ENV=${e.APP_ENV} · ${source}`
-          }
-        />
-        <div>
-          <Chip tone={confirmed ? 'ok' : 'warn'} dot>
-            {confirmed ? 'Confirmed' : 'Not confirmed'}
-          </Chip>
+    <Section title="Gemini paid tier">
+      <Panel className="ops-ctl-panel">
+        <div className="ctl">
+          <div>
+            <b>{confirmed ? 'Confirmed' : 'Not confirmed'}</b>
+            <span className="d">
+              {deployed
+                ? `Client tenants' AI calls need it confirmed · ${source}`
+                : `Not enforced on APP_ENV=${e.APP_ENV} · ${source}`}
+            </span>
+          </div>
+          <StatusDot tone={confirmed ? 'ok' : 'warn'}>{confirmed ? 'On' : 'Off'}</StatusDot>
         </div>
         <OpsForm
+          className="ops-ctl-form"
           action={setGeminiPaidTierAction}
           hidden={{ confirmed: confirmed ? 'off' : 'on' }}
           submit={confirmed ? 'Withdraw confirmation' : 'Confirm paid tier'}
           variant={confirmed ? 'secondary' : 'primary'}
+          size="sm"
           confirm={
             confirmed
               ? {
@@ -52,7 +52,7 @@ export async function GeminiTierCard({ op, now }: { op: OperatorDb; now: Date })
                 }
           }
         />
-      </Stack>
-    </Card>
+      </Panel>
+    </Section>
   );
 }

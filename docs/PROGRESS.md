@@ -423,8 +423,23 @@ reviewer subagent on the diff, and a note here.
     one-width skips). Seen once under load: `lib/embedded-worker.test.ts` (SIGTERM timing) failed in the full
     unit run and passed 3/3 alone; not touched here, watch it.
 
-**R4 is closed.** **Next step (resume here):** R5, the operator console (design/screens/Ops*; every `/ops` page
-still imports `@marsa/ui/legacy`), then R6 landing (also `app/page.tsx` and `_components/legal-page.tsx`), R7 QA.
+**R4 is closed.**
+
+- [ ] **R5 Operator console (plan).** Every `/ops` page off `@marsa/ui/legacy` and the `m-ops-*` classes, each
+  from its `design/screens/Ops*` file (desktop only: the console has no phone design; Overview and Trace stay
+  usable at 390, 07 §4), compared with `pnpm design:shots`, its e2e specs (ops, ops-tenants, ops-evals, m13,
+  auth) moved off old classes/copy (never weaker), committed:
+  1. Overview (`/ops`): facts strip, Tenants table with a Health column (the worst metric in words), Latest
+     AI calls, Errors grouped, Demo controls, Inject scenario, Job queues (new `opsConsoleRepo.queueByName`);
+     kept: alerts, Gemini paid tier, forwarding, workers, the worker/paid-tier banners.
+  2. Jobs (+`[id]`): queues table, state tabs, the failed job opened in place.
+  3. AI calls (+`[id]`), Traces.
+  4. Errors (+`[fingerprint]`), Evals (+`[id]`), Quality, Audit.
+  5. Tenants (+`[id]`, `/new`), Demo (+`outbox`), Requests, Search (closest pattern).
+  Then every check, a reviewer subagent on the R5 diff, and a note here.
+
+**Next step (resume here):** R5 step 1 (Overview); then R6 landing (also `app/page.tsx` and
+`_components/legal-page.tsx`), R7 QA.
 
 Working notes (redesign):
 - The kit's phone icon button is `.ib`: page prefixes avoid `ib-` (the Inbox uses `inb-`, Notifications `nt-`).

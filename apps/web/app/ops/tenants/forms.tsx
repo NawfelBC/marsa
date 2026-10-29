@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton } from '@marsa/ui/legacy';
+import { Button, ConfirmButton, cx } from '@marsa/ui';
 import { useActionState, type ReactNode } from 'react';
 import { CopyButton } from '../_components/copy-button';
 import type { OpsFormState } from './actions';
@@ -16,6 +16,8 @@ export function OpsForm({
   children,
   inline = false,
   confirm,
+  size,
+  className,
 }: {
   action: Action;
   hidden: Record<string, string>;
@@ -25,41 +27,41 @@ export function OpsForm({
   inline?: boolean;
   /** Asks before submitting, for actions that are hard to take back. */
   confirm?: { title: string; description: string };
+  /** Small buttons in a control row (design/screens/Ops "Demo controls"); inline forms are small too. */
+  size?: 'sm' | 'md';
+  className?: string;
 }) {
   const [state, run, pending] = useActionState(action, { error: null });
+  const buttonSize = size ?? (inline ? 'sm' : 'md');
   return (
-    <form
-      action={run}
-      className={inline ? 'm-cluster ops-inline' : 'm-stack'}
-      style={{ gap: inline ? 8 : 12 }}
-    >
+    <form action={run} className={cx(inline ? 'ops-form inline' : 'ops-form', className)}>
       {Object.entries(hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       {children}
-      <div className="m-cluster" style={{ gap: 10 }}>
+      <div className="ops-form-row">
         {confirm ? (
-          <ConfirmButton variant={variant} size={inline ? 'sm' : 'md'} loading={pending} {...confirm}>
+          <ConfirmButton variant={variant} size={buttonSize} loading={pending} {...confirm}>
             {submit}
           </ConfirmButton>
         ) : (
-          <Button type="submit" variant={variant} size={inline ? 'sm' : 'md'} loading={pending}>
+          <Button type="submit" variant={variant} size={buttonSize} loading={pending}>
             {submit}
           </Button>
         )}
         {state.error ? (
-          <span className="m-field-error" role="alert">
+          <span className="err" role="alert">
             {state.error}
           </span>
         ) : state.done ? (
-          <span className="m-meta" role="status">
+          <span className="meta" role="status">
             {state.done}
           </span>
         ) : null}
       </div>
       {state.link ? (
-        <div className="m-cluster" style={{ gap: 8 }}>
-          <code className="m-mono" style={{ wordBreak: 'break-all', fontSize: 12 }} data-testid="invite-link">
+        <div className="ops-form-row">
+          <code className="mono ops-link" data-testid="invite-link">
             {state.link}
           </code>
           <CopyButton text={state.link} label="Copy the link" />

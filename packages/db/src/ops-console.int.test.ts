@@ -5,7 +5,7 @@ import { createTestTenant, createTestUser, testDb, type TestTenant } from '../te
 import { recordErrorEvent, recordJobEvent, recordRequest } from './observability';
 import { aiCallsRepo, opsConsoleRepo as ops } from './repos';
 import { asOperator, asSystem, unwrap } from './scope';
-import { approvals, auditLog, connections, messages, quotes, shipments } from './schema';
+import { approvals, auditLog, connections, messages, quotes, shipments, tenantCrew } from './schema';
 
 // The operator console's reads (07 §4): per-tenant figures, filters, paging and the trace merge.
 
@@ -149,6 +149,15 @@ beforeAll(async () => {
     .insert(shipments)
     .values({ tenantId: a.id, ref: REF, mode: 'sea_fcl', direction: 'import' });
   await unwrap(db).insert(quotes).values({ tenantId: a.id, number: QUOTE, sourceChannel: 'email' });
+  // Two crew members on and one switched off: the overview counts the two.
+  await unwrap(db)
+    .insert(tenantCrew)
+    .values([
+      { tenantId: a.id, roleKey: 'pricing_officer', enabled: true, mode: 'normal' },
+      { tenantId: a.id, roleKey: 'operations_coordinator', enabled: true, mode: 'normal' },
+      { tenantId: a.id, roleKey: 'documentation_officer', enabled: true, mode: 'off' },
+    ])
+    .onConflictDoNothing();
   // Tenant B: one successful call, and a call held by the budget guard (not an AI error).
   await aiCallsRepo.recordAiCall(b.scope, aiRecord(newTraceId(), { costUsd: 0.5 }));
   await aiCallsRepo.recordAiCall(
@@ -178,6 +187,13 @@ describe('overview', () => {
     expect(alpha.oldestPendingAt?.getTime()).toBe(ago(60).getTime());
     expect(beta).toMatchObject({ failedJobs24h: 0, ai24h: { calls: 2, errors: 0 }, pendingApprovals: 0 });
     expect(beta.spendMonthUsd).toBeCloseTo(0.5);
+    // Today's spend starts at the operator's day; a day that starts after the calls counts none.
+    expect(beta.spendTodayUsd).toBeCloseTo(0.5);
+    const later = await ops.overview(op, new Date(now.getTime() + 1000), new Date(now.getTime() + 500));
+    expect(later.find((r) => r.id === b.id)!.spendTodayUsd).toBe(0);
+    expect(alpha.package).toBe('growth');
+    expect(alpha.crewHired).toBe(2);
+    expect(beta.crewHired).toBe(0);
   });
 
   it('lists recent problems for one tenant or all', async () => {
