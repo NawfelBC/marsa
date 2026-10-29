@@ -22,25 +22,25 @@ the token blocks.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#F6F6F4` | `#0F1012` | App background, sidebar |
-| `--surface` | `#FFFFFF` | `#16171A` | Main panel, panels, inputs |
-| `--subtle` | `#F8F8F6` | `#1A1B1E` | Row hover, evidence boxes |
-| `--hover` | `#EDEDE9` | `#232428` | Active nav item, segmented track, avatar |
-| `--line` | `#E8E7E3` | `#25262B` | Dividers, panel borders |
-| `--line-2` | `#D9D8D3` | `#323339` | Input and secondary button borders |
+| `--bg` | `#EBEAE5` | `#0F1012` | App background, sidebar |
+| `--surface` | `#F7F6F2` | `#16171A` | Main panel, panels, inputs |
+| `--subtle` | `#F0EFEA` | `#1A1B1E` | Row hover, evidence boxes |
+| `--hover` | `#E3E2DC` | `#232428` | Active nav item, segmented track, avatar |
+| `--line` | `#DDDBD4` | `#25262B` | Dividers, panel borders |
+| `--line-2` | `#CBC9C1` | `#323339` | Input and secondary button borders |
 | `--text` | `#18191B` | `#EDEDEB` | Primary text |
-| `--text-2` | `#3E4045` | `#C9CACE` | Body text, table cells, status words |
-| `--muted` | `#686B73` | `#8F929A` | Meta, labels, table headers |
+| `--text-2` | `#36383D` | `#C9CACE` | Body text, table cells, status words |
+| `--muted` | `#5E616A` | `#8F929A` | Meta, labels, table headers |
 | `--ink` / `--on-ink` | `#18191B` / `#FFFFFF` | `#EDEDEB` / `#121315` | Primary button |
 | `--accent` | `#EE6A35` | `#F2753F` | Logo, count badges, "needs you" dots, progress |
 | `--accent-text` | `#B9470F` | `#FF9466` | Links, accent text, focus ring |
-| `--accent-tint` | `#FDF0E9` | `#2B1B13` | Accent badge background |
-| `--crit` / `--crit-tint` | `#B42318` / `#FDEEEC` | `#F98A80` / `#2B1716` | Blocking problems |
-| `--warn` / `--warn-tint` | `#B54708` / `#FEF0E6` | `#FF9C5B` / `#2B1A10` | Needs a check (amber-orange, never yellow) |
-| `--ok` / `--ok-tint` | `#16794A` / `#EAF6EF` | `#5FD39A` / `#13251C` | Done, passed |
-| `--info` / `--info-tint` | `#1F5BC4` / `#EDF3FE` | `#8FB4FF` / `#152034` | Waiting, neutral info |
-| `--mark` | `#FCE1D2` | `#4A2A1A` | `<mark>` evidence highlight |
-| `--shadow` | `0 1px 2px rgba(16,17,19,.05)` | `none` | Secondary buttons only |
+| `--accent-tint` | `#FBE8DD` | `#2B1B13` | Accent badge background |
+| `--crit` / `--crit-tint` | `#B42318` / `#F9E4E1` | `#F98A80` / `#2B1716` | Blocking problems |
+| `--warn` / `--warn-tint` | `#B54708` / `#FAE6D8` | `#FF9C5B` / `#2B1A10` | Needs a check (amber-orange, never yellow) |
+| `--ok` / `--ok-tint` | `#16794A` / `#DFF0E6` | `#5FD39A` / `#13251C` | Done, passed |
+| `--info` / `--info-tint` | `#1F5BC4` / `#E2EBFA` | `#8FB4FF` / `#152034` | Waiting, neutral info |
+| `--mark` | `#F8D6C2` | `#4A2A1A` | `<mark>` evidence highlight |
+| `--shadow` | `0 1px 2px rgba(16,17,19,.06)` | `none` | Secondary buttons only |
 | `--scrim` | `rgba(0,0,0,.45)` | `rgba(0,0,0,.6)` | Dialog and palette backdrop |
 | `--pop` | `0 24px 64px -16px rgba(16,17,19,.35)` | `0 24px 64px -16px rgba(0,0,0,.7)` | Palette, menus, dialogs, toasts |
 | `--on-accent`, `--knob` | `#1A0E08`, `#FFFFFF` | same | Count text on accent, switch knob |

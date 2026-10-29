@@ -20,7 +20,7 @@ export type Theme = (typeof THEMES)[number];
 /** The browser cookie holding the choice, read by the root layout so the first paint is right. */
 export const THEME_COOKIE = 'marsa-theme';
 /** Each theme's --bg, for the browser's address bar (meta theme-color). */
-export const THEME_COLOR: Record<Theme, string> = { light: '#F6F6F4', dark: '#0F1012' };
+export const THEME_COLOR: Record<Theme, string> = { light: '#EBEAE5', dark: '#0F1012' };
 
 export const MESSAGE_LANGUAGES = ['en', 'ar', 'mixed'] as const;
 export type MessageLanguage = (typeof MESSAGE_LANGUAGES)[number];
