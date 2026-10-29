@@ -737,7 +737,6 @@ The UI pass re-captured every screen it changed at 1440, 1024, 768, 390 and 360,
 - No FX staleness warning.
 - Per-container surcharges don't vary by size.
 - Public holidays start empty.
-- No demurrage counting.
 - Offline replay on a Monday or Friday anchor can miss recordings (B90).
 - The owner's free-text WhatsApp reply works offline only for the recorded sentences.
 - A reset doesn't stop a job that is already running.
