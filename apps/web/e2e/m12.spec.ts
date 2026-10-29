@@ -431,7 +431,9 @@ test.describe('Global search (M12)', () => {
     await m.getByRole('region', { name: 'Quotes' }).getByRole('link').first().click();
     await page.waitForURL(/\/app\/quotes\/[^/]+$/);
     await page.goto('/app/search');
-    await expect(m.getByRole('region', { name: phone ? 'Recent' : 'Recently opened' })).toContainText('Q-1194');
+    await expect(m.getByRole('region', { name: phone ? 'Recent' : 'Recently opened' })).toContainText(
+      'Q-1194',
+    );
   });
 });
 

@@ -46,8 +46,8 @@ export default async function SearchPage({
         <span className="meta">
           {q.length >= 2 ? (
             <>
-              <span className="num">{formatNumber(total)}</span> {total === 1 ? 'record' : 'records'} · shipments,
-              B/L and container numbers, quotes, invoices, companies and emails
+              <span className="num">{formatNumber(total)}</span> {total === 1 ? 'record' : 'records'} ·
+              shipments, B/L and container numbers, quotes, invoices, companies and emails
             </>
           ) : (
             'Shipments, B/L and container numbers, quotes, invoices, companies and emails'
