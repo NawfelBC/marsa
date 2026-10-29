@@ -1,5 +1,6 @@
-import { LogoMark } from '@marsa/ui/legacy';
+import { Logo } from '@marsa/ui';
 import type { ReactNode } from 'react';
+import { plexArabic } from '../fonts-arabic';
 import { SiteFooter } from './site-footer';
 
 // The frame of the marketing site's text pages (privacy, terms, B94): the landing page's header and
@@ -21,11 +22,10 @@ export function LegalPage({
     timeZone: 'UTC',
   });
   return (
-    <div className="l-page">
+    <div className={`l-page ${plexArabic.variable}`}>
       <header className="l-sec l-header">
         <a className="m-brand" href="/">
-          <LogoMark />
-          Marsa
+          <Logo size={20} bilingual className="en-on-phone" />
         </a>
         <div className="l-header-actions">
           <a className="m-btn m-btn--ghost" href="/">

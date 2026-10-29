@@ -1,4 +1,4 @@
-import { LogoMark } from '@marsa/ui';
+import { LogoAvatar } from '@marsa/ui';
 import type { Contact } from '../_lib/load';
 import type { SimItem } from '../_lib/view';
 import { Composer, type InboundAction } from '../forms';
@@ -43,7 +43,7 @@ export function SimulatorView({
       {contact ? (
         <section className="wa-phone" aria-label={`Conversation with ${contact.name}`}>
           <header className="wa-head">
-            <LogoMark size={36} round />
+            <LogoAvatar size={36} />
             <span className="wa-head-text">
               <span className="wa-head-title">Marsa · {tenantName}</span>
               <span className="wa-head-sub">

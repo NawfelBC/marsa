@@ -19,7 +19,10 @@ import {
   Label,
   ListRow,
   LoadingRows,
+  Logo,
+  LogoAvatar,
   LogoMark,
+  LogoTile,
   MobileTopBar,
   Notice,
   PageHeader,
@@ -59,6 +62,7 @@ import type { ReactNode } from 'react';
 import { devToolsEnabled } from '@/lib/dev-tools';
 import { env } from '@/lib/env';
 import { requestTheme } from '@/lib/theme';
+import { plexArabic } from '../../fonts-arabic';
 import {
   DialogDemo,
   FileDropDemo,
@@ -100,6 +104,39 @@ const RULES: Array<[string, string]> = [
     'The source text and the checks sit next to the draft, never on another page.',
   ],
 ];
+
+/** The logo family (docs/08-design-system.md §12) on one theme: lockups, mark, tile and avatar. */
+function LogoCard({ theme }: { theme: 'light' | 'dark' }) {
+  return (
+    <section className={`panel kit-card theme-${theme}`} aria-labelledby={`kit-logo-${theme}`}>
+      <h2 className="h2" id={`kit-logo-${theme}`}>
+        Logo · {theme}
+      </h2>
+      <div className="stack" style={{ gap: 18 }}>
+        <Logo size={32} bilingual />
+        <div className="cluster" style={{ gap: 24, alignItems: 'center' }}>
+          <Logo size={20} />
+          <Logo size={17} />
+          <Logo size={14} />
+        </div>
+        <div className="cluster" style={{ gap: 16, alignItems: 'center' }}>
+          <LogoMark size={48} title="Marsa" />
+          <LogoMark size={24} />
+          <LogoMark size={16} />
+          <span className="c-muted">
+            <LogoMark size={24} />
+          </span>
+          <LogoTile size={48} />
+          <LogoTile size={24} />
+          <LogoAvatar size={36} />
+        </div>
+        <span className="lbl">
+          Logo 32 bilingual · 20 · 17 · 14 · mark 48 · 24 · 16 · muted · tile 48 · 24 · avatar 36
+        </span>
+      </div>
+    </section>
+  );
+}
 
 function ColourCard({ theme }: { theme: 'light' | 'dark' }) {
   return (
@@ -167,11 +204,11 @@ export default async function KitPage() {
   ];
 
   return (
-    <div className="app kit">
+    <div className={`app kit ${plexArabic.variable}`}>
       <header className="kit-head">
         <div className="stack" style={{ gap: 6 }}>
           <div className="cluster" style={{ gap: 10, alignItems: 'center' }}>
-            <LogoMark size={28} />
+            <LogoTile size={28} />
             <h1 className="h1">Marsa UI foundations</h1>
           </div>
           <p className="page-sub" style={{ maxWidth: '70ch' }}>
@@ -221,6 +258,11 @@ export default async function KitPage() {
             </div>
           </div>
         </section>
+      </div>
+
+      <div className="kit-grid kit-grid-2">
+        <LogoCard theme="light" />
+        <LogoCard theme="dark" />
       </div>
 
       <div className="kit-grid kit-grid-2">

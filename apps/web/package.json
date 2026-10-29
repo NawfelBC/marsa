@@ -10,8 +10,7 @@
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "next typegen && tsc --noEmit -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "e2e": "playwright test",
-    "icons": "node scripts/make-icons.mjs"
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@marsa/ai": "workspace:*",

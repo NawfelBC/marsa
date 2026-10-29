@@ -8,6 +8,7 @@ export * from './filters';
 export * from './forms';
 export * from './icons';
 export * from './layout';
+export * from './logo';
 export * from './menu';
 export * from './mobile';
 export * from './segmented';

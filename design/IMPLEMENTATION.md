@@ -136,7 +136,7 @@ Count badge text on `--accent` is always `#1A0E08`.
 
 Replace the old `m-*` / `mm-*` kit with these components. Keep the public names where a component already exists (`Button`, `Tabs`, `Segmented`, `Switch`, `Select`, `Dialog`, `Toast`, `FileDrop`, states…) so screens migrate cleanly; update their styles and props.
 
-- **AppShell** (desktop): sidebar with company switcher (logo mark + "Kanzara Cargo"), notifications bell with unread dot, Search button (⌘K), nav groups (Home, Approvals with count, Inbox · Work: Shipments with count, Quotes, Invoices, Customers · Your crew: Crew with "N working", Reports), footer (Settings, Help, user row with name, role and the **theme switch**). Active item: `--hover` background, weight 550.
+- **AppShell** (desktop): sidebar with company switcher (logo tile + "Kanzara Cargo"), notifications bell with unread dot, Search button (⌘K), nav groups (Home, Approvals with count, Inbox · Work: Shipments with count, Quotes, Invoices, Customers · Your crew: Crew with "N working", Reports), footer (Settings, Help, user row with name, role and the **theme switch**). Active item: `--hover` background, weight 550.
 - **OpsShell**: the "Marsa Ops" sidebar from `Ops.dc.html`.
 - **MobileShell**: 56 px top bar, 84 px tab bar (Home, Approvals with count, Shipments, Invoices, More), sticky action bar on detail screens, back button. No fake status bar.
 - **Button** (primary = ink, secondary, ghost; sizes sm/md/lg; phone 48 px), **IconButton** (aria-label required), **Kbd**.
@@ -162,6 +162,9 @@ Replace the old `m-*` / `mm-*` kit with these components. Keep the public names 
 - Some content in the designs is **illustrative only**: the error groups and messages in `OpsErrors`, the span bar lengths in `OpsTraces`, the settings JSON in `OpsTenant`, one WhatsApp chat in `Inbox`, the "AI service busy" notice in `States`, the supplier correction email in `InvoiceDetail`, and the notification list. Implement the layout with real data.
 - A design may show information the backend does not have yet (for example a field on a list). Wire it if the data exists. If not, omit it, and list it under "Needs Nawfel" in `docs/PROGRESS.md` with what would be needed. Do not add business logic or AI behaviour to fill a design gap without recording a decision.
 - Keep every existing feature reachable. If the old UI has an action the new design does not show, place it where the design's pattern suggests (header actions, row menu, settings section) and note it in `docs/PROGRESS.md`.
+
+**Logo.** The mockups still draw the old two-wave mark; it is replaced everywhere by the Breakwater logo.
+Its geometry, sizes, placements and rules are in `docs/08-design-system.md` §12 and win over the mockups.
 
 ---
 

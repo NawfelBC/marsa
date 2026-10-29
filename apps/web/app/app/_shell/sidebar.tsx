@@ -1,7 +1,7 @@
 'use client';
 
 import type { Theme } from '@marsa/core/enums';
-import { LogoMark, Menu, MenuButton, MenuDivider, MenuHeader, MenuLink, ThemeToggle } from '@marsa/ui';
+import { LogoTile, Menu, MenuButton, MenuDivider, MenuHeader, MenuLink, ThemeToggle } from '@marsa/ui';
 import { ChevronDown, LogOut, Plug, Settings2, UserRound, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { saveThemeAction } from '@/lib/theme-actions';
@@ -16,7 +16,7 @@ export function CompanyMenu({ name, canManageTeam }: { name: string; canManageTe
       label="Company"
       trigger={(props) => (
         <button type="button" className="ws" aria-label={`${name}, company menu`} {...props}>
-          <LogoMark size={24} />
+          <LogoTile size={24} />
           <span className="ws-name">{name}</span>
           <ChevronDown size={14} strokeWidth={1.8} aria-hidden />
         </button>

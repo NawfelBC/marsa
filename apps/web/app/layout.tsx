@@ -23,13 +23,7 @@ export const metadata: Metadata = {
   // The app is never indexed; the marketing pages opt back in (B94).
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: 'Marsa', statusBarStyle: 'black-translucent' },
-  icons: {
-    icon: [
-      { url: '/icons/icon-32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-    ],
-    apple: [{ url: '/icons/icon-180.png', sizes: '180x180' }],
-  },
+  // Icons come from the file conventions: app/icon.svg, app/favicon.ico, app/apple-icon.png (pnpm brand:icons).
 };
 
 export async function generateViewport(): Promise<Viewport> {

@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cx } from './cx';
-import { LogoMark } from './shell';
+import { LogoTile } from './logo';
 
 // The phone frame (design/screens/Phone*): a 56 px top bar, the body, and either the 84 px tab bar or, on
 // detail screens, a sticky action bar. No fake status bar: the real one belongs to the phone.
@@ -42,7 +42,7 @@ export function MobileTopBar({
   return (
     <header className="mob-top">
       <div className="mob-brand">
-        {brand ? <LogoMark size={26} /> : null}
+        {brand ? <LogoTile size={26} /> : null}
         <span className={brand ? 'mob-h brand' : 'mob-h'}>{title}</span>
         {subtitle ? <span className="meta num">{subtitle}</span> : null}
       </div>

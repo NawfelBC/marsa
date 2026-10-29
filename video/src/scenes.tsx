@@ -43,38 +43,35 @@ const head = (b: Box, h: number): Box => ({ ...b, h: Math.min(b.h, h) });
 const top = (s: Shot, h: number): Box => ({ x: 0, y: 0, w: s.width, h });
 
 function Brand({ size }: { size: number }) {
-  // The kit's LogoMark (packages/ui/src/brand.tsx), scaled.
+  // The kit's Logo (packages/ui/src/logo.tsx) at font size `size`: mark = size, gap = 0.27 × size.
+  const f = size * 0.62;
   return (
     <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: size * 0.3,
-        fontSize: size * 0.62,
-        fontWeight: 700,
-        letterSpacing: '-0.02em',
-        color: 'var(--text)',
-      }}
+      role="img"
+      aria-label="Marsa"
+      style={{ display: 'inline-flex', alignItems: 'center', gap: f * 0.27, color: 'var(--text)' }}
     >
-      <span
-        className="m-logo"
-        style={{ width: size, height: size, boxShadow: `0 0 0 ${size * 0.12}px rgba(242,107,58,.14)` }}
-      >
-        <svg
-          width={size * 0.56}
-          height={size * 0.56}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="#16171A"
-          strokeWidth={2.6}
+      <svg width={f} height={f} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path
+          d="M28.45 36.22A13 13 0 1 1 37 24"
+          stroke="currentColor"
+          strokeWidth={5}
           strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="M3 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3" />
-          <path d="M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".55" />
-        </svg>
+        />
+        <circle cx={24} cy={24} r={4} style={{ fill: 'var(--accent)' }} />
+      </svg>
+      <span
+        aria-hidden="true"
+        style={{
+          fontSize: f,
+          fontWeight: 600,
+          letterSpacing: '-0.05em',
+          lineHeight: 1,
+          transform: 'translateY(-0.09em)',
+        }}
+      >
+        marsa
       </span>
-      Marsa
     </span>
   );
 }

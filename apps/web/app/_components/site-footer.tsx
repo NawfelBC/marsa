@@ -1,3 +1,4 @@
+import { Logo } from '@marsa/ui';
 import { env } from '@/lib/server';
 import { SiteAnalytics } from './site-analytics';
 
@@ -21,23 +22,8 @@ export function SiteFooter() {
           paddingTop: '8px',
         }}
       >
-        <a className="m-brand" href="/" style={{ fontSize: '17px' }}>
-          <span className="m-logo" style={{ width: '28px', height: '28px', boxShadow: 'none' }}>
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#16171A"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M3 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3" />
-              <path d="M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".55" />
-            </svg>
-          </span>
-          Marsa
+        <a className="m-brand" href="/">
+          <Logo size={18} bilingual />
         </a>
         <span>© {year} Altys Enterprise L.L.C‑FZ · Dubai, United Arab Emirates</span>
         <nav aria-label="Legal" style={{ display: 'flex', gap: '18px' }}>
