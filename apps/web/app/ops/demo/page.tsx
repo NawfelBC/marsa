@@ -76,7 +76,7 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
     localDateString(row.lastBriefSentAt, tenant.timezone) === localDateString(now, tenant.timezone);
   const anchorText = anchor
     ? // Dates read as everywhere else ("27 Oct 2026, 09:46"), not ISO.
-      `The demo's "now" is ${shortDate(new Date(`${anchor.anchor.date}T12:00:00Z`), 'UTC')} ${anchor.anchor.date.slice(0, 4)}, ${anchor.anchor.time} (${anchor.anchor.timeZone}), set ${shortDate(anchor.at, 'UTC')}, ${clockTime(anchor.at, 'UTC')} UTC.`
+      `The demo's "now" is ${shortDate(new Date(`${anchor.anchor.date}T12:00:00Z`), 'UTC')} ${anchor.anchor.date.slice(0, 4)}, ${anchor.anchor.time} · set ${shortDate(anchor.at, 'UTC')}, ${clockTime(anchor.at, 'UTC')} UTC`
     : 'Not seeded yet.';
 
   return (
@@ -111,7 +111,7 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
               <div className="ops-two-line">
                 <h2 className="h2">Reset to canonical state</h2>
                 <span className="meta">
-                  {anchorText} Reset rebuilds the canonical demo company only; this one is a copy.
+                  {anchorText}. Reset rebuilds the canonical demo company only; this one is a copy.
                 </span>
               </div>
             )}

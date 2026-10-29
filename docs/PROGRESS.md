@@ -437,9 +437,57 @@ reviewer subagent on the diff, and a note here.
   4. Errors (+`[fingerprint]`), Evals (+`[id]`), Quality, Audit.
   5. Tenants (+`[id]`, `/new`), Demo (+`outbox`), Requests, Search (closest pattern).
   Then every check, a reviewer subagent on the R5 diff, and a note here.
+  - [x] Overview (`/ops`): Ops 3.0% desktop; at 390 the sidebar stacks above and tables scroll in their
+    panels. Facts (tenants, pending approvals, jobs failed and AI errors in 24 h, AI cost today in the
+    console's day, month against the summed budgets); Tenants table with Health as the dot plus the
+    problems in words, worst first (`_lib/health-words.ts`, unit-tested); Latest AI calls; open error groups;
+    Alerts, Recent problems (07 §4.1's feed), Email forwarding and Workers kept below; beside them Demo
+    controls (shared control rows `demo/controls.tsx`: reset when canonical, shift dates, AI mode Live /
+    Offline, package Growth / Full, +2 h / +1 day with a confirm, send brief to the owner, pause crew),
+    Inject scenario, Job queues (new `opsConsoleRepo.queueByName`: pg-boss by job name, with the 24 h
+    failures from job_events) and Gemini paid tier. `overview()` now returns the package, crew hired and
+    today's AI spend (integration-tested). "Impersonate" views as the demo's presenter (Faisal). Not built:
+    "· N working" beside hired (Home's figure needs each tenant's task counts; Needs Nawfel if wanted), the
+    design's Core package option (no backend).
+  - [x] Jobs (+`[id]`): OpsJobs 2.3%. Facts, Queues with health by the oldest due job (amber 5 / red 15 min,
+    thresholds), state tabs with counts, search by job id, trace code or payload text (`listQueueJobs`
+    `search`), Job name filter, the failed job opened in place (error, payload, Retry now / Open trace),
+    "Retry filtered" with the count in its dialog (07 §4.4). Not built: Discard (no backend) and the
+    Created filter (Completed is already the last 24 h).
+  - [x] AI calls (+`[id]`): OpsAiCalls 2.6%, OpsAiCall 3.4–3.7%. Filter buttons (date, crew role, prompt,
+    model, error kind, schema invalid only), typed filters in a "More filters" fold, facts, Newest / Older.
+    The call: rendered prompt in folds (the email as text), parsed output as field / value / quote /
+    confidence (`_lib/parsed-fields.ts`, unit-tested), raw and parsed JSON with Copy, Validation rows,
+    Replay form (kept selects), replay comparison, earlier replays, Add to golden set. Not built: "Pin
+    input" per call (pinning is per trace), "What happened next" (the trace has it).
+  - [x] Trace: OpsTraces 4.1%. Waterfall of job runs and AI calls on one axis (failed in crit), timeline as a
+    table, the selected AI call beside it (slowest by default, `?call=`), linked traces strip, stacks and
+    queue jobs with Re-run. Its breadcrumb is Overview (there is no traces list).
+  - [x] Errors (+`[fingerprint]`): OpsErrors 2.4%. Status segmented with counts, search, Service / Kind /
+    Seen filters; the chosen group opens under the list (`?fp=`, first by default) with message, stack,
+    context, where, linked traces, note, Ignore / Mark resolved / Reopen; triage returns to the list
+    (`back`, checked to start with /ops/errors). The group page shows the same panel.
+  - [x] Evals (+`[id]`): OpsEvals 3.4%. Latest run per suite (or one suite's runs), thresholds badge, facts,
+    Run a suite (Recordings / Live Gemini), the chosen run's fields and failed cases beside (`_lib/run.ts`,
+    unit-tested), the full report page. Not built: the area group rows.
+  - [x] Quality: OpsQuality 3.4%. Period 7 days / 30 days / This month (`?from=&to=` still works), facts,
+    approval outcomes with a bar, corrections and check outcomes side by side, eval history; needs review,
+    memory, linking and latency beside. Not built: "To fix this week" and Export (no source).
+  - [x] Audit: OpsAudit 3.9% (more rows). Actor segmented, Crew role filter, More filters, rows opened in
+    place with their details (`searchAuditForOps` returns `details`), operator rows on an accent edge.
+  - [x] Tenants (+`[id]`, `/new`): OpsTenants 1.6%, OpsTenant 3.8%. List with kind, package, crew, users,
+    approvals, oldest, mail sync, connections, spend against budget, health; search and filters. Tenant page:
+    facts, crew modes and package, users with View as and Invite user, operator settings, settings JSON in a
+    fold; connections with set-up forms folded, AI budget, Danger zone (demo reset link). Not built:
+    Deactivate (no backend).
+  - [x] Demo (+`outbox`), Requests, Search: OpsDemo 4.4%. Reset panel with the anchor as a segmented radio,
+    scenarios as a table (door, status, elapsed, trace, Run / second step), the latest sends with Clear
+    outbox; Controls, Readiness (live states: seeded, AI answers, crew, brief today; demo:check itself is a
+    command) and During the meeting. Specs and the demo checks follow the new controls (`tr[data-scenario]`,
+    Live / Offline and Growth / Full buttons, "Advance 1 day" twice where 48 h was chosen).
 
-**Next step (resume here):** R5 step 1 (Overview); then R6 landing (also `app/page.tsx` and
-`_components/legal-page.tsx`), R7 QA.
+**Next step (resume here):** R5 checks and the reviewer on `72fb37d..HEAD`; then R6 landing (also
+`app/page.tsx` and `_components/legal-page.tsx`), R7 QA.
 
 Working notes (redesign):
 - The kit's phone icon button is `.ib`: page prefixes avoid `ib-` (the Inbox uses `inb-`, Notifications `nt-`).

@@ -187,7 +187,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Sear
           </span>
         </div>
         <Button href="/ops/tenants/new" variant="secondary">
-          New tenant
+          Add a client
         </Button>
       </section>
     </>

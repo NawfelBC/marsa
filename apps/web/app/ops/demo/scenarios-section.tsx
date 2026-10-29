@@ -99,13 +99,13 @@ export async function ScenariosSection({
               {rows.map(({ def, view }) => {
                 const locked = def.full && !full;
                 const status = locked
-                  ? { label: 'Needs the Full package.', tone: 'muted' as const }
+                  ? { label: 'Needs Full package', tone: 'muted' as const }
                   : STATUS[view.status];
                 const problem = view.status === 'failed' || view.status === 'not_recorded';
                 return (
                   <tr key={def.key} data-scenario={def.key}>
                     <td className="r num c-muted">{def.number}</td>
-                    <td className="strong wrap">
+                    <td className="strong">
                       <span className="ops-two-line">
                         <span className="ops-name">
                           {def.title.replace(/\s*\(Full\)$/, '')}
