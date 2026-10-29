@@ -32,7 +32,12 @@ export function CheckinActions({
   return (
     <div className="stack" style={{ gap: 10 }}>
       <div className="cluster" style={{ gap: 10, alignItems: 'flex-end' }}>
-        <form action={reviewAction} className="cluster" style={{ gap: 8 }} aria-label={`Check-in for ${name}`}>
+        <form
+          action={reviewAction}
+          className="cluster"
+          style={{ gap: 8 }}
+          aria-label={`Check-in for ${name}`}
+        >
           <input type="hidden" name="checkinId" value={checkinId} />
           <OperatorConfirm actingAs={actingAs} />
           <Button

@@ -130,6 +130,17 @@ reviewer subagent on the diff, and a note here.
     exists), the "Handled by" filter, the requests delta, the phone's "USD 2,840 so far" (a partner's best
     rate is not on the quote yet: Needs Nawfel if wanted). Won/Lost views are the period's (the old list's
     all-time won/lost are under All).
+  - [x] New quote (`/app/quotes/new`): QuoteNew 4.6% (the design's structured cargo grid and live price
+    are not built: the request is typed in plain words and the Pricing Officer prices it, as before; a live
+    price would need pricing from the form — Needs Nawfel if wanted). Fieldset sections, Mode as a
+    segmented radio, "Create draft" with "The draft goes to Approvals. Nothing is sent yet."
+  - [x] Quote detail (`/app/quotes/[id]`): QuoteDetail 2.3%. Route title with the state badge, customer
+    link and sent line; "Mark as lost" / "Mark as won" open dialogs (the dialog is the confirmation); the
+    next step shows the pending draft beside it (quote activity now returns the decision's payload and crew
+    member); facts strip. Kept beyond the design: options table, partner rates, conversation, history, the
+    customer's details and the status steps, re-price when expired, the Sales Coordinator's suggestion.
+    Omitted: "Not now" (no snooze for a draft) and "Rule applied" (no link from a quote to the learned
+    rule that shaped it).
 
 Working notes (redesign):
 - After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build

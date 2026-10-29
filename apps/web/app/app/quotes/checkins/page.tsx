@@ -59,13 +59,17 @@ export default async function CheckinsPage({
             </div>
           ) : (
             rows.map((r) => (
-              <section key={r.id} id={r.id} aria-label={r.name} className="panel pad stack" style={{ gap: 12 }}>
+              <section
+                key={r.id}
+                id={r.id}
+                aria-label={r.name}
+                className="panel pad stack"
+                style={{ gap: 12 }}
+              >
                 <div className="kpi-line">
                   <div className="stack" style={{ gap: 2 }}>
                     <h2 className="h2">
-                      <a href={`/app/customers/${r.organizationId}`}>
-                        {r.name}
-                      </a>
+                      <a href={`/app/customers/${r.organizationId}`}>{r.name}</a>
                     </h2>
                     <span className="meta num">
                       Usually {r.usually} · last shipment {r.lastShipment}
@@ -85,7 +89,9 @@ export default async function CheckinsPage({
                 {allowed ? (
                   <CheckinActions checkinId={r.id} ready={r.ready} name={r.name} actingAs={actingAs} />
                 ) : (
-                  <span className="meta">Only the owner, management or sales can send or dismiss check-ins.</span>
+                  <span className="meta">
+                    Only the owner, management or sales can send or dismiss check-ins.
+                  </span>
                 )}
               </section>
             ))

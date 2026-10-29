@@ -1,6 +1,12 @@
 import 'server-only';
 import { deltaPercent } from '@marsa/core/metrics';
-import { lostSummary, pipelinePeriod, winRate, winRateBySpeed, type PipelinePeriod } from '@marsa/core/pipeline';
+import {
+  lostSummary,
+  pipelinePeriod,
+  winRate,
+  winRateBySpeed,
+  type PipelinePeriod,
+} from '@marsa/core/pipeline';
 import type { Rules } from '@marsa/core/rules';
 import { metrics, pipelineRepo, salesRepo, type TenantDb } from '@marsa/db';
 import { quietRow, type QuietRow } from './view';
