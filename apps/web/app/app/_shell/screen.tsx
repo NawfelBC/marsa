@@ -84,6 +84,8 @@ export interface MobileScreen {
   actionBar?: ReactNode;
   /** A 14 px rhythm for lists that open with filters. */
   dense?: boolean;
+  /** Replaces the title bar (PhoneSearch: the search field and Cancel). */
+  topBar?: ReactNode;
 }
 
 /**
@@ -254,7 +256,7 @@ export async function AppScreen(
   }));
 
   const detail = Boolean(mobile.back && !mobile.tabBar);
-  const mobileTop = (
+  const mobileTop = mobile.topBar ?? (
     <MobileTopBar
       title={mobile.title}
       subtitle={mobile.subtitle}

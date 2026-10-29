@@ -6079,3 +6079,112 @@ a.nt-row:hover {
   height: 44px;
   padding: 0 8px;
 }
+
+/* ---------- Search (design/screens/SearchPalette's rows on /app/search, PhoneSearch) ---------- */
+.srch-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 900px;
+}
+.srch-form {
+  max-width: 560px;
+}
+.srch-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.srch-grp {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.srch-list {
+  padding: 4px;
+}
+.srch-r .pal-t {
+  min-width: 84px;
+}
+.srch-r .st,
+.srch-res .st {
+  flex: none;
+}
+.srch-page .srch-grp {
+  padding: 0 14px;
+}
+.srch-top {
+  min-height: 64px;
+  gap: 8px;
+}
+.srch-top .srch-form {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+}
+.srch-cancel {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+.srch-res {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+}
+.srch-res:last-child {
+  border-bottom: 0;
+}
+.srch-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.srch-t {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The route and customer wrap rather than lose the customer (PhoneSearch). */
+.srch-d {
+  overflow-wrap: anywhere;
+}
+.srch-t {
+  font-weight: 550;
+}
+.srch-recs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.srch-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.srch-rec span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

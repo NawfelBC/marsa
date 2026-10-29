@@ -564,6 +564,12 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(
         (await repos.shipmentViewsRepo.allRows(b.scope, { now: new Date(), timeZone: TZ })).map((r) => r.id),
       ).not.toContain(aShipmentId),
+    statesOf: async () => {
+      const options = { now: new Date(), timeZone: TZ };
+      expect((await repos.shipmentViewsRepo.statesOf(b.scope, [aShipmentId], options)).size).toBe(0);
+      const ofA = await repos.shipmentViewsRepo.statesOf(a.scope, [aShipmentId], options);
+      expect(ofA.get(aShipmentId)?.label).toBe('Mismatch');
+    },
     needingAttention: async () => {
       expect(
         (await repos.shipmentViewsRepo.needingAttention(b.scope, { now: new Date(), timeZone: TZ })).map(
