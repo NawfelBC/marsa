@@ -331,13 +331,43 @@ reviewer subagent on the diff, and a note here.
     m12-phone / settings-brief-profile / m11 / m7 / m5 / forwarding / auth / accounts / theme / m4 at both
     widths.
 
-**Next step (resume here):** R4 item 9, Tenders (`/app/tenders`, `/[id]`; Tenders, TenderDetail). m11. The
-next full suite run is at the end of R4.
+  - [x] Tenders (`/app/tenders`, `/[id]`): Tenders 0.95% desktop, TenderDetail 2.6–2.9% (both themes; compared
+    on a Full-package test company with a 150-lane tender shaped like the design, inserted for the run: the demo
+    tenant has no Tender Analyst). List: header with the design's line and "Upload tender", views Open (count) /
+    Sent to customer / All (open = not sent, a stopped tender included), two-line rows (name over "Sea FCL ·
+    into Jebel Ali · USD" from the lanes per mode and destination, `tendersRepo.laneOutlines`, which replaces the
+    paged `lanesOf`), the priced bar "138 of 150", gaps, deadline, status dot in the design's words ("Ready for
+    review"), and the drop zone (a workbook dropped or chosen opens the upload form with it). Detail: breadcrumb
+    Tenders › customer, title with "12 gaps to close", the meta line (customer, "Sea FCL into Jebel Ali · USD per
+    container", due date, file name), the four steps as designed (Columns mapped / Lanes priced / Review gaps /
+    Send to customer, each saying where it stands, "The cover email waits for approval" while it does), facts
+    (Lanes, Priced, Gaps, Asked twice, Average markup and Annual value for those who see money, Rates valid
+    until), lane views with counts (All, Priced, Gaps, Partner rate requested, Low margin, Edited), the gaps
+    grouped by reason ("No rate on file · 7 lanes"), places by their port name with what the customer wrote
+    ("Written "JEA""), "Price by hand" on a gap and Edit on a price. "Send N lanes to partners" counts exactly
+    the lanes the Procurement Officer will ask (core `canAskPartners`, shared with the crew; before, the page
+    counted lanes without places or mode). "Prepare the submission" is now "Send to customer" (it drafts the
+    cover email for approval). Phone (no design): from More with back, the views as a segmented control, rows
+    with customer and due date, "138 of 150 priced · 12 gaps"; the detail stacks the same header, steps, facts,
+    the actions and the gaps by group. Kept beyond the design: the Low margin view (02 §3.12 UI), "Rates valid
+    until", "Average markup" (D2: the design's "Average margin" would be margin ÷ sell). Omitted: the per-lane
+    checkboxes (sending asks every lane partners can price), the "Customer comment" column (the remarks column
+    is read from the sheet but not stored: Needs Nawfel if wanted), "Ask customer" (no action) and "Download gap
+    report" (no backend). Kit fix on the way: a table's empty state wraps (cells keep to one line, so a long
+    empty message was clipped in every list). Checks: lint, typecheck, unit (core 1,400, web 358, ui 98),
+    integration (crew tender, tenancy 434), build, e2e m11 / m5 / authz at both widths (31 passed).
+
+**Next step (resume here):** R4 item 10, the Login family (`/login`, forgot, reset, invite; Login, PhoneLogin),
+the Outlook panel (+ sign-in; the theme in the add-in iframe), the WhatsApp simulator (`/demo/whatsapp`,
+`/ops/demo/whatsapp`) and States. Then the R4 full suite and reviewer.
 
 Working notes (redesign):
 - The kit's phone icon button is `.ib`: page prefixes avoid `ib-` (the Inbox uses `inb-`, Notifications `nt-`).
 - After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build
   rewrites `next-env.d.ts` and the dev server reload-loops; e2e resets the DB, so use `--seed`.
+- Integration tests share the test database with design:serve and remove rows they did not create: insert
+  comparison data (e.g. the tender for Tenders) after running them. The dev server sometimes answers 404 for a
+  page it compiled before; touching the file recompiles it.
 - Server pages cannot pass render props to client components (the `Menu` trigger): wrap such menus in a
   small `'use client'` component (see `shipments/[ref]/more-menu.tsx`).
 

@@ -348,14 +348,22 @@ async function tenderCompany() {
 }
 
 test.describe('Tender Analyst (M11)', () => {
-  test('the tenders list and the review grid: gaps filter, a price edited in place', async ({ page }) => {
+  test('the tenders list and the review grid: views, gaps grouped, a price edited in place', async ({
+    page,
+  }) => {
     const c = await tenderCompany();
     await signedIn(page, c.owner, '/app/tenders', password);
     const m = main(page);
-    if (test.info().project.name === 'desktop') {
+    const desktop = test.info().project.name === 'desktop';
+    if (desktop) {
       const rows = m.getByRole('table', { name: 'Tenders' }).getByRole('row');
-      await expect(rows.filter({ hasText: 'Annual sea freight tender 2027' })).toContainText(
-        'Ready to review',
+      const row = rows.filter({ hasText: 'Annual sea freight tender 2027' });
+      await expect(row).toContainText('Ready for review');
+      await expect(row).toContainText('2 of 3');
+      await expect(row).toContainText('Sea FCL · into Jebel Ali · USD');
+      await expect(m.getByRole('link', { name: 'Open 2' })).toHaveAttribute('aria-current', 'page');
+      await expect(m.getByRole('region', { name: 'Upload a tender workbook' })).toContainText(
+        'Drop a tender workbook here',
       );
       await expect(
         page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tenders' }),
@@ -363,28 +371,36 @@ test.describe('Tender Analyst (M11)', () => {
     } else await expect(m.getByRole('link', { name: /Annual sea freight tender 2027/ })).toBeVisible();
     await noSideScroll(page);
     await axe(page);
+    // Nothing went to the customer yet.
+    await m.getByRole('link', { name: desktop ? 'Sent to customer' : 'Sent' }).click();
+    await expect(m).toContainText('Nothing sent yet');
 
     await page.goto(`/app/tenders/${c.review}`);
-    await expect(main(page)).toContainText(
-      test.info().project.name === 'desktop' ? '2 of 3 lanes priced' : '2 of 3 priced',
-    );
-    if (test.info().project.name !== 'desktop') {
-      await expect(main(page).getByRole('group', { name: 'Gaps' })).toContainText('No rate for this lane');
+    await expect(main(page).getByRole('list', { name: 'Progress' })).toContainText('2 of 3 from your rates');
+    await expect(main(page)).toContainText('1 gap to close');
+    if (!desktop) {
+      await expect(main(page).getByRole('region', { name: 'Gaps' })).toContainText('No rate on file · 1');
+      await expect(main(page).getByRole('region', { name: 'Gaps' })).toContainText('Shanghai → Khalifa Port');
       await noSideScroll(page);
       await axe(page);
       return;
     }
     const table = main(page).getByRole('table', { name: 'Lanes' });
     await expect(table.getByRole('row')).toHaveCount(4);
-    await main(page).getByRole('link', { name: 'Gaps' }).click();
-    await expect(table.getByRole('row')).toHaveCount(2);
-    await expect(table).toContainText('Khalifa Port');
-    await main(page).getByRole('link', { name: 'All lanes' }).click();
+    await main(page).getByRole('link', { name: 'Gaps 1' }).click();
+    // The header, the reason's group, the lane.
+    await expect(table.getByRole('row')).toHaveCount(3);
+    await expect(table).toContainText('No rate on file · 1 lane');
+    await expect(table).toContainText('Shanghai → Khalifa Port');
+    await expect(
+      table.getByRole('button', { name: 'Price by hand of row 7, Shanghai to Khalifa Port' }),
+    ).toBeVisible();
+    await main(page).getByRole('link', { name: 'All 3' }).click();
     await table.getByRole('button', { name: 'Edit the price of row 5, Shanghai to Jebel Ali' }).click();
     await table.getByRole('textbox', { name: 'New price for row 5, Shanghai to Jebel Ali' }).fill('2250');
     await table.getByRole('button', { name: 'Save' }).click();
     await expect(table.getByRole('row').nth(1)).toContainText('USD 2,250');
-    await main(page).getByRole('link', { name: 'Edited' }).click();
+    await main(page).getByRole('link', { name: 'Edited 1' }).click();
     await expect(table.getByRole('row')).toHaveCount(2);
     await axe(page);
   });
@@ -423,7 +439,7 @@ test.describe('Tender Analyst (M11)', () => {
     test.skip(info.project.name !== 'desktop', 'one upload is enough');
     const c = await tenderCompany();
     await signedIn(page, c.owner, '/app/tenders', password);
-    await main(page).getByRole('button', { name: 'Upload a tender' }).click();
+    await main(page).getByRole('button', { name: 'Upload tender' }).click();
     const dialog = page.getByRole('dialog', { name: 'Upload a tender' });
     await dialog
       .locator('input[type=file]')

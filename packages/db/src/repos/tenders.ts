@@ -261,36 +261,22 @@ export async function setProgress(
     .where(tenantWhere(scope, tenders.tenantId, eq(tenders.id, tenderId)));
 }
 
-export type LaneFilter = 'all' | 'gaps' | 'low_margin' | 'edited';
-
-/** The review grid (02 §3.12 UI step 3), in sheet order. */
-export async function lanesOf(
-  scope: TenantDb,
-  tenderId: string,
-  input: { filter: LaneFilter; lowMarkupPercent: number; limit: number; offset: number },
-) {
-  const filter =
-    input.filter === 'gaps'
-      ? eq(tenderLanes.source, 'gap')
-      : input.filter === 'edited'
-        ? eq(tenderLanes.edited, true)
-        : input.filter === 'low_margin'
-          ? sql`${tenderLanes.costPriceMinor} > 0 and (${tenderLanes.sellPriceMinor} - ${tenderLanes.costPriceMinor}) * 100.0 / ${tenderLanes.costPriceMinor} < ${input.lowMarkupPercent}`
-          : undefined;
-  const [rows, [total]] = await Promise.all([
-    unwrap(scope)
-      .select()
-      .from(tenderLanes)
-      .where(tenantWhere(scope, tenderLanes.tenantId, eq(tenderLanes.tenderId, tenderId), filter))
-      .orderBy(asc(tenderLanes.sheet), asc(tenderLanes.rowIndex))
-      .limit(input.limit)
-      .offset(input.offset),
-    unwrap(scope)
-      .select({ n: sql<number>`count(*)::int` })
-      .from(tenderLanes)
-      .where(tenantWhere(scope, tenderLanes.tenantId, eq(tenderLanes.tenderId, tenderId), filter)),
-  ]);
-  return { rows, total: total?.n ?? 0 };
+/**
+ * What each tender's lanes are, for the list ("Sea FCL · into Jebel Ali"): the lanes per mode and
+ * destination, one row per pair.
+ */
+export async function laneOutlines(scope: TenantDb, tenderIds: string[]) {
+  if (tenderIds.length === 0) return [];
+  return unwrap(scope)
+    .select({
+      tenderId: tenderLanes.tenderId,
+      mode: tenderLanes.mode,
+      destinationCode: tenderLanes.destinationCode,
+      lanes: sql<number>`count(*)::int`,
+    })
+    .from(tenderLanes)
+    .where(tenantWhere(scope, tenderLanes.tenantId, inArray(tenderLanes.tenderId, tenderIds)))
+    .groupBy(tenderLanes.tenderId, tenderLanes.mode, tenderLanes.destinationCode);
 }
 
 /** Every lane, for the output file and the gap requests. */

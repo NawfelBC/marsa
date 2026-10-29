@@ -2,8 +2,9 @@
 
 import type { Mode } from '@marsa/core/enums';
 import type { TenderMapping } from '@marsa/core/tender';
-import { Button, Chip, Dialog, FileDrop, Input, Label, Select } from '@marsa/ui/legacy';
-import { useActionState, useState } from 'react';
+import { Button, Dialog, FileDrop, IconTile, Input, Label, Select } from '@marsa/ui';
+import { Sheet, Upload } from 'lucide-react';
+import { useActionState, useRef, useState } from 'react';
 import {
   confirmMappingAction,
   editPriceAction,
@@ -18,9 +19,12 @@ import { FIELD_OPTIONS, MODE_OPTIONS, fieldsOf } from './_lib/view';
 
 const initial: TenderActionState = { error: null };
 
+const XLSX = '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const MAX_BYTES = 15 * 1024 * 1024;
+
 function OperatorConfirm({ name }: { name: string | null }) {
   return name ? (
-    <label className="m-cluster" style={{ gap: 8, fontSize: 13 }}>
+    <label className="check">
       <input type="checkbox" name="operatorConfirmed" value="true" required />I am acting as {name}
     </label>
   ) : null;
@@ -29,99 +33,204 @@ function OperatorConfirm({ name }: { name: string | null }) {
 function Outcome({ state }: { state: TenderActionState }) {
   if (state.error)
     return (
-      <span className="m-field-error" role="alert">
+      <span className="ap-err" role="alert">
         {state.error}
       </span>
     );
   return state.done ? (
-    <span className="m-meta" role="status">
+    <span className="meta" role="status">
       {state.done}
     </span>
   ) : null;
 }
 
-/** "Upload a tender": the customer's file, its name, the customer and the deadline (02 §3.12 trigger). */
-export function UploadTenderButton({
+type Customers = Array<{ id: string; name: string }>;
+
+/** The upload form: the customer's file, its name, the customer and the deadline (02 §3.12 trigger). */
+function UploadTenderDialog({
+  open,
+  onClose,
+  file,
+  onFile,
   customers,
   actingAs,
-  size = 'md',
 }: {
-  customers: Array<{ id: string; name: string }>;
+  open: boolean;
+  onClose: () => void;
+  file: File | null;
+  onFile: (file: File | null) => void;
+  customers: Customers;
   actingAs: string | null;
-  size?: 'md' | 'lg';
 }) {
-  const [open, setOpen] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
   const [rejected, setRejected] = useState<string | null>(null);
   const [state, action, pending] = useActionState(uploadTenderAction, initial);
   return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Upload a tender"
+      description="The customer's own Excel file. The Tender Analyst reads it and suggests which column is which."
+    >
+      <form
+        action={(fd) => {
+          if (file) fd.set('file', file);
+          action(fd);
+        }}
+        className="stack"
+        style={{ gap: 12 }}
+      >
+        <FileDrop
+          label={file ? file.name : 'Drop the tender file here or choose it'}
+          hint="An .xlsx file, up to 15 MB"
+          accept={XLSX}
+          maxBytes={MAX_BYTES}
+          onFiles={(files) => {
+            setRejected(null);
+            onFile(files[0] ?? null);
+          }}
+          onReject={setRejected}
+        />
+        <Label label="Name">
+          <Input
+            name="name"
+            required
+            maxLength={160}
+            defaultValue={file ? file.name.replace(/\.xlsx$/i, '') : ''}
+            key={file?.name ?? 'none'}
+          />
+        </Label>
+        <Label label="Customer">
+          <Select
+            name="customerId"
+            placeholder="Choose the customer"
+            options={customers.map((c) => ({ value: c.id, label: c.name }))}
+          />
+        </Label>
+        <Label label="Deadline" help="Optional: the day the customer wants it back">
+          <Input type="date" name="deadline" />
+        </Label>
+        <OperatorConfirm name={actingAs} />
+        {rejected ? (
+          <span className="ap-err" role="alert">
+            {rejected}
+          </span>
+        ) : (
+          <Outcome state={state} />
+        )}
+        <div className="dlg-actions">
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" variant="primary" loading={pending} disabled={!file}>
+            Read the file
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+/** "Upload tender" in the page header (design/screens/Tenders). */
+export function UploadTenderButton({
+  customers,
+  actingAs,
+  block,
+}: {
+  customers: Customers;
+  actingAs: string | null;
+  block?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  return (
     <>
-      <Button variant="primary" size={size} onClick={() => setOpen(true)}>
-        Upload a tender
+      <Button variant="primary" size={block ? 'lg' : 'md'} block={block} onClick={() => setOpen(true)}>
+        <Upload size={14} strokeWidth={2} aria-hidden="true" />
+        Upload tender
       </Button>
-      <Dialog
+      <UploadTenderDialog
         open={open}
         onClose={() => setOpen(false)}
-        title="Upload a tender"
-        description="The customer's own Excel file. The Tender Analyst reads it and suggests which column is which."
-      >
-        <form
-          action={(fd) => {
-            if (file) fd.set('file', file);
-            action(fd);
-          }}
-          className="m-stack"
-          style={{ gap: 12 }}
-        >
-          <FileDrop
-            label={file ? file.name : 'Drop the tender file here or choose it'}
-            hint="An .xlsx file, up to 15 MB"
-            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            maxBytes={15 * 1024 * 1024}
-            onFiles={(files) => {
-              setRejected(null);
-              setFile(files[0] ?? null);
-            }}
-            onReject={setRejected}
-          />
-          <Label label="Name">
-            <Input
-              name="name"
-              required
-              maxLength={160}
-              defaultValue={file ? file.name.replace(/\.xlsx$/i, '') : ''}
-              key={file?.name ?? 'none'}
-            />
-          </Label>
-          <Label label="Customer">
-            <Select
-              name="customerId"
-              placeholder="Choose the customer"
-              options={customers.map((c) => ({ value: c.id, label: c.name }))}
-            />
-          </Label>
-          <Label label="Deadline" help="Optional: the day the customer wants it back">
-            <Input type="date" name="deadline" />
-          </Label>
-          <OperatorConfirm name={actingAs} />
+        file={file}
+        onFile={setFile}
+        customers={customers}
+        actingAs={actingAs}
+      />
+    </>
+  );
+}
+
+/**
+ * The drop zone under the list (design/screens/Tenders): a workbook dropped or chosen here opens the
+ * upload form with it.
+ */
+export function TenderDrop({ customers, actingAs }: { customers: Customers; actingAs: string | null }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [open, setOpen] = useState(false);
+  const [over, setOver] = useState(false);
+  const [rejected, setRejected] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const take = (list: FileList | null) => {
+    const chosen = list?.[0];
+    if (!chosen) return;
+    if (!/\.xlsx$/i.test(chosen.name)) return setRejected(`${chosen.name} is not an .xlsx workbook.`);
+    if (chosen.size > MAX_BYTES) return setRejected(`${chosen.name} is larger than 15 MB.`);
+    setRejected(null);
+    setFile(chosen);
+    setOpen(true);
+  };
+  return (
+    <section
+      aria-label="Upload a tender workbook"
+      className={over ? 'tnd-drop over' : 'tnd-drop'}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        take(e.dataTransfer.files);
+      }}
+    >
+      <div className="tnd-drop-main">
+        <IconTile>
+          <Sheet size={16} strokeWidth={1.8} />
+        </IconTile>
+        <div className="stack" style={{ gap: 2 }}>
+          <span className="tnd-drop-title">Drop a tender workbook here</span>
+          <span className="meta">
+            .xlsx in the customer&rsquo;s own layout. Hidden columns, merged cells and odd city spellings are
+            fine. A tender that arrives by email starts from its message in the Inbox.
+          </span>
           {rejected ? (
-            <span className="m-field-error" role="alert">
+            <span className="ap-err" role="alert">
               {rejected}
             </span>
-          ) : (
-            <Outcome state={state} />
-          )}
-          <div className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
-            <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary" loading={pending} disabled={!file}>
-              Read the file
-            </Button>
-          </div>
-        </form>
-      </Dialog>
-    </>
+          ) : null}
+        </div>
+      </div>
+      <Button onClick={() => input.current?.click()}>Choose file</Button>
+      <input
+        ref={input}
+        type="file"
+        accept={XLSX}
+        hidden
+        onChange={(e) => {
+          take(e.target.files);
+          e.target.value = '';
+        }}
+      />
+      <UploadTenderDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        file={file}
+        onFile={setFile}
+        customers={customers}
+        actingAs={actingAs}
+      />
+    </section>
   );
 }
 
@@ -182,7 +291,7 @@ export function MappingReview({
     currency: cur.trim().toUpperCase(),
   });
   return (
-    <form action={action} className="m-stack" style={{ gap: 18 }}>
+    <form action={action} className="stack" style={{ gap: 20 }}>
       <input type="hidden" name="payload" value={payload} />
       {sheets.map((s, i) => {
         const choice = choices[i]!;
@@ -191,53 +300,49 @@ export function MappingReview({
         const width = Math.max(headers.length, ...preview.map((r) => r.length));
         const columns = Array.from({ length: width }, (_, c) => headers[c] ?? '');
         return (
-          <section key={s.name} aria-label={`Sheet ${s.name}`} className="m-stack" style={{ gap: 10 }}>
-            <div className="m-cluster" style={{ gap: 12, justifyContent: 'space-between' }}>
-              <label className="m-cluster" style={{ gap: 8 }}>
+          <section key={s.name} aria-label={`Sheet ${s.name}`} className="stack" style={{ gap: 10 }}>
+            <div className="tnd-sheet-bar">
+              <label className="check">
                 <input
                   type="checkbox"
                   checked={choice.include}
                   onChange={(e) => set(i, { include: e.target.checked })}
                 />
-                <strong>{s.name}</strong>
-                <span className="m-meta">{s.rows} rows</span>
+                <strong className="tnd-sheet-name">{s.name}</strong>
+                <span className="meta num">{s.rows} rows</span>
               </label>
               {s.top.length > 1 ? (
-                <Label label="Header row" hideLabel>
-                  <Select
-                    aria-label={`Header row of ${s.name}`}
-                    value={String(choice.headerRow)}
-                    onChange={(e) => set(i, { headerRow: Number(e.target.value) })}
-                    options={s.top.map((row, r) => ({
-                      value: String(r),
-                      label: `Header on row ${r + 1}: ${row.filter(Boolean).slice(0, 3).join(', ').slice(0, 40)}`,
-                    }))}
-                  />
-                </Label>
+                <Select
+                  aria-label={`Header row of ${s.name}`}
+                  value={String(choice.headerRow)}
+                  onChange={(e) => set(i, { headerRow: Number(e.target.value) })}
+                  options={s.top.map((row, r) => ({
+                    value: String(r),
+                    label: `Header on row ${r + 1}: ${row.filter(Boolean).slice(0, 3).join(', ').slice(0, 40)}`,
+                  }))}
+                />
               ) : null}
               {Object.values(choice.fields).includes('mode') ? null : (
-                <Label label="Mode of this sheet" hideLabel>
-                  <Select
-                    aria-label={`Mode of ${s.name}`}
-                    value={choice.defaultMode ?? ''}
-                    placeholder="Mode of this sheet"
-                    onChange={(e) => set(i, { defaultMode: (e.target.value || null) as Mode | null })}
-                    options={MODE_OPTIONS}
-                  />
-                </Label>
+                <Select
+                  aria-label={`Mode of ${s.name}`}
+                  value={choice.defaultMode ?? ''}
+                  placeholder="Mode of this sheet"
+                  onChange={(e) => set(i, { defaultMode: (e.target.value || null) as Mode | null })}
+                  options={MODE_OPTIONS}
+                />
               )}
             </div>
-            {s.notes ? <span className="m-meta">{s.notes}</span> : null}
-            <div className="m-tablewrap" tabIndex={0}>
-              <table className="m-table">
-                <caption className="m-sr">Columns of {s.name} and the first rows</caption>
+            {s.notes ? <span className="meta">{s.notes}</span> : null}
+            <div className="tbl-wrap panel" tabIndex={0}>
+              <table className="tbl tnd-map">
+                <caption className="sr-only">Columns of {s.name} and the first rows</caption>
                 <thead>
                   <tr>
                     {columns.map((h, c) => {
                       const confidence = s.confidence[String(c)];
                       return (
-                        <th key={c} scope="col" style={{ verticalAlign: 'top' }}>
-                          <span className="m-stack" style={{ gap: 4, minWidth: 120 }}>
+                        <th key={c} scope="col">
+                          <span className="tnd-map-head">
                             <span>{h || `Column ${c + 1}`}</span>
                             <Select
                               aria-label={`Column ${h || c + 1} of ${s.name} is`}
@@ -246,7 +351,7 @@ export function MappingReview({
                               options={FIELD_OPTIONS}
                             />
                             {confidence !== undefined && choice.fields[c] ? (
-                              <span className="m-meta" style={{ fontSize: 11.5 }}>
+                              <span className="meta num">
                                 Suggested · {Math.round(confidence * 100)}% sure
                               </span>
                             ) : null}
@@ -270,11 +375,9 @@ export function MappingReview({
           </section>
         );
       })}
-      <section aria-label="Margin strategy" className="m-stack" style={{ gap: 8 }}>
-        <h3 className="m-h3" style={{ margin: 0 }}>
-          Margin
-        </h3>
-        <div className="st-fields">
+      <fieldset className="tnd-margin">
+        <legend className="h2">Margin</legend>
+        <div className="tnd-fields">
           <Label label="Markup for this tender" help={`Empty: the customer's rules, else ${defaultMarkup}%`}>
             <Input
               inputMode="decimal"
@@ -302,11 +405,11 @@ export function MappingReview({
             <Input value={cur} maxLength={3} onChange={(e) => setCur(e.target.value)} />
           </Label>
         </div>
-      </section>
-      <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
+      </fieldset>
+      <div className="tnd-submit">
         <OperatorConfirm name={actingAs} />
         <Outcome state={state} />
-        <Button type="submit" variant="primary" size="lg" loading={pending}>
+        <Button type="submit" variant="primary" loading={pending}>
           Price the lanes
         </Button>
       </div>
@@ -341,7 +444,7 @@ export function ConfirmAsSuggested({
     currency,
   });
   return (
-    <form action={action} className="m-stack" style={{ gap: 8 }}>
+    <form action={action} className="stack" style={{ gap: 8 }}>
       <input type="hidden" name="payload" value={payload} />
       <OperatorConfirm name={actingAs} />
       <Outcome state={state} />
@@ -352,7 +455,10 @@ export function ConfirmAsSuggested({
   );
 }
 
-/** A price in the review grid, edited in place (02 §3.12 UI step 3). */
+/**
+ * A lane's price, edited in place (02 §3.12 UI step 3): "Edit" beside a price, "Price by hand" on a gap
+ * (design/screens/TenderDetail).
+ */
 export function LanePrice({
   tenderId,
   laneId,
@@ -377,20 +483,20 @@ export function LanePrice({
   }, initial);
   if (!editing)
     return (
-      <span className="m-cluster" style={{ gap: 6, justifyContent: 'flex-end' }}>
-        <span className="m-num">{text ?? '—'}</span>
+      <span className="tnd-price">
+        {text ? <span className="num">{text}</span> : null}
         <Button
           variant="ghost"
           size="sm"
           onClick={() => setEditing(true)}
-          aria-label={`Edit the price of ${label}`}
+          aria-label={`${text ? 'Edit the price' : 'Price by hand'} of ${label}`}
         >
-          {text ? 'Edit' : 'Add price'}
+          {text ? 'Edit' : 'Price by hand'}
         </Button>
       </span>
     );
   return (
-    <form action={action} className="m-cluster" style={{ gap: 6, justifyContent: 'flex-end' }}>
+    <form action={action} className="tnd-price">
       <input type="hidden" name="tenderId" value={tenderId} />
       <input type="hidden" name="laneId" value={laneId} />
       <input type="hidden" name="band" value={band} />
@@ -400,7 +506,7 @@ export function LanePrice({
         required
         autoFocus
         aria-label={`New price for ${label}`}
-        style={{ width: 96 }}
+        className="tnd-price-input"
       />
       {actingAs ? <input type="hidden" name="operatorConfirmed" value="true" /> : null}
       <Button type="submit" size="sm" variant="primary" loading={pending}>
@@ -419,7 +525,6 @@ function OneClick({
   tenderId,
   label,
   variant = 'secondary',
-  size = 'md',
   actingAs,
   block,
 }: {
@@ -427,16 +532,15 @@ function OneClick({
   tenderId: string;
   label: string;
   variant?: 'primary' | 'secondary';
-  size?: 'md' | 'lg';
   actingAs: string | null;
   block?: boolean;
 }) {
   const [state, run, pending] = useActionState(action, initial);
   return (
-    <form action={run} className="m-stack" style={{ gap: 6 }}>
+    <form action={run} className="tnd-oneclick">
       <input type="hidden" name="tenderId" value={tenderId} />
       <OperatorConfirm name={actingAs} />
-      <Button type="submit" variant={variant} size={size} loading={pending} block={block}>
+      <Button type="submit" variant={variant} size={block ? 'lg' : 'md'} loading={pending} block={block}>
         {label}
       </Button>
       <Outcome state={state} />
@@ -444,46 +548,31 @@ function OneClick({
   );
 }
 
+/** "Send 7 lanes to partners": the gaps partners can price, as rate requests (02 §3.12 step 5). */
 export const SendGapsButton = (p: {
   tenderId: string;
-  gaps: number;
+  lanes: number;
   actingAs: string | null;
   block?: boolean;
 }) => (
   <OneClick
     action={sendGapsAction}
-    label={`Send ${p.gaps} ${p.gaps === 1 ? 'gap' : 'gaps'} to partners`}
+    label={`Send ${p.lanes} ${p.lanes === 1 ? 'lane' : 'lanes'} to partners`}
     {...p}
   />
 );
 
+/** Drafts the cover email with the filled file for a manager's approval (02 §3.12 step 7). */
 export const PrepareSubmissionButton = (p: {
   tenderId: string;
   actingAs: string | null;
+  variant?: 'primary' | 'secondary';
   block?: boolean;
-}) => (
-  <OneClick
-    action={prepareSubmissionAction}
-    label="Prepare the submission"
-    variant="primary"
-    size="lg"
-    {...p}
-  />
-);
+}) => <OneClick action={prepareSubmissionAction} label="Send to customer" {...p} />;
 
 export const RetryButton = (p: { tenderId: string; actingAs: string | null }) => (
   <OneClick action={retryTenderAction} label="Try again" variant="primary" {...p} />
 );
-
-export function GapCount({ gaps }: { gaps: number }) {
-  return gaps ? (
-    <Chip tone="warn">
-      {gaps} {gaps === 1 ? 'gap' : 'gaps'}
-    </Chip>
-  ) : (
-    <Chip tone="ok">No gaps</Chip>
-  );
-}
 
 /** "Start tender" next to a spreadsheet attachment (02 §3.12 trigger). */
 export function StartTenderButton({
@@ -497,7 +586,7 @@ export function StartTenderButton({
 }) {
   const [state, run, pending] = useActionState(startTenderFromEmailAction, initial);
   return (
-    <form action={run} className="m-cluster" style={{ gap: 6 }}>
+    <form action={run} className="cluster" style={{ gap: 6 }}>
       <input type="hidden" name="messageId" value={messageId} />
       <input type="hidden" name="fileId" value={fileId} />
       <OperatorConfirm name={actingAs} />

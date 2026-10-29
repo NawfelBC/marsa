@@ -2,7 +2,7 @@ import { draftLanguage } from '@marsa/core/drafts';
 import { callAi } from '@marsa/ai';
 import { addBusinessHours, convertMinor, selectPartners, servicesFor } from '@marsa/core/freight';
 import { displayOrganizationName } from '@marsa/core/names';
-import { GAP_TEXT, laneMarkup, type GapReason } from '@marsa/core/tender';
+import { ASKED_NOTE, canAskPartners, GAP_TEXT, laneMarkup, type GapReason } from '@marsa/core/tender';
 import { rateRequestsRepo, tendersRepo, tenantsRepo, writeAudit } from '@marsa/db';
 import { deadlineText, procurementSignature } from '../procurement-officer/request-rates';
 import { proposeApproval } from '../shared/propose';
@@ -13,9 +13,6 @@ import type { TenderDeps } from './pipeline';
 // otherwise) and each group becomes one rate request for the Procurement Officer, one email per
 // partner listing every lane, in one `send_rate_requests` approval. A partner's price fills a group of
 // one lane by itself; for a larger group a person types the prices from the reply.
-
-const ASKABLE: GapReason[] = ['no_rate', 'expired_rate'];
-const ASKED = 'Asked partners';
 
 export type GapsOutcome =
   | { kind: 'not_found' }
@@ -37,16 +34,7 @@ export async function sendGapsToPartners(deps: TenderDeps, tenderId: string): Pr
   const { scope, rules, now } = deps;
   const found = await tendersRepo.getTender(scope, tenderId);
   if (!found) return { kind: 'not_found' };
-  const lanes = (await tendersRepo.allLanes(scope, tenderId)).filter(
-    (l) =>
-      l.source === 'gap' &&
-      ASKABLE.includes(l.gapReason as GapReason) &&
-      l.originCode &&
-      l.destinationCode &&
-      l.mode &&
-      l.duplicateOfRow === null &&
-      !(l.notes ?? '').startsWith(ASKED),
-  );
+  const lanes = (await tendersRepo.allLanes(scope, tenderId)).filter(canAskPartners);
   if (lanes.length === 0) return { kind: 'nothing_to_ask' };
   const countryOf = (l: (typeof lanes)[number]) =>
     (l.destinationCode!.startsWith('AE') ? l.originCode! : l.destinationCode!).slice(0, 2);
@@ -194,7 +182,7 @@ export async function sendGapsToPartners(deps: TenderDeps, tenderId: string): Pr
     await tendersRepo.markAsked(
       scope,
       group.map((l) => l.id),
-      `${ASKED} (${request.ref}) · ${GAP_TEXT[first.gapReason as GapReason]}`,
+      `${ASKED_NOTE} (${request.ref}) · ${GAP_TEXT[first.gapReason as GapReason]}`,
     );
     out.push({ ref: request.ref, approvalId: approval.id, lanes: group.length });
   }
