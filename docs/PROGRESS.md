@@ -23,15 +23,20 @@ Approvals before the globe as asked):
 - [x] **Hours removed (B175)** (`90278eb`): setting, figures, narratives (re-recorded 15/15).
 - [x] **§11 Landing globe** (merged `c9cefdc`): core `geo/`, Natural Earth dots (map SVG + globe points), canvas
   globe; Lighthouse 84 → 84, LCP unchanged.
-- [x] **§7 Home** (`f1eaf8a`): decision bar, on track dots, money protected (B176), stats, crew cards, Just finished,
+- [x] **§7 Home** (`f1eaf8a`): decision bar, on track dots, money protected (B178), stats, crew cards, Just finished,
   Coming up, owner layout, phone; sidebar Map / Live (pulse) / Results. Main 2.4% (dark), visual review fixes done.
 - [x] **§4 Results** (`02d3ea9`): Results 3.0% (dark); PDF; send to owner (internalNotify).
-- [ ] **Next (in order):** §8 Approvals (evidence connectors) → §5 Map (`/app/map`) → §1 Live (`/app/live`) → §2
-  Replay → §3 X-ray (boxes + IoU evals) → demo seed (milestone emails, free-time containers incl. unknown, traces
-  for Live/Replay, today's catches) → 09-demo steps → DECISIONS B176+ (free-time fees not counted; "task" =
-  assigned notification; times without offset read as written; DO release dated by receipt; design folder move)
-  → e2e (Home/Results/tracking/live/map/replay/xray at 1440+390, both themes, reduced motion; fix specs broken by
-  the new Home) → full checks, reviewer, screenshots → final report + Needs Nawfel.
+- [x] **§8 Approvals** (`9478ae7` + fix): evidence board, play-through, "n of m traced"; phone bottom sheet.
+- [x] **§5 Map** (`fcb0d94`), **§1 Live** (`549979e`), **§2 Replay** (`cfaf7a1`, `b9101a4`).
+- [x] **§3 X-ray** (`c03b8de`, `ea83b68`): field boxes from the PDF text layer, `document.locate_fields` for
+  scans only (5 golden scans, IoU ≥ 0.5, 5/5 on Gemini, B179); `/app/checks/[id]/xray` with pdf.js (unpdf) in the
+  browser; demo KCS-10342 documents are the committed PDFs with committed locations; e2e `xray.spec.ts` (4 pass).
+  Note: the KCS fixture PDFs print 10.5px text in the top fifth of A4, so at 100% the pages read small; a fuller
+  fixture layout would demo better but means re-recording the KCS AI fixtures (follow-up, optional).
+- [ ] **Next (in order):** demo seed (milestone emails, free-time containers incl. unknown, traces for
+  Live/Replay, today's catches) → 09-demo steps + seed:verify → e2e (Home/Results/tracking/live/map/replay at
+  1440+390, both themes, reduced motion; fix specs broken by the new Home) → visual fixes (Approvals footer/header,
+  Results phone, Map phone) → full checks, reviewer, screenshots → final report + Needs Nawfel.
 - Working notes: `pnpm design:serve --seed` then `pnpm design:shots --route … --desktop X --phone Y --theme dark`.
   A server component cannot pass a function to a client component (CountUp uses `{ kind: 'amount' }`).
 
