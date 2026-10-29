@@ -1,5 +1,6 @@
 import { formatMoney } from '@marsa/core/format';
-import { splitDuration, type ResultsPeriodKind } from '@marsa/core/results';
+import { resultsPeriod, splitDuration, type ResultsPeriodKind } from '@marsa/core/results';
+import { localDateString } from '@marsa/core/time';
 import { durationText } from '@marsa/core/reports';
 import { Button, CountUp, GrowBar, HeroBackdrop, RingChart, Segmented, StatusDot } from '@marsa/ui';
 import { Download } from 'lucide-react';
@@ -8,6 +9,7 @@ import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
 import { loadResults } from './load';
 import { SendToOwner } from './send-button';
+import { hasAtLeast } from '@marsa/core/roles';
 
 export const metadata: Metadata = { title: 'Results' };
 
@@ -46,16 +48,22 @@ export default async function ResultsPage({
   const params = await searchParams;
   const kind: ResultsPeriodKind =
     params.period === 'month' || params.period === 'all' ? params.period : 'week';
-  const { scope, tenant, rules, now } = await shellData();
+  const { scope, tenant, rules, now, user } = await shellData();
   const tz = tenant.timezone;
   const r = await loadResults(scope, { kind, now, timeZone: tz, rules, tenantCreatedAt: tenant.createdAt });
   const money = (minor: number) => formatMoney(minor, r.currency).replace(`${r.currency} `, '');
   const reply = r.reply.medianSeconds !== null ? splitDuration(durationText(r.reply.medianSeconds)) : null;
   const maxDay = Math.max(1, ...r.perDay.map((d) => d.tasks));
   const decided = r.buckets.some((b) => b.rate !== null);
+  // Each option names its period ("Week 44 · 26 Oct–1 Nov", "October"), as the design does.
+  const goLive = localDateString(tenant.createdAt, tz);
   const periods = [
-    { value: 'week', label: kind === 'week' ? r.label : 'Last week', href: '/app/results' },
-    { value: 'month', label: kind === 'month' ? r.label : 'This month', href: '/app/results?period=month' },
+    { value: 'week', label: resultsPeriod('week', now, tz, goLive).label, href: '/app/results' },
+    {
+      value: 'month',
+      label: resultsPeriod('month', now, tz, goLive).label,
+      href: '/app/results?period=month',
+    },
     { value: 'all', label: 'Since go-live', href: '/app/results?period=all' },
   ];
 
@@ -294,7 +302,7 @@ export default async function ResultsPage({
         Every figure links to the records behind it. Money and times are measured, never estimated.
       </span>
       <div className="cluster" style={{ gap: 8 }}>
-        {r.owner ? <SendToOwner kind={kind} name={r.owner.name} /> : null}
+        {r.owner && hasAtLeast(user.role, 'manager') ? <SendToOwner kind={kind} name={r.owner.name} /> : null}
         <Button variant="primary" href={`/app/results/pdf?period=${kind}`} download>
           <Download size={14} strokeWidth={1.8} aria-hidden />
           Download PDF

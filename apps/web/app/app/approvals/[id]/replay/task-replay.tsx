@@ -2,8 +2,10 @@
 
 import type { TraceItem, TraceSource } from '@marsa/core/evidence-trace';
 import { elapsedLabel } from '@marsa/core/live';
-import { Button, cx, usePrefersReducedMotion } from '@marsa/ui';
-import { Check, Pause, Play } from 'lucide-react';
+import { cx, usePrefersReducedMotion } from '@marsa/ui';
+import { Check, Mail, Pause, Percent, Play, Receipt, Table } from 'lucide-react';
+
+const SOURCE_ICON = { email: Mail, rate: Table, rule: Percent, charge: Receipt } as const;
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Watch how it was done (FEATURES-WOW §2, design/screens/QuoteReplay): the draft's recorded steps played
@@ -45,6 +47,7 @@ export function TaskReplay({
   options,
   checks,
   sourceLinks,
+  emailFrom,
 }: {
   steps: ReplayStep[];
   total: number;
@@ -53,7 +56,9 @@ export function TaskReplay({
   emailText: string | null;
   options: ReplayOption[];
   checks: string[];
-  sourceLinks: Array<{ label: string; href: string | null }>;
+  sourceLinks: Array<{ label: string; href: string | null; kind: 'email' | 'rate' | 'rule' | 'charge' }>;
+  /** Who sent the request and when (the email card's header). */
+  emailFrom: { name: string; at: string } | null;
 }) {
   const reduced = usePrefersReducedMotion();
   const [time, setT] = useState(0);
@@ -166,7 +171,7 @@ export function TaskReplay({
         <div className="rp-cols">
           <div className={cx('rp-col', reached(1) && 'on')}>
             <div className="rp-colhead">
-              <span className={cx('rp-ind', reached(2) && 'done')}>
+              <span className={cx('rp-ind', reached(2) ? 'done' : reached(1) && 'now')}>
                 {reached(2) ? <Check size={12} strokeWidth={2.4} /> : null}
               </span>
               <b>Read the request</b>
@@ -174,6 +179,20 @@ export function TaskReplay({
             </div>
             {emailText && email ? (
               <div className="rp-mail">
+                {emailFrom ? (
+                  <div className="rp-mail-h">
+                    <span className="rp-av" aria-hidden="true">
+                      {emailFrom.name
+                        .split(/\s+/)
+                        .map((w) => w[0])
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </span>
+                    <b>{emailFrom.name}</b>
+                    <span className="mono meta">{emailFrom.at}</span>
+                  </div>
+                ) : null}
                 <p>{markEmail(emailText)}</p>
               </div>
             ) : (
@@ -193,7 +212,7 @@ export function TaskReplay({
           </div>
           <div className={cx('rp-col', reached(2) && 'on')}>
             <div className="rp-colhead">
-              <span className={cx('rp-ind', reached(3) && 'done')}>
+              <span className={cx('rp-ind', reached(3) ? 'done' : reached(2) && 'now')}>
                 {reached(3) ? <Check size={12} strokeWidth={2.4} /> : null}
               </span>
               <b>Find the rate</b>
@@ -238,7 +257,7 @@ export function TaskReplay({
           </div>
           <div className={cx('rp-col', reached(3) && 'on')}>
             <div className="rp-colhead">
-              <span className={cx('rp-ind', done && 'done')}>
+              <span className={cx('rp-ind', done ? 'done' : reached(3) && 'now')}>
                 {done ? <Check size={12} strokeWidth={2.4} /> : null}
               </span>
               <b>Build the price</b>
@@ -309,8 +328,9 @@ export function TaskReplay({
         </div>
       </div>
       <div className="rp-player">
-        <Button
-          variant="secondary"
+        <button
+          type="button"
+          className="rp-play"
           onClick={() => {
             if (!playing && t >= end) setT(0);
             setPlaying((p) => !p);
@@ -318,59 +338,91 @@ export function TaskReplay({
           aria-label={playing ? 'Pause' : 'Play'}
         >
           {playing ? (
-            <Pause size={15} strokeWidth={1.8} aria-hidden />
+            <Pause size={16} strokeWidth={2} aria-hidden />
           ) : (
-            <Play size={15} strokeWidth={1.8} aria-hidden />
+            <Play size={16} strokeWidth={2} aria-hidden />
           )}
-        </Button>
-        <div className="rp-scrub">
-          <input
-            type="range"
-            min={0}
-            max={end}
-            step={0.1}
-            value={t}
-            aria-label="Position in the replay"
-            onChange={(e) => {
-              setScrubbed(true);
-              setT(Number(e.target.value));
-              setPlaying(false);
-            }}
-          />
-          <div className="rp-marks" aria-hidden="true">
-            {steps.map((s) => (
-              <i
-                key={s.seq}
-                style={{ left: `${(s.at / end) * 100}%` }}
-                className={s.at <= t ? 'on' : undefined}
-              />
-            ))}
+        </button>
+        <div className="rp-pmain">
+          <div className="rp-prow">
+            <span className="mono rp-clock">
+              {clock(t)} <span className="meta">/ {clock(end)}</span>
+            </span>
+            <span className="rp-cap" aria-live="polite">
+              {done
+                ? `Draft ready · ${elapsedLabel(Math.round(total))}`
+                : (shown.at(-1)?.label ?? 'Ready to play')}
+            </span>
+            <div className="seg" role="group" aria-label="Speed">
+              {([1, 2] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className={v === speed ? 'on' : undefined}
+                  aria-pressed={v === speed}
+                  onClick={() => setSpeed(v)}
+                >
+                  {v}×
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-        <span className="mono meta">
-          {clock(t)} / {clock(end)}
-        </span>
-        <div className="seg" role="group" aria-label="Speed">
-          {([1, 2] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              className={v === speed ? 'on' : undefined}
-              aria-pressed={v === speed}
-              onClick={() => setSpeed(v)}
-            >
-              {v}×
-            </button>
-          ))}
+          <div className="rp-scrub">
+            <input
+              type="range"
+              min={0}
+              max={end}
+              step={0.1}
+              value={t}
+              aria-label="Position in the replay"
+              onChange={(e) => {
+                setScrubbed(true);
+                setT(Number(e.target.value));
+                setPlaying(false);
+              }}
+            />
+            <div className="rp-marks" aria-hidden="true">
+              {steps.map((s) => (
+                <i
+                  key={s.seq}
+                  style={{ left: `${(s.at / end) * 100}%` }}
+                  className={s.at <= t ? 'on' : undefined}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="rp-ticks" aria-hidden="true">
+            {[
+              0,
+              ...([1, 2, 3] as const)
+                .map((n) => stageStart(n))
+                .filter((v): v is number => v !== null && v > 0),
+              end,
+            ]
+              .filter((v, i, a) => a.indexOf(v) === i)
+              .map((v) => (
+                <span key={v} style={{ left: `${(v / end) * 100}%` }}>
+                  {clock(v)}
+                </span>
+              ))}
+          </div>
         </div>
       </div>
       <footer className="rp-foot">
         <b>Every number came from your data</b>
         <ul>
-          {sourceLinks.map((l) => (
-            <li key={l.label}>{l.href ? <a href={l.href}>{l.label}</a> : l.label}</li>
-          ))}
+          {sourceLinks.map((l) => {
+            const Icon = SOURCE_ICON[l.kind];
+            const inner = (
+              <>
+                <Icon size={13} strokeWidth={1.8} aria-hidden />
+                {l.label}
+              </>
+            );
+            return <li key={l.label}>{l.href ? <a href={l.href}>{inner}</a> : <span>{inner}</span>}</li>;
+          })}
         </ul>
+        <span className="meta rp-note">Prices are calculated by code, never by the AI.</span>
       </footer>
     </section>
   );

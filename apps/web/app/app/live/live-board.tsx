@@ -293,14 +293,16 @@ export function LiveBoard({
               <div className="lv-lane-name">
                 <span>{s.name}</span>
                 <span className="meta">
-                  {s.task
-                    ? `Last: ${s.task.title}${s.task.finishedAt ? ` · ${clock(s.task.finishedAt, tz)}` : ''}`
-                    : 'Works on its schedule'}
+                  {s.schedule
+                    ? s.schedule.line
+                    : s.task
+                      ? `Last: ${s.task.title}${s.task.finishedAt ? ` · ${clock(s.task.finishedAt, tz)}` : ''}`
+                      : 'Works on its schedule'}
                 </span>
               </div>
               <span className="lv-pill scheduled">
                 <i />
-                Scheduled
+                {s.schedule?.next ? `Scheduled · ${s.schedule.next}` : 'Scheduled'}
               </span>
             </div>
           ))}

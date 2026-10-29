@@ -1,10 +1,11 @@
 'use server';
 
 import { formatMoney } from '@marsa/core/format';
+import { hasAtLeast } from '@marsa/core/roles';
 import { tenantsRepo, writeAudit } from '@marsa/db';
 import { z } from 'zod';
 import { tracedAction } from '@/lib/request-context';
-import { businessNow, notifier } from '@/lib/server';
+import { businessNow, env, notifier } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { loadResults } from './load';
 
@@ -17,7 +18,10 @@ export const sendResultsToOwnerAction = tracedAction(
   async (kind: string): Promise<{ ok: boolean; message: string }> => {
     const parsed = Input.safeParse({ kind });
     if (!parsed.success) return { ok: false, message: 'Unknown period.' };
-    const { scope } = await requireAppUser('/app/results');
+    const { user, scope } = await requireAppUser('/app/results');
+    // As the weekly report: a manager or the owner decides what reaches the owner.
+    if (!hasAtLeast(user.role, 'manager'))
+      return { ok: false, message: 'Only a manager or the owner can send this.' };
     const [tenant, rules, now] = await Promise.all([
       tenantsRepo.getTenant(scope),
       tenantsRepo.getRules(scope),
@@ -38,7 +42,7 @@ export const sendResultsToOwnerAction = tracedAction(
       r.reply.baseline
         ? `Median first reply ${r.reply.baseline.now}, down from ${r.reply.baseline.before} before Marsa`
         : null,
-      `/app/results?period=${parsed.data.kind}`,
+      `${env().APP_URL.replace(/\/$/, '')}/app/results?period=${parsed.data.kind}`,
     ].filter(Boolean);
     const text = lines.join('\n');
     await notifier().notify({

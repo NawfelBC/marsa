@@ -31,6 +31,8 @@ export interface MapShipment {
   route: string;
   from: string;
   to: string;
+  /** UN/LOCODEs of its two ports (their labels show when it is selected). */
+  portCodes: [string, string];
   customer: string | null;
   status: string;
   keyDate: string;
@@ -103,6 +105,7 @@ export async function loadMap(
           : 'ok',
       attention,
       route: `${r.originName ?? p.originCode} → ${r.destinationName ?? p.destinationCode}`,
+      portCodes: [p.originCode!, p.destinationCode!],
       from: r.originName ?? p.originCode!,
       to: r.destinationName ?? p.destinationCode!,
       customer: r.customerName,

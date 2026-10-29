@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  briefScheduleWords,
   bucketCounts,
   CrewEventSchema,
   elapsedLabel,
@@ -131,5 +132,48 @@ describe('bucketCounts', () => {
     expect(counts[10]).toBe(1);
     expect(counts[0]).toBe(1);
     expect(counts.reduce((a, b) => a + b, 0)).toBe(5);
+  });
+});
+
+describe('briefScheduleWords', () => {
+  const brief = {
+    enabled: true,
+    time: '07:30',
+    days: ['mon', 'tue', 'wed', 'thu', 'fri'],
+    weeklyReportDay: 'mon',
+  };
+  const tz = 'Asia/Dubai';
+  const tue0946 = new Date('2026-10-27T05:46:00Z');
+
+  it('names the brief sent today and the next one tomorrow', () => {
+    expect(
+      briefScheduleWords({
+        brief,
+        lastSent: { at: new Date('2026-10-27T03:30:00Z'), to: 'Mr. Khalid' },
+        now: tue0946,
+        timeZone: tz,
+      }),
+    ).toEqual({
+      line: 'Morning brief sent to Mr. Khalid at 07:30 · weekly report on Mondays',
+      next: 'next brief 07:30 tomorrow',
+    });
+  });
+
+  it('before the brief time it is today; on Friday after it, Monday; off says so', () => {
+    const early = new Date('2026-10-27T02:00:00Z');
+    expect(briefScheduleWords({ brief, lastSent: null, now: early, timeZone: tz })).toEqual({
+      line: 'Morning brief at 07:30 · weekly report on Mondays',
+      next: 'next brief 07:30 today',
+    });
+    const friday = new Date('2026-10-30T08:00:00Z');
+    expect(briefScheduleWords({ brief, lastSent: null, now: friday, timeZone: tz }).next).toBe(
+      'next brief 07:30 Monday',
+    );
+    expect(
+      briefScheduleWords({ brief: { ...brief, enabled: false }, lastSent: null, now: friday, timeZone: tz }),
+    ).toEqual({
+      line: 'Morning brief off · weekly report on Mondays',
+      next: null,
+    });
   });
 });

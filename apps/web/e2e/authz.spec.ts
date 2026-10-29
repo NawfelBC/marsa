@@ -61,6 +61,12 @@ const CASES: RouteCase[] = [
     expect: { anon: 'login', ...APP_USERS, operator: 'ops', other: 'nf' },
   },
   {
+    // Each company's own figures: another company gets its own (empty) results.
+    name: 'results PDF',
+    path: () => '/app/results/pdf?period=week',
+    expect: { anon: 'login', ...APP_USERS, operator: 'ops', other: 'ok' },
+  },
+  {
     name: 'stored file',
     path: (ids) => `/api/files/${ids.fileId}`,
     expect: { anon: 'nf', ...APP_USERS, operator: 'nf', other: 'nf' },

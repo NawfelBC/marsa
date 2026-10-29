@@ -167,7 +167,11 @@ export async function loadDetail(queue: Queue, id: string) {
   // Where every number came from (FEATURES-WOW §8): built from the evidence stored with the quote.
   const trace =
     approval.kind === 'send_quote' && quote ? await quoteTrace(scope, quote, quoteChecks, customer) : null;
-  const replay = (await liveRepo.traceFor(scope, { approvalId: approval.id }))?.task ?? null;
+  const recorded = await liveRepo.traceFor(scope, { approvalId: approval.id });
+  const replay = recorded?.task ?? null;
+  // "When you approve" says a follow-up comes only when the Sales Coordinator is there to draft it.
+  const salesMode =
+    approval.kind === 'send_quote' ? await tenantsRepo.crewMode(scope, 'sales_coordinator') : null;
   const invoices = Array.isArray(payload?.invoiceIds)
     ? await approvalContextRepo.supplierInvoicesByIds(scope, payload.invoiceIds as string[])
     : [];
@@ -224,6 +228,11 @@ export async function loadDetail(queue: Queue, id: string) {
     trace,
     /** Seconds the crew took, when the draft has a recorded trace (the "Replay · 41 s" button). */
     replaySeconds: replay?.finishedAt ? elapsedSeconds(replay.startedAt, replay.finishedAt) : null,
+    /** The steps the crew recorded ("How this draft was made"). */
+    replaySteps: recorded?.task.finishedAt
+      ? recorded.steps.map((st) => ({ label: st.label, at: st.at }))
+      : [],
+    followUpDays: salesMode && salesMode !== 'off' ? rules.sales.followUpAfterBusinessDays : null,
     invoices,
     invoiceChecks,
     requirement,

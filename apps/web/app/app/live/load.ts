@@ -1,8 +1,8 @@
 import 'server-only';
 import { CREW, CREW_ROLE_KEYS, SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
-import { bucketCounts } from '@marsa/core/live';
+import { briefScheduleWords, bucketCounts } from '@marsa/core/live';
 import { localDay, periodSoFar, untilReal } from '@marsa/core/metrics';
-import { liveRepo, metrics, tenantsRepo, type TenantDb } from '@marsa/db';
+import { briefsRepo, liveRepo, metrics, tenantsRepo, usersRepo, type TenantDb } from '@marsa/db';
 import type { Rules } from '@marsa/core/rules';
 import { clock } from '@/lib/server';
 
@@ -39,7 +39,20 @@ export async function loadLive(
     .filter((c) => c.enabled && c.mode !== 'off')
     .map((c) => c.roleKey)
     .sort((a, b) => CREW_ROLE_KEYS.indexOf(a) - CREW_ROLE_KEYS.indexOf(b));
-  const latest = await liveRepo.latestTasks(scope, hired);
+  const [latest, briefs, team] = await Promise.all([
+    liveRepo.latestTasks(scope, hired),
+    briefsRepo.recentBriefs(scope, 5),
+    usersRepo.listUsers(scope),
+  ]);
+  // The Chief of Staff's lane says what it last sent and when the next brief is due.
+  const sent = briefs.find((b) => b.sentAt);
+  const to = sent ? team.find((u) => u.id === sent.recipientUserId) : null;
+  const schedule = briefScheduleWords({
+    brief: rules.brief,
+    lastSent: sent?.sentAt ? { at: sent.sentAt, to: to?.salutation ?? to?.name ?? 'the owner' } : null,
+    now,
+    timeZone: tz,
+  });
   const lastAny = [...latest.values()]
     .map((t) => t.finishedAt ?? t.startedAt)
     .sort()
@@ -56,7 +69,12 @@ export async function loadLive(
       })),
     scheduled: hired
       .filter((r) => SCHEDULED_ROLES.includes(r))
-      .map((roleKey) => ({ roleKey, name: CREW[roleKey].title, task: latest.get(roleKey) ?? null })),
+      .map((roleKey) => ({
+        roleKey,
+        name: CREW[roleKey].title,
+        task: latest.get(roleKey) ?? null,
+        schedule: roleKey === 'chief_of_staff' ? schedule : null,
+      })),
     counters: {
       tasks,
       emails: actions.get('message.processed') ?? 0,
