@@ -41,9 +41,71 @@ Approvals before the globe as asked):
 - [x] **e2e** (`68daa56`): `wow.spec.ts` (19 pass) + `xray.spec.ts` (4); m2/m4/m8 updated to the new Home,
   evidence board and hours removal; Home chase grouping (B108) restored; Home "today" stats from midnight (D11);
   the owner's report links to its own week again; phone map rebuilt to the PhoneMap bottom sheet.
-- [ ] **Next:** visual fixes from the dark-theme comparison (Home phone 11%, Approval phone 11%, Map phone 15%,
-  Approvals desktop 5.6%) → full checks (`pnpm lint typecheck test test:integration build e2e`, `TZ=UTC pnpm
-  demo:check`, evals of changed suites) → independent reviewer → final report + Needs Nawfel.
+- [x] **Visual pass** (`e56558a`, `0408a46`): subagent comparisons of every wow screen against the references
+  (dark): Approvals gets "How this draft was made" (recorded steps) and "When you approve"; Replay's header badge,
+  one stage panel, player card, source chips; Live counters' numerals and the Chief of Staff's schedule words;
+  Map dark tokens, named ports only for the selection, flowing selected arc, the phone map framing the selected
+  route with the PhoneMap sheet and tab bar; Results named periods, manager-only send with an absolute link.
+- [x] **Independent review** (`84a03d0`): 14 findings; fixed the transhipment-port discharge (B181), the double
+  currency conversion of live catches, past-free-time wording and drafts (B182), Results' "customer told" claim,
+  X-ray rotation and page ranges, date-only times on the map, retry recovery of milestones, SSE heartbeat leak /
+  bad payload / listener wait, Home's month window, per-option margin tracing. Left open below.
+- [x] **Checks (2026-10-30, `d9b2f6d`)**: `pnpm lint` ✓, `typecheck` ✓, `test` ✓ (core 1,693, branches 95.0%),
+  `test:integration` ✓, `build` ✓, `e2e` ✓ (333 passed, both widths), `TZ=UTC pnpm demo:check` ✓ (7),
+  `format:check` ✓, `seed:verify` ✓ at `--anchor=2026-10-27T09:46`. Evals of the changed suites on Gemini and
+  replayed offline: `document.locate_fields` 5/5 (IoU ≥ 0.5), `tracking.extract_milestones` 13/13,
+  `report.write_narrative` 15/15. Landing Lighthouse 84 → 84 (globe off the LCP path).
+
+### Wow features — final verification
+
+What was verified, and how:
+- **§0 shared blocks**: SSE `/api/live` tenant-scoped (cross-tenant integration test, Last-Event-ID replay test);
+  every crew pipeline records steps with code-built labels (`step-labels.ts`); pacer unit tests; reduced motion
+  shows final values (e2e in dark + reduced motion on Home, Live, Replay, X-ray).
+- **§1 Live / §2 Replay**: seeded traces of five crew members; Q-1194 replays 09:41:20 → 09:42:01 (41 s) from its
+  recorded steps; nothing animates without a real event (no timers in product code).
+- **§3 X-ray**: boxes from the PDF text layer (exact), model only for scans (B179), rotated pages and combined
+  files handled (unit tests); "location not found" e2e; KCS-10342's real PDFs in the demo.
+- **§4 Results / §7 Home / §8 Approvals**: canonical numbers in 09-demo ("138 of 142", AED 3,120 protected, 7
+  decisions); "n of m traced" counts only numbers with stored evidence; no time-saved figure anywhere (B175,
+  e2e asserts it).
+- **§5 Map**: positions from milestones, else a labelled schedule estimate; lanes above 60 shipments.
+- **§6 Tracking**: DCSA milestones from carrier emails and documents with evidence; dedup, document-over-email,
+  destination-only arrival (B181); free-time engine with sources (notice → agreement → default, never assumed),
+  AED only with a known rate; alerts at 3/1/0 as notifications and an approval-gated customer note; demo
+  KCS-10232 (2 days, AED 350/day) and KCS-10340 (unknown).
+- **§9 page background, §11 landing globe**: canvas globe pauses off-screen and hidden, still frame with
+  reduced motion.
+
+Open (not done, deliberately or for later):
+- The weekly report keeps linking to its own report page and the brief to Home, not to Results (B182 says why).
+- Results does not yet count "containers collected or returned in time" (§6.2); it lists free-time warnings with
+  their real outcome.
+- After the live listener reconnects, open streams do not re-read the events missed during the outage (a page
+  reload does); the reconnect backlog is capped at 500 events.
+- Detention free days are not read from the arrival notice (only agreement or default).
+- Visual: the Approvals header keeps its actions on their own row (the design puts them beside the title); the
+  phone map header is the shared phone header (back + title) rather than the design's list icon; the KCS fixture
+  PDFs print small text in the top fifth of A4, so the X-ray pages read small at 100% (a fuller fixture would need
+  the KCS AI fixtures re-recorded).
+
+### Needs Nawfel (wow features)
+
+- **Baseline capture plan.** Results and the weekly report compare with `settings.baseline` (Operator console ›
+  tenant › Baseline), measured during the two-week diagnostic: median first reply to quote requests (from the
+  quotes@ mailbox: request received → first reply sent, two weeks of threads), share answered the same day,
+  invoices checked per week and errors found (a sample of 50 paid supplier invoices re-checked), and document
+  errors found on 20 shipments. Enter `measuredFrom`/`measuredTo` and each metric (or "not measured" / "spot
+  checks"); go-live is the day after `measuredTo`. Without it the "before Marsa" lines stay hidden.
+- **When to add a tracking source beyond email.** Email covers what carriers already send. Add a carrier or
+  aggregator API (behind `TrackingSource`) when a pilot has (a) more than ~20% of active containers with no
+  milestone email in 48 h at sea, or (b) a demurrage charge that an earlier milestone would have avoided, or
+  (c) a customer asking for live positions; budget for a paid aggregator account then (not created: no paid
+  sign-ups). `VesselPositionProvider` has only the fake today.
+- **Bounding-box model and cost.** `document.locate_fields` runs on `AI_MODEL_SMART` (`gemini-3.8-flash`) only for
+  pages without a text layer: about $0.008 a page in the eval runs, $0 for text PDFs. If a pilot's documents are
+  mostly scans, expect roughly that per scanned page; switching it to `AI_MODEL_FAST` is a one-line tier change
+  in `prompts/document.locate_fields/v1.md`, to be checked against the 5-case golden set first (IoU ≥ 0.5).
 - Working notes: `pnpm design:serve --seed` then `pnpm design:shots --route … --desktop X --phone Y --theme dark`.
   A server component cannot pass a function to a client component (CountUp uses `{ kind: 'amount' }`).
 
