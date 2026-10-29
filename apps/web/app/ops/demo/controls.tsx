@@ -232,7 +232,7 @@ export function PackageRow({ tenantId, full }: { tenantId: string; full: boolean
 }
 
 /** "Advance time" (09 §3.4): the clock jumps and the scheduled scans run on it. */
-export function AdvanceTimeRow({ tenantId }: { tenantId: string }) {
+export function AdvanceTimeRow({ tenantId, clock }: { tenantId: string; clock?: string }) {
   const [state, action, pending] = useControl(advanceTimeAction);
   const confirm = {
     title: 'Advance the demo clock?',
@@ -244,7 +244,7 @@ export function AdvanceTimeRow({ tenantId }: { tenantId: string }) {
       <input type="hidden" name="tenantId" value={tenantId} />
       <Row
         title="Advance time"
-        description="Runs follow-up, chase and overdue scans"
+        description={`${clock ? `The demo's clock reads ${clock}. ` : ''}Runs follow-up, chase and overdue scans`}
         state={state}
         pending={pending}
       >

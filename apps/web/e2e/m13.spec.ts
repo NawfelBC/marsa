@@ -20,8 +20,8 @@ test.describe('Demo controls (M13)', () => {
   test('the canonical demo offers the reset; "Make it today" moves a copy to today', async ({ page }) => {
     await signedIn(page, DEMO.operator, '/ops/demo');
     const m = main(page);
-    const dates = m.getByRole('region', { name: 'Reset and dates' });
-    await expect(dates.getByRole('button', { name: 'Reset to canonical state' })).toBeVisible();
+    const dates = m.getByRole('region', { name: 'Reset' });
+    await expect(dates.getByRole('button', { name: 'Reset demo' })).toBeVisible();
     await expect(dates).toContainText('The demo\'s "now" is');
     await axe(page);
 
@@ -49,8 +49,9 @@ test.describe('Demo controls (M13)', () => {
     }
     await page.goto(`/ops/demo?tenant=${tenantId}`);
     await expect(dates).toContainText('this one is a copy');
-    await dates.getByRole('button', { name: 'Make it today' }).click();
-    await expect(dates.getByRole('status')).toContainText(/Moved \d days/);
+    const controls = m.getByRole('region', { name: 'Controls' });
+    await controls.getByRole('button', { name: 'Shift dates' }).click();
+    await expect(controls.getByRole('status')).toContainText(/Moved \d days/);
   });
 
   test('scenarios list the nine with their status; a copy without the demo mailbox says so', async ({
@@ -65,17 +66,17 @@ test.describe('Demo controls (M13)', () => {
     }
     await signedIn(page, DEMO.operator, `/ops/demo?tenant=${tenantId}`);
     const scenarios = main(page).getByRole('region', { name: 'Scenarios' });
-    await expect(scenarios.locator('li[data-scenario]')).toHaveCount(9);
-    const first = scenarios.locator('li[data-scenario="quote_request"]');
+    await expect(scenarios.locator('tr[data-scenario]')).toHaveCount(9);
+    const first = scenarios.locator('tr[data-scenario="quote_request"]');
     await expect(first).toContainText('New quote request from Al Majid');
     await expect(first).toContainText('Idle');
     // The Full package's two wait for the switch; the staff question opens a screen.
-    await expect(scenarios.locator('li[data-scenario="tender"]')).toContainText('Needs the Full package.');
+    await expect(scenarios.locator('tr[data-scenario="tender"]')).toContainText('Needs the Full package.');
     await expect(
-      scenarios.locator('li[data-scenario="tender"]').getByRole('button', { name: 'Run' }),
+      scenarios.locator('tr[data-scenario="tender"]').getByRole('button', { name: 'Run' }),
     ).toBeDisabled();
     await expect(
-      scenarios.locator('li[data-scenario="staff_question"]').getByRole('link', { name: 'Open' }),
+      scenarios.locator('tr[data-scenario="staff_question"]').getByRole('link', { name: 'Open' }),
     ).toHaveAttribute('href', /\/app\/ask\?q=Does%20Oasis%20Medical/);
     await first.getByRole('button', { name: 'Run' }).click();
     await expect(first.getByRole('alert')).toHaveText('The demo mailbox is not connected for this tenant.');
@@ -91,14 +92,15 @@ test.describe('Demo controls (M13)', () => {
       await db.close();
     }
     await signedIn(page, DEMO.operator, `/ops/demo?tenant=${tenantId}`);
-    const mode = main(page).getByRole('region', { name: 'AI mode' });
-    await expect(mode).toContainText('Live');
-    await mode.getByRole('button', { name: 'Switch to offline' }).click();
-    await expect(mode.getByRole('status')).toContainText('Offline: recorded answers');
+    const controls = main(page).getByRole('region', { name: 'Controls' });
+    const mode = controls.getByRole('group', { name: 'AI mode' });
+    await expect(mode.getByRole('button', { name: 'Live' })).toHaveAttribute('aria-pressed', 'true');
+    await mode.getByRole('button', { name: 'Offline' }).click();
+    await expect(controls.getByRole('status')).toContainText('Offline: recorded answers');
     await expect(page.locator('aside.side').getByText('Offline demo mode')).toBeVisible();
     // Live needs the Gemini key: without it (CI) the copy stays offline and says why.
-    await mode.getByRole('button', { name: 'Switch to live AI' }).click();
-    await expect(mode.getByRole('alert').or(mode.getByRole('status'))).toContainText(
+    await mode.getByRole('button', { name: 'Live' }).click();
+    await expect(controls.getByRole('alert').or(controls.getByRole('status'))).toContainText(
       /Live needs GEMINI_API_KEY|Live: real AI calls/,
     );
     // Back to live through the database, so other operator pages in this run show no badge.
@@ -122,19 +124,19 @@ test.describe('Demo controls (M13)', () => {
       await db.close();
     }
     await signedIn(page, DEMO.operator, `/ops/demo?tenant=${tenantId}`);
-    const controls = main(page).getByRole('region', { name: 'Crew and time' });
+    const controls = main(page).getByRole('region', { name: 'Controls' });
     await expect(controls).toContainText("The demo's clock reads");
     await controls.getByRole('button', { name: 'Pause crew' }).click();
     await expect(controls.getByRole('status')).toContainText('Crew paused');
     await expect(controls.getByRole('button', { name: 'Resume crew' })).toBeVisible();
-    await expect(controls).toContainText('The crew is paused');
+    await expect(controls).toContainText('Paused: new work waits');
     await controls.getByRole('button', { name: 'Resume crew' }).click();
     await expect(controls.getByRole('button', { name: 'Pause crew' })).toBeVisible();
-    await controls.getByRole('button', { name: 'Clear demo outbox' }).click();
-    await expect(controls.getByText('Outbox cleared.')).toBeVisible();
-    await controls.getByLabel('Advance by').selectOption('24');
-    await controls.getByRole('button', { name: 'Advance time' }).click();
-    await confirmDialog(page, 'Advance time');
+    const outbox = main(page).getByRole('region', { name: 'Demo outbox' });
+    await outbox.getByRole('button', { name: 'Clear outbox' }).click();
+    await expect(outbox.getByText('Outbox cleared.')).toBeVisible();
+    await controls.getByRole('button', { name: 'Advance 1 day' }).click();
+    await confirmDialog(page, 'Advance 1 day');
     await expect(controls.getByText(/follow-ups, chases and reminders are being checked/)).toBeVisible();
     await axe(page);
   });

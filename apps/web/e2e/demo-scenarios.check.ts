@@ -11,7 +11,7 @@ import { CANONICAL, RECORD, SCENARIOS_DATABASE_URL } from './scenarios-env';
 
 const WAIT = RECORD ? 5 * 60_000 : 90_000;
 
-const row = (page: Page, key: string): Locator => page.locator(`li[data-scenario="${key}"]`);
+const row = (page: Page, key: string): Locator => page.locator(`tr[data-scenario="${key}"]`);
 
 async function run(page: Page, key: string) {
   const r = row(page, key);
@@ -22,7 +22,8 @@ async function run(page: Page, key: string) {
     await r.getByRole('button', { name: def.followUp.label }).click();
   }
   await expect(r.getByText(/^Done/)).toBeVisible({ timeout: WAIT });
-  await expect(r.getByRole('link', { name: 'Show trace' })).toBeVisible();
+  // The trace's short code links to it.
+  await expect(r.getByRole('link', { name: /^MR-/ })).toBeVisible();
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -63,12 +64,16 @@ test('every scenario runs to Done from the demo controls', async ({ page }) => {
   }
   // 10 §6.1: quote request → approval in under 15 s offline (the row's elapsed time).
   if (!RECORD) {
-    const chip = await row(page, 'quote_request').getByText(/^Done/).textContent();
-    const seconds = Number(/(\d+) s$/.exec(chip ?? '')?.[1] ?? 999);
-    expect(seconds, `scenario 1 took ${chip}`).toBeLessThan(15);
+    // The Elapsed cell: "12 s".
+    const elapsed = await row(page, 'quote_request').getByRole('cell').nth(4).textContent();
+    const seconds = Number(/^(\d+) s$/.exec(elapsed?.trim() ?? '')?.[1] ?? 999);
+    expect(seconds, `scenario 1 took ${elapsed}`).toBeLessThan(15);
   }
-  await page.getByRole('button', { name: 'Show Full package' }).click();
-  await expect(page.getByRole('button', { name: 'Back to Growth' })).toBeVisible({ timeout: WAIT });
+  const pkg = page.getByRole('region', { name: 'Controls' }).getByRole('group', { name: 'Package' });
+  await pkg.getByRole('button', { name: 'Full' }).click();
+  await expect(pkg.getByRole('button', { name: 'Full' })).toHaveAttribute('aria-pressed', 'true', {
+    timeout: WAIT,
+  });
   for (const s of DEMO_SCENARIOS.filter((d) => d.full && !d.open)) {
     await test.step(`${s.number}. ${s.title}`, () => run(page, s.key));
   }
@@ -112,11 +117,14 @@ test('what the audience sees after the scenarios', async ({ page }) => {
 test('Advance time runs the follow-up, chase and reminder scans on the later clock', async ({ page }) => {
   const since = new Date();
   await signedIn(page, DEMO.operator, '/ops/demo');
-  const controls = page.getByRole('region', { name: 'Crew and time' });
-  await controls.getByLabel('Advance by').selectOption('48');
-  await controls.getByRole('button', { name: 'Advance time' }).click();
-  await confirmDialog(page, 'Advance time');
-  await expect(controls.getByRole('status')).toContainText('follow-ups, chases and reminders');
+  const controls = page.getByRole('region', { name: 'Controls' });
+  // Two days, a day at a time: each jump runs the scans on its new clock.
+  for (let day = 0; day < 2; day++) {
+    await controls.getByRole('button', { name: 'Advance 1 day' }).click();
+    await confirmDialog(page, 'Advance 1 day');
+    await expect(controls.getByRole('status')).toContainText('follow-ups, chases and reminders');
+    await page.reload();
+  }
   const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
   try {
     const names = ['quotes.followup_scan', 'requirements.scan', 'ar.overdue_scan'];

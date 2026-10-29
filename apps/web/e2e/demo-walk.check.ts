@@ -85,9 +85,9 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
   test.setTimeout(RECORD ? 30 * 60_000 : 10 * 60_000);
   const ops = await as(browser, DEMO.operator, '/ops/demo');
   // Setup (09 §5 #1): reset to the canonical state; seed:verify green.
-  const dates = ops.getByRole('region', { name: 'Reset and dates' });
-  await dates.getByLabel('Tuesday 27 October 2026, 09:46 (the mockups)').check();
-  await dates.getByRole('button', { name: 'Reset to canonical state' }).click();
+  const dates = ops.getByRole('region', { name: 'Reset' });
+  await dates.getByLabel('Tue 27 Oct, 09:46').check();
+  await dates.getByRole('button', { name: 'Reset demo' }).click();
   await confirmDialog(ops, 'Reset');
   await expect(dates.getByText('seed:verify passed')).toBeVisible({ timeout: 120_000 });
 
@@ -98,7 +98,7 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
 
   // 4:00 Scenario 1 from the hidden window; the Pricing Officer drafts Q-1195.
   await ops.goto('/ops/demo');
-  const s1 = ops.locator('li[data-scenario="quote_request"]');
+  const s1 = ops.locator('tr[data-scenario="quote_request"]');
   await s1.getByRole('button', { name: /^Run( again)?$/ }).click();
   await expect(s1.getByText(/^Done/)).toBeVisible({ timeout: WAIT });
 
