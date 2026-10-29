@@ -12,7 +12,7 @@ export function keepHyphenatedWords(text: string): ReactNode[] {
     .split(HYPHENATED)
     .map((part, i) =>
       i % 2 === 1 ? (
-        <span key={i} className="m-nowrap">
+        <span key={i} className="nobreak">
           {part}
         </span>
       ) : (

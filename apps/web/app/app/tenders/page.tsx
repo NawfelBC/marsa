@@ -200,7 +200,7 @@ export default async function TendersPage({
               </span>
               <span className="meta">
                 {r.customer}
-                {r.deadline === '—' ? null : <span className="tnd-nowrap"> · due {r.deadline}</span>}
+                {r.deadline === '—' ? null : <span className="nobreak"> · due {r.deadline}</span>}
               </span>
               {r.priced === null ? null : (
                 <span className="meta num">

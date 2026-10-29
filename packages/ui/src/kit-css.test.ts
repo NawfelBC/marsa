@@ -4,9 +4,16 @@ import { describe, expect, it } from 'vitest';
 
 const css = readFileSync(fileURLToPath(new URL('../styles/marsa.css', import.meta.url)), 'utf8');
 
-/** The CSS outside the two token blocks (design/IMPLEMENTATION.md §4). */
+/**
+ * The CSS outside the token definitions (design/IMPLEMENTATION.md §4): the two theme blocks, and any custom
+ * property (the landing scopes its own tokens to `.site`). A mask's black only sets opacity, so masks are
+ * left out too.
+ */
 function rulesOutsideTokens(): string {
-  return css.replace(/:root[^{]*\{[^}]*\}/g, '');
+  return css
+    .replace(/:root[^{]*\{[^}]*\}/g, '')
+    .replace(/--[a-z0-9-]+:[^;]*;/g, '')
+    .replace(/mask-image:[^;]*;/g, '');
 }
 
 describe('marsa.css', () => {
