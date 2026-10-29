@@ -46,8 +46,8 @@ export const saveApprovalsAction = tracedAction(
       fields: FIELDS,
       prefix: 'approvals.',
       done: 'Saved. The next approvals follow it.',
-      build: (v, { operator }) => {
-        const { numbers, errors } = readNumbers(v, { ...LIMIT_FIELDS, ...EXPIRY_FIELDS });
+      build: (v, { operator, currency }) => {
+        const { numbers, errors } = readNumbers(v, { ...LIMIT_FIELDS, ...EXPIRY_FIELDS }, currency);
         if (Object.keys(errors).length) return { fieldErrors: errors };
         const limits = Object.fromEntries(
           LIMITED_APPROVAL_KINDS.map((k) => [

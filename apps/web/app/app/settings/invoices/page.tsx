@@ -1,3 +1,4 @@
+import { currencyExponent } from '@marsa/core/format';
 import { canEditSettings } from '@marsa/core/roles';
 import { supplierInvoicesRepo, tenantsRepo } from '@marsa/db';
 import { accountingLabel } from '@marsa/integrations';
@@ -36,6 +37,8 @@ export default async function InvoiceSettingsPage() {
   const unmapped = rows.filter((r) => !r.accountCode).length;
   const zoho = accounting === 'Zoho Books' && !tenant.isDemo;
   const inv = rules.invoices;
+  // Typed in the tenant currency, stored in its minor units (3 decimals for KWD, BHD, OMR).
+  const unit = 10 ** currencyExponent(tenant.currency);
   const isOperator = user.operator !== null;
   return (
     <SettingsFrame section="invoices">
@@ -45,13 +48,13 @@ export default async function InvoiceSettingsPage() {
         actingAs={isOperator ? user.name : null}
         values={{
           currency: tenant.currency,
-          flagDifferencesAbove: inv.flagDifferencesAboveMinor / 100,
+          flagDifferencesAbove: inv.flagDifferencesAboveMinor / unit,
           flagPercent: inv.expectedCostThreshold.percent,
           vatRatePercent: inv.vatRatePercent,
           requireSupplierTrnForUae: inv.requireSupplierTrnForUae,
           duplicateWindowDays: inv.duplicateWindowDays,
           invoiceBatchTime: inv.invoiceBatchTime,
-          unbilledMinimum: inv.unbilledMinimumMinor / 100,
+          unbilledMinimum: inv.unbilledMinimumMinor / unit,
           fxBase: inv.fx.base,
           fxRates: Object.entries(inv.fx.rates),
         }}

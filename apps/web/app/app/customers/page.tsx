@@ -2,7 +2,7 @@ import { isRoleInPackage } from '@marsa/core/crew';
 import { formatNumber } from '@marsa/core/format';
 import { displayOrganizationName } from '@marsa/core/names';
 import { canRecordQuoteOutcome, seesFinancials } from '@marsa/core/roles';
-import { localDateString, localParts, startOfLocalDay } from '@marsa/core/time';
+import { localDateString, localParts, zonedTime } from '@marsa/core/time';
 import { customersRepo, salesRepo, shipmentViewsRepo, tenantsRepo } from '@marsa/db';
 import {
   Button,
@@ -99,7 +99,7 @@ export default async function CustomersPage({
     ? parsed
     : { ...parsed, filter: { ...parsed.filter, balance: undefined } };
   const tz = tenant.timezone;
-  const yearStart = startOfLocalDay(new Date(`${localParts(now, tz).year}-01-01T12:00:00Z`), tz);
+  const yearStart = zonedTime(`${localParts(now, tz).year}-01-01`, '00:00', tz);
   const [customers, checkins, attention] = await Promise.all([
     customersRepo.listCustomers(scope, { today: localDateString(now, tz), yearStart }),
     salesRepo.openCheckins(scope),

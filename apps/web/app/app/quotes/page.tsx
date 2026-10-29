@@ -198,8 +198,17 @@ export default async function QuotesPage({
   const period = pipelinePeriod(query.period, now, tz);
   const desktopView: View = query.view ?? 'all';
   const phoneView: View = query.view ?? 'waiting';
+  // The open quotes are read once: the counts and each list of open quotes come from them.
+  const open = await pipelineRepo.openCards(scope, query.filter);
   const list = (view: View, page: number, pageSize: number) =>
-    pipelineRepo.listQuotes(scope, { view, period: period.current, filter: query.filter, page, pageSize });
+    pipelineRepo.listQuotes(scope, {
+      view,
+      period: period.current,
+      filter: query.filter,
+      page,
+      pageSize,
+      open,
+    });
   const [figures, counts, customers, desktopList, phoneList, followUps] = await Promise.all([
     loadFigures(scope, {
       kind: query.period,
@@ -208,7 +217,7 @@ export default async function QuotesPage({
       rules,
       withCheckins: isRoleInPackage('sales_coordinator', tenant.package),
     }),
-    pipelineRepo.viewCounts(scope, { period: period.current, filter: query.filter }),
+    pipelineRepo.viewCounts(scope, { period: period.current, filter: query.filter, open }),
     pipelineRepo.customerOptions(scope),
     list(desktopView, query.page, PAGE_SIZE),
     phoneView === desktopView ? null : list(phoneView, query.page, PAGE_SIZE),

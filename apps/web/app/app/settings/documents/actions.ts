@@ -27,8 +27,8 @@ export const saveDocumentsAction = tracedAction(
       fields: [...Object.keys(NUMBERS), 'pieceCountExact'],
       prefix: 'documents.',
       done: 'Saved. The next document is checked with it.',
-      build: (v) => {
-        const { numbers: n, errors } = readNumbers(v, NUMBERS);
+      build: (v, { currency }) => {
+        const { numbers: n, errors } = readNumbers(v, NUMBERS, currency);
         if (Object.keys(errors).length) return { fieldErrors: errors };
         return {
           patch: {

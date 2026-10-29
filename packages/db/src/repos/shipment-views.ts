@@ -404,19 +404,28 @@ export interface ShipmentKpis {
   needAttention: { total: number; missingDocuments: number; mismatches: number };
 }
 
+/** A few shipments by id as the Shipments list shows them, closed or cancelled ones included. */
+export async function rowsOf(
+  scope: TenantDb,
+  ids: string[],
+  options: { now: Date; timeZone: string },
+): Promise<ShipmentRow[]> {
+  if (ids.length === 0) return [];
+  const bases = await baseRows(scope, inArray(shipments.id, ids));
+  const f = await facts(
+    scope,
+    bases.map((b) => b.id),
+  );
+  return bases.map((b) => toRow(b, f, options.now, options.timeZone));
+}
+
 /** The status of a few shipments by id, as the Shipments list words it (search results). */
 export async function statesOf(
   scope: TenantDb,
   ids: string[],
   options: { now: Date; timeZone: string },
 ): Promise<Map<string, ShipmentState>> {
-  if (ids.length === 0) return new Map();
-  const bases = await baseRows(scope, inArray(shipments.id, ids));
-  const f = await facts(
-    scope,
-    bases.map((b) => b.id),
-  );
-  return new Map(bases.map((b) => [b.id, toRow(b, f, options.now, options.timeZone).state]));
+  return new Map((await rowsOf(scope, ids, options)).map((r) => [r.id, r.state]));
 }
 
 /** Shipments still moving: the count beside Shipments in the app's sidebar. */

@@ -389,11 +389,42 @@ reviewer subagent on the diff, and a note here.
     phone top bar pin under it). Deleted: two unused components (`_shell/placeholder.tsx`,
     `_components/approvals.tsx`) and the old toast provider. Fixed: the tenant guard failed on
     `inboxRepo.listInbox` (filter built outside the chain; now inline).
-  - [ ] R4 checks + reviewers: lint, typecheck, unit, integration green; build + full e2e running; three
-    reviewers (server logic, UI part 1, UI part 2) on `1ce1f71..HEAD`.
+  - [x] R4 checks + reviewers (2026-10-29). First full run: lint, typecheck, unit, integration green; e2e 290
+    passed, 2 specs out of date (the simulator header looked up as a "banner", the phone's More still expected
+    "Week 43 · 3,412 tasks"), fixed. Three reviewers on `1ce1f71..HEAD` (server logic, UI part 1, UI part 2).
+    Fixed:
+    - Money: `seesFinancials` (core/roles, tested) replaces four copies of the rule; the Customers list hides
+      balances, the Balance due filter and "overdue" notes, and `?tab=invoices` falls back to the overview,
+      for operations staff when `showFinancialsToOperations` is off.
+    - Quote page: Mark as won / lost on every quote the person may decide (also with no options); "Approve &
+      send" returns to the quote (`next` allows `/app/quotes/<id>`); breadcrumb Quotes › Q-….
+    - Inbox: every message can be linked ("Link to a shipment" when unlinked), so a mis-clicked "Not about a
+      shipment" is undoable, and linking clears the ignore reason (integration test); the email's shipment
+      card by id (`shipmentViewsRepo.rowsOf`, tenancy-tested), closed shipments included; the WhatsApp reply
+      lookup bounded to the page's oldest message; "Waits for you" said to screen readers; the phone message
+      page has its h1.
+    - Notifications: the view counts and lists come from the database (`unreadByKind`, kinds filter), not the
+      newest 100.
+    - Invoice page: "Open the approval" beside the failed-check decisions; no empty phone action bar.
+    - Crew: the phone's "Change the wording" reaches its own form (unique form ids); a status other than
+      Working is said in words on the phone.
+    - Outlook pane: Escalate disabled again with no one to pass to; the theme writes no cookie (`ThemeToggle`
+      `persist={false}`, tested) and the saved flag applies before the first paint (inline script).
+    - Search heading ids unique per copy; the sign-in divider is read out.
+    - Quotes page reads the open quotes once (`pipelineRepo.openCards` passed to counts and lists).
+    - New quote keeps what was typed when the server refuses it (e2e).
+    - Settings money fields use the currency's decimals (KWD/BHD/OMR have three; `readNumbers` tested).
+    - Year start in the tenant zone with `zonedTime` (exact everywhere); an unused customers subquery removed.
+    Not changed: the customer page's up to three sequential invoice loads (bounded); the Quotes "Waiting"
+    view also lists quotes still being priced or waiting for partner rates (the pipeline's "drafted" column,
+    deliberate since the board; the label covers "waiting on us").
 
-**Next step (resume here):** finish the R4 close-out (full e2e at both widths, the three reviewers' findings),
-then R5 (operator console: every `/ops` page still imports `@marsa/ui/legacy`).
+    Final run after the fixes: lint, typecheck, unit, integration, build green; e2e 292 passed, 0 failed (156
+    one-width skips). Seen once under load: `lib/embedded-worker.test.ts` (SIGTERM timing) failed in the full
+    unit run and passed 3/3 alone; not touched here, watch it.
+
+**R4 is closed.** **Next step (resume here):** R5, the operator console (design/screens/Ops*; every `/ops` page
+still imports `@marsa/ui/legacy`), then R6 landing (also `app/page.tsx` and `_components/legal-page.tsx`), R7 QA.
 
 Working notes (redesign):
 - The kit's phone icon button is `.ib`: page prefixes avoid `ib-` (the Inbox uses `inb-`, Notifications `nt-`).

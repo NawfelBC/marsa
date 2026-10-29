@@ -65,10 +65,9 @@ export async function loadMessage(scope: TenantDb, id: string, now: Date, timeZo
       organizationId: m.organizationId,
       since: new Date(now.getTime() - 90 * 86_400_000),
     }),
-    m.shipmentRef
-      ? shipmentViewsRepo
-          .listRows(scope, { filter: { q: m.shipmentRef }, pageSize: 5, now, timeZone })
-          .then((p) => p.rows.find((r) => r.ref === m.shipmentRef) ?? null)
+    // By id: a closed or cancelled shipment still shows its state.
+    m.shipmentId
+      ? shipmentViewsRepo.rowsOf(scope, [m.shipmentId], { now, timeZone }).then((rows) => rows[0] ?? null)
       : Promise.resolve(null),
   ]);
   const facts: MessageFacts = {

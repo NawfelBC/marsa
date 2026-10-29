@@ -138,6 +138,8 @@ export const markLostAction = tracedAction(
 export interface NewQuoteState {
   error: string | null;
   fieldErrors?: Record<string, string>;
+  /** What was typed, so a refused request keeps it (React resets the form after the action). */
+  submitted?: Record<string, string>;
 }
 
 const NewQuote = z.object({
@@ -169,8 +171,14 @@ export const newQuoteAction = tracedAction(
     const { user, scope } = await requireAppUser('/app/quotes/new');
     if (!canRecordQuoteOutcome(user))
       return { error: 'Only the owner, management or sales can request a quote.' };
+    const submitted = Object.fromEntries(
+      ['customerId', 'mode', 'origin', 'destination', 'cargo', 'readyDate'].map((k) => [
+        k,
+        String(formData.get(k) ?? ''),
+      ]),
+    );
     if (user.operator && formData.get('operatorConfirmed') !== 'true')
-      return { error: `Confirm that you are doing this as ${user.name}.` };
+      return { error: `Confirm that you are doing this as ${user.name}.`, submitted };
     const parsed = NewQuote.safeParse({
       requestKey: formData.get('requestKey'),
       customerId: formData.get('customerId'),
@@ -184,6 +192,7 @@ export const newQuoteAction = tracedAction(
       return {
         error: 'Some details are missing.',
         fieldErrors: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])),
+        submitted,
       };
     }
     const f = parsed.data;
@@ -193,7 +202,7 @@ export const newQuoteAction = tracedAction(
       businessNow(scope),
     ]);
     if (!customer)
-      return { error: 'Choose the customer', fieldErrors: { customerId: 'Choose the customer' } };
+      return { error: 'Choose the customer', fieldErrors: { customerId: 'Choose the customer' }, submitted };
     const contacts = await organizationsRepo.listContacts(scope, customer.id);
     const contact = contacts.find((c) => c.isPrimary && c.email) ?? contacts.find((c) => c.email) ?? null;
     const body = [
@@ -215,7 +224,10 @@ export const newQuoteAction = tracedAction(
       now,
     });
     if (!request)
-      return { error: 'Connect a mailbox first (Settings › Connections): the quote goes out from it.' };
+      return {
+        error: 'Connect a mailbox first (Settings › Connections): the quote goes out from it.',
+        submitted,
+      };
     // Only the submit that stored the request makes the quote; a second click finds it (it may need a
     // moment while the first one is still writing).
     if (!request.created) {

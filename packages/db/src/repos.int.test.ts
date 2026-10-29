@@ -481,7 +481,6 @@ describe('list figures counted per row', () => {
     const of = (id: string) => rows.find((r) => r.id === id)!;
     expect(of(busy.id)).toMatchObject({
       activeShipments: 2,
-      openQuotes: 2,
       quotesThisYear: 3,
       wonThisYear: 1,
       marginRules: 0,
@@ -491,7 +490,7 @@ describe('list figures counted per row', () => {
     expect(of(busy.id).quoteInProgress?.status).toBe('draft');
     expect(of(quiet.id)).toMatchObject({ quotesThisYear: 0, quoteInProgress: null });
     expect(of(busy.id).lastShipmentAt).not.toBeNull();
-    expect(of(quiet.id)).toMatchObject({ activeShipments: 0, openQuotes: 0, lastShipmentAt: null });
+    expect(of(quiet.id)).toMatchObject({ activeShipments: 0, lastShipmentAt: null });
   });
 
   it("ops tenant list: each tenant's user count", async () => {

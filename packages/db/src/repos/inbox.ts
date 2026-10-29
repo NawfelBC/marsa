@@ -529,7 +529,13 @@ export async function messageWork(
     ids.map((id) => [id, { quote: null, documents: [], invoice: null, repliedAt: null }]),
   );
   if (ids.length === 0) return work;
-  const phones = items.filter((i) => i.channel === 'whatsapp' && i.fromAddress).map((i) => i.fromAddress!);
+  const chats = items.filter((i) => i.channel === 'whatsapp' && i.fromAddress);
+  const phones = chats.map((i) => i.fromAddress!);
+  // Only replies after the oldest chat message on the page can answer one of them.
+  const earliest = chats
+    .map((i) => i.receivedAt)
+    .filter((d): d is Date => d !== null)
+    .sort((a, b) => a.getTime() - b.getTime())[0];
   const [quoteRows, docRows, invoiceRows, replyRows] = await Promise.all([
     unwrap(scope)
       .select({
@@ -575,6 +581,7 @@ export async function messageWork(
               eq(messages.channel, 'whatsapp'),
               eq(messages.direction, 'outbound'),
               arrayOverlaps(messages.to, phones),
+              earliest ? gte(messages.sentAt, earliest) : undefined,
             ),
           ),
   ]);

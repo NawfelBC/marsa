@@ -259,7 +259,11 @@ export async function periodFigures(scope: TenantDb, period: Period): Promise<Pe
 export type QuoteView = 'all' | 'waiting' | 'sent' | 'followed_up' | 'won' | 'lost' | 'expired';
 
 export type ModeFamily = 'sea' | 'air' | 'road';
-const FAMILY_MODES: Record<ModeFamily, Mode[]> = { sea: ['sea_fcl', 'sea_lcl'], air: ['air'], road: ['road'] };
+const FAMILY_MODES: Record<ModeFamily, Mode[]> = {
+  sea: ['sea_fcl', 'sea_lcl'],
+  air: ['air'],
+  road: ['road'],
+};
 
 /** What every view of the list narrows by. */
 export interface QuoteFilter {
@@ -293,10 +297,16 @@ function filterConditions(filter: QuoteFilter): Array<SQL | undefined> {
   ];
 }
 
-const customerJoin = and(eq(organizations.id, quotes.customerId), eq(organizations.tenantId, quotes.tenantId));
+const customerJoin = and(
+  eq(organizations.id, quotes.customerId),
+  eq(organizations.tenantId, quotes.tenantId),
+);
 
-/** The open quotes under a filter, with their cards' signals, newest move first. */
-async function openCards(scope: TenantDb, filter: QuoteFilter): Promise<PipelineCard[]> {
+/**
+ * The open quotes under a filter, with their cards' signals, newest move first. A page that shows several
+ * views loads them once and passes them to `listQuotes` and `viewCounts` (`open`).
+ */
+export async function openCards(scope: TenantDb, filter: QuoteFilter): Promise<PipelineCard[]> {
   const rows = await unwrap(scope)
     .select(cardColumns)
     .from(quotes)
@@ -324,7 +334,15 @@ export interface QuotePage {
 /** One page of a view, under the filter. Won and lost are the period's, latest outcome first. */
 export async function listQuotes(
   scope: TenantDb,
-  input: { view: QuoteView; period: Period; filter: QuoteFilter; page: number; pageSize: number },
+  input: {
+    view: QuoteView;
+    period: Period;
+    filter: QuoteFilter;
+    page: number;
+    pageSize: number;
+    /** The open quotes under the same filter, when the caller already has them. */
+    open?: PipelineCard[];
+  },
 ): Promise<QuotePage> {
   const { pageSize } = input;
   const clamp = (total: number) => {
@@ -333,7 +351,9 @@ export async function listQuotes(
   };
   const column = OPEN_VIEW[input.view];
   if (column) {
-    const cards = (await openCards(scope, input.filter)).filter((c) => pipelineColumn(c) === column);
+    const cards = (input.open ?? (await openCards(scope, input.filter))).filter(
+      (c) => pipelineColumn(c) === column,
+    );
     const { page, pageCount } = clamp(cards.length);
     return {
       rows: cards.slice((page - 1) * pageSize, page * pageSize),
@@ -350,7 +370,11 @@ export async function listQuotes(
     ...filterConditions(input.filter),
     decided(input.view, input.period),
   );
-  const [counted] = await db.select({ n: count() }).from(quotes).leftJoin(organizations, customerJoin).where(where);
+  const [counted] = await db
+    .select({ n: count() })
+    .from(quotes)
+    .leftJoin(organizations, customerJoin)
+    .where(where);
   const total = counted?.n ?? 0;
   const { page, pageCount } = clamp(total);
   const byOutcome = input.view === 'won' || input.view === 'lost';
@@ -359,10 +383,7 @@ export async function listQuotes(
     .from(quotes)
     .leftJoin(organizations, customerJoin)
     .where(where)
-    .orderBy(
-      byOutcome ? desc(quotes.outcomeAt) : desc(quotes.createdAt),
-      desc(quotes.number),
-    )
+    .orderBy(byOutcome ? desc(quotes.outcomeAt) : desc(quotes.createdAt), desc(quotes.number))
     .limit(pageSize)
     .offset((page - 1) * pageSize);
   return { rows: await withSignals(scope, rows as CardRow[]), total, page, pageCount, pageSize };
@@ -371,11 +392,11 @@ export async function listQuotes(
 /** Each view's count under the filter: the total of the list its tab opens. */
 export async function viewCounts(
   scope: TenantDb,
-  input: { period: Period; filter: QuoteFilter },
+  input: { period: Period; filter: QuoteFilter; open?: PipelineCard[] },
 ): Promise<Record<QuoteView, number>> {
   const n = (condition: SQL | undefined) => sql<number>`count(*) filter (where ${condition})::int`;
   const [cards, [row]] = await Promise.all([
-    openCards(scope, input.filter),
+    input.open ?? openCards(scope, input.filter),
     unwrap(scope)
       .select({
         all: count(),

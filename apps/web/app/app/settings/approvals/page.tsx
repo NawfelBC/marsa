@@ -1,3 +1,4 @@
+import { currencyExponent } from '@marsa/core/format';
 import { canEditSettings } from '@marsa/core/roles';
 import { LIMITED_APPROVAL_KINDS } from '@marsa/core/rules';
 import { tenantsRepo, usersRepo } from '@marsa/db';
@@ -26,7 +27,8 @@ export default async function ApprovalsSettingsPage() {
   ]);
   const active = team.filter((u) => u.isActive);
   const a = rules.approvals;
-  const major = (minor: number) => minor / 100;
+  // Typed in the tenant currency, stored in its minor units (3 decimals for KWD, BHD, OMR).
+  const major = (minor: number) => minor / 10 ** currencyExponent(tenant.currency);
   return (
     <SettingsFrame section="approvals">
       <ApprovalsForm

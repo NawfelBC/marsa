@@ -575,6 +575,13 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(
         (await repos.shipmentViewsRepo.allRows(b.scope, { now: new Date(), timeZone: TZ })).map((r) => r.id),
       ).not.toContain(aShipmentId),
+    rowsOf: async () => {
+      const options = { now: new Date(), timeZone: TZ };
+      expect(await repos.shipmentViewsRepo.rowsOf(b.scope, [aShipmentId], options)).toEqual([]);
+      expect((await repos.shipmentViewsRepo.rowsOf(a.scope, [aShipmentId], options)).map((r) => r.id)).toEqual([
+        aShipmentId,
+      ]);
+    },
     statesOf: async () => {
       const options = { now: new Date(), timeZone: TZ };
       expect((await repos.shipmentViewsRepo.statesOf(b.scope, [aShipmentId], options)).size).toBe(0);
@@ -2656,6 +2663,14 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.periodFigures(a.scope, period)).lostReasons).toContain(
         'a-only-reason',
       );
+    },
+    openCards: async () => {
+      const number = `QO-${crypto.randomUUID().slice(0, 6)}`;
+      await unwrap(db).insert(quotes).values({ tenantId: a.id, number, status: 'draft' });
+      expect(await repos.pipelineRepo.openCards(b.scope, { search: number })).toEqual([]);
+      expect((await repos.pipelineRepo.openCards(a.scope, { search: number })).map((c) => c.number)).toEqual([
+        number,
+      ]);
     },
     listQuotes: async () => {
       const number = `QL-${crypto.randomUUID().slice(0, 6)}`;
