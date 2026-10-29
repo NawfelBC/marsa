@@ -246,7 +246,8 @@ function comparators(
       if (Math.round(Number(a)) === Math.round(Number(b))) return 'match';
       const x = packageUnit(unitA);
       const y = packageUnit(unitB);
-      return x !== null && y !== null && x !== y ? 'warn' : 'differ';
+      // Different units, or exact counts switched off (rules.documents.pieceCountExact): worth a look, not a fail.
+      return (x !== null && y !== null && x !== y) || !t.pieceCountExact ? 'warn' : 'differ';
     },
     gross_weight: (a, b) => (weight(a, b) ? 'match' : 'differ'),
     net_weight: (a, b) => (weight(a, b) ? 'match' : 'differ'),

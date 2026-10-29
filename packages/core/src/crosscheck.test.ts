@@ -142,6 +142,20 @@ describe('crossCheck: tolerances (03 §3.2, rules.documents)', () => {
     );
     expect(row).toMatchObject({ result: 'fail', message: 'Packages: 42 on the B/L; 41 on the packing list' });
   });
+
+  it('with exact piece counts switched off, a different count is a warning, never a fail', () => {
+    const relaxed = { ...tolerances, pieceCountExact: false };
+    const [row] = crossCheck(
+      [src('a', 'bill_of_lading', { packages: v(42) }), src('b', 'packing_list', { packages: v(41) })],
+      relaxed,
+    );
+    expect(row!.result).toBe('warn');
+    const [same] = crossCheck(
+      [src('a', 'bill_of_lading', { packages: v(42) }), src('b', 'packing_list', { packages: v(42) })],
+      relaxed,
+    );
+    expect(same!.result).toBe('pass');
+  });
 });
 
 describe('crossCheck: names', () => {
