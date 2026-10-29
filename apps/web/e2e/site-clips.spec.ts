@@ -37,7 +37,7 @@ const CURSOR = () => {
       height: '36px',
       margin: '-18px 0 0 -18px',
       borderRadius: '50%',
-      border: '2px solid #F26B3A',
+      border: '2px solid #F2753F',
       opacity: '0',
       zIndex: '2147483646',
       pointerEvents: 'none',
