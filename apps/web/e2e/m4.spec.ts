@@ -6,7 +6,7 @@ import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { and, eq } from 'drizzle-orm';
 import { expect, test, type Page } from '@playwright/test';
-import { DEMO, signedIn, uniqueEmail } from './helpers';
+import { animationsSettled, DEMO, signedIn, uniqueEmail } from './helpers';
 
 // M4 gate (11-milestones): approve → the message reaches the demo outbox; edit → a memory item; reject →
 // the reason is stored; a double click sends once; the manager limit holds on the server. Plus the
@@ -154,23 +154,30 @@ test.describe('Approval Q-1194 as designed (09 §1.5)', () => {
         /From Air rate sheet Oct v3 · valid to 31 Oct · Option (A is AED 6,692|B is AED 5,816)/,
       );
     }
-    const request = m.getByRole('region', { name: 'Original request' });
-    await expect(request.locator('mark')).toHaveText([
-      'DXB to Frankfurt',
-      '3 pallets',
-      '120x80x100 cm',
-      '420 kg',
-      'spare parts',
-      'Thursday',
-    ]);
-    await expect(m.getByRole('region', { name: 'Checks' }).locator('.chk')).toHaveCount(4);
-    const customer = m.getByRole('region', { name: 'Al Majid Trading' });
+    const phrases = ['DXB to Frankfurt', '3 pallets', '120x80x100 cm', '420 kg', 'spare parts', 'Thursday'];
+    if (isMobile(page)) {
+      const request = m.getByRole('region', { name: 'Original request' });
+      await expect(request.locator('mark')).toHaveText(phrases);
+      await expect(m.getByRole('region', { name: 'Checks' }).locator('.chk')).toHaveCount(4);
+      const draft = m.getByRole('region', { name: 'Draft', exact: true });
+      await expect(draft).toContainText('English · sends from quotes@kanzaracargo.ae');
+      await expect(draft).toContainText('Option B, via Doha, 2 days transit: AED 5,816 all-in');
+    } else {
+      // FEATURES-WOW §8: the draft beside the sources its numbers came from, each phrase quoted.
+      const board = m.getByRole('region', { name: 'Draft and where its numbers came from' });
+      await expect(board).toContainText('Option B, via Doha, 2 days transit: AED 5,816 all-in');
+      const request = board.getByRole('region', { name: 'Original request · Hassan Al Majid' });
+      for (const phrase of phrases) await expect(request).toContainText(`“${phrase}”`);
+      await expect(board.getByRole('region', { name: 'Air rates, October v3' })).toContainText(
+        'AED 13.90 / kg',
+      );
+      await expect(board.locator('.ev-cks li')).toHaveCount(4);
+      await expect(board).toContainText('7 of 8');
+    }
+    const customer = m.getByRole('region', { name: /Al Majid Trading$/ }).first();
     await expect(customer).toContainText('31');
     await expect(customer).toContainText('12 (39%)');
-    await expect(customer).toContainText('Cheapest option');
-    const draft = m.getByRole('region', { name: 'Draft' });
-    await expect(draft).toContainText('English · sends from quotes@kanzaracargo.ae');
-    await expect(draft).toContainText('Option B, via Doha, 2 days transit: AED 5,816 all-in');
+    await expect(customer).toContainText(/Cheapest option|cheapest option/);
   });
 
   test('has no serious accessibility issues', async ({ page }) => {
@@ -178,6 +185,9 @@ test.describe('Approval Q-1194 as designed (09 §1.5)', () => {
     await expect(main(page)).toContainText(
       isMobile(page) ? 'Quote ready: Air DXB → FRA' : 'Air freight, Dubai → Frankfurt',
     );
+    // The evidence board plays through its traces: hovering a number stops it; check a settled frame.
+    if (!isMobile(page)) await main(page).locator('.ev-mark').first().hover();
+    await animationsSettled(page);
     const results = await new AxeBuilder({ page }).analyze();
     expect(
       results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),

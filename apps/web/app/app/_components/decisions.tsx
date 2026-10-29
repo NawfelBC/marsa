@@ -125,7 +125,7 @@ export function groupChases(pending: Pending[]): DecisionEntry[] {
   );
 }
 
-function chaseGroupText(chases: Pending[]) {
+export function chaseGroupText(chases: Pending[]) {
   // A chase without a shipment counts on its own.
   const shipments = new Set(chases.map((c) => c.shipmentId ?? c.id)).size;
   const what = [...new Set(chases.map((c) => c.title.replace(/^Chase:\s*/i, '')))];

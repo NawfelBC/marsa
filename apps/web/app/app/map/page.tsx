@@ -26,6 +26,7 @@ export default async function MapPage({
       desktop={<ShipmentMap data={data} view={view} mode={mode} variant="desktop" />}
       mobile={{
         title: 'Map',
+        subtitle: `${data.counts.active} active · ${data.counts.attention} need attention`,
         back: { href: '/app/shipments', label: 'Back to Shipments' },
         body: <ShipmentMap data={data} view={view} mode={mode} variant="phone" />,
       }}

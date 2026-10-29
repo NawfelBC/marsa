@@ -68,3 +68,18 @@ export function uniqueEmail(prefix: string): string {
 export async function confirmDialog(page: Page, name: string) {
   await page.getByRole('dialog').getByRole('button', { name, exact: true }).click();
 }
+
+/**
+ * Waits for every finite animation on the page to end (fade-ins, count-ups), so an accessibility check
+ * reads the settled frame rather than a colour halfway through a fade. Endless ones (live pulses) are left.
+ */
+export async function animationsSettled(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+}

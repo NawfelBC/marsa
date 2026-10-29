@@ -5,7 +5,7 @@ import { DEMO_CANONICAL } from '@marsa/fixtures';
 import { and, eq } from 'drizzle-orm';
 import { expect, test, type Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
-import { DEMO, signedIn, uniqueEmail } from './helpers';
+import { animationsSettled, DEMO, signedIn, uniqueEmail } from './helpers';
 
 // M2 gate (11-milestones.md): with seed v2 the three screens show the 09 §1.5 fixed points at 1440 and
 // 390, empty tenants show empty states, and navigation works at both widths.
@@ -25,6 +25,7 @@ const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
 const main = (page: Page) => page.locator('main:visible');
 
 async function noSeriousA11yIssues(page: Page) {
+  await animationsSettled(page);
   const results = await new AxeBuilder({ page }).analyze();
   expect(
     results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
@@ -36,49 +37,41 @@ test.describe('Home (09 §1.5)', () => {
     await signedIn(page, DEMO.faisal);
     await expect(page).toHaveURL(/\/app$/);
     const m = main(page);
-    await expect(m.getByRole('heading', { level: 1 })).toHaveText('Good morning, Faisal');
-    await expect(m).toContainText(
-      isMobile(page)
-        ? '571 tasks handled since 07:00. 7 need your decision.'
-        : 'Your crew handled 571 tasks since 07:00. 7 need your decision.',
-    );
-    await expect(m).toContainText('571');
-    await expect(m).toContainText('23');
-    await expect(m).toContainText('227');
-    await expect(m).toContainText('AED 3,120 flagged');
+    // FEATURES-WOW §7 (design/screens/Main, PhoneHome): the control room.
+    await expect(m.getByRole('heading', { level: 1 })).toContainText('Good morning, Faisal');
+    await expect(m).toContainText('138');
+    await expect(m).toContainText('of 142');
+    await expect(m).toContainText('Money protected');
+    await expect(m).toContainText('3,120');
     if (isMobile(page)) {
-      await expect(m.getByRole('link', { name: 'Review 7 approvals' })).toBeVisible();
-      await expect(m).toContainText('12 min median reply');
-      await expect(m.getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/app/approvals');
-      const waiting = m.getByRole('region', { name: 'Waiting for you' });
-      for (const title of DEMO_CANONICAL.missionControl.waitingForDecision.slice(0, 3))
-        await expect(waiting).toContainText(title);
+      await expect(m.getByRole('link', { name: 'Review 7 decisions' })).toBeVisible();
       await expect(
         page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Approvals/ }),
       ).toContainText('7');
     } else {
-      await expect(m).toContainText('+12% vs last');
-      await expect(m).toContainText('86%');
+      const bar = m.getByRole('region', { name: 'Decisions waiting' });
+      await expect(bar).toContainText('decisions waiting for you');
+      await expect(bar).toContainText('3 quotes');
+      await expect(bar).toContainText('2 documents');
+      await expect(bar).toContainText('2 invoices');
       await expect(m.getByRole('link', { name: 'Start reviewing' })).toHaveAttribute(
         'href',
         '/app/approvals',
       );
-      await expect(
-        page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Crew/ }),
-      ).toContainText('8 working');
-      await expect(m).toContainText('Median first reply 12 min · 17 within 30 min');
-      await expect(m).toContainText('186 documents · 41 invoices');
-      await expect(m).toContainText('4 mismatches');
+      await expect(m).toContainText('4 need attention · 38 arriving this week');
+      // D11: "today" figures count from midnight (227 = 186 documents + 41 invoices).
+      await expect(m).toContainText('23quote requests today');
+      await expect(m).toContainText('12 minmedian first reply to quotes');
+      await expect(m).toContainText('86%drafts approved without edits');
+      await expect(m).toContainText('227documents checked');
       const decisions = m.getByRole('region', { name: 'Waiting for you' });
-      for (const title of DEMO_CANONICAL.missionControl.waitingForDecision)
+      for (const title of DEMO_CANONICAL.missionControl.waitingForDecision.slice(0, 4))
         await expect(decisions).toContainText(title);
-      const activity = m.getByRole('region', { name: 'Crew activity' });
-      for (const line of DEMO_CANONICAL.missionControl.activity) await expect(activity).toContainText(line);
-      const attention = m.getByRole('region', { name: 'Shipments needing attention' });
-      const refs = await attention.locator('tbody tr td:first-child').allInnerTexts();
-      expect(refs).toEqual([...DEMO_CANONICAL.missionControl.needingAttention]);
-      await expect(attention).toContainText('Commercial invoice missing');
-      await expect(attention).toContainText('At Batha border');
+      await expect(decisions).toContainText('3 more');
+      // The crew's latest recorded tasks (fixtures traces.ts).
+      await expect(m.getByRole('region', { name: 'Just finished' })).toContainText(
+        'Pricing Officer Q-1194 · Al Majid Trading · Air DXB → FRA',
+      );
       await expect(
         page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Approvals/ }),
       ).toContainText('7');
@@ -91,8 +84,7 @@ test.describe('Home (09 §1.5)', () => {
     await signedIn(page, DEMO.faisal);
     await page.getByRole('group', { name: 'Period' }).getByRole('link', { name: 'Week' }).click();
     await expect(page).toHaveURL(/period=week/);
-    await expect(main(page)).toContainText('Tasks handled this week');
-    await expect(main(page)).toContainText('vs last week');
+    await expect(main(page)).toContainText('quote requests this week');
   });
 });
 
@@ -462,7 +454,9 @@ test.describe('Empty tenant', () => {
     await signedIn(page, owner.email, undefined, 'owner-password-123');
     await expect(page).toHaveURL(/\/app$/);
     await expect(main(page)).toContainText('Your crew starts working as soon as your mailbox is connected');
-    await expect(main(page)).toContainText('Nothing is waiting for your decision.');
+    await expect(main(page)).toContainText(
+      isMobile(page) ? 'Nothing waiting for you.' : 'Nothing waiting for you',
+    );
     await page.goto('/app/shipments');
     await expect(main(page)).toContainText('No shipments yet');
     await expect(page.locator('body')).toContainText('0 active');

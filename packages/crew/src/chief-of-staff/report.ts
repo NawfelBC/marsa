@@ -1,7 +1,7 @@
 import { callAi, type AiRuntime } from '@marsa/ai';
 import { CREW } from '@marsa/core/crew';
 import { formatMoney, formatNumber } from '@marsa/core/format';
-import { durationText, periodLabel, reportMetrics, reportPeriods } from '@marsa/core/reports';
+import { durationText, periodLabel, periodSlug, reportMetrics, reportPeriods } from '@marsa/core/reports';
 import type { Rules } from '@marsa/core/rules';
 import { addDays } from '@marsa/core/time';
 import { metrics, reportsRepo, usersRepo, writeAudit, type TenantDb } from '@marsa/db';
@@ -129,8 +129,8 @@ export async function sendReportToOwner(
   const tasks = formatNumber(m.tasks ?? 0);
   const caught = formatMoney(m.errorsCaughtMinor ?? 0, deps.currency);
   const narrative = report.narrative as Record<'en' | 'ar', { headline?: string }> | null;
-  // The owner's report links to Results, the page of what Marsa is worth (FEATURES-WOW §4).
-  const path = `/app/results?period=${report.periodKind === 'month' ? 'month' : 'week'}`;
+  // The report's own page: Results shows the period so far, not the week or month this report is about.
+  const path = `/app/reports/${periodSlug(report.periodKind, report.periodStart)}`;
   const link = `${deps.appUrl.replace(/\/$/, '')}${path}`;
   for (const language of rules.brief.weeklyReportLanguages) {
     const headline = narrative?.[language]?.headline ?? null;

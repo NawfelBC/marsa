@@ -42,6 +42,8 @@ export async function loadHome(shell: ShellData, period: PeriodKind) {
   const realNow = clock.now();
   const day = untilReal(localDay(now, tz), realNow);
   const outputPeriod = untilReal(periodSoFar(period, now, tz, rules.general.workdayStart), realNow);
+  // D11: only "tasks since 07:00" starts at the workday; "today" figures count from local midnight.
+  const statsPeriod = period === 'today' ? day : outputPeriod;
   const today = localDateString(now, tz);
   const since30 = zonedTime(addDays(today, -29), '00:00', tz);
   const [
@@ -61,9 +63,9 @@ export async function loadHome(shell: ShellData, period: PeriodKind) {
     shipmentViewsRepo.viewCounts(scope, { now, timeZone: tz }),
     metrics.moneyCatches(scope, { start: since30, end: realNow }),
     trackingRepo.alertsBetween(scope, day),
-    metrics.quoteRequestStats(scope, outputPeriod),
-    metrics.approvedWithoutEdits(scope, outputPeriod),
-    metrics.checkedStats(scope, outputPeriod),
+    metrics.quoteRequestStats(scope, statsPeriod),
+    metrics.approvedWithoutEdits(scope, statsPeriod),
+    metrics.checkedStats(scope, statsPeriod),
     metrics.tasksHandled(
       scope,
       untilReal(periodSoFar('today', now, tz, rules.general.workdayStart), realNow),
@@ -174,7 +176,14 @@ export async function loadHome(shell: ShellData, period: PeriodKind) {
       .sort((a, b) => Number(b.urgent) - Number(a.urgent) || a.at - b.at),
   ].slice(0, 4);
 
+  // B108: waiting chases read as one row, sent together where the queue's bulk approval would take them.
+  const controller = crewRows.find((c) => c.roleKey === 'shipment_controller');
+  const canSendAllChases =
+    rules.approvals.bulkApproveKinds.includes('send_chase') &&
+    controller?.mode === 'normal' &&
+    !user.operator;
   return {
+    canSendAllChases,
     decisions: decisionSplit(pending, now),
     track: { ...track, arriving: counts.arriving, dots },
     money: moneyProtected(catches, now, tz),

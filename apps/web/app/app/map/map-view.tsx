@@ -54,9 +54,15 @@ export function ShipmentMap({
   const sel = data.shipments.find((s) => s.id === selId) ?? null;
   const listed = data.lanes && !lane ? data.shipments : visible;
 
+  // The phone shows half the world, centred on the hub (design/screens/PhoneMap: 700 × 448).
+  const hub = data.ports.find((p) => p.hub);
+  const box =
+    variant === 'phone' && hub
+      ? `${Math.round(Math.min(Math.max(hub.x - 350, 0), 700))} ${Math.round(Math.min(Math.max(hub.y - 224, 0), 266))} 700 448`
+      : '0 0 1400 714';
   const svg = (
     <svg
-      viewBox="0 0 1400 714"
+      viewBox={box}
       preserveAspectRatio="xMidYMid slice"
       className="mp-svg"
       role="img"
@@ -140,10 +146,7 @@ export function ShipmentMap({
   );
 
   const card = sel ? (
-    <section
-      className={cx('mp-card', variant === 'desktop' ? 'mp-ov mpanel' : 'mp-sheet')}
-      aria-label="Selected shipment"
-    >
+    <section className="mp-card mp-ov mpanel" aria-label="Selected shipment">
       <div className="mp-card-top">
         <span className="num mp-card-ref">
           {sel.ref} · {sel.modeText}
@@ -186,21 +189,49 @@ export function ShipmentMap({
     return (
       <div className="mp-phone">
         <div className="mp-wrap phone">{svg}</div>
-        <div className="mp-chips" role="group" aria-label="Shipments on the map">
-          {listed.slice(0, 12).map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={cx('mp-chip', s.id === sel?.id && 'on')}
-              aria-pressed={s.id === sel?.id}
-              onClick={() => setSelId(s.id)}
-            >
-              <i className={`f-${s.tone}`} />
-              {s.ref.replace(/^[A-Z]+-/, '')}
-            </button>
-          ))}
-        </div>
-        {card}
+        <section className="mp-psheet" aria-label="Selected shipment">
+          <span className="mp-grab" aria-hidden="true" />
+          {sel ? (
+            <>
+              <div className="mp-card-top">
+                <span className="num mp-card-ref">
+                  {sel.ref} · {sel.modeText}
+                </span>
+                <span className={cx('badge', BADGE[sel.tone])}>{sel.status}</span>
+              </div>
+              <div className="stack" style={{ gap: 2 }}>
+                <span className="mp-route">{sel.route}</span>
+                <span className="meta">{[sel.customer, sel.keyDate].filter(Boolean).join(' · ')}</span>
+              </div>
+              <div className="mp-trk" aria-hidden="true">
+                <b style={{ transform: `scaleX(${sel.progress ?? 0})` }} />
+                {sel.progress !== null ? <i style={{ left: `${Math.round(sel.progress * 100)}%` }} /> : null}
+              </div>
+              <span className="meta">{sel.position}</span>
+              <Button variant="primary" size="lg" href={`/app/shipments/${sel.ref}`} className="mp-pgo">
+                Open shipment
+              </Button>
+            </>
+          ) : (
+            <p className="meta" style={{ margin: 0 }}>
+              No shipment in this view.
+            </p>
+          )}
+          <div className="mp-pchips" role="group" aria-label="Shipments on the map">
+            {listed.slice(0, 12).map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className={cx('mp-pchip', s.id === sel?.id && 'on')}
+                aria-pressed={s.id === sel?.id}
+                onClick={() => setSelId(s.id)}
+              >
+                <i className={`f-${s.tone}`} />
+                <span className="num">{s.ref}</span>
+              </button>
+            ))}
+          </div>
+        </section>
       </div>
     );
 

@@ -161,8 +161,8 @@ describe('weekly results (02 §2.12)', () => {
     // It reaches the owner once, with the link to the page (02 §3.5).
     expect(sent).toHaveLength(1);
     expect(sent[0]!.body).toContain('Week 43 · 19 to 25 October');
-    // The owner's report links to Results (FEATURES-WOW §4).
-    expect(sent[0]!.body).toContain('https://app.marsa.example/app/results?period=week');
+    // The report's own page: Results would show the week so far, not week 43.
+    expect(sent[0]!.body).toContain('https://app.marsa.example/app/reports/2026-W43');
     expect(sent[0]!.body).not.toMatch(/staff time|hours? freed/i);
     // Yesterday's snapshot is kept (metrics.rollup).
     expect((await reportsRepo.snapshotOn(scope, '2026-10-25'))?.metrics).toMatchObject({ tasks: 0 });
