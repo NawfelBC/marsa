@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, Chip, ConfirmButton, Send } from '@marsa/ui/legacy';
-import { Mic } from 'lucide-react';
+import { Badge, Button, ConfirmButton } from '@marsa/ui';
+import { Mic, Send } from 'lucide-react';
 import { CopyButton } from '../../_components/copy-button';
 import { useActionState, useEffect, useRef } from 'react';
 import {
@@ -37,7 +37,7 @@ export function Composer(props: {
         <input key={name} type="hidden" name={name} value={value} />
       ))}
       <label className="wa-input">
-        <span className="m-sr">Message</span>
+        <span className="sr-only">Message</span>
         <input
           type="text"
           name="text"
@@ -54,18 +54,18 @@ export function Composer(props: {
           name="media"
           value="voice"
           formNoValidate
-          className="wa-send wa-send--muted"
+          className="wa-send is-muted"
           aria-label="Send a voice note"
           disabled={pending}
         >
-          <Mic size={18} strokeWidth={2.2} aria-hidden="true" />
+          <Mic size={18} strokeWidth={2} aria-hidden="true" />
         </button>
       ) : null}
       <button type="submit" className="wa-send" aria-label="Send" disabled={pending}>
-        <Send size={18} strokeWidth={2.2} aria-hidden="true" />
+        <Send size={18} strokeWidth={2} aria-hidden="true" />
       </button>
       {state.error ? (
-        <span className="m-field-error wa-error" role="alert">
+        <span className="err wa-error" role="alert">
           {state.error}
         </span>
       ) : null}
@@ -77,16 +77,16 @@ export function Composer(props: {
 export function SendBriefNow({ tenantId }: { tenantId: string }) {
   const [state, action, pending] = useActionState(sendBriefNowAction, initial);
   return (
-    <form action={action} className="m-cluster" style={{ gap: 8 }}>
+    <form action={action} className="wa-tool">
       <input type="hidden" name="tenantId" value={tenantId} />
       {state.error ? (
-        <span className="m-field-error" role="alert">
+        <span className="err" role="alert">
           {state.error}
         </span>
       ) : state.done ? (
-        <Chip tone="ok" role="status">
-          {state.done}
-        </Chip>
+        <span role="status">
+          <Badge tone="ok">{state.done}</Badge>
+        </span>
       ) : null}
       <Button type="submit" variant="primary" loading={pending}>
         Send brief now
@@ -101,15 +101,15 @@ export function KioskLink({ tenantId }: { tenantId: string }) {
     error: null,
   });
   return (
-    <form action={action} className="m-cluster" style={{ gap: 8 }}>
+    <form action={action} className="wa-tool">
       <input type="hidden" name="tenantId" value={tenantId} />
       {state.error ? (
-        <span className="m-field-error" role="alert">
+        <span className="err" role="alert">
           {state.error}
         </span>
       ) : state.link ? (
-        <span className="m-cluster" style={{ gap: 8 }}>
-          <a className="m-mono" href={state.link} target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
+        <span className="wa-tool">
+          <a className="mono lnk" href={state.link} target="_blank" rel="noreferrer">
             Kiosk link (12 h)
           </a>
           <CopyButton text={state.link} label="Copy link" />
@@ -128,14 +128,14 @@ export function RevokeKioskLinks({ tenantId }: { tenantId: string }) {
     error: null,
   });
   return (
-    <form action={action} className="m-cluster" style={{ gap: 8 }}>
+    <form action={action} className="wa-tool">
       <input type="hidden" name="tenantId" value={tenantId} />
       {state.error ? (
-        <span className="m-field-error" role="alert">
+        <span className="err" role="alert">
           {state.error}
         </span>
       ) : state.revoked ? (
-        <span className="m-meta" role="status">
+        <span className="meta" role="status">
           Kiosk links revoked.
         </span>
       ) : null}

@@ -13,13 +13,13 @@ export function MobileOnly({ children }: { children: ReactNode }) {
   return <div className="only-mobile">{children}</div>;
 }
 
-/** The orange wave mark. */
-export function LogoMark({ size = 24 }: { size?: number }) {
+/** The orange wave mark; `round` for a chat avatar (the WhatsApp simulator). */
+export function LogoMark({ size = 24, round = false }: { size?: number; round?: boolean }) {
   const glyph = Math.round(size * 0.66);
   return (
     <span
       className="logo"
-      style={{ width: size, height: size, borderRadius: size >= 40 ? 10 : size >= 26 ? 7 : 6 }}
+      style={{ width: size, height: size, borderRadius: round ? '50%' : size >= 40 ? 10 : size >= 26 ? 7 : 6 }}
       aria-hidden="true"
     >
       <svg

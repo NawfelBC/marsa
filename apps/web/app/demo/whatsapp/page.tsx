@@ -1,4 +1,5 @@
-import { Card, EmptyState } from '@marsa/ui/legacy';
+import { EmptyState } from '@marsa/ui';
+import { Link2Off } from 'lucide-react';
 import type { Metadata } from 'next';
 import { AutoRefresh } from '@/app/_components/auto-refresh';
 import { SimulatorView } from '@/app/ops/demo/whatsapp/_components/phone';
@@ -20,12 +21,12 @@ export default async function KioskWhatsAppPage({ searchParams }: { searchParams
   const scope = await kioskScope(token);
   if (!scope || !token) {
     return (
-      <main className="m-wrap" style={{ paddingTop: 48 }}>
-        <Card>
-          <EmptyState title="This link has expired">
+      <main className="app wa-kiosk wa-kiosk-gone">
+        <div className="panel">
+          <EmptyState icon={<Link2Off size={18} aria-hidden />} title="This link has expired">
             Ask for a new kiosk link from the demo controls.
           </EmptyState>
-        </Card>
+        </div>
       </main>
     );
   }
@@ -36,7 +37,7 @@ export default async function KioskWhatsAppPage({ searchParams }: { searchParams
   const href = (c: Contact) =>
     `/demo/whatsapp?k=${encodeURIComponent(token)}&c=${encodeURIComponent(c.number)}`;
   return (
-    <main className="wa-kiosk">
+    <main className="app wa-kiosk">
       <AutoRefresh seconds={3} />
       <SimulatorView
         tenantName={tenant.name}
