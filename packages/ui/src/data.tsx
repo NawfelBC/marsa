@@ -377,10 +377,11 @@ export function KeyValue({
 
 // ---------- Progress steps and timeline ----------
 
-const STEP_WORD: Record<'done' | 'now' | 'todo', string> = {
+const STEP_WORD: Record<'done' | 'now' | 'todo' | 'expected', string> = {
   done: ', done',
   now: ', current',
   todo: ', to come',
+  expected: ', expected',
 };
 
 export interface Step {
@@ -415,7 +416,10 @@ export interface TimelineItem {
   meta?: ReactNode;
   /** What happened at that time, on the right ("09:42"). */
   aside?: ReactNode;
-  state?: 'done' | 'now' | 'todo';
+  /** `expected`: a hollow dot, for something announced but not happened yet (an estimate). */
+  state?: 'done' | 'now' | 'todo' | 'expected';
+  /** Shown on hover (where an item came from). */
+  hint?: string;
 }
 
 /** Events joined by a thin line, oldest or newest first as given. */
@@ -423,9 +427,13 @@ export function Timeline({ items, label }: { items: TimelineItem[]; label?: stri
   return (
     <ol className="tl" aria-label={label}>
       {items.map((item) => (
-        <li key={item.id} className={item.aside ? 'with-aside' : undefined}>
+        <li key={item.id} className={item.aside ? 'with-aside' : undefined} title={item.hint}>
           <i
-            className={cx(item.state === 'done' && 'on', item.state === 'now' && 'accent')}
+            className={cx(
+              item.state === 'done' && 'on',
+              item.state === 'now' && 'accent',
+              item.state === 'expected' && 'hollow',
+            )}
             aria-hidden="true"
           />
           <div className="tl-body">

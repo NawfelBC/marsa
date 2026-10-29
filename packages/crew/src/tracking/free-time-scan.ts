@@ -1,13 +1,6 @@
 import { formatMoney } from '@marsa/core/format';
 import type { Rules } from '@marsa/core/rules';
-import {
-  alertDue,
-  freeTimeClocks,
-  perDayRateFromCharges,
-  resolveFreeDays,
-  type Clock,
-  type PerDayRate,
-} from '@marsa/core/tracking';
+import { alertDue, clocksFromFacts, type Clock } from '@marsa/core/tracking';
 import { chasesRepo, shipmentsRepo, tenantsRepo, trackingRepo, usersRepo, type TenantDb } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
@@ -68,36 +61,13 @@ export async function shipmentClocks(
     trackingRepo.milestonesOf(scope, shipment.id),
     trackingRepo.arrivalNoticeFacts(scope, shipment.id),
   ]);
-  const t = rules.tracking;
-  // The customer's agreement wins over the carrier's.
-  const agreement =
-    t.agreements.find((a) => a.organizationId === shipment.customerId) ??
-    t.agreements.find((a) => a.organizationId === shipment.carrierId) ??
-    null;
-  const agreedRate: PerDayRate | null =
-    agreement?.perDayRateMinor != null
-      ? { amountMinor: agreement.perDayRateMinor, currency: agreement.currency, source: 'agreement' }
-      : null;
-  const containers = shipment.containers.map((c) => c.number).filter(Boolean);
-  return freeTimeClocks({
-    containers,
+  return clocksFromFacts({
+    containers: shipment.containers.map((c) => c.number),
+    customerId: shipment.customerId,
+    carrierId: shipment.carrierId,
     milestones,
-    demurrage: {
-      freeDays: resolveFreeDays({
-        arrivalNotice: notice?.freeTimeDays ?? null,
-        agreement: agreement?.freeDays ?? null,
-        tenantDefault: t.defaultFreeDays,
-      }),
-      rate: (notice ? perDayRateFromCharges(notice.charges, 'demurrage') : null) ?? agreedRate,
-    },
-    detention: {
-      freeDays: resolveFreeDays({
-        arrivalNotice: null,
-        agreement: agreement?.detentionFreeDays ?? null,
-        tenantDefault: t.defaultDetentionFreeDays,
-      }),
-      rate: (notice ? perDayRateFromCharges(notice.charges, 'detention') : null) ?? null,
-    },
+    notice,
+    tracking: rules.tracking,
     now,
     timeZone,
   });

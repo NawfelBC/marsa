@@ -948,6 +948,10 @@ textarea.inp {
 .tl i.accent {
   background: var(--accent);
 }
+.tl i.hollow {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--text-2);
+}
 .chk {
   display: flex;
   gap: 10px;

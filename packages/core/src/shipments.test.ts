@@ -184,6 +184,21 @@ describe('shipmentState (09 §1.5 page 1)', () => {
     expect(noField.short).toBe('Mismatch');
   });
 
+  it('free time (FEATURES-WOW §6): a warning needs attention, the last free day is as urgent as a blocker', () => {
+    const two = shipmentState({ ...base, freeTime: { daysLeft: 2, container: 'MSCU6612083' } }, TZ);
+    expect(two).toMatchObject({ label: '2 days free', tone: 'warn', urgency: 4, short: 'Free time' });
+    expect(needsAttention(two)).toBe(true);
+    expect(shipmentState({ ...base, freeTime: { daysLeft: 0, container: 'X' } }, TZ)).toMatchObject({
+      label: 'Last free day',
+      tone: 'crit',
+      urgency: 1,
+    });
+    expect(shipmentState({ ...base, freeTime: { daysLeft: -3, container: 'X' } }, TZ).label).toBe(
+      '3 days over free time',
+    );
+    expect(needsAttention(shipmentState({ ...base, freeTime: null }, TZ))).toBe(false);
+  });
+
   it('KCS-10377: a quote awaiting approval', () => {
     expect(
       shipmentState(

@@ -21,6 +21,7 @@ export type SettingsSection =
   | 'approvals'
   | 'invoices'
   | 'documents'
+  | 'tracking'
   | 'brief'
   | 'email'
   | 'crew'
@@ -56,6 +57,7 @@ export const SECTIONS: SectionEntry[] = [
   { key: 'approvals', label: 'Approval limits', href: '/app/settings/approvals', group: 'pricing' },
   { key: 'invoices', label: 'Invoices and VAT', href: '/app/settings/invoices', group: 'work' },
   { key: 'documents', label: 'Documents', href: '/app/settings/documents', group: 'work' },
+  { key: 'tracking', label: 'Tracking', href: '/app/settings/tracking', group: 'work' },
   { key: 'brief', label: 'Owner’s brief', href: '/app/settings/brief', group: 'work' },
   { key: 'email', label: 'Email', href: '/app/settings/email', group: 'company' },
   { key: 'crew', label: 'Crew', href: '/app/settings/crew', group: 'work' },

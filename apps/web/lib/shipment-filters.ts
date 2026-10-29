@@ -30,6 +30,7 @@ export function parseListQuery(params: Params): ListQuery {
       attention: one(params.attention) === '1' || undefined,
       q: one(params.q)?.slice(0, 80),
       week: week === 'arriving' || week === 'departing' ? week : undefined,
+      freeTime: one(params.freetime) === '1' || undefined,
     },
     page: Number.isInteger(page) && page > 0 ? page : 1,
   };
@@ -48,6 +49,7 @@ export function listHref(
   if (next.customerId) search.set('customer', next.customerId);
   if (next.attention) search.set('attention', '1');
   if (next.week) search.set('week', next.week);
+  if (next.freeTime) search.set('freetime', '1');
   if (next.q) search.set('q', next.q);
   if (overrides.page && overrides.page > 1) search.set('page', String(overrides.page));
   const query = search.toString();
@@ -56,6 +58,12 @@ export function listHref(
 
 export function hasFilters(filter: shipmentViewsRepo.ShipmentFilter): boolean {
   return Boolean(
-    filter.mode || filter.stage || filter.customerId || filter.attention || filter.q || filter.week,
+    filter.mode ||
+    filter.stage ||
+    filter.customerId ||
+    filter.attention ||
+    filter.q ||
+    filter.week ||
+    filter.freeTime,
   );
 }

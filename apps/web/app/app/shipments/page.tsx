@@ -13,7 +13,7 @@ import {
   StatusDot,
   TOP_ICON_PROPS,
 } from '@marsa/ui';
-import { Download, Package, Plus, Search } from 'lucide-react';
+import { Download, Map as MapIcon, Package, Plus, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import { hasFilters, listHref, parseListQuery } from '@/lib/shipment-filters';
 import { dotTone } from '../_components/tones';
@@ -151,6 +151,7 @@ export default async function ShipmentsPage({
       {filter.customerId ? <input type="hidden" name="customer" value={filter.customerId} /> : null}
       {filter.attention ? <input type="hidden" name="attention" value="1" /> : null}
       {filter.week ? <input type="hidden" name="week" value={filter.week} /> : null}
+      {filter.freeTime ? <input type="hidden" name="freetime" value="1" /> : null}
     </form>
   );
 
@@ -174,6 +175,17 @@ export default async function ShipmentsPage({
             href: listHref(filter, { stage: s }),
             active: filter.stage === s,
           })),
+        ]}
+      />
+      <FilterMenu
+        label="Free time"
+        options={[
+          { label: 'Any free time', href: listHref(filter, { freeTime: undefined }), active: false },
+          {
+            label: 'Free time ending',
+            href: listHref(filter, { freeTime: true }),
+            active: Boolean(filter.freeTime),
+          },
         ]}
       />
       <FilterMenu
@@ -222,6 +234,10 @@ export default async function ShipmentsPage({
           <span className="meta">{SUBTITLE}</span>
         </div>
         <div className="cluster" style={{ gap: 8 }}>
+          <Button href="/app/map" variant="ghost">
+            <MapIcon size={14} strokeWidth={1.8} aria-hidden />
+            Map view
+          </Button>
           <Button href={listHref(filter, {}, '/app/shipments/export')} download>
             <Download size={15} strokeWidth={1.8} aria-hidden />
             Export
@@ -293,7 +309,20 @@ export default async function ShipmentsPage({
             {
               key: 'status',
               header: 'Status',
-              render: (r) => <StatusDot tone={dotTone(r.state.tone)}>{r.state.label}</StatusDot>,
+              render: (r) => (
+                <span className="cluster" style={{ gap: 8 }}>
+                  <StatusDot tone={dotTone(r.state.tone)}>{r.state.label}</StatusDot>
+                  {r.freeTime && r.state.short !== 'Free time' ? (
+                    <StatusDot
+                      tone={
+                        r.freeTime.tone === 'crit' ? 'crit' : r.freeTime.tone === 'warn' ? 'warn' : 'muted'
+                      }
+                    >
+                      {r.freeTime.label}
+                    </StatusDot>
+                  ) : null}
+                </span>
+              ),
             },
             {
               key: 'who',
@@ -364,12 +393,15 @@ export default async function ShipmentsPage({
         subtitle: `${k.active.toLocaleString('en-US')} active`,
         dense: true,
         actions: (
-          <IconButton
-            touch
-            href="/app/shipments/new"
-            label="New shipment"
-            icon={<Plus {...TOP_ICON_PROPS} />}
-          />
+          <>
+            <IconButton touch href="/app/map" label="Map view" icon={<MapIcon {...TOP_ICON_PROPS} />} />
+            <IconButton
+              touch
+              href="/app/shipments/new"
+              label="New shipment"
+              icon={<Plus {...TOP_ICON_PROPS} />}
+            />
+          </>
         ),
         body: mobileBody,
       }}

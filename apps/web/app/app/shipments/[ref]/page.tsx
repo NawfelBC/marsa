@@ -49,6 +49,7 @@ import { QuickApprove } from '../../approvals/_components/quick-approve';
 import { AppScreen } from '../../_shell/screen';
 import { CheckMoneyButton } from './money-check';
 import { ShipmentMoreMenu } from './more-menu';
+import { FreeTimeRows, MilestoneTimeline } from './tracking';
 
 export const metadata: Metadata = { title: 'Shipment' };
 
@@ -526,6 +527,8 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
               </dl>
             </Section>
           ) : null}
+          <FreeTimeRows clocks={detail.clocks} />
+          <MilestoneTimeline milestones={detail.milestones} now={now} tz={tz} />
           {moneyBlock ? <div id="money">{moneyBlock}</div> : null}
           <Section
             title="Activity"
@@ -627,6 +630,8 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
           ) : null}
         </div>
       </Section>
+      <FreeTimeRows clocks={detail.clocks} />
+      <MilestoneTimeline milestones={detail.milestones} now={now} tz={tz} />
       {partiesList.length > 0 ? (
         <Section title="Parties">
           <div className="group pad-m">
