@@ -4513,6 +4513,9 @@ const CASES: Record<string, Record<string, Case>> = {
       });
       expect((await repos.shipmentsRepo.getShipment(a.scope, aShipmentId))?.eta).toEqual(before?.eta);
     },
+    arrivalNoticeFactsFor: async () => {
+      expect((await repos.trackingRepo.arrivalNoticeFactsFor(b.scope, [aShipmentId])).size).toBe(0);
+    },
     arrivalNoticeFacts: async () => {
       expect(await repos.trackingRepo.arrivalNoticeFacts(b.scope, aShipmentId)).toBeNull();
     },

@@ -158,15 +158,57 @@ export async function applyMilestones(
   });
 }
 
-/** The newest arrival notice's free days and charges on a shipment (its extraction, with evidence). */
-export async function arrivalNoticeFacts(
-  scope: TenantDb,
-  shipmentId: string,
-): Promise<{
+type NoticeFacts = {
   documentId: string;
   freeTimeDays: number | null;
   charges: Array<{ description: string | null; amount: number | null; currency: string | null }>;
-} | null> {
+};
+
+function noticeFacts(id: string, extracted: unknown): NoticeFacts {
+  const e = (extracted ?? {}) as Record<string, unknown>;
+  const val = (f: unknown) =>
+    f && typeof f === 'object' && 'value' in f ? (f as { value: unknown }).value : null;
+  const free = val(e.freeTimeDays);
+  const charges = Array.isArray(e.charges) ? (e.charges as Array<Record<string, unknown>>) : [];
+  return {
+    documentId: id,
+    freeTimeDays: typeof free === 'number' ? free : null,
+    charges: charges.map((c) => ({
+      description: typeof val(c.description) === 'string' ? (val(c.description) as string) : null,
+      amount: typeof val(c.amount) === 'number' ? (val(c.amount) as number) : null,
+      currency: typeof val(c.currency) === 'string' ? (val(c.currency) as string) : null,
+    })),
+  };
+}
+
+/** The newest arrival notice of each shipment (lists and Home read free time for many at once). */
+export async function arrivalNoticeFactsFor(
+  scope: TenantDb,
+  shipmentIds: string[],
+): Promise<Map<string, NoticeFacts>> {
+  if (shipmentIds.length === 0) return new Map();
+  const rows = await unwrap(scope)
+    .selectDistinctOn([documents.shipmentId], {
+      id: documents.id,
+      shipmentId: documents.shipmentId,
+      extracted: documents.extracted,
+    })
+    .from(documents)
+    .where(
+      tenantWhere(
+        scope,
+        documents.tenantId,
+        inArray(documents.shipmentId, shipmentIds),
+        eq(documents.docType, 'arrival_notice'),
+        isNotNull(documents.extracted),
+      ),
+    )
+    .orderBy(documents.shipmentId, desc(documents.createdAt));
+  return new Map(rows.map((r) => [r.shipmentId!, noticeFacts(r.id, r.extracted)]));
+}
+
+/** The newest arrival notice's free days and charges on a shipment (its extraction, with evidence). */
+export async function arrivalNoticeFacts(scope: TenantDb, shipmentId: string): Promise<NoticeFacts | null> {
   const [doc] = await unwrap(scope)
     .select({ id: documents.id, extracted: documents.extracted })
     .from(documents)
@@ -181,21 +223,7 @@ export async function arrivalNoticeFacts(
     )
     .orderBy(desc(documents.createdAt))
     .limit(1);
-  if (!doc) return null;
-  const e = (doc.extracted ?? {}) as Record<string, unknown>;
-  const val = (f: unknown) =>
-    f && typeof f === 'object' && 'value' in f ? (f as { value: unknown }).value : null;
-  const free = val(e.freeTimeDays);
-  const charges = Array.isArray(e.charges) ? (e.charges as Array<Record<string, unknown>>) : [];
-  return {
-    documentId: doc.id,
-    freeTimeDays: typeof free === 'number' ? free : null,
-    charges: charges.map((c) => ({
-      description: typeof val(c.description) === 'string' ? (val(c.description) as string) : null,
-      amount: typeof val(c.amount) === 'number' ? (val(c.amount) as number) : null,
-      currency: typeof val(c.currency) === 'string' ? (val(c.currency) as string) : null,
-    })),
-  };
+  return doc ? noticeFacts(doc.id, doc.extracted) : null;
 }
 
 /** Active sea shipments with a discharge or gate-out reported: the ones whose clocks can run. */

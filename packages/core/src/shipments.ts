@@ -172,6 +172,11 @@ export interface ShipmentStateInput {
   pendingApprovals: Array<{ kind: ApprovalKind; crewRoleKey: CrewRoleKey }>;
   ata: Date | null;
   now: Date;
+  /**
+   * The most pressing free-time clock (FEATURES-WOW §6.2): days left to the last free day (negative when
+   * over), within the tenant's alert window. Null or absent: no clock is close.
+   */
+  freeTime?: { daysLeft: number; container: string } | null;
 }
 
 export interface ShipmentState {
@@ -259,6 +264,19 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
       urgency: 1,
     };
   }
+  // Free time running out costs money every day: the last free day or later is as urgent as a blocker.
+  const free = input.freeTime;
+  if (free && free.daysLeft <= 0) {
+    const over = -free.daysLeft;
+    return {
+      label: over === 0 ? 'Last free day' : `${over} ${over === 1 ? 'day' : 'days'} over free time`,
+      needs: over === 0 ? `Last free day for ${free.container}` : `${free.container} past its free time`,
+      short: 'Free time',
+      tone: 'crit',
+      handledBy: 'shipment_controller',
+      urgency: 1,
+    };
+  }
   if (fail) {
     return {
       label: 'Mismatch',
@@ -273,6 +291,16 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
   if (approval) {
     const words = APPROVAL_STATE[approval.kind]!;
     return { ...words, tone: 'accent', handledBy: approval.crewRoleKey, urgency: 3 };
+  }
+  if (free) {
+    return {
+      label: `${free.daysLeft} ${free.daysLeft === 1 ? 'day' : 'days'} free`,
+      needs: `Free time ending for ${free.container}`,
+      short: 'Free time',
+      tone: 'warn',
+      handledBy: 'shipment_controller',
+      urgency: 4,
+    };
   }
   if (input.statusFlag !== 'ok' && pressing.length > 0) {
     const customs = pressing.some((r) => CUSTOMS_DOCS.has(r.docType) || r.requiredForStage === 'customs');

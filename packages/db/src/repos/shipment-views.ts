@@ -15,6 +15,13 @@ import {
 } from '@marsa/core/shipments';
 import type { DocType, Mode, ShipmentStage } from '@marsa/core/enums';
 import {
+  clocksFromFacts,
+  freeTimeChip,
+  freeTimePressure,
+  mostPressing,
+  type FreeTimeChip,
+} from '@marsa/core/tracking';
+import {
   aliasedTable,
   and,
   asc,
@@ -45,6 +52,8 @@ import {
   shipments,
 } from '../schema';
 import { normalizeRef } from './shipments';
+import { getRules } from './tenants';
+import { arrivalNoticeFactsFor, milestonesFor } from './tracking';
 
 // What the shipment screens show (02 §2.6): rows with their computed status, the KPI cards, the
 // "needing attention" list (D13) and the detail page. Status words come from @marsa/core/shipments.
@@ -74,6 +83,8 @@ export interface ShipmentFilter {
   q?: string;
   /** This calendar week's arrivals (ETA) or departures (ETD): the same window as the counts in `kpis`. */
   week?: 'arriving' | 'departing';
+  /** "Free time ending": a container within the alert window, past it, or with free time unknown. */
+  freeTime?: boolean;
 }
 
 export interface ShipmentRow {
@@ -91,6 +102,8 @@ export interface ShipmentRow {
   documents: { received: number; required: number };
   state: ShipmentState;
   lastActivityAt: Date | null;
+  /** The free-time chip ("2 days free", "Free time unknown"), when a container's clock is close. */
+  freeTime: FreeTimeChip | null;
 }
 
 type Base = Awaited<ReturnType<typeof baseRows>>[number];
@@ -117,6 +130,7 @@ async function baseRows(scope: TenantDb, where: ReturnType<typeof and>) {
       ata: shipments.ata,
       readyAt: shipments.readyAt,
       currentLocation: shipments.currentLocation,
+      carrierId: shipments.carrierId,
     })
     .from(shipments)
     .leftJoin(customer, and(eq(customer.id, shipments.customerId), eq(customer.tenantId, scope.tenantId)))
@@ -132,9 +146,12 @@ async function facts(scope: TenantDb, ids: string[]) {
       mismatches: new Map(),
       pending: new Map(),
       activity: new Map(),
+      milestones: new Map(),
+      notices: new Map(),
+      tracking: null,
     } as const;
   }
-  const [reqRows, checkRows, approvalRows, activityRows] = await Promise.all([
+  const [reqRows, checkRows, approvalRows, activityRows, milestones, notices, rules] = await Promise.all([
     database
       .select({
         shipmentId: documentRequirements.shipmentId,
@@ -184,6 +201,9 @@ async function facts(scope: TenantDb, ids: string[]) {
       .from(shipmentEvents)
       .where(tenantWhere(scope, shipmentEvents.tenantId, inArray(shipmentEvents.shipmentId, ids)))
       .groupBy(shipmentEvents.shipmentId),
+    milestonesFor(scope, ids),
+    arrivalNoticeFactsFor(scope, ids),
+    getRules(scope),
   ]);
   const group = <T extends { shipmentId: string | null }>(rows: T[]) => {
     const map = new Map<string, T[]>();
@@ -198,11 +218,30 @@ async function facts(scope: TenantDb, ids: string[]) {
     mismatches: group(checkRows),
     pending: group(approvalRows),
     activity: new Map(activityRows.map((r) => [r.shipmentId, r.at ? new Date(r.at) : null])),
+    milestones,
+    notices,
+    tracking: rules.tracking.enabled ? rules.tracking : null,
   };
 }
 
 function toRow(base: Base, f: Awaited<ReturnType<typeof facts>>, now: Date, timeZone: string): ShipmentRow {
   const requirements: RequirementLike[] = f.requirements.get(base.id) ?? [];
+  const milestones = f.milestones.get(base.id) ?? [];
+  // Free time only for shipments whose containers reported a discharge or gate-out.
+  const clocks =
+    f.tracking && milestones.length > 0
+      ? clocksFromFacts({
+          containers: base.containers.map((c) => c.number ?? '').filter(Boolean),
+          customerId: base.customerId,
+          carrierId: base.carrierId,
+          milestones,
+          notice: f.notices.get(base.id) ?? null,
+          tracking: f.tracking,
+          now,
+          timeZone,
+        })
+      : [];
+  const window = f.tracking ? Math.max(0, ...f.tracking.freeTimeAlertDays) : 0;
   const state = shipmentState(
     {
       stage: base.stage,
@@ -218,6 +257,7 @@ function toRow(base: Base, f: Awaited<ReturnType<typeof facts>>, now: Date, time
       pendingApprovals: f.pending.get(base.id) ?? [],
       ata: base.ata,
       now,
+      freeTime: f.tracking ? freeTimePressure(clocks, f.tracking.freeTimeAlertDays) : null,
     },
     timeZone,
   );
@@ -236,6 +276,7 @@ function toRow(base: Base, f: Awaited<ReturnType<typeof facts>>, now: Date, time
     documents: documentCounts(requirements),
     state,
     lastActivityAt: f.activity.get(base.id) ?? null,
+    freeTime: freeTimeChip(mostPressing(clocks, window)),
   };
 }
 
@@ -309,6 +350,7 @@ export async function listRows(
   );
   let rows = bases.map((b) => toRow(b, f, options.now, options.timeZone)).sort(compareRows);
   if (filter.attention) rows = rows.filter((r) => needsAttention(r.state));
+  if (filter.freeTime) rows = rows.filter((r) => r.freeTime !== null);
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const page = Math.min(Math.max(1, options.page ?? 1), pageCount);
   return {
@@ -720,8 +762,10 @@ export async function detail(scope: TenantDb, ref: string, options: { now: Date;
     ata: shipment.ata,
     readyAt: shipment.readyAt,
     currentLocation: shipment.currentLocation,
+    carrierId: shipment.carrierId,
   };
   const row = toRow(base, f, options.now, options.timeZone);
+  const milestones = f.milestones.get(shipment.id) ?? [];
   return {
     shipment,
     row,
@@ -749,6 +793,21 @@ export async function detail(scope: TenantDb, ref: string, options: { now: Date;
     pendingApprovals: pending,
     financials: financials[0] ?? null,
     events,
+    /** Transport milestones, oldest first (FEATURES-WOW §6.3), and the containers' free-time clocks. */
+    milestones,
+    clocks:
+      f.tracking && milestones.length > 0
+        ? clocksFromFacts({
+            containers: shipment.containers.map((c) => c.number).filter(Boolean),
+            customerId: shipment.customerId,
+            carrierId: shipment.carrierId,
+            milestones,
+            notice: f.notices.get(shipment.id) ?? null,
+            tracking: f.tracking,
+            now: options.now,
+            timeZone: options.timeZone,
+          })
+        : [],
     journey: journeySteps(
       {
         ...base,

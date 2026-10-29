@@ -6,6 +6,7 @@ import {
   forTenant,
   liveRepo,
   organizationsRepo,
+  shipmentViewsRepo,
   shipmentsRepo,
   systemContext,
   trackingRepo,
@@ -95,15 +96,13 @@ beforeAll(async () => {
     .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'Mail' })
     .returning({ id: schema.connections.id });
   connectionId = conn!.id;
-  await rawDb(db)
-    .insert(schema.contacts)
-    .values({
-      tenantId: t.id,
-      organizationId: customerId,
-      name: 'Omar Haddad',
-      email: 'omar@alnoor.example',
-      isPrimary: true,
-    });
+  await rawDb(db).insert(schema.contacts).values({
+    tenantId: t.id,
+    organizationId: customerId,
+    name: 'Omar Haddad',
+    email: 'omar@alnoor.example',
+    isPrimary: true,
+  });
   const [s] = await rawDb(db)
     .insert(schema.shipments)
     .values({
@@ -300,7 +299,21 @@ describe('free time with a fake clock', () => {
       return scanFreeTime(deps());
     };
     expect(await run('2026-10-25T06:00:00Z')).toMatchObject({ alerts: 0 });
+    // The list reads the same clocks: on 25 Oct (4 days left) no chip; within the window a warning.
+    const rows = async () =>
+      (
+        await shipmentViewsRepo.listRows(scope, {
+          filter: { freeTime: true },
+          now: clock.now(),
+          timeZone: TZ,
+        })
+      ).rows;
+    expect(await rows()).toEqual([]);
     const three = await run('2026-10-26T06:00:00Z');
+    const [row] = await rows();
+    expect(row).toMatchObject({ ref: 'KCS-T1', freeTime: { label: '3 days free', tone: 'warn' } });
+    // The delay heads-up waiting for approval ranks first (3); the warning alone would rank 4.
+    expect(row!.state.urgency).toBe(3);
     expect(three).toMatchObject({ alerts: 1 });
     expect(three.drafts).toHaveLength(1);
     expect(notes.filter((n) => n.kind === 'free_time').map((n) => n.title)).toEqual([

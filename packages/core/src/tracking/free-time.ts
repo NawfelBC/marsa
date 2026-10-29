@@ -250,3 +250,79 @@ export function perDayRateFromCharges(
     source: 'arrival_notice',
   };
 }
+
+export interface TrackingRulesLike {
+  defaultFreeDays: number | null;
+  defaultDetentionFreeDays: number | null;
+  freeTimeAlertDays: number[];
+  agreements: Array<{
+    organizationId: string;
+    freeDays: number | null;
+    detentionFreeDays: number | null;
+    perDayRateMinor: number | null;
+    currency: string;
+  }>;
+}
+
+/**
+ * One shipment's clocks from its facts: milestones, the newest arrival notice (free days, charges) and
+ * the tenant's tracking settings (the customer's agreement wins over the carrier's). The single
+ * definition behind the scan, the Shipments chip, the detail page and Home.
+ */
+export function clocksFromFacts(input: {
+  containers: string[];
+  customerId: string | null;
+  carrierId: string | null;
+  milestones: StoredMilestone[];
+  notice: {
+    freeTimeDays: number | null;
+    charges: Array<{ description: string | null; amount: number | null; currency: string | null }>;
+  } | null;
+  tracking: TrackingRulesLike;
+  now: Date;
+  timeZone: string;
+}): Clock[] {
+  const t = input.tracking;
+  const agreement =
+    t.agreements.find((a) => a.organizationId === input.customerId) ??
+    t.agreements.find((a) => a.organizationId === input.carrierId) ??
+    null;
+  const agreedRate: PerDayRate | null =
+    agreement?.perDayRateMinor != null
+      ? { amountMinor: agreement.perDayRateMinor, currency: agreement.currency, source: 'agreement' }
+      : null;
+  return freeTimeClocks({
+    containers: input.containers.filter(Boolean),
+    milestones: input.milestones,
+    demurrage: {
+      freeDays: resolveFreeDays({
+        arrivalNotice: input.notice?.freeTimeDays ?? null,
+        agreement: agreement?.freeDays ?? null,
+        tenantDefault: t.defaultFreeDays,
+      }),
+      rate: (input.notice ? perDayRateFromCharges(input.notice.charges, 'demurrage') : null) ?? agreedRate,
+    },
+    detention: {
+      freeDays: resolveFreeDays({
+        arrivalNotice: null,
+        agreement: agreement?.detentionFreeDays ?? null,
+        tenantDefault: t.defaultDetentionFreeDays,
+      }),
+      rate: input.notice ? perDayRateFromCharges(input.notice.charges, 'detention') : null,
+    },
+    now: input.now,
+    timeZone: input.timeZone,
+  });
+}
+
+/** The free-time pressure the shipment status reads (§7 "on track"): within the alert window only. */
+export function freeTimePressure(
+  clocks: Clock[],
+  alertDays: number[],
+): { daysLeft: number; container: string } | null {
+  const window = Math.max(0, ...alertDays);
+  const c = mostPressing(clocks, window);
+  return c && c.status === 'running' && c.daysLeft !== null
+    ? { daysLeft: c.daysLeft, container: c.container }
+    : null;
+}
