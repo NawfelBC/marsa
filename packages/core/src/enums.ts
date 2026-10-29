@@ -132,6 +132,7 @@ export const SHIPMENT_EVENT_KINDS = [
   'note',
   'approval_decided',
   'also_mentioned',
+  'transport_milestone',
 ] as const;
 export type ShipmentEventKind = (typeof SHIPMENT_EVENT_KINDS)[number];
 export const ACTOR_TYPES = ['user', 'crew', 'system', 'external'] as const;
@@ -364,6 +365,7 @@ export const NOTIFICATION_KINDS = [
   'crew_attention',
   'escalation',
   'system',
+  'free_time',
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 

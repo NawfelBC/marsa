@@ -377,6 +377,40 @@ export const RulesSchema = z.strictObject({
         .transform((m) => ({ ...DEFAULT_MINUTES_PER_TASK, ...m })),
     })
     .prefault({}),
+  /**
+   * Tracking (FEATURES-WOW §6): milestones from the emails and documents Marsa already reads. Free days
+   * are never assumed: null means "unknown, ask". Rates are per day, only when an agreement states one.
+   */
+  tracking: z
+    .strictObject({
+      enabled: z.boolean().default(true),
+      /** An ETA moving by more than this drafts a heads-up to the customer. */
+      delayThresholdHours: positiveInt.default(24),
+      /** Free-time alerts at these days left (0 = the last free day). */
+      freeTimeAlertDays: z.array(z.number().int().min(0).max(14)).min(1).max(5).default([3, 1, 0]),
+      defaultFreeDays: z.number().int().min(0).max(60).nullable().default(null),
+      defaultDetentionFreeDays: z.number().int().min(0).max(60).nullable().default(null),
+      /** Per-customer or per-carrier agreements (customer wins over carrier). */
+      agreements: z
+        .array(
+          z.strictObject({
+            organizationId: uuid,
+            freeDays: z.number().int().min(0).max(60).nullable().default(null),
+            detentionFreeDays: z.number().int().min(0).max(60).nullable().default(null),
+            perDayRateMinor: minor.nullable().default(null),
+            currency: z
+              .string()
+              .regex(/^[A-Z]{3}$/)
+              .default('AED'),
+          }),
+        )
+        .max(200)
+        .default([]),
+      /** Older data than this makes a "where is it" reply say so instead of sounding sure. */
+      staleAtSeaHours: positiveInt.default(48),
+      staleNearArrivalHours: positiveInt.default(12),
+    })
+    .prefault({}),
   baseline: z
     .strictObject({
       measuredFrom: isoDate.optional(),

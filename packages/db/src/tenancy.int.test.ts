@@ -11,6 +11,7 @@ import {
   aiCalls,
   approvals,
   crewTasks,
+  freeTimeAlerts,
   localCharges,
   marginRules,
   rateRequestRecipients,
@@ -4482,6 +4483,87 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.auditRepo.auditActions(a.scope)).toContain('tenancy.audit_action');
     },
   },
+  trackingRepo: {
+    recordMilestones: async () => {
+      // B's scope with A's shipment: the composite key refuses it.
+      await expect(
+        repos.trackingRepo.recordMilestones(b.scope, {
+          shipmentId: aShipmentId,
+          milestones: [trackingMilestone('2026-10-21T14:00:00Z')],
+          receivedAt: new Date(),
+        }),
+      ).rejects.toThrow();
+    },
+    milestonesOf: async () => {
+      await trackingOfA();
+      expect((await repos.trackingRepo.milestonesOf(a.scope, aShipmentId)).length).toBeGreaterThan(0);
+      expect(await repos.trackingRepo.milestonesOf(b.scope, aShipmentId)).toEqual([]);
+    },
+    milestonesFor: async () => {
+      await trackingOfA();
+      expect((await repos.trackingRepo.milestonesFor(b.scope, [aShipmentId])).size).toBe(0);
+    },
+    applyMilestones: async () => {
+      const before = await repos.shipmentsRepo.getShipment(a.scope, aShipmentId);
+      await repos.trackingRepo.applyMilestones(b.scope, {
+        shipmentId: aShipmentId,
+        update: { eta: new Date('2030-01-01T00:00:00Z') },
+        timeline: null,
+        actorRoleKey: 'operations_coordinator',
+      });
+      expect((await repos.shipmentsRepo.getShipment(a.scope, aShipmentId))?.eta).toEqual(before?.eta);
+    },
+    arrivalNoticeFacts: async () => {
+      expect(await repos.trackingRepo.arrivalNoticeFacts(b.scope, aShipmentId)).toBeNull();
+    },
+    freeTimeCandidates: async () => {
+      await trackingOfA();
+      // A's shipment is by air (no container clocks); B never sees A's shipments either way.
+      expect(await repos.trackingRepo.freeTimeCandidates(b.scope)).not.toContain(aShipmentId);
+      expect(await repos.trackingRepo.freeTimeCandidates(a.scope)).not.toContain(aShipmentId);
+    },
+    alertsSent: async () => {
+      await repos.trackingRepo.claimAlert(a.scope, {
+        shipmentId: aShipmentId,
+        containerNumber: 'TENA0000001',
+        clock: 'demurrage',
+        threshold: 3,
+      });
+      expect((await repos.trackingRepo.alertsSent(b.scope, aShipmentId)).size).toBe(0);
+    },
+    claimAlert: async () => {
+      await expect(
+        repos.trackingRepo.claimAlert(b.scope, {
+          shipmentId: aShipmentId,
+          containerNumber: 'TENA0000002',
+          clock: 'demurrage',
+          threshold: 1,
+        }),
+      ).rejects.toThrow();
+    },
+    setAlertApproval: async () => {
+      const id = await repos.trackingRepo.claimAlert(a.scope, {
+        shipmentId: aShipmentId,
+        containerNumber: 'TENA0000003',
+        clock: 'detention',
+        threshold: 0,
+      });
+      await repos.trackingRepo.setAlertApproval(b.scope, id!, liveApprovalId);
+      const [row] = await unwrap(db).select().from(freeTimeAlerts).where(eq(freeTimeAlerts.id, id!));
+      expect(row?.approvalId).toBeNull();
+    },
+    alertsBetween: async () => {
+      await repos.trackingRepo.claimAlert(a.scope, {
+        shipmentId: aShipmentId,
+        containerNumber: 'TENA0000004',
+        clock: 'demurrage',
+        threshold: 3,
+      });
+      const period = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 60_000) };
+      expect(await repos.trackingRepo.alertsBetween(b.scope, period)).toEqual([]);
+      expect((await repos.trackingRepo.alertsBetween(a.scope, period)).length).toBeGreaterThan(0);
+    },
+  },
   liveRepo: {
     startTask: async () => {
       const id = await repos.liveRepo.startTask(b.scope, {
@@ -4807,6 +4889,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'trackingRepo',
   'liveRepo',
   'forwardingRepo',
   'reportsRepo',
@@ -5092,6 +5175,31 @@ async function aWhatsAppMessage(phone: string) {
     })
     .returning({ id: messages.id });
   return m!.id;
+}
+
+/** A carrier-email discharge of tenant A's shipment (the clocks can run). */
+function trackingMilestone(at: string) {
+  return {
+    kind: 'discharged' as const,
+    classifier: 'actual' as const,
+    at: new Date(at),
+    dateOnly: false,
+    source: 'carrier_email' as const,
+    locationCode: 'AEJEA',
+    locationName: 'Jebel Ali',
+    containerNumber: 'TENA0000001',
+    vessel: null,
+    voyage: null,
+    flight: null,
+    evidence: { quote: 'Discharged at Jebel Ali' },
+  };
+}
+async function trackingOfA() {
+  await repos.trackingRepo.recordMilestones(a.scope, {
+    shipmentId: aShipmentId,
+    milestones: [trackingMilestone('2026-10-24T03:00:00Z')],
+    receivedAt: new Date(),
+  });
 }
 
 const liveApprovalId = '00000000-0000-4000-8000-00000000a11e';
