@@ -1130,3 +1130,12 @@ Format: date · decision · reason · how to reverse.
 - **Not changed:** the dark theme, the landing page's own `.site` tokens, and the emails (mail clients set
   their own surroundings).
 - **To reverse:** restore the previous light values from git (`git log -S "#f7f6f2" -- packages/ui/styles/marsa.css`).
+
+## Dark by default everywhere (2026-10-30)
+
+- **Decision:** without a stored choice, every page opens dark, the landing and legal pages included (they
+  opened light before). A cookie or the profile's saved theme still wins. `lib/theme-core.ts` drops the
+  per-route default for one `DEFAULT_THEME`.
+- **Reason:** Nawfel wants new visitors and users to start in dark mode.
+- **To reverse:** give `themeFor` a path again and default `/`, `/privacy` and `/terms` to light (git history
+  of `apps/web/lib/theme-core.ts`).
