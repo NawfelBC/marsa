@@ -65,7 +65,7 @@ reviewer subagent on the diff, and a note here.
   size, Stat delta tone, badge sizes, FilterButton/FilterMenu/FilterChips, MobileList/MobileListItem/Cell,
   phone field sizes, shadow tokens). Not done (low): toasts as one persistent live region; menus closing on
   focus-out; plain `<a>` navigation (full page loads, as before).
-- [ ] **R3 Daily work (current).** Home → Approvals (+detail) → Shipments → Shipment detail (+activity,
+- [x] **R3 Daily work.** Home → Approvals (+detail) → Shipments → Shipment detail (+activity,
   documents) → Document check; desktop and phone; each compared with design:shots.
   - [x] Home (`/app`): Main 1.5% / PhoneHome 0.9% differing pixels. Remaining: data (company name, row
     texts), the shipments table's column widths (data), lucide icons vs the design's hand-drawn ones (invoice
@@ -92,7 +92,7 @@ reviewer subagent on the diff, and a note here.
   - [x] Document check (`/app/checks/[id]`): DocumentCheck 2.1–2.4%, PhoneDocumentCheck 4%. The header
     carries the decision; phone folds matches and sources. "Show N more matching fields" stays a line of
     text (nothing to expand: the fields are listed).
-  - [ ] R3 checks + reviewer. Full suite: 5 e2e failures, fixed (a long phone notice that would not wrap
+  - [x] R3 checks + reviewer (2026-10-29). Full suite: 5 e2e failures, fixed (a long phone notice that would not wrap
     and widened the phone layout to 682 px; specs still on old select classes, Home's unsure-email link,
     and a sidebar test whose Shipments page no longer scrolls at 1440, now on a shipment page). Reviewer
     fixes: tab counts are the totals of the lists they open under the current mode/customer/search
@@ -141,6 +141,12 @@ reviewer subagent on the diff, and a note here.
     customer's details and the status steps, re-price when expired, the Sales Coordinator's suggestion.
     Omitted: "Not now" (no snooze for a draft) and "Rule applied" (no link from a quote to the learned
     rule that shaped it).
+
+**Next step (resume here):** R4 item 2, Invoices (`apps/web/app/app/invoices/_components/screen.tsx` is the
+old 940-line screen: rebuild `/app/invoices` as the design's list with view tabs Needs review / Ready to post /
+Posted / All, the "Ready to post" batch bar, Supplier/Issue/Received filters and the October rail, then
+InvoiceDetail). The last full suite ran green except one integration test fixed since (tenancy coverage of
+`viewCounts`); the next full run is at the end of R4.
 
 Working notes (redesign):
 - After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build
