@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   checkLines,
   correctedTotal,
+  duplicateRef,
   headlineOf,
   issueNote,
   issueOf,
@@ -212,6 +213,23 @@ describe('the list and page wording (design/screens/Invoices, InvoiceDetail)', (
     ];
     expect(headlineOf(twice, 'AED', 'AED')).toBe('DO extension charged twice');
     expect(issueNote(twice, 'AED', 'AED', null)).toBe('AED 450 at stake');
+  });
+
+  it('a possible duplicate links to the invoice it may repeat', () => {
+    const dup = (result: string, details: Record<string, unknown>): CheckRow[] => [
+      { kind: 'invoice_duplicate', result, message: 'x', details },
+    ];
+    expect(duplicateRef(dup('fail', { duplicateOf: 'INV-77310', duplicateOfId: 'abc' }))).toEqual({
+      label: 'INV-77310',
+      href: '/app/invoices/abc',
+    });
+    expect(duplicateRef(dup('warn', { duplicateOf: 'INV-77310', duplicateOfId: 'abc' }))).not.toBeNull();
+    // Nothing to open: passed, no number to point at, or an older check without the id.
+    expect(duplicateRef(dup('pass', { duplicateOf: 'INV-77310', duplicateOfId: 'abc' }))).toBeNull();
+    expect(duplicateRef(dup('fail', { duplicateOf: null, duplicateOfId: 'abc' }))).toBeNull();
+    expect(duplicateRef(dup('fail', { duplicateOf: 'INV-77310' }))).toBeNull();
+    expect(duplicateRef(dup('fail', { missingNumber: true }))).toBeNull();
+    expect(duplicateRef([])).toBeNull();
   });
 
   it('once sent back, the note says when, and the row who it waits for', () => {

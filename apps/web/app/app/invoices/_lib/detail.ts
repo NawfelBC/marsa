@@ -8,6 +8,7 @@ import { supplierInvoicesRepo, type TenantDb } from '@marsa/db';
 import {
   checkLines,
   correctedTotal,
+  duplicateRef,
   headlineOf,
   lineRows,
   numberSource,
@@ -106,6 +107,8 @@ export async function loadDetail(
     quoteNumber: context?.quoteNumber ?? null,
     due: invoice.dueDate ? shortDate(new Date(`${invoice.dueDate}T12:00:00Z`), tz) : null,
     checks: checkLines(checks, input.rules.invoices.vatRatePercent),
+    /** The earlier invoice this one may duplicate: its number links to it in the heading and the checks. */
+    duplicateOf: duplicateRef(checks),
     lines: lineRows(lines, checks, currency, base),
     compared: checks.some((c) => c.kind === 'invoice_vs_expected_cost'),
     totals: totalsOf(lines, checks, currency, vatMinor, totalMinor),

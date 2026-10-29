@@ -263,6 +263,15 @@ export function headlineOf(failed: CheckRow[], currency: string, base: string): 
   return issueOf(failed, base).text;
 }
 
+/** The earlier invoice a flagged one may duplicate, so its number opens it; null when not flagged as one. */
+export function duplicateRef(checks: CheckRow[]): { label: string; href: string } | null {
+  const c = find(checks, 'invoice_duplicate');
+  if (!c || c.result === 'pass') return null;
+  const label = str(c.details.duplicateOf);
+  const id = str(c.details.duplicateOfId);
+  return label && id ? { label, href: `/app/invoices/${id}` } : null;
+}
+
 /** "Waiting for carrier" once the posting was declined and the supplier asked. */
 export function waitingFor(kind: string | null): string {
   return kind === 'carrier' ? 'Waiting for carrier' : 'Waiting for supplier';
