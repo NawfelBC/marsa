@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { decisionSplit, moneyProtected, onTrack, waitedText, type Catch } from './home';
+import {
+  attentionTone,
+  decisionSplit,
+  moneyProtected,
+  needYou,
+  needYouText,
+  onTrack,
+  waitedText,
+  type Catch,
+} from './home';
+import { needsAttention } from './shipments';
 import { zonedTime } from './time';
 
 const TZ = 'Asia/Dubai';
@@ -85,5 +95,66 @@ describe('money protected: sums of linked catches, nothing estimated', () => {
   it('a day with nothing caught reads AED 0 today, the month carries the tile', () => {
     const m = moneyProtected([c('overcharge', 50_000, zonedTime('2026-10-26', '10:00', TZ))], now, TZ);
     expect([m.today, m.month, m.items]).toEqual([0, 50_000, []]);
+  });
+});
+
+describe('need you today: the attention reasons, split', () => {
+  const s = (urgency: 1 | 2 | 3 | 4 | 5 | null, tone: 'crit' | 'warn' | 'accent' | 'ok' | 'muted' | 'info') => ({
+    urgency,
+    tone,
+  });
+
+  it('the demo: 1 urgent (missing document), 2 to check (mismatch, papers), 1 waiting on you (quote)', () => {
+    const split = needYou([s(1, 'crit'), s(2, 'warn'), s(3, 'accent'), s(4, 'warn'), s(null, 'ok'), s(5, 'warn')]);
+    expect(split).toEqual({ total: 4, urgent: 1, toCheck: 2, waiting: 1 });
+    expect(needYouText(split)).toBe('1 urgent · 2 to check · 1 waiting on you');
+  });
+
+  it('counts only what needsAttention counts, so it agrees with the Shipments tab', () => {
+    const states = [s(1, 'crit'), s(4, 'crit'), s(5, 'warn'), s(null, 'muted'), s(3, 'accent')];
+    expect(needYou(states).total).toBe(states.filter(needsAttention).length);
+  });
+
+  it('a person-set blocked flag reads urgent; one free day left reads to check', () => {
+    expect(needYou([s(4, 'crit'), s(4, 'warn')])).toEqual({ total: 2, urgent: 1, toCheck: 1, waiting: 0 });
+  });
+
+  it.each([
+    [{ total: 0, urgent: 0, toCheck: 0, waiting: 0 }, 'Nothing needs you'],
+    [{ total: 1, urgent: 0, toCheck: 0, waiting: 1 }, '1 waiting on you'],
+    [{ total: 3, urgent: 3, toCheck: 0, waiting: 0 }, '3 urgent'],
+    [{ total: 2, urgent: 0, toCheck: 2, waiting: 0 }, '2 to check'],
+  ])('%o → %s', (split, text) => expect(needYouText(split)).toBe(text));
+
+  it.each([
+    [s(1, 'crit'), 'crit'],
+    [s(2, 'warn'), 'warn'],
+    [s(3, 'accent'), 'info'],
+    [s(4, 'warn'), 'warn'],
+    [s(4, 'crit'), 'crit'],
+  ] as const)('card tone of %o is %s', (state, tone) => expect(attentionTone(state)).toBe(tone));
+});
+
+describe('money protected: today, the month and the links of each catch', () => {
+  it('every item keeps its link; the totals are the plain sums', () => {
+    const items: Catch[] = [
+      { kind: 'overcharge', amountMinor: 215_000, at: ago(27), href: '/app/invoices/a', caption: 'a' },
+      { kind: 'overcharge', amountMinor: 97_000, at: ago(99), href: '/app/invoices/b', caption: 'b' },
+    ];
+    const m = moneyProtected(items, now, TZ);
+    expect(m.today).toBe(312_000);
+    expect(m.items.map((i) => i.href)).toEqual(['/app/invoices/a', '/app/invoices/b']);
+    expect(m.today).toBe(m.items.reduce((n, i) => n + i.amountMinor, 0));
+    expect(Object.values(m.byKind).reduce((n, v) => n + v, 0)).toBe(m.today);
+  });
+
+  it('free-time fees count only as linked catches; nothing is added for a warning on its own', () => {
+    const m = moneyProtected(
+      [{ kind: 'free_time', amountMinor: 35_000, at: ago(5), href: '/app/shipments/KCS-10232', caption: 'f' }],
+      now,
+      TZ,
+    );
+    expect(m.byKind).toEqual({ overcharge: 0, unbilled: 0, free_time: 35_000 });
+    expect(moneyProtected([], now, TZ).today).toBe(0);
   });
 });

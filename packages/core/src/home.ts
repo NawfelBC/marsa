@@ -1,5 +1,6 @@
 import type { ApprovalKind } from './enums';
 import type { CatchKind } from './live';
+import { needsAttention, type ShipmentState } from './shipments';
 import { addDays, localDateString } from './time';
 
 // Home's numbers (FEATURES-WOW §7), all from data: the decisions waiting split by type, the shipments on
@@ -74,6 +75,48 @@ export function onTrack(rows: Array<{ needsAttention: boolean }>): {
 } {
   const attention = rows.filter((r) => r.needsAttention).length;
   return { active: rows.length, onTrack: rows.length - attention, attention };
+}
+
+/** "4 shipments need you today", split by why (§7): the same rows the Shipments "Needs attention" tab lists. */
+export interface NeedYou {
+  total: number;
+  /** Crit: a blocking document missing, free time over, a blocked flag. */
+  urgent: number;
+  /** Warn: a failed check, papers requested, one free day left. */
+  toCheck: number;
+  /** An open approval tied to the shipment. */
+  waiting: number;
+}
+
+type AttentionState = Pick<ShipmentState, 'urgency' | 'tone'>;
+
+/** The status colour of an attention card: urgent red, to check amber, waiting on you blue. */
+export function attentionTone(state: AttentionState): 'crit' | 'warn' | 'info' {
+  if (state.urgency === 3) return 'info';
+  return state.tone === 'crit' ? 'crit' : 'warn';
+}
+
+export function needYou(states: AttentionState[]): NeedYou {
+  const split: NeedYou = { total: 0, urgent: 0, toCheck: 0, waiting: 0 };
+  for (const s of states) {
+    if (!needsAttention(s)) continue;
+    split.total++;
+    const tone = attentionTone(s);
+    if (tone === 'info') split.waiting++;
+    else if (tone === 'crit') split.urgent++;
+    else split.toCheck++;
+  }
+  return split;
+}
+
+/** "1 urgent · 2 to check · 1 waiting on you", leaving out what is zero. */
+export function needYouText(split: NeedYou): string {
+  const parts = [
+    split.urgent > 0 ? `${split.urgent} urgent` : null,
+    split.toCheck > 0 ? `${split.toCheck} to check` : null,
+    split.waiting > 0 ? `${split.waiting} waiting on you` : null,
+  ].filter((p): p is string => p !== null);
+  return parts.length > 0 ? parts.join(' · ') : 'Nothing needs you';
 }
 
 export interface Catch {
