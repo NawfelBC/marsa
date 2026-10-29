@@ -40,5 +40,7 @@ export const setErrorGroupAction = tracedAction(async (formData: FormData) => {
     details: input,
     ip: await requestIp(),
   });
-  redirect(`/ops/errors/${fingerprint}`);
+  // Back to the list the group was opened from, else to the group's own page.
+  const back = z.string().startsWith('/ops/errors').max(2000).safeParse(formData.get('back'));
+  redirect(back.success ? back.data : `/ops/errors/${fingerprint}`);
 });

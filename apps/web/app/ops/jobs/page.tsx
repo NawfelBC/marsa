@@ -266,7 +266,6 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                   {
                     label: 'All jobs',
                     href: withParams('/ops/jobs', sp, { ...clean, name: undefined }),
-                    active: !name,
                   },
                   ...names.map((n) => ({
                     label: n,

@@ -9,18 +9,21 @@ export function OpsHead({
   meta,
   actions,
   above,
+  stacked = false,
 }: {
   title: ReactNode;
   meta?: ReactNode;
   actions?: ReactNode;
   /** Breadcrumbs on a detail page. */
   above?: ReactNode;
+  /** A record's page: the context on its own line under the title (design/screens/OpsAiCall, OpsTraces). */
+  stacked?: boolean;
 }) {
   return (
     <header className="ops-head">
       {above}
       <div className="ops-head-row">
-        <div className="ops-head-title">
+        <div className={stacked ? 'ops-head-title stacked' : 'ops-head-title'}>
           <h1>{title}</h1>
           {meta ? <span className="meta">{meta}</span> : null}
         </div>

@@ -3,13 +3,24 @@
 import { Button } from '@marsa/ui';
 import { useState } from 'react';
 
-/** Copies a prepared text (a trace as Markdown) to the clipboard. */
-export function CopyButton({ text, label }: { text: string; label: string }) {
+/** Copies a prepared text (a trace as Markdown, a raw output) to the clipboard. */
+export function CopyButton({
+  text,
+  label,
+  size = 'md',
+  variant = 'secondary',
+}: {
+  text: string;
+  label: string;
+  size?: 'sm' | 'md';
+  variant?: 'secondary' | 'ghost';
+}) {
   const [copied, setCopied] = useState(false);
   return (
     <Button
       type="button"
-      variant="secondary"
+      variant={variant}
+      size={size}
       onClick={async () => {
         await navigator.clipboard.writeText(text);
         setCopied(true);
