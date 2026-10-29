@@ -176,6 +176,8 @@ export interface UnbilledHint {
   question: string;
   /** "AED 600 of waiting time at port is a real cost on this shipment." */
   fact: string;
+  /** The customer page's heading: "AED 600 of waiting time at port was never billed". */
+  unbilled: string;
   customerName: string | null;
 }
 
@@ -197,6 +199,7 @@ export function unbilledHint(
     title: `${line.description} wasn't billed to the customer`,
     question: `Bill the ${formatMoney(first.amountMinor, currency)} ${what}?`,
     fact: `${formatMoney(first.amountMinor, currency)} of ${what} is a real cost on this shipment.`,
+    unbilled: `${formatMoney(first.amountMinor, currency)} of ${what} was never billed`,
     customerName,
   };
 }

@@ -83,6 +83,7 @@ export interface ShipmentRow {
   mode: Mode;
   containers: Array<{ number?: string | null; type: string }>;
   packageType: string | null;
+  customerId: string | null;
   customerName: string | null;
   originName: string | null;
   destinationName: string | null;
@@ -106,6 +107,7 @@ async function baseRows(scope: TenantDb, where: ReturnType<typeof and>) {
       direction: shipments.direction,
       containers: shipments.containers,
       packageType: shipments.packageType,
+      customerId: shipments.customerId,
       customerName: customer.name,
       originName: shipments.originName,
       destinationName: shipments.destinationName,
@@ -226,6 +228,7 @@ function toRow(base: Base, f: Awaited<ReturnType<typeof facts>>, now: Date, time
     mode: base.mode,
     containers: base.containers,
     packageType: base.packageType,
+    customerId: base.customerId,
     customerName: base.customerName ? displayOrganizationName(base.customerName) : null,
     originName: base.originName,
     destinationName: base.destinationName,
@@ -683,6 +686,7 @@ export async function detail(scope: TenantDb, ref: string, options: { now: Date;
     direction: shipment.direction,
     containers: shipment.containers,
     packageType: shipment.packageType,
+    customerId: shipment.customerId,
     customerName: nameOf(shipment.customerId),
     originName: shipment.originName,
     destinationName: shipment.destinationName,

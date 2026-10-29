@@ -256,34 +256,117 @@ test.describe('Suggested outcome (M10)', () => {
 });
 
 test.describe('Customers (M10)', () => {
-  test('the list, its search and Horizon Foods in detail', async ({ page }, info) => {
+  test('the list: views, search, filters and Horizon Foods in detail', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'desktop layout');
     await signedIn(page, DEMO.khalid, '/app/customers');
     const m = main(page);
+    await expect(m.getByRole('heading', { name: 'Customers', level: 1 })).toBeVisible();
+    await expect(m).toContainText('29 companies');
     const table = m.getByRole('table', { name: 'Customers' });
-    await expect(table.getByRole('row', { name: /Al Majid Trading/ })).toBeVisible();
-    await expect(table.getByRole('row')).toHaveCount(30);
+    // 29 customers (09 §2's 30 companies less Mundra, a consignee), 10 a page; the header row counts too.
+    await expect(table.getByRole('row')).toHaveCount(11);
+    await expect(m).toContainText('1–10 of 29');
+    // The customers gone quiet (09 §1.7), named in the bar above the list, with the way to their check-ins.
+    const quiet = m.getByRole('region', { name: 'Customers gone quiet' });
+    await expect(quiet).toContainText('3 regular customers have gone quiet');
+    await expect(quiet).toContainText(
+      'Al Fajr Building Materials, Oasis Medical Supplies and Pearl Home Furnishings',
+    );
+    await expect(quiet.getByRole('link', { name: 'Review check-ins' })).toHaveAttribute(
+      'href',
+      '/app/quotes/checkins',
+    );
     await axe(page);
-    await m.getByRole('searchbox', { name: 'Search customers' }).fill('horizon');
+
+    // Al Majid's year (09 §1.5): 31 quotes, 39% won; its quote waits for approval.
+    await m.getByRole('searchbox', { name: 'Search customers' }).fill('al majid');
     await m.getByRole('searchbox', { name: 'Search customers' }).press('Enter');
-    await expect(page).toHaveURL(/q=horizon/);
+    await expect(page).toHaveURL(/q=al\+majid/);
+    const majid = table.getByRole('row', { name: /Al Majid Trading/ });
+    await expect(majid).toContainText('31');
+    await expect(majid).toContainText('39%');
+    await expect(majid).toContainText('Quote awaiting approval');
+
+    // A contact's name finds the customer.
+    await m.getByRole('searchbox', { name: 'Search customers' }).fill('daniel costa');
+    await m.getByRole('searchbox', { name: 'Search customers' }).press('Enter');
     await expect(table.getByRole('row')).toHaveCount(2);
+
+    // Gone quiet: the three, each with what they usually ship.
+    await page.goto('/app/customers');
+    await m
+      .getByRole('navigation', { name: 'Views' })
+      .getByRole('link', { name: /Gone quiet/ })
+      .click();
+    await expect(page).toHaveURL(/view=quiet/);
+    await expect(table.getByRole('row')).toHaveCount(4);
+    await expect(table.getByRole('row', { name: /Al Fajr Building Materials/ })).toContainText(
+      'Gone quiet · usually',
+    );
+    // Own margin rules: the 7 customer rules of the seed (09 §1.9).
+    await m
+      .getByRole('navigation', { name: 'Views' })
+      .getByRole('link', { name: /Own margin rules/ })
+      .click();
+    await expect(
+      m.getByRole('navigation', { name: 'Views' }).getByRole('link', { name: /Own margin rules/ }),
+    ).toContainText('7');
+
+    await page.goto('/app/customers?q=horizon');
     await table.getByRole('link', { name: 'Horizon Foods' }).click();
     await expect(m.getByRole('heading', { name: 'Horizon Foods', level: 1 })).toBeVisible();
-    await expect(m.getByRole('region', { name: 'Shipments moving' })).toContainText('KCS-10301');
+    await expect(m.getByRole('table', { name: 'Shipments' })).toContainText('KCS-10301');
     await expect(m.getByRole('region', { name: 'Contacts' })).toContainText('Daniel Costa');
-    await expect(m.getByRole('region', { name: 'Quotes' })).toContainText(/\d+% won of \d+ decided/);
+    await expect(m.getByRole('region', { name: 'Recent quotes' })).toBeVisible();
     await axe(page);
 
     // Al Fajr: the Customer Service Officer's rule in Arabic, and no shipments moving.
-    await page.goto('/app/customers');
+    await page.goto('/app/customers?q=al+fajr');
     await table.getByRole('link', { name: 'Al Fajr Building Materials' }).click();
-    await expect(m.getByRole('region', { name: 'Shipments moving' })).toContainText(
-      'Nothing moving right now.',
-    );
-    await expect(m.getByRole('region', { name: 'What the crew knows' })).toContainText(
+    await expect(m.getByRole('table', { name: 'Shipments' })).toContainText('Nothing moving right now');
+    await expect(m.getByRole('region', { name: 'Rules for this customer' })).toContainText(
       'Answer Al Fajr Building Materials in Arabic',
     );
+  });
+
+  test('Al Noor in detail: figures, the unbilled cost, tabs and the money on its shipment', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop layout');
+    await signedIn(page, DEMO.khalid, '/app/customers?q=al+noor');
+    const m = main(page);
+    await m
+      .getByRole('table', { name: 'Customers' })
+      .getByRole('link', { name: /Al Noor Trading/ })
+      .click();
+    await expect(m.getByRole('heading', { name: /Al Noor Trading/, level: 1 })).toBeVisible();
+    // INV-20931's waiting time on KCS-10305 (09 §1.6), from the invoice's own check.
+    const suggestion = m.getByRole('region', { name: 'Suggestion' });
+    await expect(suggestion).toContainText('AED 600 of waiting time at port was never billed');
+    await expect(suggestion).toContainText('On KCS-10305');
+    await expect(suggestion.getByRole('link', { name: 'See invoice' })).toHaveAttribute(
+      'href',
+      /\/app\/invoices\//,
+    );
+    // The certificate-of-origin rule (09 §1.4) and KCS-10318's money (09 §1.4: AED 2,270 · 15.9%).
+    await expect(m.getByRole('region', { name: 'Rules for this customer' })).toContainText(
+      'certificate of origin',
+    );
+    await expect(m.getByRole('region', { name: 'Money on KCS-10318' })).toContainText('AED 2,270 · 15.9%');
+    await expect(
+      m.getByRole('table', { name: 'Shipments' }).getByRole('row', { name: /KCS-10318/ }),
+    ).toContainText(/missing/i);
+    await m
+      .getByRole('navigation', { name: 'Customer sections' })
+      .getByRole('link', { name: /Invoices/ })
+      .click();
+    await expect(page).toHaveURL(/tab=invoices/);
+    await expect(m.getByRole('region', { name: 'Unpaid invoices' })).toBeVisible();
+    await axe(page);
+    // New quote opens with the customer chosen.
+    await m.getByRole('link', { name: 'New quote' }).click();
+    await expect(page).toHaveURL(/\/app\/quotes\/new\?customer=/);
+    await expect(main(page).getByLabel('Customer')).toHaveValue(/[0-9a-f-]{36}/);
   });
 
   test('phone: the list and a customer fit the screen', async ({ page }, info) => {
@@ -294,11 +377,15 @@ test.describe('Customers (M10)', () => {
       .click();
     await expect(page).toHaveURL(/\/app\/customers$/);
     const m = main(page);
-    await expect(m.getByRole('group', { name: 'Customers' })).toContainText('Zenith Electronics');
+    await expect(m.getByRole('region', { name: 'Customer list' })).toContainText('Al Noor Trading');
+    await expect(m.getByRole('region', { name: 'Customers gone quiet' })).toBeVisible();
     await noSideScroll(page);
     await axe(page);
+    await m.getByRole('searchbox', { name: 'Search customers' }).fill('horizon');
+    await m.getByRole('searchbox', { name: 'Search customers' }).press('Enter');
     await m.getByRole('link', { name: /Horizon Foods/ }).click();
     await expect(m.getByRole('heading', { name: 'Horizon Foods', level: 1 })).toBeVisible();
+    await expect(m.getByRole('region', { name: 'Shipment list' })).toContainText('KCS-10301');
     await noSideScroll(page);
     await axe(page);
   });
@@ -309,7 +396,8 @@ test.describe('Customers (M10)', () => {
     test.skip(info.project.name !== 'desktop', 'one width is enough for the flow');
     const c = await salesCompany();
     await signedIn(page, c.owner, `/app/customers/${c.marina}`, password);
-    const details = main(page).getByRole('region', { name: 'Details' });
+    await main(page).getByRole('button', { name: 'Edit details' }).click();
+    const details = page.getByRole('dialog', { name: 'Edit details' });
     await details.getByLabel('Emails').fill('rami@marina.example, not-an-email');
     await details.getByLabel('Payment terms (days)').fill('45');
     await details.getByRole('button', { name: 'Save' }).click();
@@ -319,7 +407,7 @@ test.describe('Customers (M10)', () => {
     await details.getByRole('button', { name: 'Save' }).click();
     await expect(details.getByRole('status')).toContainText('Saved.');
     await page.reload();
-    await expect(main(page)).toContainText('45-day terms');
+    await expect(main(page).getByRole('definition').filter({ hasText: '45 days' })).toBeVisible();
   });
 });
 

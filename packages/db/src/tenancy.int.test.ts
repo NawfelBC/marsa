@@ -1827,6 +1827,15 @@ const CASES: Record<string, Record<string, Case>> = {
         }),
       ).toBeNull();
     },
+    unpostedOnCustomer: async () => {
+      const { id } = await repos.supplierInvoicesRepo.createFromFile(a.scope, {
+        ...invoiceRecord(),
+        shipmentId: aShipmentId,
+      });
+      await repos.supplierInvoicesRepo.setStatus(a.scope, [id], 'ready_to_post', new Date());
+      expect(await repos.supplierInvoicesRepo.unpostedOnCustomer(b.scope, aOrgId)).toEqual([]);
+      expect(await repos.supplierInvoicesRepo.unpostedOnCustomer(a.scope, aOrgId)).toContain(id);
+    },
     listInvoices: async () => {
       const { id } = await aInvoice();
       await repos.supplierInvoicesRepo.saveChecks(a.scope, {
@@ -3324,11 +3333,11 @@ const CASES: Record<string, Record<string, Case>> = {
         .update(organizations)
         .set({ roles: ['customer'] })
         .where(eq(organizations.id, orgId));
-      const today = new Date().toISOString().slice(0, 10);
-      expect((await repos.customersRepo.listCustomers(b.scope, today)).some((c) => c.id === orgId)).toBe(
+      const options = { today: new Date().toISOString().slice(0, 10), yearStart: new Date('2026-01-01') };
+      expect((await repos.customersRepo.listCustomers(b.scope, options)).some((c) => c.id === orgId)).toBe(
         false,
       );
-      expect((await repos.customersRepo.listCustomers(a.scope, today)).some((c) => c.id === orgId)).toBe(
+      expect((await repos.customersRepo.listCustomers(a.scope, options)).some((c) => c.id === orgId)).toBe(
         true,
       );
     },

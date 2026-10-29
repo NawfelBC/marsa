@@ -174,9 +174,40 @@ reviewer subagent on the diff, and a note here.
     seed), seed:verify, e2e m7/m2/m4/m6/m12/m12-phone/kit/screens/approvals-batch at both widths. Gotcha: the
     seed integration test and e2e share the test database; never run them at the same time.
 
-**Next step (resume here):** R4 item 3, Customers (`/app/customers`, `/new`, CustomerDetail; specs m10,
-m11). The last full suite ran green except one integration test fixed since; the next full run is at the
-end of R4.
+  - [x] Customers list (`/app/customers`): Customers 2.9% desktop (data: column widths, rows). Header
+    "N companies" + Add customer; the gone-quiet bar (open check-ins, three named, "Review check-ins" when the
+    Sales Coordinator is in the package); view tabs All / Shipping now / Gone quiet / Own margin rules whose
+    counts are the totals under the search and filters (pure `customerListPage`, unit-tested); search over
+    name, place, emails, contact names and emails; Payment terms (the terms in use + Not set) and Balance due
+    (owes money / overdue) filters; 10 a page. Columns as designed: Quotes this year and Won % use the
+    approval's definition (`customerQuoteStats`: quotes created this local year, won of those; Al Majid 31 /
+    39%). Notes: one line per customer, ranked (core shipment state of the most urgent shipment needing
+    attention, quote waiting for approval, overdue balance, gone quiet "usually …", partner rates, follow-up
+    drafted, being priced, sent N ago), noted rows first. Omitted: the Industry filter (no industry is stored:
+    Needs Nawfel if wanted). Phone (no design): opens from More with back, search, All / Shipping / Gone quiet,
+    the gone-quiet bar, item rows, Show more. The seed has 29 customers (09 §2's 30 companies include Mundra,
+    a consignee).
+  - [x] Customer page (`/app/customers/[id]`): CustomerDetail 2.6%. Avatar initials, "Customer · place",
+    Edit details (the basic fields in a dialog; the old inline Details card is gone) and New quote (opens
+    `/app/quotes/new?customer=…` with the customer chosen) for owner/sales/management; facts Open shipments,
+    Quotes this year, Won "12 (39%)", Balance due, Overdue, Payment terms (money hidden from operations staff
+    when `showFinancialsToOperations` is off); the suggestion from the newest unposted supplier invoice on
+    their shipments with an unbilled cost (`unpostedOnCustomer` + the invoice page's `loadDetail` hint: "AED
+    600 of waiting time at port was never billed · On KCS-10305 · from Gulf Line Haulage invoice INV-20931";
+    "Add to invoice" only when the Cost Controller's billing approval waits, D31); link tabs Overview /
+    Shipments / Quotes / Invoices (`?tab=`); shipments from `shipmentViewsRepo.listRows` (key date and state
+    as on Shipments), quotes from `pipelineRepo.listQuotes` + `cardView` (states as on Quotes); aside Contacts
+    (+ language, emails, phones), Rules for this customer (flags in words, margin rules or the company default,
+    crew rules, knowledge), "Money on KCS-10318" (first shipment in urgency order with financials). Kept beyond
+    the design: the WhatsApp conversation on the overview. Omitted: the Contacts "Add" link (no add-contact
+    action). The quote-detail layout classes are now generic `detail-*` (shared).
+  - [x] New customer (`/new`) in the new kit (panel form, breadcrumbs); `CustomerForm` moved off the legacy kit.
+    Checks: lint, typecheck, unit (web 314), integration (repos, tenancy incl. `unpostedOnCustomer`, supplier
+    invoices: 473), e2e m10 / customers-new / m12-phone / m9 / m2 / screens at both widths (after `pnpm build`:
+    e2e serves `next start`).
+
+**Next step (resume here):** R4 item 4, Crew and CrewMember (+ phone; spec m12). The next full suite run is at
+the end of R4.
 
 Working notes (redesign):
 - After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build
