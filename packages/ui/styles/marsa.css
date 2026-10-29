@@ -5479,7 +5479,16 @@ ul.plain-list {
 }
 /* The icon sits in a line of text without making it taller. */
 .rp-tip-btn {
+  position: relative;
   margin: -4px 0;
+}
+/* On a phone the 20 px icon answers a 44 px tap. */
+@media (max-width: 767px) {
+  .rp-tip-btn::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
 }
 .rp-tip-pop {
   display: none;
