@@ -47,17 +47,13 @@ const q1194Approval = async () => {
 };
 
 test.describe('Home: the control room', () => {
-  test('decisions, shipments on track, money protected, coming up', async ({ page }, info) => {
+  // The glance panel has its own spec (home.spec.ts); here what sits around it.
+  test('decisions, coming up and the way to Live', async ({ page }, info) => {
     await signedIn(page, DEMO.faisal, '/app');
     const m = main(page);
     if (desktop(info.project.name)) {
       await expect(m.getByText('decisions waiting for you')).toBeVisible();
-      await expect(m.getByText('4 need attention · 38 arriving this week')).toBeVisible();
-      await expect(m.getByText('of 142').first()).toBeVisible();
-      // Only linked catches count: INV-20931 (2,150) and INV-3307 (970).
-      await expect(m.getByText('Money protected')).toBeVisible();
-      await expect(m.getByRole('region', { name: 'Money protected' }).first()).toBeVisible();
-      await expect(m).toContainText('3,120');
+      await expect(m.getByRole('region', { name: 'Today at a glance' })).toContainText('138of 142');
       // Two free days left is "coming up", named by its container (B180).
       const coming = m.locator('.hm-qrow', { hasText: 'free time ends' });
       await expect(coming).toContainText('MAEU8731518');
@@ -69,16 +65,6 @@ test.describe('Home: the control room', () => {
       await expect(m).toContainText('138');
       await fitsThePhone(page);
     }
-  });
-
-  test('dark theme with reduced motion: the final numbers at once', async ({ page }, info) => {
-    test.skip(!desktop(info.project.name), 'desktop layout');
-    await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-    await signedIn(page, DEMO.faisal, '/app');
-    const m = main(page);
-    await expect(m.getByText('4 need attention · 38 arriving this week')).toBeVisible();
-    await expect(m).toContainText('3,120');
-    await noSeriousAxe(page);
   });
 });
 
