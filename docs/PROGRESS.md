@@ -18,8 +18,8 @@ Approvals before the globe as asked):
   `clocksFromFacts`); `transport_events` + `free_time_alerts` (0026); `tracking.extract_milestones` prompt (8
   golden cases, recorded, 8/8); email `TrackingSource` + fake; `tracking.read` + hourly `tracking.free_time_scan`;
   delay heads-up and free-time notes as approvals; CSO replies cite source/age; shipment page milestones + Free
-  time; Shipments chip + "Free time ending" filter + Map view; Settings › Tracking. A free-time warning counts as
-  "needs attention".
+  time; Shipments chip + "Free time ending" filter + Map view; Settings › Tracking. One free day left counts as
+  "needs attention"; two or more is "coming up" (B180).
 - [x] **Hours removed (B175)** (`90278eb`): setting, figures, narratives (re-recorded 15/15).
 - [x] **§11 Landing globe** (merged `c9cefdc`): core `geo/`, Natural Earth dots (map SVG + globe points), canvas
   globe; Lighthouse 84 → 84, LCP unchanged.
@@ -33,10 +33,17 @@ Approvals before the globe as asked):
   browser; demo KCS-10342 documents are the committed PDFs with committed locations; e2e `xray.spec.ts` (4 pass).
   Note: the KCS fixture PDFs print 10.5px text in the top fifth of A4, so at 100% the pages read small; a fuller
   fixture layout would demo better but means re-recording the KCS AI fixtures (follow-up, optional).
-- [ ] **Next (in order):** demo seed (milestone emails, free-time containers incl. unknown, traces for
-  Live/Replay, today's catches) → 09-demo steps + seed:verify → e2e (Home/Results/tracking/live/map/replay at
-  1440+390, both themes, reduced motion; fix specs broken by the new Home) → visual fixes (Approvals footer/header,
-  Results phone, Map phone) → full checks, reviewer, screenshots → final report + Needs Nawfel.
+- [x] **Demo seed** (`900cb02`, `8028e89`): carrier emails + milestones, KCS-10232 free time ending in 2 days
+  (AED 350/day from the notice), KCS-10340 free time unknown, departures/transhipment; recorded traces for five
+  crew members (Q-1194's 41 s Replay); the reset clears crew traces and tracking rows first. `seed:verify`
+  passes at `--anchor=2026-10-27T09:46`. 09-demo: canonical values of the wow screens + one script step per
+  feature (`3829244`).
+- [x] **e2e** (`68daa56`): `wow.spec.ts` (19 pass) + `xray.spec.ts` (4); m2/m4/m8 updated to the new Home,
+  evidence board and hours removal; Home chase grouping (B108) restored; Home "today" stats from midnight (D11);
+  the owner's report links to its own week again; phone map rebuilt to the PhoneMap bottom sheet.
+- [ ] **Next:** visual fixes from the dark-theme comparison (Home phone 11%, Approval phone 11%, Map phone 15%,
+  Approvals desktop 5.6%) → full checks (`pnpm lint typecheck test test:integration build e2e`, `TZ=UTC pnpm
+  demo:check`, evals of changed suites) → independent reviewer → final report + Needs Nawfel.
 - Working notes: `pnpm design:serve --seed` then `pnpm design:shots --route … --desktop X --phone Y --theme dark`.
   A server component cannot pass a function to a client component (CountUp uses `{ kind: 'amount' }`).
 
