@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Phone reports</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--info-tint:#EDF3FE}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--crit:#F98A80;--crit-tint:#2B1716;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C;--info:#8FB4FF;--info-tint:#152034}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.ib{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:10px;color:var(--text-2)}
+.meta{font-size:13px;color:var(--muted)}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.h2{margin:0;font-size:15px;font-weight:600}
+.bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:112px}
+.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.bars i{display:block;width:100%;border-radius:3px 3px 0 0;background:var(--line-2)}
+.bars i.hi{background:var(--accent)}
+.bars span{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ba{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ba:last-child{border-bottom:0}
+.cell{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-bottom:1px solid var(--line)}
+.cell:last-child{border-bottom:0}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+</style>
+</helmet>
+<div class="{{themeClass}} pg pg-phone" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px; border-bottom: 1px solid var(--line); background: transparent">
+    <a href="PhoneMore.dc.html" class="ib" aria-label="Back to More"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <div style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 15px; font-weight: 600">Weekly report</span><span style="font-size: 12px; color: var(--muted)">Week 43 · 19 to 25 October</span></div>
+    <a href="#" class="ib" aria-label="Share report"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"></path></svg></a>
+  </header>
+
+  <div style="flex: 1; padding: 18px 16px; display: flex; flex-direction: column; gap: 18px">
+
+    <section style="display: flex; flex-direction: column; gap: 6px">
+      <span class="meta">Your crew handled</span>
+      <span class="num" style="font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05">3,412 tasks</span>
+      <div style="display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 14.5px; color: var(--text-2)">
+        <span class="num">AED 6,910 in errors caught before payment</span>
+      </div>
+    </section>
+
+    <section class="group" style="padding: 14px; display: flex; flex-direction: column; gap: 10px" aria-label="Tasks per day">
+      <span class="meta">Tasks per day</span>
+      <div class="bars" role="img" aria-label="Monday 612, Tuesday 571, Wednesday 598, Thursday 640, Friday 452, Saturday 389, Sunday 150">
+        <div><span>612</span><i style="height: 77px"></i></div>
+        <div><span>571</span><i style="height: 71px"></i></div>
+        <div><span>598</span><i style="height: 75px"></i></div>
+        <div><span>640</span><i class="hi" style="height: 80px"></i></div>
+        <div><span>452</span><i style="height: 57px"></i></div>
+        <div><span>389</span><i style="height: 49px"></i></div>
+        <div><span>150</span><i style="height: 19px"></i></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; text-align: center; font-size: 11.5px; color: var(--muted)"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="h2">Before and after Marsa</h2>
+      <div class="group">
+        <div class="ba"><span style="font-size: 14px; color: var(--text-2)">Median first reply</span><span class="num" style="font-size: 14px"><span class="meta">3 h 20 min →</span> <strong style="font-weight: 600">14 min</strong></span></div>
+        <div class="ba"><span style="font-size: 14px; color: var(--text-2)">Answered same day</span><span class="num" style="font-size: 14px"><span class="meta">61% →</span> <strong style="font-weight: 600">97%</strong></span></div>
+        <div class="ba"><span style="font-size: 14px; color: var(--text-2)">Quotes followed up</span><span class="num" style="font-size: 14px"><span class="meta">12% →</span> <strong style="font-weight: 600">100%</strong></span></div>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="h2">Earlier reports</h2>
+      <div class="group">
+        <a href="#" class="cell"><span style="flex: 1">Week 42</span><span class="meta">12 to 18 Oct</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--muted)"><path d="m9 18 6-6-6-6"></path></svg></a>
+        <a href="#" class="cell"><span style="flex: 1">September</span><span class="meta">Monthly</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--muted)"><path d="m9 18 6-6-6-6"></path></svg></a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null };
+  }
+  renderVals() {
+    const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
+    return {
+      themeClass: 'app ' + (dark ? 'dark' : 'light'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>

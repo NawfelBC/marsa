@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Phone results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--grid:rgba(24,25,27,.055);--glow:rgba(238,106,53,.15);--hero:#FBFAF8;--track:#EFEEEA}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--crit:#F98A80;--crit-tint:#2B1716;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C;--info:#8FB4FF;--grid:rgba(255,255,255,.05);--glow:rgba(242,117,63,.18);--hero:#141518;--track:#202126}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:12.5px}
+.ib{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:10px;color:var(--text-2);position:relative;cursor:pointer}
+.meta{font-size:13px;color:var(--muted)}
+.seg{display:flex;padding:2px;background:var(--hover);border-radius:8px;gap:2px}
+.seg a{flex:1;height:32px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted)}
+.seg a.on{background:var(--surface);color:var(--text);font-weight:550;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.hero{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:var(--hero)}
+.grid-layer{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 25%,transparent 80%)}
+.glow{position:absolute;width:520px;height:420px;left:50%;top:-260px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(closest-side,var(--glow),transparent)}
+.k{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px}
+.k + .k{border-top:1px solid var(--line)}
+.k .l{display:flex;flex-direction:column;gap:2px;min-width:0}
+.k .l b{font-size:14px;font-weight:550}
+.k .l span{font-size:12.5px;color:var(--muted)}
+.big{font-size:38px;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.big small{font-size:17px;font-weight:500;letter-spacing:-.01em;color:var(--text-2);margin-left:3px}
+.bar-row{display:grid;grid-template-columns:96px 1fr 38px;align-items:center;gap:10px;font-size:13.5px}
+.track{height:10px;border-radius:3px;background:var(--track);overflow:hidden}
+.fill{height:10px;width:0;border-radius:3px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.go .fill{width:var(--w)}
+.catch{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.catch:last-child{border-bottom:0}
+.amt{font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--ok);min-width:52px;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+</style>
+</helmet>
+<div class="{{rootClass}} pg pg-phone" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px; border-bottom: 1px solid var(--line); background: transparent; flex: none">
+    <a href="PhoneMore.dc.html" class="ib" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <span style="font-size: 16px; font-weight: 600">Results</span>
+    <button class="ib" type="button" aria-label="Share with Mr. Khalid"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"></path></svg></button>
+  </header>
+
+  <div style="flex: 1; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+    <nav class="seg" aria-label="Period"><a href="#" class="on">Week 43</a><a href="#">October</a><a href="#">All time</a></nav>
+
+    <section class="hero" aria-label="Headline results">
+      <div class="grid-layer" aria-hidden="true"></div>
+      <div class="glow" aria-hidden="true"></div>
+      <div class="k"><div class="l"><b>Tasks handled</b><span>19–25 Oct</span></div><span class="big">{{tasks}}</span></div>
+      <div class="k"><div class="l"><b>Errors caught</b><span>Before payment</span></div><span class="big"><small style="margin: 0 4px 0 0">AED</small>{{aed}}</span></div>
+      <div class="k"><div class="l"><b>First reply to quotes</b><span>Was 3 h 20 min before Marsa</span></div><span class="big">{{replyBig}}<small>min</small></span></div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Speed wins jobs</h2><span class="meta">October win rate by first-reply time</span></div>
+      <div class="bar-row"><span style="color: var(--text-2)">Under 30 min</span><div class="track"><div class="fill" style="--w: 85%; background: var(--accent)"></div></div><span class="num" style="font-weight: 600; text-align: right">34%</span></div>
+      <div class="bar-row"><span style="color: var(--text-2)">30 min – 4 h</span><div class="track"><div class="fill" style="--w: 55%; background: var(--line-2); transition-delay: .15s"></div></div><span class="num" style="font-weight: 600; text-align: right">22%</span></div>
+      <div class="bar-row"><span style="color: var(--text-2)">Over 4 h</span><div class="track"><div class="fill" style="--w: 27.5%; background: var(--line-2); transition-delay: .3s"></div></div><span class="num" style="font-weight: 600; text-align: right">11%</span></div>
+      <span style="font-size: 13.5px; font-weight: 550; color: var(--accent-text)">Fast replies win 3× more often.</span>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Biggest catches</h2><a href="PhoneInvoices.dc.html" style="font-size: 14px; color: var(--accent-text); font-weight: 500">All</a></div>
+      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px">
+        <a href="PhoneInvoiceDetail.dc.html" class="catch"><span class="amt">2,150</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14.5px; font-weight: 550">Total above its lines</span><span class="meta">Gulf Line Haulage · <span class="mono">INV-20931</span></span></span></a>
+        <div class="catch"><span class="amt">970</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14.5px; font-weight: 550">DO extension charged twice</span><span class="meta">Emirates Port Services · <span class="mono">INV-3307</span></span></span></div>
+        <div class="catch"><span class="amt">600</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14.5px; font-weight: 550">Waiting time never billed</span><span class="meta">Al Noor Trading · KCS-10305</span></span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null, t: 0, go: false };
+  }
+  componentDidMount() {
+    let reduce = false;
+    try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+    if (reduce) { this.setState({ t: 1, go: true }); return; }
+    this.goTimer = setTimeout(() => this.setState({ go: true }), 60);
+    const start = Date.now();
+    this.tick = setInterval(() => {
+      const t = Math.min(1, (Date.now() - start) / 1700);
+      this.setState({ t: t });
+      if (t >= 1) { clearInterval(this.tick); this.tick = null; }
+    }, 33);
+  }
+  componentWillUnmount() {
+    if (this.tick) clearInterval(this.tick);
+    if (this.goTimer) clearTimeout(this.goTimer);
+  }
+  renderVals() {
+    const s = this.state || {};
+    const dark = s.dark !== null && s.dark !== undefined ? s.dark : this.props.theme !== 'light';
+    const t = typeof s.t === 'number' ? s.t : 0;
+    const e = 1 - Math.pow(1 - t, 3);
+    const fmt = (n) => Math.round(n).toLocaleString('en-US');
+    const mins = 200 - (200 - 14) * e;
+    const replyBig = mins >= 60 ? Math.floor(mins / 60) + ' h ' + String(Math.round(mins % 60)).padStart(2, '0') : String(Math.round(mins));
+    return {
+      rootClass: 'app ' + (dark ? 'dark' : 'light') + (s.go ? ' go' : ''),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark }),
+      hours: fmt(186 * e),
+      tasks: fmt(3412 * e),
+      aed: fmt(6910 * e),
+      replyBig: replyBig
+    };
+  }
+}
+</script>
+</body>
+</html>

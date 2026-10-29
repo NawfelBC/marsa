@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Document X-ray KCS-10342</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--info-tint:#EDF3FE;--mark:#FCE1D2;--shadow:0 1px 2px rgba(16,17,19,.05);--stage:#EFEEEA;--grid:rgba(24,25,27,.06);--glow:rgba(238,106,53,.14);--paper-shadow:0 1px 2px rgba(16,17,19,.08),0 18px 40px -18px rgba(16,17,19,.28);--live:#16794A}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--crit:#F98A80;--crit-tint:#2B1716;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C;--info:#8FB4FF;--info-tint:#152034;--mark:#4A2A1A;--shadow:none;--stage:#111214;--grid:rgba(255,255,255,.045);--glow:rgba(242,117,63,.16);--paper-shadow:0 1px 2px rgba(0,0,0,.5),0 24px 48px -16px rgba(0,0,0,.75);--live:#5FD39A}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);background:var(--bg);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:-.01em}
+.lnk{color:var(--accent-text);font-size:13px;font-weight:500}
+.lnk:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font:inherit;font-size:13px;font-weight:500;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--ink);color:var(--on-ink)}
+.btn-primary:hover{opacity:.86;color:var(--on-ink)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--line-2);box-shadow:var(--shadow)}
+.btn-secondary:hover{background:var(--subtle)}
+.btn-ghost{background:transparent;color:var(--text-2)}
+.btn-ghost:hover{background:var(--hover);color:var(--text)}
+.btn-sm{height:28px;padding:0 10px;font-size:12.5px}
+.ws{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:32px;padding:0 6px;border:0;background:transparent;border-radius:6px;font:inherit;color:var(--text);cursor:pointer}
+.ws:hover{background:var(--hover)}
+.icon-btn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:6px;color:var(--text-2);cursor:pointer;position:relative;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.search-btn{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:1px solid var(--line-2);background:var(--surface);border-radius:6px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;box-shadow:var(--shadow)}
+.kbd{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--muted);border:1px solid var(--line-2);border-radius:4px;padding:0 5px;height:18px;display:inline-flex;align-items:center;background:var(--surface)}
+.grp{font-size:12px;font-weight:500;color:var(--muted);padding:0 10px;height:26px;display:flex;align-items:center}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav a{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:6px;color:var(--text-2);font-size:13.5px}
+.nav a svg{color:var(--muted);flex:none}
+.nav a:hover{background:var(--hover);color:var(--text)}
+.nav a.on{background:var(--hover);color:var(--text);font-weight:550}
+.nav a.on svg{color:var(--text)}
+.count{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#1A0E08;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.count-m{margin-left:auto;color:var(--muted);font-size:12px}
+.livedot{margin-left:auto;position:relative;width:8px;height:8px;border-radius:50%;background:var(--live);flex:none}
+.livedot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--live);animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.8);opacity:0}}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap}
+.st i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.c-crit{color:var(--crit)}.c-warn{color:var(--warn)}.c-ok{color:var(--ok)}.c-info{color:var(--info)}.c-accent{color:var(--accent-text)}.c-muted{color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;white-space:nowrap}
+.b-crit{background:var(--crit-tint);color:var(--crit)}.b-warn{background:var(--warn-tint);color:var(--warn)}.b-ok{background:var(--ok-tint);color:var(--ok)}.b-info{background:var(--info-tint);color:var(--info)}.b-accent{background:var(--accent-tint);color:var(--accent-text)}.b-muted{background:var(--hover);color:var(--text-2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.seg{display:inline-flex;padding:2px;background:var(--hover);border-radius:7px;gap:2px}
+.seg button{height:24px;padding:0 10px;border-radius:5px;display:inline-flex;align-items:center;font:inherit;font-size:12.5px;color:var(--muted);background:transparent;border:0;cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg a{height:24px;padding:0 10px;border-radius:5px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.seg a.on{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.h2{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.meta{font-size:12.5px;color:var(--muted)}
+.st.c-warn,.st.c-ok,.st.c-info,.st.c-muted,.st.c-accent{color:var(--text-2)}
+.st.c-warn i{background:var(--warn)}.st.c-ok i{background:var(--ok)}.st.c-info i{background:var(--info)}.st.c-muted i{background:var(--muted)}.st.c-accent i{background:var(--accent)}
+/* field list */
+.fl{display:flex;flex-direction:column}
+.fr{display:flex;align-items:flex-start;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:6px;background:transparent;font:inherit;text-align:left;cursor:pointer;color:var(--text-2)}
+.fr:hover{background:var(--hover)}
+.fr.on{background:var(--hover);color:var(--text)}
+.fr .d{width:7px;height:7px;border-radius:50%;margin-top:6px;flex:none}
+.fr .d.ok{background:var(--ok)}
+.fr .d.bad{background:var(--warn);box-shadow:0 0 0 3px var(--warn-tint)}
+.fr b{display:block;font-size:13px;font-weight:550;color:var(--text)}
+.fr span{display:block;font-size:12px;color:var(--muted)}
+/* stage */
+.stage-wrap{position:relative;border:1px solid var(--line);border-radius:8px;background:var(--stage);overflow:auto}
+.stage-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.stage-glow{position:absolute;left:50%;top:40%;width:760px;height:560px;margin-left:-380px;margin-top:-280px;pointer-events:none;background:radial-gradient(closest-side,var(--glow),transparent)}
+.stage{position:relative;width:864px;height:620px;margin:22px auto 28px;transform-origin:top center;transition:transform .25s ease}
+.stage.z90{transform:scale(.9)}.stage.z110{transform:scale(1.1)}
+/* paper */
+.paper{position:absolute;top:0;width:400px;height:566px;background:#FFFFFF;color:#1B1C1F;border-radius:2px;box-shadow:var(--paper-shadow);overflow:hidden;font-family:Arial,Helvetica,sans-serif}
+.paper::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:repeating-linear-gradient(to bottom,rgba(0,0,0,.018) 0 1px,transparent 1px 3px)}
+.pl-paper{left:464px}
+.bl-paper{left:0}
+.cell{position:absolute;border:0.75px solid #2A2B2F}
+.lab{position:absolute;font-size:5.6px;letter-spacing:.06em;text-transform:uppercase;color:#6B6E75;font-family:Arial,Helvetica,sans-serif}
+.val{position:absolute;font-family:'Courier New',Courier,monospace;font-size:8.4px;line-height:1.35;color:#141518;font-weight:700;white-space:pre-line}
+.ttl{position:absolute;font-family:Arial,Helvetica,sans-serif;font-weight:700;color:#141518}
+.wm{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-28deg);font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:86px;letter-spacing:.08em;color:rgba(196,40,40,.08);pointer-events:none}
+.th{position:absolute;font-size:5.6px;letter-spacing:.06em;text-transform:uppercase;color:#6B6E75;border-bottom:0.75px solid #2A2B2F;padding-bottom:3px}
+/* boxes */
+.bx::before{content:"";position:absolute;inset:-3px;border:1.4px solid var(--bxc);border-radius:3px;background:var(--bxf);opacity:0;animation:boxin .35s ease-out forwards;animation-delay:var(--d,1.8s)}
+.bx.ok{--bxc:#1F9D5B;--bxf:rgba(31,157,91,.05)}
+.bx.bad{--bxc:#E8590C;--bxf:rgba(232,89,12,.10)}
+.bx.bad::after{content:"";position:absolute;inset:-7px;border-radius:5px;border:1px solid rgba(232,89,12,.65);box-shadow:0 0 14px rgba(232,89,12,.55);opacity:0;animation:pulse 1.9s ease-in-out infinite;animation-delay:var(--d,1.8s)}
+.bx.sel::before{border-width:2px;background:rgba(232,89,12,.06)}
+.bx.ok.sel::before{background:rgba(31,157,91,.10)}
+.bx.dim::before{animation:boxdim .35s ease-out forwards;animation-delay:var(--d,1.8s)}
+.bx.hide::before,.bx.hide::after{display:none}
+@keyframes boxin{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:scale(1)}}
+@keyframes boxdim{from{opacity:0}to{opacity:.32}}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:1;transform:scale(1.03)}}
+.beam{position:absolute;left:0;right:0;top:0;height:70px;pointer-events:none;background:linear-gradient(to bottom,rgba(238,106,53,0),rgba(238,106,53,.20) 85%,rgba(238,106,53,.7) 99%,rgba(238,106,53,0));opacity:0;animation:scan 1.6s cubic-bezier(.45,.05,.4,.95) .2s 1 forwards}
+@keyframes scan{0%{opacity:1;transform:translateY(-70px)}92%{opacity:1}100%{opacity:0;transform:translateY(566px)}}
+/* connector */
+.conn{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.conn path{fill:none;stroke:#E8590C;stroke-width:1.6;stroke-dasharray:5 5;animation:dash 1s linear infinite}
+.conn circle{fill:#E8590C}
+.conn.dim{opacity:.25}
+@keyframes dash{to{stroke-dashoffset:-20}}
+.chip{position:absolute;left:432px;top:582px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:6px;background:var(--surface);border:1px solid rgba(232,89,12,.55);box-shadow:0 0 0 4px var(--warn-tint),0 10px 24px -12px rgba(0,0,0,.5);font-size:12.5px;font-weight:550;color:var(--text);white-space:nowrap;opacity:0;animation:fadein .4s ease-out 2.6s forwards}
+.chip i{width:7px;height:7px;border-radius:50%;background:#E8590C}
+@keyframes fadein{to{opacity:1}}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.zoom{display:inline-flex;align-items:center;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);height:28px}
+.zoom button{width:28px;height:26px;border:0;background:transparent;color:var(--text-2);font:inherit;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.zoom button:hover{background:var(--hover)}
+.zoom span{min-width:46px;text-align:center;font-size:12px;font-family:'Geist Mono',ui-monospace,monospace;color:var(--text-2);border-left:1px solid var(--line);border-right:1px solid var(--line);height:26px;display:inline-flex;align-items:center;justify-content:center}
+.mini{width:110px;height:146px;background:#FFFFFF;border-radius:2px;box-shadow:var(--paper-shadow);position:relative;flex:none;overflow:hidden}
+.mini .ln{position:absolute;left:10px;height:3px;border-radius:2px;background:#DADBDE}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--text-2)}
+.chk svg{flex:none;margin-top:3px}
+@media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} .bx::before{opacity:1} .bx.dim::before{opacity:.32} .chip{opacity:1} .beam{display:none} }
+.live-dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--ok);position:relative;flex:none}
+.live-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ok);opacity:0;animation:livering 2s ease-out infinite}
+@keyframes livering{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.4);opacity:0}}
+@media (prefers-reduced-motion: reduce){.live-dot::after{animation:none}}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<aside style="flex: 0 0 236px; padding: 14px 10px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 4px">
+    <button class="ws" type="button" aria-label="Switch company">
+      <span style="width: 24px; height: 24px; border-radius: 6px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path><path d="M4 15c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path></svg></span>
+      <span style="flex: 1; min-width: 0; text-align: left; font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kanzara Cargo</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="m7 10 5 5 5-5"></path></svg>
+    </button>
+    <a href="Notifications.dc.html" class="icon-btn" aria-label="Notifications, 3 unread"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span style="position: absolute; top: 7px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent)"></span></a>
+  </div>
+  <a href="SearchPalette.dc.html" class="search-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="flex: 1; text-align: left">Search</span><span class="kbd">⌘K</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="Main.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Approvals.dc.html" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg>Approvals<span class="count">7</span></a>
+    <a href="Inbox.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"></path></svg>Inbox</a>
+  </nav>
+  <div>
+    <div class="grp">Work</div>
+    <nav class="nav" aria-label="Work">
+      <a href="Shipments.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg>Shipments<span class="count-m num">142</span></a>
+      <a href="ShipMap.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 5.9 9 3 3 5.8v15l6-2.9 5.1 2.9L21 18.2v-15z"></path><path d="M9 3v15M15 6v15"></path></svg>Map</a>
+      <a href="Quotes.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Quotes</a>
+      <a href="Invoices.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>Invoices</a>
+      <a href="Customers.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>Customers</a>
+    </nav>
+  </div>
+  <div>
+    <div class="grp">Your crew</div>
+    <nav class="nav" aria-label="Crew">
+      <a href="CrewLive.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>Live<span class="live-dot" aria-label="crew working"></span></a>
+      <a href="Crew.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>Crew<span class="count-m">8 working</span></a>
+      <a href="Results.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></svg>Results</a>
+      <a href="Reports.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M8 17v-5M13 17V8M18 17v-3"></path></svg>Reports</a>
+    </nav>
+  </div>
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 6px">
+    <nav class="nav" aria-label="Account">
+      <a href="Settings.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>Settings</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg>Help</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0 0 10px; border-top: 1px solid var(--line)">
+      <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--hover); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--text-2); flex: none">FR</span>
+      <div style="flex: 1; display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13px; font-weight: 500">Faisal Rahman</span><span style="font-size: 12px; color: var(--muted)">Operations Manager</span></div>
+      <button class="icon-btn" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}"><sc-if value="{{isDark}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><sc-if value="{{isLight}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if></button>
+    </div>
+  </div>
+</aside>
+
+<main class="pg" style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; border: 1px solid var(--line); border-radius: 10px; padding: 20px 28px 40px; display: flex; flex-direction: column; gap: 20px">
+
+  <header style="display: flex; flex-direction: column; gap: 10px">
+    <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted)"><a href="Approvals.dc.html" style="color: var(--muted)">Approvals</a><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg><a href="DocumentCheck.dc.html" style="color: var(--muted)">Document check</a><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg><span style="color: var(--text-2)">X-ray</span></nav>
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em">1 mismatch before the B/L is final</h1><span class="badge b-warn">Fix before 30 Oct sailing</span></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--text-2)">
+          <a href="ShipmentDetail.dc.html" class="num" style="font-weight: 550">KCS-10342</a><span>Gulf Steel Works</span><span class="c-muted">Jebel Ali → Mundra</span><span><span class="c-muted">Container</span> <span class="mono">MSKU4821930</span></span><span class="c-muted">Checked by Documentation Officer · 09:30</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <div class="seg" aria-label="View"><a href="DocumentCheck.dc.html">Table</a><a href="#" class="on"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"></path></svg>X-ray</a></div>
+        <button class="btn btn-ghost" type="button">Not a mismatch</button>
+        <button class="btn btn-primary" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg>Send correction request</button>
+      </div>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start">
+
+    <section style="flex: 0 0 210px; min-width: 0; display: flex; flex-direction: column; gap: 10px" aria-label="Fields compared">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; padding: 0 10px"><h2 class="h2">Fields</h2><span class="meta num">11 of 12 match</span></div>
+      <div class="fl" onMouseLeave="{{clearHover}}">
+        <sc-for list="{{fields}}" as="f" hint-placeholder-count="12">
+          <button type="button" class="{{f.rowClass}}" onClick="{{f.pick}}" onMouseEnter="{{f.hover}}" aria-pressed="{{f.selected}}"><span class="{{f.dotClass}}"></span><span style="min-width: 0"><b>{{f.label}}</b><span>{{f.note}}</span></span></button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 12px" aria-label="Documents">
+      <div class="toolbar">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <div class="zoom"><button type="button" aria-label="Zoom out" onClick="{{zoomOut}}">−</button><span>{{zoomLabel}}</span><button type="button" aria-label="Zoom in" onClick="{{zoomIn}}">+</button></div>
+          <div class="seg"><button type="button" class="{{allClass}}" onClick="{{showAll}}">Show all boxes</button><button type="button" class="{{probClass}}" onClick="{{showProblems}}">Only problems</button></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 16px; font-size: 12.5px; color: var(--muted)">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border: 1.5px solid #1F9D5B; border-radius: 2px"></span>Matches</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border: 1.5px solid #E8590C; border-radius: 2px"></span>Mismatch</span>
+          <span class="mono" style="font-size: 12px">Page 1 / 1</span>
+        </div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="stage-grid" aria-hidden="true"></div>
+        <div class="stage-glow" aria-hidden="true"></div>
+        <div class="{{stageClass}}">
+
+          <div class="paper bl-paper" role="img" aria-label="Draft bill of lading for container MSKU4821930, gross weight 18,400 kilograms">
+            <div class="wm" aria-hidden="true">DRAFT</div>
+            <div class="ttl" style="left: 14px; top: 13px; font-size: 12px; letter-spacing: .04em">BILL OF LADING</div>
+            <div class="ttl" style="left: 14px; top: 28px; font-size: 6px; font-weight: 400; color: #6B6E75; letter-spacing: .06em">FOR PORT-TO-PORT OR COMBINED TRANSPORT · DRAFT — NOT NEGOTIABLE</div>
+            <div class="ttl" style="right: 14px; top: 13px; font-size: 7px; font-weight: 400; color: #6B6E75; text-align: right">B/L No. <span style="font-family: 'Courier New', monospace; font-weight: 700; color: #141518">[n]</span></div>
+
+            <div class="cell" style="left: 14px; top: 42px; width: 222px; height: 58px"></div>
+            <div class="lab" style="left: 18px; top: 45px">Shipper</div>
+            <div class="val bx ok {{bx.blShipper}}" style="left: 20px; top: 56px; width: 200px; --d: 1.8s">GULF STEEL WORKS LLC
+JAFZA, DUBAI, UAE</div>
+
+            <div class="cell" style="left: 236px; top: 42px; width: 150px; height: 58px"></div>
+            <div class="lab" style="left: 240px; top: 45px">Carrier</div>
+            <div class="ttl" style="left: 242px; top: 58px; font-size: 9px; letter-spacing: .02em">OCEAN CARRIER</div>
+            <div class="ttl" style="left: 242px; top: 72px; font-size: 6px; font-weight: 400; color: #6B6E75">Carrier details as per booking</div>
+
+            <div class="cell" style="left: 14px; top: 100px; width: 222px; height: 58px"></div>
+            <div class="lab" style="left: 18px; top: 103px">Consignee</div>
+            <div class="val bx ok {{bx.blConsignee}}" style="left: 20px; top: 114px; width: 200px; --d: 1.9s">MUNDRA PIPE TRADERS PVT LTD
+MUNDRA, GUJARAT, INDIA</div>
+
+            <div class="cell" style="left: 236px; top: 100px; width: 150px; height: 58px"></div>
+            <div class="lab" style="left: 240px; top: 103px">Booking ref.</div>
+            <div class="val" style="left: 242px; top: 116px">[n]</div>
+
+            <div class="cell" style="left: 14px; top: 158px; width: 372px; height: 46px"></div>
+            <div class="lab" style="left: 18px; top: 161px">Notify party</div>
+            <div class="val bx ok {{bx.blNotify}}" style="left: 20px; top: 172px; width: 160px; --d: 2.0s">SAME AS CONSIGNEE</div>
+
+            <div class="cell" style="left: 14px; top: 204px; width: 124px; height: 38px"></div>
+            <div class="lab" style="left: 18px; top: 207px">Vessel / voyage</div>
+            <div class="val bx ok {{bx.blVessel}}" style="left: 20px; top: 220px; width: 60px; --d: 2.05s">[n]</div>
+            <div class="cell" style="left: 138px; top: 204px; width: 124px; height: 38px"></div>
+            <div class="lab" style="left: 142px; top: 207px">Port of loading</div>
+            <div class="val bx ok {{bx.blPol}}" style="left: 144px; top: 220px; width: 100px; --d: 2.1s">JEBEL ALI, UAE</div>
+            <div class="cell" style="left: 262px; top: 204px; width: 124px; height: 38px"></div>
+            <div class="lab" style="left: 266px; top: 207px">Port of discharge</div>
+            <div class="val bx ok {{bx.blPod}}" style="left: 268px; top: 220px; width: 104px; --d: 2.15s">MUNDRA, INDIA</div>
+
+            <div class="cell" style="left: 14px; top: 242px; width: 372px; height: 160px"></div>
+            <div class="th" style="left: 18px; top: 248px; width: 92px">Container / seal</div>
+            <div class="th" style="left: 114px; top: 248px; width: 54px">Packages</div>
+            <div class="th" style="left: 172px; top: 248px; width: 114px">Description of goods</div>
+            <div class="th" style="left: 292px; top: 248px; width: 90px; text-align: right">Gross weight</div>
+            <div class="val bx ok {{bx.blContainer}}" style="left: 20px; top: 266px; width: 86px; --d: 2.2s">MSKU4821930
+SEAL 0094412</div>
+            <div class="val bx ok {{bx.blPkgs}}" style="left: 116px; top: 266px; width: 50px; --d: 2.25s">42
+BUNDLES</div>
+            <div class="val bx ok {{bx.blDesc}}" style="left: 174px; top: 266px; width: 110px; --d: 2.3s">WELDED STEEL PIPES</div>
+            <div class="val bx ok {{bx.blHs}}" style="left: 174px; top: 290px; width: 74px; --d: 2.35s">HS 7306.30</div>
+            <div class="val" style="left: 174px; top: 312px; width: 110px; font-size: 7px; font-weight: 400">SHIPPER'S LOAD, STOW
+AND COUNT</div>
+            <div class="val bx bad {{bx.blGross}}" style="left: 292px; top: 290px; width: 92px; height: 22px; padding-top: 5px; text-align: right; --d: 2.45s">18,400.000 KGS</div>
+
+            <div class="cell" style="left: 14px; top: 402px; width: 236px; height: 38px"></div>
+            <div class="lab" style="left: 18px; top: 405px">Freight and terms</div>
+            <div class="val bx ok {{bx.blTerms}}" style="left: 20px; top: 418px; width: 150px; --d: 2.5s">FREIGHT PREPAID · CFR</div>
+
+            <div class="lab" style="left: 18px; top: 480px">Place and date of issue</div>
+            <div class="val" style="left: 20px; top: 492px">JEBEL ALI · 26 OCT 2026</div>
+            <div class="lab" style="left: 250px; top: 480px">Signed for the carrier</div>
+            <div style="position: absolute; left: 250px; top: 512px; width: 130px; border-top: 0.75px solid #2A2B2F"></div>
+            <div class="beam" aria-hidden="true"></div>
+          </div>
+
+          <div class="paper pl-paper" role="img" aria-label="Packing list from Gulf Steel Works, gross weight 18,040 kilograms">
+            <div class="ttl" style="left: 14px; top: 14px; font-size: 11px">GULF STEEL WORKS LLC</div>
+            <div class="ttl" style="left: 14px; top: 29px; font-size: 6.4px; font-weight: 400; color: #6B6E75">Jebel Ali Free Zone · Dubai · United Arab Emirates</div>
+            <div class="ttl" style="right: 14px; top: 13px; font-size: 13px; letter-spacing: .06em">PACKING LIST</div>
+            <div class="ttl" style="right: 14px; top: 31px; font-size: 6.4px; font-weight: 400; color: #6B6E75">No. [n] · Date 24 Oct 2026</div>
+            <div style="position: absolute; left: 14px; right: 14px; top: 46px; border-top: 1.2px solid #141518"></div>
+
+            <div class="lab" style="left: 14px; top: 58px">Exporter</div>
+            <div class="val bx ok {{bx.plExporter}}" style="left: 14px; top: 68px; width: 170px; --d: 1.9s">GULF STEEL WORKS LLC
+JAFZA, DUBAI, UAE</div>
+            <div class="lab" style="left: 206px; top: 58px">Buyer</div>
+            <div class="val bx ok {{bx.plBuyer}}" style="left: 206px; top: 68px; width: 176px; --d: 1.95s">MUNDRA PIPE TRADERS PVT LTD
+MUNDRA, INDIA</div>
+
+            <div style="position: absolute; left: 14px; right: 14px; top: 102px; border-top: 0.75px solid #C9CACE"></div>
+            <div class="lab" style="left: 14px; top: 110px">Port of loading</div>
+            <div class="val bx ok {{bx.plPol}}" style="left: 14px; top: 120px; width: 84px; --d: 2.05s">JEBEL ALI</div>
+            <div class="lab" style="left: 110px; top: 110px">Port of discharge</div>
+            <div class="val bx ok {{bx.plPod}}" style="left: 110px; top: 120px; width: 66px; --d: 2.1s">MUNDRA</div>
+            <div class="lab" style="left: 190px; top: 110px">Container / seal</div>
+            <div class="val bx ok {{bx.plContainer}}" style="left: 190px; top: 120px; width: 118px; --d: 2.2s">MSKU4821930 / 0094412</div>
+            <div class="lab" style="left: 320px; top: 110px">Terms</div>
+            <div class="val bx ok {{bx.plTerms}}" style="left: 320px; top: 120px; width: 62px; --d: 2.5s">CFR MUNDRA</div>
+
+            <div class="th" style="left: 14px; top: 180px; width: 52px">Marks</div>
+            <div class="th" style="left: 70px; top: 180px; width: 136px">Description</div>
+            <div class="th" style="left: 210px; top: 180px; width: 60px">Packages</div>
+            <div class="th" style="left: 274px; top: 180px; width: 52px; text-align: right">Net kg</div>
+            <div class="th" style="left: 330px; top: 180px; width: 56px; text-align: right">Gross kg</div>
+            <div class="val" style="left: 14px; top: 198px; width: 52px; font-weight: 400">GSW/MPT
+1–42</div>
+            <div class="val bx ok {{bx.plDesc}}" style="left: 70px; top: 198px; width: 132px; --d: 2.3s">WELDED STEEL PIPES
+6 M LENGTHS</div>
+            <div class="val bx ok {{bx.plPkgs}}" style="left: 212px; top: 198px; width: 56px; --d: 2.25s">42 BUNDLES</div>
+            <div class="val" style="left: 274px; top: 198px; width: 52px; text-align: right; font-weight: 400">17,860</div>
+            <div class="val" style="left: 330px; top: 198px; width: 56px; text-align: right; font-weight: 400">18,040</div>
+            <div style="position: absolute; left: 14px; right: 14px; top: 240px; border-top: 0.75px solid #2A2B2F"></div>
+            <div class="val" style="left: 14px; top: 255px; font-size: 7.4px">TOTAL</div>
+            <div class="val" style="left: 212px; top: 255px; width: 56px">42 BDLS</div>
+            <div class="val" style="left: 274px; top: 255px; width: 52px; text-align: right">17,860</div>
+            <div class="val bx bad {{bx.plGross}}" style="left: 330px; top: 250px; width: 56px; height: 22px; padding-top: 5px; text-align: right; --d: 2.45s">18,040</div>
+            <div class="lab" style="left: 14px; top: 300px">Total gross weight in words</div>
+            <div class="val" style="left: 14px; top: 310px; width: 300px; font-weight: 400; font-size: 7.4px">EIGHTEEN THOUSAND AND FORTY KILOGRAMS ONLY</div>
+
+            <div class="lab" style="left: 14px; top: 480px">For Gulf Steel Works LLC</div>
+            <div style="position: absolute; left: 14px; top: 512px; width: 130px; border-top: 0.75px solid #2A2B2F"></div>
+            <div class="lab" style="left: 14px; top: 518px">Authorised signatory</div>
+            <div class="beam" aria-hidden="true" style="animation-delay: .45s"></div>
+          </div>
+
+          <svg class="{{connClass}}" viewBox="0 0 864 620" width="864" height="620" aria-hidden="true">
+            <path d="M338 314 V 580 Q 338 596 354 596 H 806 Q 822 596 822 580 V 274"></path>
+            <circle cx="338" cy="314" r="3"></circle>
+            <circle cx="822" cy="274" r="3"></circle>
+          </svg>
+          <div class="chip" role="note"><i></i><span class="num">18,400 ≠ 18,040</span><span style="color: var(--muted); font-weight: 400">· digits swapped</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; align-items: start">
+    <section class="panel" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 6px; background: var(--hover); display: inline-flex; align-items: center; justify-content: center; color: var(--text-2)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg></span><h2 class="h2">What the crew concluded</h2></div>
+      <div class="chk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Packing list and commercial invoice agree on <strong class="num" style="color: var(--text); font-weight: 600">18,040 kg</strong>.</span></div>
+      <div class="chk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg><span>The draft B/L says <strong class="num" style="color: var(--text); font-weight: 600">18,400 kg</strong>: the 0 and 4 look swapped, a typing error.</span></div>
+      <div class="chk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>Corrections are usually free while the B/L is a draft. Once it's final, the carrier charges an amendment fee.</span></div>
+    </section>
+
+    <section class="panel" style="display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px 10px"><h2 class="h2">Correction request</h2><span class="meta">Drafted · waiting for you</span></div>
+      <div style="padding: 0 18px 10px; font-size: 12.5px; color: var(--muted)">To <span style="color: var(--text)">MSC documentation, Jebel Ali</span> · packing list attached</div>
+      <p style="margin: 0; padding: 12px 18px 16px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.6; color: var(--text-2)">Please correct the gross weight on draft B/L for <span class="mono">MSKU4821930</span> to <strong style="font-weight: 600; color: var(--text)">18,040 kg</strong>, as per the attached packing list.</p>
+    </section>
+
+    <section class="panel" style="padding: 16px 18px; display: flex; gap: 16px; align-items: center">
+      <div class="mini" aria-hidden="true">
+        <span class="ln" style="top: 12px; width: 60px; background: #9EA1A7"></span>
+        <span class="ln" style="top: 22px; width: 40px"></span>
+        <span class="ln" style="top: 40px; width: 88px"></span>
+        <span class="ln" style="top: 48px; width: 70px"></span>
+        <span class="ln" style="top: 56px; width: 80px"></span>
+        <span class="ln" style="top: 72px; width: 88px"></span>
+        <span class="ln" style="top: 80px; width: 64px"></span>
+        <span style="position: absolute; left: 50px; top: 100px; width: 50px; height: 14px; border: 1.4px solid #1F9D5B; border-radius: 2px; background: rgba(31,157,91,.08); font-family: 'Courier New', monospace; font-size: 7px; font-weight: 700; color: #141518; display: flex; align-items: center; justify-content: center">18,040 KG</span>
+        <span class="ln" style="top: 126px; width: 50px"></span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <span class="meta">Also checked</span>
+        <span style="font-size: 14px; font-weight: 550">Commercial invoice</span>
+        <span class="st c-ok num"><i></i>18,040 kg · matches packing list</span>
+        <span class="meta">From shipper · 11 fields read</span>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null, picked: 'gross', hovered: null, onlyProblems: false, zoom: 100 };
+  }
+  renderVals() {
+    const s = this.state || {};
+    const dark = s.dark !== null && s.dark !== undefined ? s.dark : this.props.theme !== 'light';
+    const sel = s.hovered || s.picked || 'gross';
+    const only = !!s.onlyProblems;
+    const zoom = s.zoom || 100;
+    const defs = [
+      { id: 'gross', label: 'Gross weight', bad: true, note: 'B/L 18,400 · packing list 18,040 · invoice 18,040' },
+      { id: 'shipper', label: 'Shipper', note: 'Gulf Steel Works LLC on all three' },
+      { id: 'consignee', label: 'Consignee', note: 'Mundra Pipe Traders Pvt Ltd on all three' },
+      { id: 'container', label: 'Container / seal', note: 'MSKU4821930 / 0094412 · not on invoice' },
+      { id: 'packages', label: 'Packages', note: '42 bundles on all three' },
+      { id: 'description', label: 'Description', note: 'Welded steel pipes · invoice adds "galvanised"' },
+      { id: 'hs', label: 'HS code', note: '7306.30 on B/L and invoice' },
+      { id: 'pod', label: 'Port of discharge', note: 'Mundra, India on all three' },
+      { id: 'pol', label: 'Port of loading', note: 'Jebel Ali on B/L and packing list' },
+      { id: 'notify', label: 'Notify party', note: 'Same as consignee' },
+      { id: 'vessel', label: 'Vessel / voyage', note: 'Matches the booking' },
+      { id: 'incoterm', label: 'Incoterm', note: 'CFR on B/L and packing list' }
+    ];
+    const byId = {};
+    defs.forEach((d) => { byId[d.id] = d; });
+    const boxOf = (fid) => {
+      const d = byId[fid];
+      let c = '';
+      if (sel === fid) c += ' sel';
+      else if (sel) c += ' dim';
+      if (only && !d.bad) c += ' hide';
+      return c.trim();
+    };
+    const map = {
+      blShipper: 'shipper', blConsignee: 'consignee', blNotify: 'notify', blVessel: 'vessel', blPol: 'pol', blPod: 'pod',
+      blContainer: 'container', blPkgs: 'packages', blDesc: 'description', blHs: 'hs', blGross: 'gross', blTerms: 'incoterm',
+      plExporter: 'shipper', plBuyer: 'consignee', plPol: 'pol', plPod: 'pod', plContainer: 'container', plTerms: 'incoterm',
+      plDesc: 'description', plPkgs: 'packages', plGross: 'gross'
+    };
+    const bx = {};
+    Object.keys(map).forEach((k) => { bx[k] = boxOf(map[k]); });
+    const fields = defs.map((d) => ({
+      label: d.label,
+      note: d.note,
+      selected: sel === d.id,
+      rowClass: 'fr' + (sel === d.id ? ' on' : ''),
+      dotClass: 'd ' + (d.bad ? 'bad' : 'ok'),
+      pick: () => this.setState({ picked: d.id, hovered: null }),
+      hover: () => this.setState({ hovered: d.id })
+    }));
+    return {
+      themeClass: 'app ' + (dark ? 'dark' : 'light'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark }),
+      fields: fields,
+      bx: bx,
+      clearHover: () => this.setState({ hovered: null }),
+      connClass: 'conn' + (sel !== 'gross' ? ' dim' : ''),
+      stageClass: 'stage' + (zoom === 90 ? ' z90' : zoom === 110 ? ' z110' : ''),
+      zoomLabel: zoom + '%',
+      zoomIn: () => this.setState({ zoom: Math.min(110, zoom + 10) }),
+      zoomOut: () => this.setState({ zoom: Math.max(90, zoom - 10) }),
+      allClass: only ? '' : 'on',
+      probClass: only ? 'on' : '',
+      showAll: () => this.setState({ onlyProblems: false }),
+      showProblems: () => this.setState({ onlyProblems: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

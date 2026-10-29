@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--info-tint:#EDF3FE;--mark:#FCE1D2;--shadow:0 1px 2px rgba(16,17,19,.05);--grid:rgba(24,25,27,.055);--glow:rgba(238,106,53,.14);--glow2:rgba(238,106,53,.04);--hero:#FBFAF8;--track:#EFEEEA}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--crit:#F98A80;--crit-tint:#2B1716;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C;--info:#8FB4FF;--info-tint:#152034;--mark:#4A2A1A;--shadow:none;--grid:rgba(255,255,255,.05);--glow:rgba(242,117,63,.17);--glow2:rgba(242,117,63,.05);--hero:#141518;--track:#202126}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);background:var(--bg);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:-.01em}
+.lnk{color:var(--accent-text);font-size:13px;font-weight:500}
+.lnk:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font:inherit;font-size:13px;font-weight:500;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--ink);color:var(--on-ink)}
+.btn-primary:hover{opacity:.86;color:var(--on-ink)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--line-2);box-shadow:var(--shadow)}
+.btn-secondary:hover{background:var(--subtle)}
+.btn-ghost{background:transparent;color:var(--text-2)}
+.btn-ghost:hover{background:var(--hover);color:var(--text)}
+.btn-sm{height:28px;padding:0 10px;font-size:12.5px}
+.ws{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:32px;padding:0 6px;border:0;background:transparent;border-radius:6px;font:inherit;color:var(--text);cursor:pointer}
+.ws:hover{background:var(--hover)}
+.icon-btn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:6px;color:var(--text-2);cursor:pointer;position:relative;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.search-btn{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:1px solid var(--line-2);background:var(--surface);border-radius:6px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;box-shadow:var(--shadow)}
+.kbd{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--muted);border:1px solid var(--line-2);border-radius:4px;padding:0 5px;height:18px;display:inline-flex;align-items:center;background:var(--surface)}
+.grp{font-size:12px;font-weight:500;color:var(--muted);padding:0 10px;height:26px;display:flex;align-items:center}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav a{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:6px;color:var(--text-2);font-size:13.5px}
+.nav a svg{color:var(--muted);flex:none}
+.nav a:hover{background:var(--hover);color:var(--text)}
+.nav a.on{background:var(--hover);color:var(--text);font-weight:550}
+.nav a.on svg{color:var(--text)}
+.count{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#1A0E08;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.count-m{margin-left:auto;color:var(--muted);font-size:12px}
+.live-dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--ok);position:relative;flex:none}
+.live-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:ping 1.8s ease-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.8);opacity:0}}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap}
+.st i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.c-crit{color:var(--crit)}.c-warn{color:var(--warn)}.c-ok{color:var(--ok)}.c-info{color:var(--info)}.c-accent{color:var(--accent-text)}.c-muted{color:var(--muted)}
+.st.c-warn,.st.c-ok,.st.c-info,.st.c-muted,.st.c-accent{color:var(--text-2)}
+.st.c-warn i{background:var(--warn)}.st.c-ok i{background:var(--ok)}.st.c-info i{background:var(--info)}.st.c-muted i{background:var(--muted)}.st.c-accent i{background:var(--accent)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.seg{display:inline-flex;padding:2px;background:var(--hover);border-radius:7px;gap:2px}
+.seg a{height:26px;padding:0 10px;border-radius:5px;display:inline-flex;align-items:center;font-size:12.5px;color:var(--muted)}
+.seg a.on{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.h2{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.meta{font-size:12.5px;color:var(--muted)}
+.hero{position:relative;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:var(--hero)}
+.grid-layer{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(to bottom,var(--grid) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:radial-gradient(ellipse 70% 90% at 50% 0%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 90% at 50% 0%,#000 20%,transparent 75%)}
+.glow{position:absolute;width:900px;height:620px;left:50%;top:-360px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(closest-side,var(--glow),var(--glow2) 55%,transparent)}
+.big{font-size:56px;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:24px;font-weight:500;letter-spacing:-.02em;color:var(--text-2);margin-left:4px}
+.kpi{display:flex;flex-direction:column;gap:12px;padding:28px 32px}
+.kpi + .kpi{border-left:1px solid var(--line)}
+.kpi .lbl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);font-weight:500}
+.kpi .lbl i{width:8px;height:8px;border-radius:2px;flex:none}
+.kpi p{margin:0;font-size:13.5px;color:var(--text-2);max-width:34ch}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:72px}
+.day{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.day b{display:block;width:100%;max-width:34px;border-radius:3px 3px 0 0;background:var(--line-2);height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+.day.top b{background:var(--accent)}
+.go .day b{height:var(--h)}
+.day span{font-size:11px;color:var(--muted)}
+.bar-row{display:grid;grid-template-columns:140px 1fr 48px;align-items:center;gap:14px}
+.track{height:12px;border-radius:3px;background:var(--track);overflow:hidden}
+.fill{height:12px;width:0;border-radius:3px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.go .fill{width:var(--w)}
+.callout{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:8px;background:var(--accent-tint);color:var(--accent-text);font-size:13.5px;font-weight:550}
+.ring circle.seg-c{fill:none;stroke-width:16;animation:draw 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes draw{from{stroke-dasharray:0 402.12}}
+.lg{display:grid;grid-template-columns:10px 1fr auto auto;gap:6px 10px;align-items:center;font-size:13px}
+.lg i{width:10px;height:10px;border-radius:2px}
+.lg span{color:var(--text-2)}
+.lg b{font-weight:550;text-align:right}
+.lg em{font-style:normal;color:var(--muted);text-align:right;min-width:40px}
+.catch{display:grid;grid-template-columns:120px 1fr auto 210px;align-items:center;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.catch:last-child{border-bottom:0}
+.catch:hover{background:var(--subtle)}
+.amt{font-size:18px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rise{opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
+.go .rise{opacity:1;transform:none}
+.go .rise.d1{transition-delay:.15s}.go .rise.d2{transition-delay:.3s}.go .rise.d3{transition-delay:.45s}
+@media (max-width:900px){.kpi + .kpi{border-left:0;border-top:1px solid var(--line)}.catch{grid-template-columns:1fr auto}.bar-row{grid-template-columns:110px 1fr 40px}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<aside style="flex: 0 0 236px; padding: 14px 10px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 4px">
+    <button class="ws" type="button" aria-label="Switch company">
+      <span style="width: 24px; height: 24px; border-radius: 6px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path><path d="M4 15c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path></svg></span>
+      <span style="flex: 1; min-width: 0; text-align: left; font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kanzara Cargo</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="m7 10 5 5 5-5"></path></svg>
+    </button>
+    <a href="Notifications.dc.html" class="icon-btn" aria-label="Notifications, 3 unread"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span style="position: absolute; top: 7px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent)"></span></a>
+  </div>
+  <a href="SearchPalette.dc.html" class="search-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="flex: 1; text-align: left">Search</span><span class="kbd">⌘K</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="Main.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Approvals.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg>Approvals<span class="count">7</span></a>
+    <a href="Inbox.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"></path></svg>Inbox</a>
+  </nav>
+  <div>
+    <div class="grp">Work</div>
+    <nav class="nav" aria-label="Work">
+      <a href="Shipments.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg>Shipments<span class="count-m num">142</span></a>
+      <a href="ShipMap.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 5.9 9 3 3 5.8v15l6-2.9 5.1 2.9L21 18.2v-15z"></path><path d="M9 3v15M15 6v15"></path></svg>Map</a>
+      <a href="Quotes.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Quotes</a>
+      <a href="Invoices.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>Invoices</a>
+      <a href="Customers.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>Customers</a>
+    </nav>
+  </div>
+  <div>
+    <div class="grp">Your crew</div>
+    <nav class="nav" aria-label="Crew">
+      <a href="CrewLive.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>Live<span class="live-dot" aria-label="crew working"></span></a>
+      <a href="Crew.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>Crew<span class="count-m">8 working</span></a>
+      <a href="Results.dc.html" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></svg>Results</a>
+      <a href="Reports.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M8 17v-5M13 17V8M18 17v-3"></path></svg>Reports</a>
+    </nav>
+  </div>
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 6px">
+    <nav class="nav" aria-label="Account">
+      <a href="Settings.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>Settings</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg>Help</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0 0 10px; border-top: 1px solid var(--line)">
+      <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--hover); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--text-2); flex: none">FR</span>
+      <div style="flex: 1; display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13px; font-weight: 500">Faisal Rahman</span><span style="font-size: 12px; color: var(--muted)">Operations Manager</span></div>
+      <button class="icon-btn" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}"><sc-if value="{{isDark}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><sc-if value="{{isLight}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if></button>
+    </div>
+  </div>
+</aside>
+
+<main class="pg" style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; border: 1px solid var(--line); border-radius: 10px; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 28px">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="meta">Kanzara Cargo Services · compared with 8–19 September, before Marsa</span>
+      <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">What your crew gave back</h1>
+    </div>
+    <nav class="seg" aria-label="Period"><a href="#" class="on">Week 43 · 19–25 Oct</a><a href="#">October</a><a href="#">Since go-live</a></nav>
+  </header>
+
+  <section class="hero" aria-label="Headline results">
+    <div class="grid-layer" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <div style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr))">
+      <div class="kpi rise">
+        <span class="lbl"><i style="background: var(--accent)"></i>Tasks your crew handled</span>
+        <span class="big">{{tasks}}</span>
+        <p>Emails read and linked, documents checked, invoices matched and quotes drafted, each one linked to its record.</p>
+        <span class="meta">Week 43 · <a href="Reports.dc.html" class="lnk" style="font-size: 12.5px">See the weekly report</a></span>
+      </div>
+      <div class="kpi rise d1">
+        <span class="lbl"><i style="background: var(--ok)"></i>Errors caught before you paid</span>
+        <span class="big"><small style="margin: 0 6px 0 0">AED</small>{{aed}}</span>
+        <p>Wrong totals, double charges and missing tax numbers stopped before money left the account.</p>
+        <span class="meta num">October so far · AED 18,640 flagged in supplier invoices</span>
+      </div>
+      <div class="kpi rise d2">
+        <span class="lbl"><i style="background: var(--info)"></i>Median first reply to a quote</span>
+        <span class="big">{{replyBig}}<small>{{replyUnit}}</small></span>
+        <p>Customers hear back in minutes, not after lunch. Down from <strong style="font-weight: 600; color: var(--text)">3 h 20 min</strong> before Marsa.</p>
+        <span class="meta">October median · 386 requests</span>
+      </div>
+    </div>
+    <div style="position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 40px; padding: 20px 32px 24px; border-top: 1px solid var(--line)">
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 180px">
+        <span class="meta">Tasks handled this week</span>
+        <span class="num" style="font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1">{{tasks}}</span>
+        <span class="meta">Busiest day Thursday · 640</span>
+      </div>
+      <div class="days" style="flex: 1 1 360px; max-width: 520px" aria-label="Tasks per day">
+        <div class="day" style="--h: 96%"><b></b><span>Mon</span></div>
+        <div class="day" style="--h: 89%"><b></b><span>Tue</span></div>
+        <div class="day" style="--h: 93%"><b></b><span>Wed</span></div>
+        <div class="day top" style="--h: 100%"><b></b><span>Thu</span></div>
+        <div class="day" style="--h: 71%"><b></b><span>Fri</span></div>
+        <div class="day" style="--h: 61%"><b></b><span>Sat</span></div>
+        <div class="day" style="--h: 23%"><b></b><span>Sun</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr)); gap: 28px">
+
+    <section class="panel rise d1" style="padding: 22px 24px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h2 class="h2">Speed wins jobs</h2>
+        <span class="meta">October win rate by how fast the first reply went out</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 16px">
+        <div class="bar-row"><span style="font-size: 13.5px; color: var(--text-2)">Under 30 min</span><div class="track"><div class="fill" style="--w: 85%; background: var(--accent)"></div></div><span class="num" style="font-size: 15px; font-weight: 600; text-align: right">34%</span></div>
+        <div class="bar-row"><span style="font-size: 13.5px; color: var(--text-2)">30 min – 4 h</span><div class="track"><div class="fill" style="--w: 55%; background: var(--line-2); transition-delay: .15s"></div></div><span class="num" style="font-size: 15px; font-weight: 600; text-align: right">22%</span></div>
+        <div class="bar-row"><span style="font-size: 13.5px; color: var(--text-2)">Over 4 h</span><div class="track"><div class="fill" style="--w: 27.5%; background: var(--line-2); transition-delay: .3s"></div></div><span class="num" style="font-size: 15px; font-weight: 600; text-align: right">11%</span></div>
+      </div>
+      <div class="callout"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"></path></svg>Replying in minutes wins 3× more often than replying after 4 hours.</div>
+    </section>
+
+    <section class="panel rise d2" style="padding: 22px 24px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h2 class="h2">Where the work came from</h2>
+        <span class="meta">Tasks by crew member this week</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 28px">
+        <div style="position: relative; width: 168px; height: 168px; flex: none">
+          <svg class="ring" width="168" height="168" viewBox="0 0 168 168" role="img" aria-label="Tasks by crew member: Operations Coordinator 54 percent, Documentation Officer 25 percent, others 21 percent">
+            <g transform="rotate(-90 84 84)">
+              <circle cx="84" cy="84" r="64" fill="none" stroke="var(--track)" stroke-width="16"></circle>
+              <circle class="seg-c" cx="84" cy="84" r="64" stroke="var(--accent)" style="stroke-dasharray: 213.9 402.12; stroke-dashoffset: 0"></circle>
+              <circle class="seg-c" cx="84" cy="84" r="64" stroke="var(--info)" style="stroke-dasharray: 98.8 402.12; stroke-dashoffset: -216.9; animation-delay: .12s"></circle>
+              <circle class="seg-c" cx="84" cy="84" r="64" stroke="var(--ok)" style="stroke-dasharray: 22 402.12; stroke-dashoffset: -318.7; animation-delay: .24s"></circle>
+              <circle class="seg-c" cx="84" cy="84" r="64" stroke="var(--warn)" style="stroke-dasharray: 20.1 402.12; stroke-dashoffset: -343.7; animation-delay: .32s"></circle>
+              <circle class="seg-c" cx="84" cy="84" r="64" stroke="var(--text-2)" style="stroke-dasharray: 8.1 402.12; stroke-dashoffset: -366.8; animation-delay: .4s"></circle>
+              <circle class="seg-c" cx="84" cy="84" r="64" stroke="var(--muted)" style="stroke-dasharray: 21.3 402.12; stroke-dashoffset: -377.9; animation-delay: .48s"></circle>
+            </g>
+          </svg>
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+            <span class="num" style="font-size: 24px; font-weight: 600; letter-spacing: -0.03em">3,412</span>
+            <span class="meta">tasks</span>
+          </div>
+        </div>
+        <div class="lg" style="flex: 1 1 220px">
+          <i style="background: var(--accent)"></i><span>Operations Coordinator</span><b class="num">1,840</b><em class="num">54%</em>
+          <i style="background: var(--info)"></i><span>Documentation Officer</span><b class="num">864</b><em class="num">25%</em>
+          <i style="background: var(--ok)"></i><span>Accounts Payable Officer</span><b class="num">212</b><em class="num">6%</em>
+          <i style="background: var(--warn)"></i><span>Customer Service Officer</span><b class="num">196</b><em class="num">6%</em>
+          <i style="background: var(--text-2)"></i><span>Pricing Officer</span><b class="num">94</b><em class="num">3%</em>
+          <i style="background: var(--muted)"></i><span>Others (4)</span><b class="num">206</b><em class="num">6%</em>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel rise d3" aria-label="Money caught">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; padding: 18px 18px 12px">
+      <div style="display: flex; flex-direction: column; gap: 4px"><h2 class="h2">Biggest catches</h2><span class="meta">Money that would have left the account, or never been billed</span></div>
+      <a href="Invoices.dc.html" class="lnk">All flagged invoices</a>
+    </div>
+    <div style="border-top: 1px solid var(--line)">
+      <div class="catch">
+        <span class="amt" style="color: var(--ok)">2,150</span>
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 550">Invoice total AED 2,150 above its own lines</span><span class="meta">Gulf Line Haulage · <span class="mono">INV-20931</span> · caught by Accounts Payable Officer</span></div>
+        <span class="meta num">27 Oct</span>
+        <span class="st c-accent"><i></i>Waiting for your OK to ask the supplier</span>
+      </div>
+      <div class="catch">
+        <span class="amt" style="color: var(--ok)">970</span>
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 550">Delivery order extension charged twice</span><span class="meta">Emirates Port Services · <span class="mono">INV-3307</span> · caught by Accounts Payable Officer</span></div>
+        <span class="meta num">27 Oct</span>
+        <span class="st c-warn"><i></i>Flagged before payment</span>
+      </div>
+      <div class="catch">
+        <span class="amt" style="color: var(--ok)">600</span>
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 14px; font-weight: 550">Port waiting time never billed to the customer</span><span class="meta">Al Noor Trading · KCS-10305 · spotted in INV-20931</span></div>
+        <span class="meta num">27 Oct</span>
+        <span class="st c-info"><i></i>Suggested: add to Al Noor's invoice</span>
+      </div>
+    </div>
+  </section>
+
+  <footer style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <span class="meta">Every figure links to the tasks behind it. Hours are estimates; money and times are measured.</span>
+    <div style="display: flex; gap: 8px">
+      <button class="btn btn-secondary" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.7A8.4 8.4 0 1 1 21 11.5z"></path></svg>Send this to Mr. Khalid</button>
+      <button class="btn btn-primary" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Download PDF</button>
+    </div>
+  </footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null, t: 0, go: false };
+  }
+  componentDidMount() {
+    let reduce = false;
+    try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+    if (reduce) { this.setState({ t: 1, go: true }); return; }
+    this.goTimer = setTimeout(() => this.setState({ go: true }), 60);
+    const start = Date.now();
+    this.tick = setInterval(() => {
+      const t = Math.min(1, (Date.now() - start) / 1700);
+      this.setState({ t: t });
+      if (t >= 1) { clearInterval(this.tick); this.tick = null; }
+    }, 33);
+  }
+  componentWillUnmount() {
+    if (this.tick) clearInterval(this.tick);
+    if (this.goTimer) clearTimeout(this.goTimer);
+  }
+  renderVals() {
+    const s = this.state || {};
+    const dark = s.dark !== null && s.dark !== undefined ? s.dark : this.props.theme !== 'light';
+    const t = typeof s.t === 'number' ? s.t : 0;
+    const e = 1 - Math.pow(1 - t, 3);
+    const fmt = (n) => Math.round(n).toLocaleString('en-US');
+    const mins = 200 - (200 - 14) * e;
+    const replyBig = mins >= 60 ? Math.floor(mins / 60) + ' h ' + String(Math.round(mins % 60)).padStart(2, '0') : String(Math.round(mins));
+    return {
+      rootClass: 'app ' + (dark ? 'dark' : 'light') + (s.go ? ' go' : ''),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark }),
+      hours: fmt(186 * e),
+      tasks: fmt(3412 * e),
+      aed: fmt(6910 * e),
+      tasks: fmt(3412 * e),
+      replyBig: replyBig,
+      replyUnit: 'min'
+    };
+  }
+}
+</script>
+</body>
+</html>

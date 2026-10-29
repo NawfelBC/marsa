@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Phone quotes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--info-tint:#EDF3FE}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--crit:#F98A80;--crit-tint:#2B1716;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C;--info:#8FB4FF;--info-tint:#152034}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.ib{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:10px;color:var(--text-2)}
+.meta{font-size:13px;color:var(--muted)}
+.group{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.item{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.seg{display:flex;padding:2px;background:var(--hover);border-radius:8px;gap:2px}
+.seg a{flex:1;height:34px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--muted)}
+.seg a.on{background:var(--surface);color:var(--text);font-weight:550;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg a span{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:400}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.st i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.h2{margin:0;font-size:15px;font-weight:600}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+</style>
+</helmet>
+<div class="{{themeClass}} pg pg-phone" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px; border-bottom: 1px solid var(--line); background: transparent">
+    <a href="PhoneMore.dc.html" class="ib" aria-label="Back to More"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <div style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 15px; font-weight: 600">Quotes</span><span style="font-size: 12px; color: var(--muted)">October</span></div>
+    <a href="#" class="ib" aria-label="New quote"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></a>
+  </header>
+
+  <div style="flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 18px">
+
+    <dl style="margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden">
+      <div style="background: var(--surface); padding: 10px 12px"><dt class="meta">Requests</dt><dd class="num" style="margin: 0; font-size: 18px; font-weight: 600">386</dd></div>
+      <div style="background: var(--surface); padding: 10px 12px"><dt class="meta">First reply</dt><dd class="num" style="margin: 0; font-size: 18px; font-weight: 600">14 min</dd></div>
+      <div style="background: var(--surface); padding: 10px 12px"><dt class="meta">Win rate</dt><dd class="num" style="margin: 0; font-size: 18px; font-weight: 600">27%</dd></div>
+    </dl>
+
+    <nav class="seg" aria-label="Quote status">
+      <a href="#" class="on">Waiting <span>2</span></a>
+      <a href="#">Sent <span>18</span></a>
+      <a href="#">Won <span>104</span></a>
+      <a href="#">Lost <span>41</span></a>
+    </nav>
+
+    <div class="group">
+      <a href="PhoneApproval.dc.html" class="item">
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: 550">Al Majid Trading</span><span class="num" style="font-size: 15px; font-weight: 550">AED 5,816</span></span>
+          <span class="meta">Q-1194 · Air · DXB → FRA · 480 kg</span>
+          <span class="st" style="color: var(--accent-text)"><i></i>Waiting for your approval</span>
+        </span>
+      </a>
+      <a href="#" class="item">
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: 550">Horizon Foods</span><span class="num meta">USD 2,840 so far</span></span>
+          <span class="meta">Sea · Jebel Ali → Nairobi door</span>
+          <span class="st" style="color: var(--muted)"><i></i>3 of 4 partner rates in</span>
+        </span>
+      </a>
+    </div>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="h2">Needs a follow-up</h2>
+      <div class="group">
+        <a href="#" class="item">
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 550">Bluewave Textiles</span>
+            <span class="meta">Q-1182 · Road · Jebel Ali → Riyadh</span>
+            <span class="st" style="color: var(--warn)"><i></i>No reply in 2 days · follow-up drafted</span>
+          </span>
+        </a>
+        <a href="#" class="item">
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 15px; font-weight: 550">Gulf Steel Works</span>
+            <span class="meta">Breakbulk · Jebel Ali → Dammam</span>
+            <span class="st" style="color: var(--muted)"><i></i>Customer asked for a 2nd option</span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 class="h2">Customers gone quiet</h2>
+      <div class="group">
+        <a href="#" class="item" style="min-height: 56px">
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 550">Al Fajr Building Materials</span><span class="meta">Usually 6 containers a month · last 58 days ago</span></span>
+          <span style="font-size: 13px; font-weight: 500; color: var(--accent-text)">Check-in</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null };
+  }
+  renderVals() {
+    const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
+    return {
+      themeClass: 'app ' + (dark ? 'dark' : 'light'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>

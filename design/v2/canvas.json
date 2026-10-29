@@ -1,0 +1,747 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Approvals.dc.html": {
+   "expand": "fill",
+   "h": 1260,
+   "is_interactive": true,
+   "title": "Approvals \u00b7 quote Q-1194",
+   "w": 1440,
+   "x": 1520,
+   "y": 0
+  },
+  "Ask.dc.html": {
+   "expand": "fill",
+   "h": 960,
+   "is_interactive": true,
+   "title": "Ask \u00b7 Knowledge Officer",
+   "w": 1440,
+   "x": 3040,
+   "y": 7380
+  },
+  "Crew.dc.html": {
+   "expand": "fill",
+   "h": 1160,
+   "is_interactive": true,
+   "title": "Crew",
+   "w": 1440,
+   "x": 3040,
+   "y": 3660
+  },
+  "CrewMember.dc.html": {
+   "expand": "fill",
+   "h": 1180,
+   "is_interactive": true,
+   "title": "Crew member \u00b7 Pricing Officer",
+   "w": 1440,
+   "x": 4560,
+   "y": 3660
+  },
+  "CustomerDetail.dc.html": {
+   "expand": "fill",
+   "h": 1060,
+   "is_interactive": true,
+   "title": "Customer \u00b7 Al Noor Trading",
+   "w": 1440,
+   "x": 1520,
+   "y": 3660
+  },
+  "Customers.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "title": "Customers",
+   "w": 1440,
+   "x": 0,
+   "y": 3660
+  },
+  "DocumentCheck.dc.html": {
+   "expand": "fill",
+   "h": 1180,
+   "is_interactive": true,
+   "title": "Document check KCS-10342",
+   "w": 1440,
+   "x": 6080,
+   "y": 0
+  },
+  "Foundations.dc.html": {
+   "h": 920,
+   "title": "Foundations",
+   "w": 1240,
+   "x": 1780,
+   "y": 11488
+  },
+  "Inbox.dc.html": {
+   "expand": "fill",
+   "h": 960,
+   "is_interactive": true,
+   "title": "Inbox",
+   "w": 1440,
+   "x": 0,
+   "y": 5320
+  },
+  "InvoiceDetail.dc.html": {
+   "expand": "fill",
+   "h": 1180,
+   "is_interactive": true,
+   "title": "Invoice INV-20931",
+   "w": 1440,
+   "x": 6080,
+   "y": 2060
+  },
+  "Invoices.dc.html": {
+   "expand": "fill",
+   "h": 940,
+   "is_interactive": true,
+   "title": "Supplier invoices",
+   "w": 1440,
+   "x": 4560,
+   "y": 2060
+  },
+  "Landing.dc.html": {
+   "expand": "fill",
+   "h": 6300,
+   "is_interactive": true,
+   "title": "Landing page",
+   "w": 1440,
+   "x": 7680,
+   "y": 0
+  },
+  "Login.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "title": "Sign in",
+   "w": 1440,
+   "x": 4560,
+   "y": 7380
+  },
+  "Main.dc.html": {
+   "expand": "fill",
+   "h": 1580,
+   "is_interactive": true,
+   "title": "Home",
+   "w": 1440,
+   "x": 0,
+   "y": 0
+  },
+  "Notifications.dc.html": {
+   "expand": "fill",
+   "h": 960,
+   "is_interactive": true,
+   "title": "Notifications",
+   "w": 1440,
+   "x": 3040,
+   "y": 5320
+  },
+  "Onboarding.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "title": "Settings \u00b7 getting started",
+   "w": 1440,
+   "x": 6080,
+   "y": 5320
+  },
+  "Ops.dc.html": {
+   "expand": "fill",
+   "h": 1180,
+   "is_interactive": true,
+   "title": "Ops \u00b7 overview",
+   "w": 1440,
+   "x": 0,
+   "y": 13308
+  },
+  "OpsAiCall.dc.html": {
+   "expand": "fill",
+   "h": 1360,
+   "is_interactive": true,
+   "title": "Ops \u00b7 AI call detail",
+   "w": 1440,
+   "x": 6080,
+   "y": 13308
+  },
+  "OpsAiCalls.dc.html": {
+   "expand": "fill",
+   "h": 860,
+   "is_interactive": true,
+   "title": "Ops \u00b7 AI calls",
+   "w": 1440,
+   "x": 4560,
+   "y": 13308
+  },
+  "OpsAudit.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "title": "Ops \u00b7 audit log",
+   "w": 1440,
+   "x": 6080,
+   "y": 15068
+  },
+  "OpsDemo.dc.html": {
+   "expand": "fill",
+   "h": 1100,
+   "is_interactive": true,
+   "title": "Ops \u00b7 demo controls",
+   "w": 1440,
+   "x": 7600,
+   "y": 15068
+  },
+  "OpsErrors.dc.html": {
+   "expand": "fill",
+   "h": 1120,
+   "is_interactive": true,
+   "title": "Ops \u00b7 errors",
+   "w": 1440,
+   "x": 1520,
+   "y": 15068
+  },
+  "OpsEvals.dc.html": {
+   "expand": "fill",
+   "h": 1460,
+   "is_interactive": true,
+   "title": "Ops \u00b7 evals",
+   "w": 1440,
+   "x": 3040,
+   "y": 15068
+  },
+  "OpsJobs.dc.html": {
+   "expand": "fill",
+   "h": 1160,
+   "is_interactive": true,
+   "title": "Ops \u00b7 jobs",
+   "w": 1440,
+   "x": 0,
+   "y": 15068
+  },
+  "OpsQuality.dc.html": {
+   "expand": "fill",
+   "h": 1260,
+   "is_interactive": true,
+   "title": "Ops \u00b7 quality review",
+   "w": 1440,
+   "x": 4560,
+   "y": 15068
+  },
+  "OpsTenant.dc.html": {
+   "expand": "fill",
+   "h": 1560,
+   "is_interactive": true,
+   "title": "Ops \u00b7 tenant Kanzara",
+   "w": 1440,
+   "x": 3040,
+   "y": 13308
+  },
+  "OpsTenants.dc.html": {
+   "expand": "fill",
+   "h": 760,
+   "is_interactive": true,
+   "title": "Ops \u00b7 tenants",
+   "w": 1440,
+   "x": 1520,
+   "y": 13308
+  },
+  "OpsTraces.dc.html": {
+   "expand": "fill",
+   "h": 1060,
+   "is_interactive": true,
+   "title": "Ops \u00b7 trace Q-1194",
+   "w": 1440,
+   "x": 7600,
+   "y": 13308
+  },
+  "OutlookPanel.dc.html": {
+   "h": 900,
+   "is_interactive": true,
+   "title": "Outlook side panel",
+   "w": 380,
+   "x": 0,
+   "y": 11488
+  },
+  "OwnerBrief.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Owner WhatsApp brief",
+   "w": 390,
+   "x": 3760,
+   "y": 10224
+  },
+  "PhoneApproval.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Approval Q-1194",
+   "w": 390,
+   "x": 1410,
+   "y": 9180
+  },
+  "PhoneApprovals.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Approvals",
+   "w": 390,
+   "x": 940,
+   "y": 9180
+  },
+  "PhoneCrew.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Crew",
+   "w": 390,
+   "x": 1410,
+   "y": 10224
+  },
+  "PhoneCrewMember.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Pricing Officer",
+   "w": 390,
+   "x": 1880,
+   "y": 10224
+  },
+  "PhoneDocumentCheck.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Document check",
+   "w": 390,
+   "x": 2820,
+   "y": 9180
+  },
+  "PhoneHome.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Home",
+   "w": 390,
+   "x": 470,
+   "y": 9180
+  },
+  "PhoneInbox.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Inbox",
+   "w": 390,
+   "x": 3290,
+   "y": 10224
+  },
+  "PhoneInvoiceDetail.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Invoice INV-20931",
+   "w": 390,
+   "x": 3760,
+   "y": 9180
+  },
+  "PhoneInvoices.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Invoices",
+   "w": 390,
+   "x": 3290,
+   "y": 9180
+  },
+  "PhoneLogin.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Sign in",
+   "w": 390,
+   "x": 0,
+   "y": 9180
+  },
+  "PhoneMore.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 More (light/dark)",
+   "w": 390,
+   "x": 470,
+   "y": 10224
+  },
+  "PhoneNotifications.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Notifications",
+   "w": 390,
+   "x": 0,
+   "y": 10224
+  },
+  "PhoneQuotes.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Quotes",
+   "w": 390,
+   "x": 940,
+   "y": 10224
+  },
+  "PhoneReports.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Report",
+   "w": 390,
+   "x": 2350,
+   "y": 10224
+  },
+  "PhoneSearch.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Search",
+   "w": 390,
+   "x": 4230,
+   "y": 9180
+  },
+  "PhoneSettings.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Settings",
+   "w": 390,
+   "x": 2820,
+   "y": 10224
+  },
+  "PhoneShipmentDetail.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Shipment KCS-10318",
+   "w": 390,
+   "x": 2350,
+   "y": 9180
+  },
+  "PhoneShipments.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Shipments",
+   "w": 390,
+   "x": 1880,
+   "y": 9180
+  },
+  "QuoteDetail.dc.html": {
+   "expand": "fill",
+   "h": 1080,
+   "is_interactive": true,
+   "title": "Quote Q-1182",
+   "w": 1440,
+   "x": 3040,
+   "y": 2060
+  },
+  "QuoteNew.dc.html": {
+   "expand": "fill",
+   "h": 1020,
+   "is_interactive": true,
+   "title": "New quote",
+   "w": 1440,
+   "x": 1520,
+   "y": 2060
+  },
+  "Quotes.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "title": "Quotes",
+   "w": 1440,
+   "x": 0,
+   "y": 2060
+  },
+  "Reports.dc.html": {
+   "expand": "fill",
+   "h": 1240,
+   "is_interactive": true,
+   "title": "Weekly report \u00b7 week 43",
+   "w": 1440,
+   "x": 6080,
+   "y": 3660
+  },
+  "SearchPalette.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "title": "Search palette (\u2318K)",
+   "w": 1440,
+   "x": 1520,
+   "y": 5320
+  },
+  "Settings.dc.html": {
+   "expand": "fill",
+   "h": 1640,
+   "is_interactive": true,
+   "title": "Settings \u00b7 pricing rules",
+   "w": 1440,
+   "x": 4560,
+   "y": 5320
+  },
+  "ShipmentDetail.dc.html": {
+   "expand": "fill",
+   "h": 1340,
+   "is_interactive": true,
+   "title": "Shipment KCS-10318",
+   "w": 1440,
+   "x": 4560,
+   "y": 0
+  },
+  "Shipments.dc.html": {
+   "expand": "fill",
+   "h": 940,
+   "is_interactive": true,
+   "title": "Shipments",
+   "w": 1440,
+   "x": 3040,
+   "y": 0
+  },
+  "States.dc.html": {
+   "h": 1400,
+   "is_interactive": true,
+   "title": "Empty, loading and error states",
+   "w": 1240,
+   "x": 460,
+   "y": 11488
+  },
+  "TenderDetail.dc.html": {
+   "expand": "fill",
+   "h": 1380,
+   "is_interactive": true,
+   "title": "Tender \u00b7 priced lanes",
+   "w": 1440,
+   "x": 1520,
+   "y": 7380
+  },
+  "Tenders.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "title": "Tenders",
+   "w": 1440,
+   "x": 0,
+   "y": 7380
+  },
+  "CrewLive.dc.html": {
+   "expand": "fill",
+   "h": 1560,
+   "is_interactive": true,
+   "title": "Live \u00b7 crew at work",
+   "w": 1440,
+   "x": 9280,
+   "y": 0
+  },
+  "QuoteReplay.dc.html": {
+   "expand": "fill",
+   "h": 1000,
+   "is_interactive": true,
+   "title": "Replay \u00b7 how Q-1194 was built",
+   "w": 1440,
+   "x": 10800,
+   "y": 0
+  },
+  "DocXray.dc.html": {
+   "expand": "fill",
+   "h": 1240,
+   "is_interactive": true,
+   "title": "Document X-ray \u00b7 KCS-10342",
+   "w": 1440,
+   "x": 12320,
+   "y": 0
+  },
+  "Results.dc.html": {
+   "expand": "fill",
+   "h": 1300,
+   "is_interactive": true,
+   "title": "Results \u00b7 what Marsa gave back",
+   "w": 1440,
+   "x": 9280,
+   "y": 2280
+  },
+  "ShipMap.dc.html": {
+   "expand": "fill",
+   "h": 900,
+   "is_interactive": true,
+   "title": "Shipment map",
+   "w": 1440,
+   "x": 10800,
+   "y": 2280
+  },
+  "PhoneCrewLive.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Live",
+   "w": 390,
+   "x": 12320,
+   "y": 2280
+  },
+  "PhoneResults.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Results",
+   "w": 390,
+   "x": 12790,
+   "y": 2280
+  },
+  "PhoneMap.dc.html": {
+   "h": 844,
+   "is_interactive": true,
+   "title": "Phone \u00b7 Map",
+   "w": 390,
+   "x": 13260,
+   "y": 2280
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-10-28T21:10:00Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas"
+ },
+ "noteOrder": [
+  "rDaily",
+  "rQuotes",
+  "rCrew",
+  "rInbox",
+  "rMore",
+  "rPhone1",
+  "rExtras",
+  "rOps",
+  "rWow"
+ ],
+ "notes": {
+  "rCrew": {
+   "kind": "title1",
+   "maxW": 7520,
+   "text": "Customers, crew and reports",
+   "w": 240,
+   "x": 0,
+   "y": 3380
+  },
+  "rDaily": {
+   "kind": "title1",
+   "maxW": 7520,
+   "text": "Daily work",
+   "w": 240,
+   "x": 0,
+   "y": -280
+  },
+  "rExtras": {
+   "kind": "title1",
+   "maxW": 7520,
+   "text": "Outlook, states and foundations",
+   "w": 240,
+   "x": 0,
+   "y": 11208
+  },
+  "rInbox": {
+   "kind": "title1",
+   "maxW": 7520,
+   "text": "Inbox, search and settings",
+   "w": 240,
+   "x": 0,
+   "y": 5040
+  },
+  "rMore": {
+   "kind": "title1",
+   "maxW": 7520,
+   "text": "Tenders, knowledge and sign-in",
+   "w": 240,
+   "x": 0,
+   "y": 7100
+  },
+  "rOps": {
+   "kind": "title1",
+   "maxW": 8000,
+   "text": "Operator console",
+   "w": 240,
+   "x": 0,
+   "y": 13028
+  },
+  "rPhone1": {
+   "kind": "title1",
+   "maxW": 4620,
+   "text": "Phone",
+   "w": 240,
+   "x": 0,
+   "y": 8900
+  },
+  "rQuotes": {
+   "kind": "title1",
+   "maxW": 7520,
+   "text": "Quotes and invoices",
+   "w": 240,
+   "x": 0,
+   "y": 1780
+  },
+  "rWow": {
+   "kind": "title1",
+   "maxW": 4480,
+   "text": "New: live crew, replay, X-ray, results, map",
+   "w": 240,
+   "x": 9280,
+   "y": -280
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Approvals.dc.html",
+  "Shipments.dc.html",
+  "ShipmentDetail.dc.html",
+  "DocumentCheck.dc.html",
+  "Quotes.dc.html",
+  "QuoteNew.dc.html",
+  "QuoteDetail.dc.html",
+  "Invoices.dc.html",
+  "InvoiceDetail.dc.html",
+  "Customers.dc.html",
+  "CustomerDetail.dc.html",
+  "Crew.dc.html",
+  "CrewMember.dc.html",
+  "Reports.dc.html",
+  "Inbox.dc.html",
+  "SearchPalette.dc.html",
+  "Notifications.dc.html",
+  "Settings.dc.html",
+  "Onboarding.dc.html",
+  "Tenders.dc.html",
+  "TenderDetail.dc.html",
+  "Ask.dc.html",
+  "Login.dc.html",
+  "Ops.dc.html",
+  "PhoneLogin.dc.html",
+  "PhoneHome.dc.html",
+  "PhoneApprovals.dc.html",
+  "PhoneApproval.dc.html",
+  "PhoneShipments.dc.html",
+  "PhoneShipmentDetail.dc.html",
+  "PhoneDocumentCheck.dc.html",
+  "PhoneInvoices.dc.html",
+  "PhoneInvoiceDetail.dc.html",
+  "PhoneSearch.dc.html",
+  "PhoneNotifications.dc.html",
+  "PhoneMore.dc.html",
+  "PhoneQuotes.dc.html",
+  "PhoneCrew.dc.html",
+  "PhoneCrewMember.dc.html",
+  "PhoneReports.dc.html",
+  "PhoneSettings.dc.html",
+  "PhoneInbox.dc.html",
+  "OwnerBrief.dc.html",
+  "OutlookPanel.dc.html",
+  "States.dc.html",
+  "Foundations.dc.html",
+  "Landing.dc.html",
+  "OpsTenants.dc.html",
+  "OpsTenant.dc.html",
+  "OpsAiCalls.dc.html",
+  "OpsAiCall.dc.html",
+  "OpsTraces.dc.html",
+  "OpsJobs.dc.html",
+  "OpsErrors.dc.html",
+  "OpsEvals.dc.html",
+  "OpsQuality.dc.html",
+  "OpsAudit.dc.html",
+  "OpsDemo.dc.html",
+  "CrewLive.dc.html",
+  "QuoteReplay.dc.html",
+  "DocXray.dc.html",
+  "Results.dc.html",
+  "ShipMap.dc.html",
+  "PhoneCrewLive.dc.html",
+  "PhoneResults.dc.html",
+  "PhoneMap.dc.html"
+ ],
+ "pages": [],
+ "title": "Marsa Redesign"
+}

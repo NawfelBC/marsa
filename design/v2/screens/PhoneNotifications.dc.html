@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Phone notifications</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.ib{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:10px;color:var(--text-2)}
+.grp{font-size:12.5px;font-weight:500;color:var(--muted);padding:0 2px}
+.n{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);min-height:64px}
+.n:last-child{border-bottom:0}
+.u{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:var(--accent)}
+.r{width:8px;height:8px;margin-top:7px;flex:none}
+.meta{font-size:13px;color:var(--muted)}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+</style>
+</helmet>
+<div class="{{themeClass}} pg pg-phone" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 4px; border-bottom: 1px solid var(--line); background: transparent">
+    <div style="display: flex; align-items: center"><a href="PhoneHome.dc.html" class="ib" aria-label="Back to home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a><span style="font-size: 17px; font-weight: 600">Notifications</span></div>
+    <button type="button" style="height: 44px; padding: 0 8px; border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--accent-text)">Mark all read</button>
+  </header>
+
+  <div style="flex: 1; padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 18px">
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <span class="grp">Today · 3 unread</span>
+      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px">
+        <a href="PhoneApproval.dc.html" class="n"><span class="u" aria-label="Unread"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Quote ready for your approval</span><span style="font-size: 14px; color: var(--text-2)">Pricing Officer drafted Q-1194 for Al Majid Trading</span><span class="meta num">09:42</span></span></a>
+        <a href="PhoneDocumentCheck.dc.html" class="n"><span class="u" aria-label="Unread"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Weight mismatch on KCS-10342</span><span style="font-size: 14px; color: var(--text-2)">Draft B/L says 18,400 kg, packing list 18,040 kg</span><span class="meta num">09:30</span></span></a>
+        <a href="PhoneInvoiceDetail.dc.html" class="n"><span class="u" aria-label="Unread"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">Invoice total too high</span><span style="font-size: 14px; color: var(--text-2)">Gulf Line Haulage INV-20931 is AED 2,150 above its lines</span><span class="meta num">09:17</span></span></a>
+        <a href="#" class="n"><span class="r"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500; color: var(--text-2)">9 invoices posted</span><span class="meta">Approved by Reema</span><span class="meta num">09:18</span></span></a>
+        <a href="#" class="n"><span class="r"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500; color: var(--text-2)">Morning brief sent</span><span class="meta">Chief of Staff · WhatsApp to owner</span><span class="meta num">07:30</span></span></a>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <span class="grp">Earlier</span>
+      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px">
+        <a href="#" class="n"><span class="r"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500; color: var(--text-2)">Carrier asked for a credit note</span><span class="meta">MSC Gulf AEJEA-55120 · AED 640 above quote</span><span class="meta">Fri 23 Oct</span></span></a>
+        <a href="#" class="n"><span class="r"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500; color: var(--text-2)">Supplier asked to confirm a possible duplicate</span><span class="meta">Sino Bridge Logistics INV-77318</span><span class="meta">Thu 22 Oct</span></span></a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null };
+  }
+  renderVals() {
+    const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
+    return {
+      themeClass: 'app ' + (dark ? 'dark' : 'light'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>

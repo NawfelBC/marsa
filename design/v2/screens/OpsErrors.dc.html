@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa Ops · Errors</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--info-tint:#EDF3FE;--mark:#FCE1D2;--shadow:0 1px 2px rgba(16,17,19,.05)}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--crit:#F98A80;--crit-tint:#2B1716;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C;--info:#8FB4FF;--info-tint:#152034;--mark:#4A2A1A;--shadow:none}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);background:var(--bg);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:-.01em}
+.lnk{color:var(--accent-text);font-size:12.5px;font-weight:500}
+.lnk:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 11px;border-radius:6px;font:inherit;font-size:12.5px;font-weight:500;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--ink);color:var(--on-ink)}
+.btn-primary:hover{opacity:.86;color:var(--on-ink)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--line-2);box-shadow:var(--shadow)}
+.btn-secondary:hover{background:var(--subtle)}
+.btn-ghost{background:transparent;color:var(--text-2)}
+.btn-ghost:hover{background:var(--hover);color:var(--text)}
+.btn-sm{height:26px;padding:0 9px;font-size:12px}
+.icon-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:6px;color:var(--text-2);cursor:pointer;position:relative;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav a{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:6px;color:var(--text-2);font-size:13px}
+.nav a svg{color:var(--muted);flex:none}
+.nav a:hover{background:var(--hover);color:var(--text)}
+.nav a.on{background:var(--hover);color:var(--text);font-weight:550}
+.nav a.on svg{color:var(--text)}
+.count-m{margin-left:auto;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.st i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.c-crit{color:var(--crit)}.c-warn{color:var(--warn)}.c-ok{color:var(--ok)}.c-info{color:var(--info)}.c-muted{color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 7px;border-radius:4px;font-size:11.5px;font-weight:500;white-space:nowrap}
+.b-warn{background:var(--warn-tint);color:var(--warn)}.b-muted{background:var(--hover);color:var(--text-2)}.b-info{background:var(--info-tint);color:var(--info)}.b-crit{background:var(--crit-tint);color:var(--crit)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.h2{margin:0;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.meta{font-size:12px;color:var(--muted)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11.5px;font-weight:500;color:var(--muted);text-align:left;padding:0 10px;height:30px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--subtle)}
+.tbl td{padding:0 10px;height:44px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:var(--subtle)}
+.tbl td.strong{color:var(--text);font-weight:550}
+.tbl .r{text-align:right}
+.tbl tr.on td{background:var(--hover)}
+.seg{display:inline-flex;padding:2px;background:var(--hover);border-radius:7px;gap:2px}
+.seg button{height:24px;padding:0 10px;border:0;border-radius:5px;background:transparent;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--text);font-weight:550;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg button span{color:var(--muted);font-weight:400}
+.fbtn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:1px dashed var(--line-2);border-radius:6px;background:transparent;font:inherit;font-size:12px;color:var(--text-2);cursor:pointer}
+.fbtn:hover{background:var(--subtle)}
+.fbtn.set{border-style:solid;background:var(--subtle)}
+.fbtn b{font-weight:550;color:var(--text)}
+.field{display:flex;align-items:center;gap:8px;height:28px;padding:0 9px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--muted)}
+.field input{border:0;outline:0;background:transparent;font:inherit;font-size:12.5px;color:var(--text);flex:1;min-width:0}
+.field input::placeholder{color:var(--muted)}
+.code{margin:0;padding:10px 12px;background:var(--subtle);border:1px solid var(--line);border-radius:6px;font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.65;color:var(--text-2);white-space:pre;overflow-x:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:12.5px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;color:var(--text-2)}
+.trow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12.5px}
+.trow:last-child{border-bottom:0}
+.trow:hover{background:var(--subtle)}
+.ta{width:100%;min-height:64px;padding:8px 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--text);font:inherit;font-size:12.5px;resize:vertical}
+.ta::placeholder{color:var(--muted)}
+.sr{position:absolute;left:-9999px}
+.st.c-warn,.st.c-ok,.st.c-info,.st.c-muted,.st.c-accent{color:var(--text-2)}
+.st.c-warn i{background:var(--warn)}.st.c-ok i{background:var(--ok)}.st.c-info i{background:var(--info)}.st.c-muted i{background:var(--muted)}.st.c-accent i{background:var(--accent)}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<aside style="flex: 0 0 220px; padding: 14px 10px; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; align-items: center; gap: 8px; padding: 0 6px; height: 32px">
+    <span style="width: 22px; height: 22px; border-radius: 6px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path><path d="M4 15c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path></svg></span>
+    <span style="font-weight: 600; font-size: 13.5px">Marsa Ops</span>
+    <span class="badge b-muted" style="margin-left: auto">Operator</span>
+  </div>
+  <nav class="nav" aria-label="Operator console">
+    <a href="Ops.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>Overview</a>
+    <a href="OpsTenants.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"></path></svg>Tenants<span class="count-m">1</span></a>
+    <a href="OpsAiCalls.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"></path><rect x="7" y="7" width="10" height="10" rx="2"></rect></svg>AI calls</a>
+    <a href="OpsTraces.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M8 12h12M4 18h8"></path></svg>Traces</a>
+    <a href="OpsJobs.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h6"></path></svg>Jobs</a>
+    <a href="OpsErrors.dc.html" class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg>Errors</a>
+    <a href="OpsEvals.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>Evals</a>
+    <a href="OpsQuality.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="m7 15 4-4 3 3 5-6"></path></svg>Quality</a>
+    <a href="OpsAudit.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Audit</a>
+    <a href="OpsDemo.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 14 9-14 9z"></path></svg>Demo</a>
+  </nav>
+  <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 8px 0 0 8px; border-top: 1px solid var(--line)">
+    <span style="width: 24px; height: 24px; border-radius: 50%; background: var(--hover); display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600; color: var(--text-2); flex: none">NB</span>
+    <div style="flex: 1; display: flex; flex-direction: column; min-width: 0"><span style="font-size: 12.5px; font-weight: 500">Nawfel Bacha</span><span style="font-size: 11.5px; color: var(--muted)">Operator</span></div>
+    <button class="icon-btn" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}"><sc-if value="{{isDark}}" hint-placeholder-val="{{true}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><sc-if value="{{isLight}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if></button>
+  </div>
+</aside>
+
+<main class="pg" style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; border: 1px solid var(--line); border-radius: 10px; padding: 18px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <div style="display: flex; align-items: baseline; gap: 10px">
+      <h1 style="margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.02em">Errors</h1>
+      <span class="meta">Grouped by fingerprint · reads error_events, Sentry not required</span>
+    </div>
+    <div class="seg" role="group" aria-label="Status"><button type="button" class="on">Open <span>[n]</span></button><button type="button">Resolved <span>[n]</span></button><button type="button">Ignored <span>[n]</span></button></div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+    <label class="field" style="width: 280px; max-width: 100%"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span class="sr">Search errors</span><input type="text" placeholder="Message, fingerprint or trace code"></label>
+    <button class="fbtn set" type="button">Tenant <b>All tenants</b></button>
+    <button class="fbtn" type="button">Service</button>
+    <button class="fbtn" type="button">Kind</button>
+    <button class="fbtn set" type="button">Seen <b>Last 7 days</b></button>
+  </div>
+
+  <div class="panel" style="overflow-x: auto">
+    <table class="tbl">
+      <thead><tr><th>Error group</th><th>Where</th><th class="r">24 h</th><th class="r">7 d</th><th>Tenants</th><th>First seen</th><th>Last seen</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr class="on"><td><div style="display: flex; flex-direction: column; gap: 1px"><span style="color: var(--text); font-weight: 550">AI call not recorded in offline mode</span><span class="mono c-muted">UnrecordedAiCall · fp [hash]</span></div></td><td class="mono">worker · document.extract</td><td class="r num">[n]</td><td class="r num">[n]</td><td>1</td><td class="num">[date]</td><td class="num">[hh:mm]</td><td><span class="st c-crit"><i></i>Open</span></td></tr>
+        <tr><td><div style="display: flex; flex-direction: column; gap: 1px"><span style="color: var(--text); font-weight: 550">Gemini rate limit (429)</span><span class="mono c-muted">AiRateLimit · fp [hash]</span></div></td><td class="mono">worker · invoice.process</td><td class="r num">[n]</td><td class="r num">[n]</td><td>[n]</td><td class="num">[date]</td><td class="num">[hh:mm]</td><td><span class="st c-crit"><i></i>Open</span></td></tr>
+        <tr><td><div style="display: flex; flex-direction: column; gap: 1px"><span style="color: var(--text); font-weight: 550">Microsoft Graph token expired or revoked</span><span class="mono c-muted">AdapterAuth · fp [hash]</span></div></td><td class="mono">worker · mail.sync</td><td class="r num">[n]</td><td class="r num">[n]</td><td>[n]</td><td class="num">[date]</td><td class="num">[hh:mm]</td><td><span class="st c-crit"><i></i>Open</span></td></tr>
+        <tr><td><div style="display: flex; flex-direction: column; gap: 1px"><span style="color: var(--text); font-weight: 550">WhatsApp webhook signature failed</span><span class="mono c-muted">WebhookSignature · fp [hash]</span></div></td><td class="mono">web · POST /api/webhooks/whatsapp</td><td class="r num">[n]</td><td class="r num">[n]</td><td>[n]</td><td class="num">[date]</td><td class="num">[hh:mm]</td><td><span class="st c-crit"><i></i>Open</span></td></tr>
+        <tr><td><div style="display: flex; flex-direction: column; gap: 1px"><span style="color: var(--text); font-weight: 550">AI output failed its schema</span><span class="mono c-muted">SchemaInvalid · fp [hash]</span></div></td><td class="mono">worker · rates.parse_reply</td><td class="r num">[n]</td><td class="r num">[n]</td><td>[n]</td><td class="num">[date]</td><td class="num">[hh:mm]</td><td><span class="st c-crit"><i></i>Open</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <section class="panel" style="display: flex; flex-direction: column" aria-label="Selected error group">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line)">
+      <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+        <h2 class="h2" style="font-size: 15px">AI call not recorded in offline mode</h2>
+        <span class="meta"><span class="mono">UnrecordedAiCall</span> · fingerprint <span class="mono">[hash]</span> · type, normalised message and top 3 stack frames</span>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <button class="btn btn-ghost" type="button">Ignore</button>
+        <button class="btn btn-secondary" type="button">Copy as Markdown</button>
+        <button class="btn btn-primary" type="button">Mark resolved</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 20px; padding: 14px 16px">
+      <div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="meta">Latest message</span>
+          <pre class="code">UnrecordedAiCall: no recording for document.extract.bill_of_lading@v1 input [hash]
+  offline mode is on for tenant kanzara-cargo</pre>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="meta">Stack excerpt · in-app frames</span>
+          <pre class="code">    at FakeLlmProvider.call ([file]:[line])
+    at callAi ([file]:[line])
+    at extractDocument ([file]:[line])
+    at handler document.extract ([file]:[line])</pre>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="meta">Context</span>
+          <pre class="code">{
+  "tenant": "kanzara-cargo",
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": "v1",
+  "inputHash": "[hash]",
+  "scenario": "[scenario id]"
+}</pre>
+        </div>
+      </div>
+
+      <div style="flex: 1 1 300px; max-width: 380px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+        <dl class="kv">
+          <dt>Service</dt><dd>worker</dd>
+          <dt>Job</dt><dd class="mono">document.extract</dd>
+          <dt>Tenants</dt><dd>Kanzara Cargo Services</dd>
+          <dt>Count</dt><dd class="num">[n] in 24 h · [n] in 7 d</dd>
+          <dt>First seen</dt><dd class="num">[date, time]</dd>
+          <dt>Last seen</dt><dd class="num">[date, time]</dd>
+        </dl>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="meta">Linked traces</span>
+          <div class="panel">
+            <a href="OpsTraces.dc.html" class="trow"><span class="mono" style="color: var(--accent-text)">[short code]</span><span>Scenario run · document.extract</span><span class="meta num">[hh:mm]</span></a>
+            <a href="OpsTraces.dc.html" class="trow"><span class="mono" style="color: var(--accent-text)">[short code]</span><span>Scenario run · document.extract</span><span class="meta num">[hh:mm]</span></a>
+            <a href="OpsTraces.dc.html" class="trow"><span class="mono" style="color: var(--accent-text)">[short code]</span><span>Seed processing</span><span class="meta num">[hh:mm]</span></a>
+          </div>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span class="meta">Note</span><textarea class="ta" placeholder="What caused it and what fixed it, e.g. re-ran pnpm fixtures:record"></textarea></label>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":1440,"height":1120}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null };
+  }
+  renderVals() {
+    const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
+    return {
+      themeClass: 'app ' + (dark ? 'dark' : 'light'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Phone crew live</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--gridline:rgba(24,25,27,.05);--glow:rgba(238,106,53,.14);--accent-ring:rgba(238,106,53,.45)}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--crit:#F98A80;--crit-tint:#2B1716;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C;--info:#8FB4FF;--gridline:rgba(255,255,255,.045);--glow:rgba(242,117,63,.17);--accent-ring:rgba(242,117,63,.5)}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace}
+.ib{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:10px;color:var(--text-2);position:relative}
+.meta{font-size:13px;color:var(--muted)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:56px;font-size:11px;font-weight:500;color:var(--muted);position:relative}
+.tab.on{color:var(--text)}
+.live{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.8);opacity:0}}
+.hero{position:relative;overflow:hidden;padding:16px 16px 14px;border-bottom:1px solid var(--line)}
+.grid-layer{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,var(--gridline) 1px,transparent 1px),linear-gradient(to bottom,var(--gridline) 1px,transparent 1px);background-size:32px 32px;-webkit-mask-image:radial-gradient(ellipse 90% 120% at 90% 0%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 90% 120% at 90% 0%,#000 20%,transparent 75%)}
+.glow{position:absolute;width:420px;height:420px;right:-160px;top:-260px;pointer-events:none;background:radial-gradient(closest-side,var(--glow),rgba(242,117,63,0))}
+.ctr{display:flex;flex-direction:column;gap:1px}
+.ctr b{font-size:21px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.ctr span{font-size:12px;color:var(--muted)}
+.ticker{overflow:hidden;height:34px;border-bottom:1px solid var(--line);background:var(--subtle);-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
+.tick-track{display:flex;align-items:center;gap:28px;height:34px;width:max-content;padding-left:16px;animation:scroll 170s linear infinite}
+.tick-item{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.tick-item .t{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--muted)}
+.tick-item i{width:5px;height:5px;border-radius:50%;background:var(--ok)}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lane{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);transition:background .4s}
+.lane:last-child{border-bottom:0}
+.lane.is-waiting{background:var(--accent-tint)}
+.lane-ico{width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--hover);color:var(--text-2)}
+.lane.is-working .lane-ico,.lane.is-waiting .lane-ico{background:var(--accent-tint);color:var(--accent-text)}
+.lane.is-waiting .lane-ico{background:var(--surface)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;color:var(--text-2);white-space:nowrap}
+.pill i{position:relative;width:7px;height:7px;border-radius:50%;flex:none}
+.pill.working i{background:var(--accent)}
+.pill.working i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:ring 1.4s ease-out infinite}
+.pill.waiting{color:var(--accent-text);font-weight:600}
+.pill.waiting i{background:var(--accent)}
+.pill.done i{background:var(--ok)}
+.pill.partners i{background:var(--info)}
+.cur{font-size:13.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cur.active{color:var(--text);font-weight:500;background-image:linear-gradient(90deg,var(--text) 0%,var(--text) 38%,var(--accent-text) 50%,var(--text) 62%,var(--text) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 1.8s linear infinite}
+.cur.need{color:var(--accent-text);font-weight:550}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-120% 0}}
+.bar{height:3px;border-radius:2px;background:var(--hover);overflow:hidden}
+.bar b{display:block;height:3px;border-radius:2px;background:var(--accent);transition:width .6s ease}
+.bar b.ok{background:var(--ok)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+
+.light{--lane-hl:rgba(238,106,53,.07)}
+.dark{--lane-hl:rgba(242,117,63,.08)}
+.lane{transition:border-color .4s,box-shadow .4s,background .9s ease}
+.lane.just{background:var(--lane-hl)}
+</style>
+</helmet>
+<div class="{{themeClass}} pg pg-phone" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 8px 0 4px; border-bottom: 1px solid var(--line); background: transparent; position: relative; z-index: 1">
+    <div style="display: flex; align-items: center; gap: 4px">
+      <a href="PhoneMore.dc.html" class="ib" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+      <span style="font-size: 17px; font-weight: 600">Live</span>
+      <span class="live" style="margin-left: 6px"></span>
+    </div>
+    <span class="meta" style="padding-right: 8px">8 working</span>
+  </header>
+
+  <div class="hero">
+    <div class="grid-layer" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <div class="ctr"><b>{{tasks}}</b><span>tasks today</span></div>
+      <div class="ctr"><b>{{emails}}</b><span>emails linked</span></div>
+      <div class="ctr"><b style="color: var(--accent-text)">3,120</b><span>AED flagged</span></div>
+    </div>
+  </div>
+
+  <div class="ticker" aria-label="Finished tasks">
+    <div class="tick-track">
+      <sc-for list="{{ticker}}" as="it" hint-placeholder-count="8">
+        <span class="tick-item"><i></i><span class="t">{{it.t}}</span><span>{{it.what}}</span></span>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="flex: 1; padding-bottom: 84px; overflow: hidden">
+    <sc-for list="{{lanes}}" as="lane" hint-placeholder-count="8">
+      <div class="{{lane.laneCls}}">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span class="lane-ico">
+            <sc-if value="{{lane.isTag}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg></sc-if>
+            <sc-if value="{{lane.isDoc}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg></sc-if>
+            <sc-if value="{{lane.isReceipt}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg></sc-if>
+            <sc-if value="{{lane.isInbox}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"></path></svg></sc-if>
+            <sc-if value="{{lane.isSend}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg></sc-if>
+            <sc-if value="{{lane.isSwap}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"></path></svg></sc-if>
+            <sc-if value="{{lane.isRefresh}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"></path></svg></sc-if>
+            <sc-if value="{{lane.isChat}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.7A8.4 8.4 0 1 1 21 11.5z"></path></svg></sc-if>
+          </span>
+          <span style="flex: 1; min-width: 0; font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{lane.name}}</span>
+          <span class="{{lane.stateCls}}"><i></i>{{lane.state}}</span>
+        </div>
+        <span class="{{lane.curCls}}">{{lane.current}}</span>
+        <div class="bar"><b class="{{lane.barCls}}" style="width: {{lane.pct}}%"></b></div>
+      </div>
+    </sc-for>
+  </div>
+
+  <nav aria-label="Tabs" style="position: absolute; left: 0; right: 0; bottom: 0; height: 84px; padding: 0 8px 28px; display: flex; background: var(--surface); border-top: 1px solid var(--line)">
+    <a href="PhoneHome.dc.html" class="tab on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="PhoneApprovals.dc.html" class="tab"><span style="position: relative; display: inline-flex"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg><span style="position: absolute; top: -5px; right: -10px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: #1A0E08; font-size: 10.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">7</span></span>Approvals</a>
+    <a href="PhoneShipments.dc.html" class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg>Shipments</a>
+    <a href="PhoneInvoices.dc.html" class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>Invoices</a>
+    <a href="PhoneMore.dc.html" class="tab"><svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></svg>More</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null, tick: 0 };
+  }
+  componentDidMount() {
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.timer = setInterval(() => this.setState((s) => ({ tick: ((s && s.tick) || 0) + 1 })), 400);
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
+  }
+  laneData() {
+    return [
+      { name: 'Pricing Officer', icon: 'tag', period: 2955, offset: 0, pause: 5, needsYou: true,
+        steps: ['Reading email from Hassan Al Majid', 'Found 3 pallets · 420 kg · ready Thu', 'Chargeable weight 480 kg', 'Air rate sheet Oct v3 · DXB → FRA', '4 checks passed', 'Draft ready in 41 s · waiting for you'] },
+      { name: 'Documentation Officer', icon: 'doc', period: 3318, offset: 5980, pause: 5, needsYou: true,
+        steps: ['Reading draft B/L for KCS-10342', 'Matching against the packing list', 'Gross weight 18,400 vs 18,040 kg', '11 of 12 fields match', 'Correction drafted · waiting for you'] },
+      { name: 'Accounts Payable Officer', icon: 'receipt', period: 2773, offset: 11960, pause: 5, needsYou: true,
+        steps: ['Reading INV-20931 · Gulf Line Haulage', 'Lines add up to AED 3,328.50', 'Printed total AED 2,150 too high', 'Held · supplier email drafted for you'] },
+      { name: 'Operations Coordinator', icon: 'inbox', period: 2500, offset: 2070, pause: 4, needsYou: false,
+        steps: ['Arrival notice from MSC', 'Found container MSCU6612083', 'Linked to KCS-10318', 'Done · next email'] },
+      { name: 'Shipment Controller', icon: 'send', period: 3136, offset: 8740, pause: 5, needsYou: true,
+        steps: ['Checking documents for KCS-10318', 'Commercial invoice still missing', 'Chase drafted · waiting for you'] },
+      { name: 'Procurement Officer', icon: 'swap', period: 3500, offset: 3450, pause: 6, needsYou: false, partners: true,
+        steps: ['4 partner rate requests sent', 'Rate in from partner 2', 'Best so far USD 2,840', '3 of 4 rates in'] },
+      { name: 'Sales Coordinator', icon: 'refresh', period: 3045, offset: 10120, pause: 5, needsYou: true,
+        steps: ['Checking sent quotes for replies', 'Q-1182 · no reply in 2 days', 'Follow-up drafted · waiting for you'] },
+      { name: 'Customer Service Officer', icon: 'chat', period: 2591, offset: 14030, pause: 4, needsYou: true,
+        steps: ['WhatsApp from Zenith Electronics', 'Found KCS-10310 · ETA 28 Oct', 'Reply drafted with the tracking status', 'Waiting for your approval'] }
+    ];
+  }
+  renderVals() {
+    const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
+    const tick = (this.state && this.state.tick) || 0;
+    const TICK = 400;
+    let working = 0;
+    const lanes = this.laneData().map((l) => {
+      const n = l.steps.length;
+      const cycle = n + l.pause;
+      const t = tick * TICK + l.offset;
+      const pos = Math.floor(t / l.period) % cycle;
+      const idx = Math.min(pos, n - 1);
+      const finished = pos >= n - 1;
+      const just = pos > 0 && pos <= n - 1 && (t % l.period) < 1300;
+      let state, stateCls, laneCls, curCls;
+      if (!finished) { state = 'Working'; stateCls = 'pill working'; laneCls = 'lane is-working'; curCls = 'cur active'; working++; }
+      else if (l.needsYou) { state = 'Needs you'; stateCls = 'pill waiting'; laneCls = 'lane is-waiting'; curCls = 'cur need'; }
+      else if (l.partners) { state = 'Waiting'; stateCls = 'pill partners'; laneCls = 'lane'; curCls = 'cur'; }
+      else { state = 'Done'; stateCls = 'pill done'; laneCls = 'lane'; curCls = 'cur'; }
+      if (just) laneCls += ' just';
+      return {
+        name: l.name, current: l.steps[idx], state: state, stateCls: stateCls, laneCls: laneCls, curCls: curCls,
+        pct: Math.round(((idx + 1) / n) * 100), barCls: finished ? 'ok' : '',
+        isTag: l.icon === 'tag', isDoc: l.icon === 'doc', isReceipt: l.icon === 'receipt', isInbox: l.icon === 'inbox',
+        isSend: l.icon === 'send', isSwap: l.icon === 'swap', isRefresh: l.icon === 'refresh', isChat: l.icon === 'chat'
+      };
+    });
+    const items = [
+      { t: '09:42', what: 'Q-1194 drafted · Air DXB → FRA' },
+      { t: '09:40', what: '14 emails linked · 6 shipments' },
+      { t: '09:30', what: 'Weight mismatch flagged · KCS-10342' },
+      { t: '09:18', what: '9 invoices posted · approved by Reema' },
+      { t: '09:15', what: 'Chase drafted · KCS-10318' },
+      { t: '08:55', what: '4 partner rates requested' },
+      { t: '07:30', what: 'Morning brief sent to Mr. Khalid' }
+    ];
+    return {
+      themeClass: 'app ' + (dark ? 'dark' : 'light'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark }),
+      tasks: (571 + Math.floor(tick / 15)).toLocaleString('en-US'),
+      emails: (312 + Math.floor(tick / 25)).toLocaleString('en-US'),
+      ticker: items.concat(items),
+      lanes: lanes,
+      working: working
+    };
+  }
+}
+</script>
+</body>
+</html>
