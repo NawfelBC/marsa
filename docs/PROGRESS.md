@@ -9,21 +9,31 @@ references in `design/reference/` are rendered at the final animation frame). Or
 Approvals before the globe as asked):
 
 - [x] Design files moved into `design/`, references re-rendered (`a72d555`).
-- [ ] **§0 Shared blocks.** `crew_tasks` / `task_steps` / `crew_events` (0025) + NOTIFY; `/api/live` SSE (tenant
-  scoped, Last-Event-ID); `crewTask()` / `emitCrewEvent()`; core `live.ts` (event schema, lane reducer, task plans)
-  and `step-labels.ts`; motion kit + pacer in `packages/ui`; page background (§9). Done in `850e559`; left: traces in
-  the other pipelines (documents, invoices + catches, messages + counters, requirements, CSO, sales, procurement,
-  chief of staff, credit, cost, tender, knowledge), the pipeline integration test, the demo seed's traces.
-- [ ] **§6 Tracking.** `transport_events` (DCSA vocabulary), email `TrackingSource` + fake, translation tables,
-  dedup/priority, shipment ATD/ATA/ETA/stage in code, `transport_milestone` timeline kind, free-time engine
-  (core), crew actions through approvals/notifications, Shipment detail timeline + Free time key date, Shipments
-  chip + filter, Settings › Tracking; remove "No demurrage counting" from the known gaps.
-- [ ] **§7 Home**, **§8 Approvals** (evidence connectors, n of m traced), **§11 landing globe** (parallel agent:
-  `packages/core/src/geo`, land dots from Natural Earth, canvas globe).
-- [ ] **§4 Results**, **§5 Map**, **§1 Live**, **§2 Replay**, **§3 X-ray** (bounding boxes + IoU evals).
-- [ ] Remove every hours-saved figure and the `timeSaved` setting (weekly report, brief, Home, Results).
-- [ ] Demo seed (milestone emails, free-time containers, today's catches), 09-demo steps, every check, reviewer,
-  screenshots, PROGRESS report with "Needs Nawfel".
+- [x] **§0 Shared blocks** (`850e559`, `0d7ed50`): crew_tasks / task_steps / crew_events (0025) + NOTIFY;
+  `/api/live` SSE (tenant scoped, Last-Event-ID, cross-tenant tested); `crewTask()` / `recordTask()` /
+  `emitCrewEvent()` in every crew pipeline (code-built labels in core `step-labels.ts`); counters from crew task
+  audit rows; motion kit + pacer in `packages/ui`; page background (§9).
+- [x] **§6 Tracking** (`56b0ebf`, `87aeca9`, `6b1d931`, `ca41b8e`): core `tracking/` (DCSA kinds, per-source
+  tables, dedup, document-over-email priority, shipment dates/stage forward only, free-time clocks, alerts,
+  `clocksFromFacts`); `transport_events` + `free_time_alerts` (0026); `tracking.extract_milestones` prompt (8
+  golden cases, recorded, 8/8); email `TrackingSource` + fake; `tracking.read` + hourly `tracking.free_time_scan`;
+  delay heads-up and free-time notes as approvals; CSO replies cite source/age; shipment page milestones + Free
+  time; Shipments chip + "Free time ending" filter + Map view; Settings › Tracking. A free-time warning counts as
+  "needs attention".
+- [x] **Hours removed (B175)** (`90278eb`): setting, figures, narratives (re-recorded 15/15).
+- [x] **§11 Landing globe** (merged `c9cefdc`): core `geo/`, Natural Earth dots (map SVG + globe points), canvas
+  globe; Lighthouse 84 → 84, LCP unchanged.
+- [x] **§7 Home** (`f1eaf8a`): decision bar, on track dots, money protected (B176), stats, crew cards, Just finished,
+  Coming up, owner layout, phone; sidebar Map / Live (pulse) / Results. Main 2.4% (dark), visual review fixes done.
+- [x] **§4 Results** (`02d3ea9`): Results 3.0% (dark); PDF; send to owner (internalNotify).
+- [ ] **Next (in order):** §8 Approvals (evidence connectors) → §5 Map (`/app/map`) → §1 Live (`/app/live`) → §2
+  Replay → §3 X-ray (boxes + IoU evals) → demo seed (milestone emails, free-time containers incl. unknown, traces
+  for Live/Replay, today's catches) → 09-demo steps → DECISIONS B176+ (free-time fees not counted; "task" =
+  assigned notification; times without offset read as written; DO release dated by receipt; design folder move)
+  → e2e (Home/Results/tracking/live/map/replay/xray at 1440+390, both themes, reduced motion; fix specs broken by
+  the new Home) → full checks, reviewer, screenshots → final report + Needs Nawfel.
+- Working notes: `pnpm design:serve --seed` then `pnpm design:shots --route … --desktop X --phone Y --theme dark`.
+  A server component cannot pass a function to a client component (CountUp uses `{ kind: 'amount' }`).
 
 ## Redesign (branch `redesign-v2`, started 2026-10-29)
 
