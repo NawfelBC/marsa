@@ -766,6 +766,28 @@ async function resolveDrafts(
 ): Promise<void> {
   const { tenantId } = ctx;
   for (const a of data.approvals) {
+    // A decided invoice posting names its invoice by number: linked as a live one is (its subject and
+    // ids), so the invoice shows when its posting was declined and why.
+    if (!a.draft && a.kind === 'post_supplier_invoice' && typeof a.payload.invoiceNumber === 'string') {
+      const [invoice] = await tx
+        .select({ id: s.supplierInvoices.id })
+        .from(s.supplierInvoices)
+        .where(
+          and(
+            eq(s.supplierInvoices.tenantId, tenantId),
+            eq(s.supplierInvoices.invoiceNumber, a.payload.invoiceNumber),
+          ),
+        )
+        .limit(1);
+      if (invoice) {
+        const payload = { invoiceIds: [invoice.id] };
+        await tx
+          .update(s.approvals)
+          .set({ payload, originalPayload: payload, subjectType: 'supplier_invoice', subjectId: invoice.id })
+          .where(eq(s.approvals.id, ids.approvalIds.get(a.key)!));
+      }
+      continue;
+    }
     if (!a.draft) continue;
     const d = a.draft;
     const approvalId = ids.approvalIds.get(a.key)!;

@@ -1,5 +1,9 @@
+import type { SupplierInvoiceStatus } from '@marsa/core/enums';
 import { formatAmount, formatMoney } from '@marsa/core/format';
 import { flagCategory, type FlagCategory } from '@marsa/core/invoices';
+import type { metrics } from '@marsa/db';
+import { clockTime, shortDate, weekdayName } from '@marsa/core/metrics';
+import { localDateString } from '@marsa/core/time';
 
 // What the Invoices screens say about an invoice (02 §2.8), from its check rows only: the one-line
 // issue in "Needs review", the four check tiles, the lines against the quote, the totals and the
@@ -73,64 +77,7 @@ function categoryOfKind(kind: string): FlagCategory | null {
   return flagCategory([{ kind, result: 'fail' }]);
 }
 
-export interface Tile {
-  label: string;
-  value: string;
-  tone: 'ok' | 'warn' | 'muted';
-}
-
 const find = (checks: CheckRow[], kind: string) => checks.find((c) => c.kind === kind);
-
-/** The four check tiles: Total vs lines, VAT, Supplier tax number, Duplicate. */
-/** Amounts at stake and VAT at risk are stored in the base currency (D14), so they show in it. */
-export function checkTiles(checks: CheckRow[], base: string, vatRatePercent: number): Tile[] {
-  const currency = base;
-  const arithmetic = find(checks, 'invoice_arithmetic');
-  const vat = find(checks, 'invoice_vat');
-  const trn = find(checks, 'invoice_trn');
-  const duplicate = find(checks, 'invoice_duplicate');
-  const tile = (
-    label: string,
-    check: CheckRow | undefined,
-    pass: string,
-    fail: (c: CheckRow) => string,
-  ): Tile =>
-    !check
-      ? { label, value: 'Not checked', tone: 'muted' }
-      : check.result === 'pass'
-        ? { label, value: pass, tone: 'ok' }
-        : { label, value: fail(check), tone: check.result === 'fail' ? 'warn' : 'muted' };
-  return [
-    tile('Total vs lines', arithmetic, 'Matches', (c) => {
-      const twice = str(c.details.duplicateLine);
-      const at = num(c.details.amountAtStakeMinor);
-      if (c.result !== 'fail') return str(c.details.repeatedLine) ? 'Line repeated' : 'No total printed';
-      if (twice && at !== null) return `${formatMoney(at, currency)} charged twice`;
-      const gap = at ?? num(c.details.differenceMinor);
-      return gap !== null ? `${formatMoney(Math.abs(gap), currency)} gap` : 'Lines do not add up';
-    }),
-    tile(
-      `VAT ${vatRatePercent}%`,
-      vat,
-      vat?.message.startsWith('No UAE VAT') ? 'None (foreign supplier)' : 'Correct',
-      (c) => {
-        const risk = num(c.details.vatAtRiskMinor);
-        return c.result === 'fail' && risk !== null
-          ? `${formatMoney(risk, currency)} at risk`
-          : 'Check the VAT';
-      },
-    ),
-    tile(
-      'Supplier tax number',
-      trn,
-      trn?.message.startsWith('Not needed') ? 'Not needed (foreign)' : 'Present, valid format',
-      (c) => (c.result === 'fail' ? (str(c.details.trn) ? 'Not 15 digits' : 'Missing') : 'Check the TRN'),
-    ),
-    tile('Duplicate', duplicate, 'None found', (c) =>
-      str(c.details.duplicateOf) ? `Same as ${str(c.details.duplicateOf)}` : 'Possible duplicate',
-    ),
-  ];
-}
 
 export interface LineRow {
   description: string;
@@ -225,6 +172,8 @@ export function correctedTotal(checks: CheckRow[], totalMinor: number | null): n
 
 export interface UnbilledHint {
   title: string;
+  /** The phone's one line: "Bill the AED 600 waiting time at port?". */
+  question: string;
   /** "AED 600 of waiting time at port is a real cost on this shipment." */
   fact: string;
   customerName: string | null;
@@ -246,7 +195,226 @@ export function unbilledHint(
   const what = line.description.charAt(0).toLowerCase() + line.description.slice(1);
   return {
     title: `${line.description} wasn't billed to the customer`,
+    question: `Bill the ${formatMoney(first.amountMinor, currency)} ${what}?`,
     fact: `${formatMoney(first.amountMinor, currency)} of ${what} is a real cost on this shipment.`,
     customerName,
+  };
+}
+
+/** What the list says about an invoice in each state (beside the issue of a flagged one). */
+export const STATUS_LINE: Record<SupplierInvoiceStatus, { text: string; tone: Tone }> = {
+  received: { text: 'Being checked', tone: 'muted' },
+  checking: { text: 'Being checked', tone: 'muted' },
+  flagged: { text: 'Needs review', tone: 'warn' },
+  ready_to_post: { text: 'Passed every check', tone: 'ok' },
+  pending_approval: { text: 'In the batch to post', tone: 'info' },
+  posted: { text: 'Posted', tone: 'ok' },
+  rejected: { text: 'Not for payment', tone: 'muted' },
+  duplicate: { text: 'Closed as a duplicate', tone: 'muted' },
+};
+
+/** The status badge on an invoice's page. */
+export const STATUS_BADGE: Record<SupplierInvoiceStatus, { text: string; tone: Tone }> = {
+  ...STATUS_LINE,
+  ready_to_post: { text: 'Ready to post', tone: 'ok' },
+  pending_approval: { text: 'Waiting for approval', tone: 'info' },
+};
+
+/** The line under a flagged invoice's issue: what is at stake, or when it was sent back. */
+export function issueNote(
+  failed: CheckRow[],
+  currency: string,
+  base: string,
+  declined: { note: string | null; at: string } | null,
+): string | null {
+  if (declined) return `${declined.note ?? 'Sent back'} · ${declined.at}`;
+  const category = flagCategory(failed);
+  const check = failed.find((c) => c.result === 'fail' && categoryOfKind(c.kind) === category);
+  if (!check) return null;
+  const d = check.details;
+  switch (category) {
+    case 'totals': {
+      const difference = num(d.differenceMinor);
+      if (difference !== null && difference !== 0)
+        return `${formatMoney(Math.abs(difference), currency)} too ${difference > 0 ? 'high' : 'low'}`;
+      const at = num(d.amountAtStakeMinor);
+      return at !== null ? `${formatMoney(at, base)} at stake` : null;
+    }
+    case 'vat':
+      if (check.kind === 'invoice_trn')
+        return str(d.trn) ? 'Not 15 digits' : "VAT can't be reclaimed without it";
+      return num(d.vatAtRiskMinor) !== null
+        ? `${formatMoney(num(d.vatAtRiskMinor)!, base)} VAT at risk`
+        : null;
+    default:
+      return null;
+  }
+}
+
+/** The page's heading for a flagged invoice: "Total is AED 2,150 above its lines". */
+export function headlineOf(failed: CheckRow[], currency: string, base: string): string {
+  const arithmetic = failed.find((c) => c.kind === 'invoice_arithmetic' && c.result === 'fail');
+  const difference = num(arithmetic?.details.differenceMinor);
+  if (flagCategory(failed) === 'totals' && difference !== null && difference !== 0)
+    return `Total is ${formatMoney(Math.abs(difference), currency)} ${difference > 0 ? 'above' : 'below'} its lines`;
+  return issueOf(failed, base).text;
+}
+
+/** "Waiting for carrier" once the posting was declined and the supplier asked. */
+export function waitingFor(kind: string | null): string {
+  return kind === 'carrier' ? 'Waiting for carrier' : 'Waiting for supplier';
+}
+
+/** A phone row's "received 09:17" today, "received 22 Oct" before. */
+export function receivedShort(at: Date, now: Date, timeZone: string): string {
+  return localDateString(at, timeZone) === localDateString(now, timeZone)
+    ? `received ${clockTime(at, timeZone)}`
+    : `received ${shortDate(at, timeZone)}`;
+}
+
+/** "Today 09:17", "Yesterday 16:40", then "Thu 22 Oct". */
+export function receivedText(at: Date, now: Date, timeZone: string): string {
+  const day = localDateString(at, timeZone);
+  if (day === localDateString(now, timeZone)) return `Today ${clockTime(at, timeZone)}`;
+  if (day === localDateString(new Date(now.getTime() - 86_400_000), timeZone))
+    return `Yesterday ${clockTime(at, timeZone)}`;
+  return `${weekdayName(at, timeZone).slice(0, 3)} ${shortDate(at, timeZone)}`;
+}
+
+const CATEGORY_WORDS: Array<[keyof metrics.InvoiceStats['flaggedByCategory'], string, string]> = [
+  ['totals', 'total', 'totals'],
+  ['vat', 'VAT', 'VAT'],
+  ['duplicate', 'duplicate', 'duplicates'],
+  ['above_quote', 'above quote', 'above quote'],
+];
+
+/** "9 totals · 6 VAT · 5 duplicates · 3 above quote" (categories with none are left out). */
+export function breakdown(by: metrics.InvoiceStats['flaggedByCategory']): string {
+  return CATEGORY_WORDS.filter(([k]) => by[k] > 0)
+    .map(([k, one, many]) => `${by[k]} ${by[k] === 1 ? one : many}`)
+    .join(' · ');
+}
+
+export interface CheckLineView {
+  status: 'pass' | 'warn' | 'fail';
+  /** The finding in a few words, set in bold before the detail ("Total doesn't add up."). */
+  lead: string | null;
+  text: string;
+}
+
+/** The checks, as the page lists them: what failed first, then what passed (design/screens/InvoiceDetail). */
+export function checkLines(checks: CheckRow[], vatRatePercent: number): CheckLineView[] {
+  const line = (
+    kind: string,
+    pass: (c: CheckRow) => string,
+    lead: (c: CheckRow) => string,
+  ): CheckLineView | null => {
+    const c = find(checks, kind);
+    if (!c) return null;
+    if (c.result === 'pass') return { status: 'pass', lead: null, text: pass(c) };
+    return {
+      status: c.result === 'fail' ? 'fail' : 'warn',
+      lead: c.result === 'fail' ? lead(c) : null,
+      text: c.message,
+    };
+  };
+  const lines = [
+    line(
+      'invoice_arithmetic',
+      () => 'Lines and VAT add up to the total',
+      (c) => (str(c.details.duplicateLine) ? 'A line is charged twice.' : "Total doesn't add up."),
+    ),
+    line(
+      'invoice_vat',
+      (c) =>
+        c.message.startsWith('No UAE VAT')
+          ? 'No UAE VAT (foreign supplier)'
+          : `VAT at ${vatRatePercent}% is correct`,
+      () => "VAT doesn't match.",
+    ),
+    line(
+      'invoice_trn',
+      (c) =>
+        c.message.startsWith('Not needed')
+          ? 'Supplier tax number not needed (foreign supplier)'
+          : 'Supplier tax number present, valid format',
+      (c) => (str(c.details.trn) ? 'Tax number not valid.' : 'Tax number missing.'),
+    ),
+    line(
+      'invoice_duplicate',
+      () => 'No duplicate found',
+      () => 'Possible duplicate.',
+    ),
+    line(
+      'invoice_vs_expected_cost',
+      () => 'Every line matches the quote',
+      (c) => (c.details.alreadyBilled === true ? 'Billed before.' : 'Above the quoted cost.'),
+    ),
+  ].filter((l): l is CheckLineView => l !== null);
+  const rank = { fail: 0, warn: 1, pass: 2 } as const;
+  return lines.sort((a, b) => rank[a.status] - rank[b.status]);
+}
+
+export interface NumberSource {
+  /** "Invoice PDF · page 1", or "As read from the invoice" when the reading kept no quotes. */
+  label: string;
+  lines: Array<{ text: string; marked: boolean }>;
+}
+
+const quoteOf = (field: unknown): { quote: string; page: number | null } | null => {
+  const source = (field as { source?: { quote?: unknown; page?: unknown } } | null)?.source;
+  return typeof source?.quote === 'string' && source.quote.trim() !== ''
+    ? { quote: source.quote.trim(), page: typeof source.page === 'number' ? source.page : null }
+    : null;
+};
+
+/**
+ * Where the numbers come from: the text the reading quoted for each line, the VAT and the total (06 §8.2),
+ * the total marked when it is what failed. Without quotes (an invoice read before quotes were kept), the
+ * lines as read, labelled as such.
+ */
+export function numberSource(
+  extracted: Record<string, unknown> | null,
+  invoice: { lines: InvoiceLine[]; currency: string; vatMinor: number | null; totalMinor: number | null },
+  totalFailed: boolean,
+): NumberSource | null {
+  const fields = Array.isArray(extracted?.lines) ? (extracted.lines as Array<Record<string, unknown>>) : [];
+  const quoted = [
+    ...fields.map((l) => ({ q: quoteOf(l.amount) ?? quoteOf(l.description), total: false })),
+    { q: quoteOf(extracted?.vatTotal), total: false },
+    { q: quoteOf(extracted?.total), total: true },
+  ].filter((x): x is { q: { quote: string; page: number | null }; total: boolean } => x.q !== null);
+  const seen = new Set<string>();
+  const unique = quoted.filter((x) => !seen.has(x.q.quote) && seen.add(x.q.quote));
+  if (unique.length > 0) {
+    const page = unique.find((x) => x.q.page !== null)?.q.page ?? null;
+    return {
+      label: page === null ? 'Invoice PDF' : `Invoice PDF · page ${page}`,
+      lines: unique.map((x) => ({ text: x.q.quote, marked: x.total && totalFailed })),
+    };
+  }
+  const { lines, currency } = invoice;
+  if (lines.length === 0) return null;
+  const amount = (minor: number) => formatAmount(minor, currency, { decimals: 'always' });
+  return {
+    label: 'As read from the invoice',
+    lines: [
+      ...lines.map((l) => ({
+        text: [
+          l.description,
+          l.qty !== null && l.unitPriceMinor !== null
+            ? `${l.qty}${l.unit ? ` ${l.unit}` : ''} × ${amount(l.unitPriceMinor)} =`
+            : null,
+          amount(l.amountMinor),
+        ]
+          .filter(Boolean)
+          .join(' '),
+        marked: false,
+      })),
+      ...(invoice.vatMinor !== null ? [{ text: `VAT ${amount(invoice.vatMinor)}`, marked: false }] : []),
+      ...(invoice.totalMinor !== null
+        ? [{ text: `Total ${currency} ${amount(invoice.totalMinor)}`, marked: totalFailed }]
+        : []),
+    ],
   };
 }

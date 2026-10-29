@@ -800,7 +800,8 @@ export function moneyAtStake(checks: Array<Pick<InvoiceCheck, 'result' | 'detail
 }
 
 /** The headline a flagged invoice is counted under (09 §1.5: "9 totals · 6 VAT · 5 duplicates · 3 above quote"). */
-export type FlagCategory = 'totals' | 'vat' | 'duplicate' | 'above_quote';
+export const FLAG_CATEGORIES = ['totals', 'vat', 'duplicate', 'above_quote'] as const;
+export type FlagCategory = (typeof FLAG_CATEGORIES)[number];
 
 // The first failing check in this order names the problem: a wrong total hides everything below it.
 const FLAG_ORDER: Array<[InvoiceCheckKind, FlagCategory]> = [
@@ -814,4 +815,19 @@ const FLAG_ORDER: Array<[InvoiceCheckKind, FlagCategory]> = [
 export function flagCategory(checks: Array<{ kind: string; result: string }>): FlagCategory | null {
   const failed = new Set<string>(checks.filter((c) => c.result === 'fail').map((c) => c.kind));
   return FLAG_ORDER.find(([kind]) => failed.has(kind))?.[1] ?? null;
+}
+
+/**
+ * The check kinds that name a category, and the ones that would name an earlier one: an invoice is
+ * listed under a category when one of its kinds failed and none of the earlier ones did.
+ */
+export function categoryKinds(category: FlagCategory): {
+  kinds: InvoiceCheckKind[];
+  earlier: InvoiceCheckKind[];
+} {
+  const first = FLAG_ORDER.findIndex(([, c]) => c === category);
+  return {
+    kinds: FLAG_ORDER.filter(([, c]) => c === category).map(([k]) => k),
+    earlier: FLAG_ORDER.slice(0, first).map(([k]) => k),
+  };
 }

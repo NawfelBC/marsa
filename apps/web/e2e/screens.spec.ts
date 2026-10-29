@@ -149,7 +149,7 @@ test('record the M7 screens', async ({ page }, info) => {
   await signedIn(page, DEMO.faisal, '/app/invoices');
   for (const [name, path] of [
     ['invoices', '/app/invoices'],
-    ['invoices-all', '/app/invoices/all'],
+    ['invoices-ready', '/app/invoices?view=ready'],
   ] as const) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);

@@ -142,11 +142,41 @@ reviewer subagent on the diff, and a note here.
     Omitted: "Not now" (no snooze for a draft) and "Rule applied" (no link from a quote to the learned
     rule that shaped it).
 
-**Next step (resume here):** R4 item 2, Invoices (`apps/web/app/app/invoices/_components/screen.tsx` is the
-old 940-line screen: rebuild `/app/invoices` as the design's list with view tabs Needs review / Ready to post /
-Posted / All, the "Ready to post" batch bar, Supplier/Issue/Received filters and the October rail, then
-InvoiceDetail). The last full suite ran green except one integration test fixed since (tenancy coverage of
-`viewCounts`); the next full run is at the end of R4.
+  - [x] Invoices list (`/app/invoices`; `/all` redirects to its matching view): Invoices 1.7%, PhoneInvoices
+    4.9% (data: a fifth flag, INV-3307, today's scenario; the design shows four). One list with view tabs
+    Needs review / Ready to post / Posted / All whose counts are the totals of the lists they open
+    (`supplierInvoicesRepo.listInvoices` / `viewCounts`, integration-tested; seed:verify reads the 14 ready
+    and the design's four flags), search over supplier, invoice number and shipment, Supplier / Issue /
+    Received filters (Issue lists an invoice under its headline only, core `categoryKinds`), 10 rows a page.
+    "Needs review" lists what waits for a decision first (newest), then what was sent back (longest
+    waiting), with "Asked supplier to confirm · Thu 22 Oct" from the declined approval and "Waiting for
+    carrier/supplier" by the supplier's kind. The batch bar "N invoices passed every check · AED …" with
+    "Approve batch" (the old "Post all"; opens the batch approval once prepared). Beside it the period's
+    figures (Today/Month/Quarter kept, as before). The sidebar's Invoices entry shows the count to review
+    (shell). Kept beyond the design: Upload invoice (in place of Export, which has no backend: omitted).
+  - [x] Invoice page (`/app/invoices/[id]`): InvoiceDetail 2.6%, PhoneInvoiceDetail 4.0%. The heading is
+    what the checks found ("Total is AED 2,150 above its lines"), the status badge beside it; Post anyway
+    (approves the own posting approval with the failed checks confirmed, through `approveAction`; its
+    `next` now allows `/app/invoices/[id]?approved=1`), Post corrected total (in "Hold"'s place: there is
+    no hold), Ask supplier to correct. Lines against the quote with the totals and the difference; the
+    unbilled cost (Full package: "Add to customer invoice" opens the Cost Controller's pending
+    `bill_unbilled_cost` approval when there is one; no Dismiss, no backend); the email to the supplier
+    (`supplierQuery`: the latest send_email approval for the invoice, with its state); Checks (failed
+    first, triangles); "Where the numbers come from" (the extraction's source quotes, the total marked;
+    seeded invoices keep no quotes, so the lines "As read from the invoice"); This invoice. Phone: the
+    figure in the heading in warn, failed checks left to the heading, the unbilled cost as one line, the
+    action bar "Post corrected" + "Ask supplier to correct", Post anyway below (the design's "…" menu is
+    not built). The old split screen (`_components/screen.tsx`, 940 lines) and its check tiles are deleted.
+  - [x] Shell on the way: the phone's sticky action bar renders inside `<main>` (it is fixed, so nothing
+    moves; axe flagged it outside every landmark); the sidebar's Invoices entry shows the count to review.
+    The seed links its decided invoice postings to their invoice (subject and ids), as a live run does.
+    Checks: lint, typecheck, unit (core 1,389, ui 98, web 308), integration (supplier invoices, tenancy,
+    seed), seed:verify, e2e m7/m2/m4/m6/m12/m12-phone/kit/screens/approvals-batch at both widths. Gotcha: the
+    seed integration test and e2e share the test database; never run them at the same time.
+
+**Next step (resume here):** R4 item 3, Customers (`/app/customers`, `/new`, CustomerDetail; specs m10,
+m11). The last full suite ran green except one integration test fixed since; the next full run is at the
+end of R4.
 
 Working notes (redesign):
 - After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build

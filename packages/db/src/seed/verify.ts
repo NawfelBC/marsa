@@ -38,6 +38,7 @@ import {
   reportsRepo,
   salesRepo,
   shipmentViewsRepo,
+  supplierInvoicesRepo,
   tenantsRepo,
   usersRepo,
 } from '../repos';
@@ -151,6 +152,21 @@ export async function verifyDemoSeed(
     'invoices checked last month (whole month)',
     c.invoices.previousMonthChecked,
     (await metrics.invoiceStats(scope, september)).checked,
+  );
+  // The Invoices list's views (design/screens/Invoices): the clean ones in today's batch, and the design's
+  // four flags among what needs review (the day's INV-3307 joins them as the demo runs).
+  const invoiceViews = await supplierInvoicesRepo.viewCounts(scope, {});
+  check('invoices ready to post', c.invoices.readyToPost.count, invoiceViews.ready);
+  const review = await supplierInvoicesRepo.listInvoices(scope, {
+    view: 'review',
+    filter: {},
+    page: 1,
+    pageSize: 50,
+  });
+  check(
+    'invoices needing review include',
+    c.invoices.needsReview,
+    c.invoices.needsReview.filter((n) => review.rows.some((r) => r.invoiceNumber === n)),
   );
   const [faisal] = await database
     .select({ role: s.users.role, approvalLimitMinor: s.users.approvalLimitMinor })

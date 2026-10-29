@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   checkArithmetic,
+  categoryKinds,
+  FLAG_CATEGORIES,
   flagCategory,
   checkCurrency,
   checkDuplicate,
@@ -507,6 +509,20 @@ describe('flagCategory', () => {
     ).toBe('totals');
     expect(flagCategory([{ kind: 'invoice_vs_expected_cost', result: 'fail' }])).toBe('above_quote');
     expect(flagCategory([{ kind: 'invoice_currency', result: 'warn' }])).toBeNull();
+  });
+
+  it('categoryKinds agrees with flagCategory for every category', () => {
+    expect(categoryKinds('totals')).toEqual({ kinds: ['invoice_arithmetic'], earlier: [] });
+    expect(categoryKinds('vat')).toEqual({
+      kinds: ['invoice_vat', 'invoice_trn'],
+      earlier: ['invoice_arithmetic'],
+    });
+    expect(categoryKinds('above_quote').earlier).toHaveLength(4);
+    for (const category of FLAG_CATEGORIES) {
+      const { kinds, earlier } = categoryKinds(category);
+      for (const kind of kinds) expect(flagCategory([{ kind, result: 'fail' }])).toBe(category);
+      for (const kind of earlier) expect(flagCategory([{ kind, result: 'fail' }])).not.toBe(category);
+    }
   });
 });
 
