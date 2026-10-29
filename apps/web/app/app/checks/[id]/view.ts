@@ -47,6 +47,9 @@ export interface Correctable {
 
 export interface Cell {
   text: string;
+  /** The evidence the value was read from: where the X-ray finds it on the page. */
+  quote: string | null;
+  page: number | null;
   /** This document's value is the odd one out. */
   odd: boolean;
 }
@@ -81,6 +84,8 @@ export interface CheckView {
   columns: DocColumn[];
   /** Rows the table shows: every mismatch, then the main fields that match. */
   rows: FieldRow[];
+  /** Every compared field (the X-ray lists them all). */
+  compared: FieldRow[];
   /** "notify party, vessel, port of loading, Incoterm (CFR)". */
   moreMatches: string[];
   fieldCount: number;
@@ -360,7 +365,12 @@ export function buildCheckView(
       const cells = new Map<string, Cell>(
         values.map((v) => [
           v.documentId!,
-          { text: cellText(field, v), odd: state === 'mismatch' && v.documentId === suspect },
+          {
+            text: cellText(field, v),
+            quote: v.source?.quote ?? null,
+            page: v.source?.page ?? null,
+            odd: state === 'mismatch' && v.documentId === suspect,
+          },
         ]),
       );
       return {
@@ -469,6 +479,7 @@ export function buildCheckView(
     columns,
     needsReview,
     rows: [...attention, ...mainMatches],
+    compared,
     moreMatches,
     fieldCount: compared.length,
     matchCount: compared.filter((r) => r.state === 'match').length,

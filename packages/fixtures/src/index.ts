@@ -2,7 +2,7 @@ export * from './demo/identity';
 export { ALL_DEMO_ORGANIZATIONS } from './demo/organizations';
 export { buildDemoDataset, DEMO_CANONICAL } from './demo/build';
 export type * from './demo/types';
-export { KCS_10342_EXTRACTIONS } from './documents/kcs-extractions';
+export { KCS_10342_DOCUMENTS, KCS_10342_EXTRACTIONS } from './documents/kcs-extractions';
 export { agrees, invoiceChecks, type SeedInvoiceChecks } from './demo/invoice-checks';
 export { INVOICE_HISTORY } from './demo/invoice-history';
 export { DEMO_BASELINE, DEMO_NARRATIVES } from './demo/reports';

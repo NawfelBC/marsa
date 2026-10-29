@@ -82,3 +82,23 @@ export function evidenceQuotes(extracted: unknown): EvidenceQuote[] {
   walk(extracted);
   return [...out.values()];
 }
+
+/** The two digits swapped between two readings ("18,400" and "18,040" → ["0", "4"]), or null. */
+export function swappedDigits(a: string, b: string): [string, string] | null {
+  const x = a.replace(/\D/g, '');
+  const y = b.replace(/\D/g, '');
+  if (x.length !== y.length) return null;
+  const diff = [...x].flatMap((c, i) => (c === y[i] ? [] : [i]));
+  if (diff.length !== 2) return null;
+  const [i, j] = diff as [number, number];
+  if (x[i] !== y[j] || x[j] !== y[i]) return null;
+  return [x[i]!, x[j]!].sort() as [string, string];
+}
+
+/** "18,400 ≠ 18,040": the two readings, without a unit they share. */
+export function mismatchText(a: string, b: string): string {
+  const unit = (s: string) => /\s([A-Za-z]{1,4})$/.exec(s)?.[1] ?? null;
+  const shared = unit(a) !== null && unit(a) === unit(b);
+  const bare = (s: string) => (shared ? s.replace(/\s[A-Za-z]{1,4}$/, '') : s);
+  return `${bare(a)} ≠ ${bare(b)}`;
+}

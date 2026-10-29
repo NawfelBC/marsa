@@ -110,8 +110,13 @@ describe('buildCheckView (KCS-10342)', () => {
     expect(view.moreMatches).toEqual(['notify party', 'vessel', 'port of loading', 'Incoterm (CFR)']);
     const weight = view.rows[0]!;
     expect(weight).toMatchObject({ state: 'mismatch', chip: 'Digits swapped on B/L' });
-    expect(weight.cells.get('bl')).toEqual({ text: '18,400 kg', odd: true });
-    expect(weight.cells.get('pl')).toEqual({ text: '18,040 kg', odd: false });
+    expect(weight.cells.get('bl')).toEqual({
+      text: '18,400 kg',
+      odd: true,
+      page: 1,
+      quote: 'GROSS WEIGHT: 18,400.000 KGS',
+    });
+    expect(weight.cells.get('pl')).toMatchObject({ text: '18,040 kg', odd: false });
   });
 
   it('phone summaries read like the mockup', () => {

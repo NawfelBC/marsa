@@ -1,3 +1,4 @@
+import type { FieldLocations } from '@marsa/core/xray';
 import type { AnchorOffset } from '@marsa/core/anchor';
 import type { CrewRoleKey } from '@marsa/core/crew';
 import type {
@@ -58,6 +59,10 @@ export interface SeedDocument {
   /** Key of the shipment message that carried it. */
   message?: string;
   filename: string;
+  /** A committed fixture PDF behind the document (path under `committed/`); others show a sample page. */
+  file?: string;
+  /** Where the extraction's quotes sit on the page (FEATURES-WOW §3 X-ray). */
+  locations?: FieldLocations;
 }
 
 export interface SeedRequirement {

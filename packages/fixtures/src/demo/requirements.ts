@@ -86,6 +86,7 @@ export function doc(
     extraction?: Record<string, unknown>;
     message?: string;
     isDraft?: boolean;
+    file?: { file: string; locations: SeedDocument['locations'] };
   } = {},
 ): SeedDocument {
   const extractedAt = { minutes: minutesOf(received) + 2 };
@@ -99,5 +100,6 @@ export function doc(
     isDraft: options.isDraft,
     message: options.message,
     filename: `${docType.replace(/_/g, '-')}.pdf`,
+    ...(options.file ? { file: options.file.file, locations: options.file.locations } : {}),
   };
 }

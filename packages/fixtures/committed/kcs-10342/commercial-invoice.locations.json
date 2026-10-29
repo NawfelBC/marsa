@@ -1,0 +1,116 @@
+{
+  "GSW-INV-2210": {
+    "page": 1,
+    "box": [0.0491, 0.0716, 0.1442, 0.0833],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "2026-10-24": {
+    "page": 1,
+    "box": [0.2928, 0.0716, 0.3604, 0.0833],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "Gulf Steel Works LLC": {
+    "page": 1,
+    "box": [0.0478, 0.1126, 0.1827, 0.1242],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "Mundra Pipe Traders Pvt Ltd": {
+    "page": 1,
+    "box": [0.5078, 0.1126, 0.687, 0.1242],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "MSC TESSA 446E": {
+    "page": 1,
+    "box": [0.3087, 0.182, 0.4186, 0.1936],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "Jebel Ali, United Arab Emirates": {
+    "page": 1,
+    "box": [0.4863, 0.182, 0.6677, 0.1936],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "Mundra, India": {
+    "page": 1,
+    "box": [0.7645, 0.182, 0.8453, 0.1936],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "USD": {
+    "page": 1,
+    "box": [0.4763, 0.0716, 0.5042, 0.0833],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "CFR": {
+    "page": 1,
+    "box": [0.6601, 0.0716, 0.6872, 0.0833],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "Welded steel pipes, galvanised": {
+    "page": 1,
+    "box": [0.0491, 0.2273, 0.231, 0.239],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "7306.30": {
+    "page": 1,
+    "box": [0.3696, 0.2273, 0.4174, 0.239],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "42 bundles": {
+    "page": 1,
+    "box": [0.5341, 0.2273, 0.5988, 0.239],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "612.50": {
+    "page": 1,
+    "box": [0.6944, 0.2273, 0.7348, 0.239],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "25,725.00": {
+    "page": 1,
+    "box": [0.7975, 0.2273, 0.8563, 0.239],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "AE": {
+    "page": 1,
+    "box": [0.0478, 0.1339, 0.0655, 0.1456],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "1,850.00": {
+    "page": 1,
+    "box": [0.8048, 0.2647, 0.8563, 0.2764],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "27,575.00": {
+    "page": 1,
+    "box": [0.7975, 0.2834, 0.8563, 0.2951],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "Packages: 42": {
+    "page": 1,
+    "box": [0.0403, 0.3083, 0.1137, 0.32],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "Gross weight: 18,040.0 kg": {
+    "page": 1,
+    "box": [0.132, 0.3083, 0.2849, 0.32],
+    "source": "text_layer",
+    "confidence": 1
+  }
+}
