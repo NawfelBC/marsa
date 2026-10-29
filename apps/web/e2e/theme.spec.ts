@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { signedIn, uniqueEmail } from './helpers';
 
 // One light/dark preference (design/IMPLEMENTATION.md §6, B169): rendered on the server from the cookie
-// (no flash), defaults by route, switched in place, saved to the profile and brought back at sign-in.
+// (no flash), dark by default, switched in place, saved to the profile and brought back at sign-in.
 
 async function withDb<T>(fn: (db: ReturnType<typeof testDb>) => Promise<T>): Promise<T> {
   const db = testDb();
@@ -22,8 +22,8 @@ async function servedTheme(page: Page, path: string) {
   return /<html[^>]*data-theme="(light|dark)"/.exec(html)?.[1];
 }
 
-test('the server renders the route default, or the stored choice', async ({ page, context, baseURL }) => {
-  expect(await servedTheme(page, '/')).toBe('light');
+test('the server renders dark by default, or the stored choice', async ({ page, context, baseURL }) => {
+  expect(await servedTheme(page, '/')).toBe('dark');
   expect(await servedTheme(page, '/login')).toBe('dark');
   await context.addCookies([{ name: 'marsa-theme', value: 'light', url: baseURL! }]);
   expect(await servedTheme(page, '/login')).toBe('light');

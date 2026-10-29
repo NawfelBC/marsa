@@ -149,7 +149,7 @@ Replace the old `m-*` / `mm-*` kit with these components. Keep the public names 
 ## 6. Light / dark mode
 
 - One preference for the whole product, stored in a cookie (`marsa-theme=light|dark`) and in the signed-in user's profile when available. Read it in the root layout on the server and set `<html data-theme>` so there is **no flash** on load.
-- With no stored preference: app, ops, Outlook panel and login default to **dark**; the landing page defaults to **light**.
+- With no stored preference, every page defaults to **dark**, the landing page included (DECISIONS, 2026-10-30).
 - Switches: desktop app sidebar footer (sun/moon icon next to the user), ops sidebar footer, Outlook panel header, login header, landing page header (next to Sign in), phone More screen and phone Settings ("Appearance: Light / Dark" segmented control). Changing it updates the cookie and the page immediately, without a reload.
 - Both themes must pass WCAG AA contrast (4.5:1 for text). Every colour comes from a token.
 

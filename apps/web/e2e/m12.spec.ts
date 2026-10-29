@@ -762,13 +762,13 @@ test.describe('Landing page: clips, theme, menu and widths (R6)', () => {
     await expect(tabs.locator('[tabindex="0"]')).toHaveCount(1);
   });
 
-  test('the landing opens light and its switch turns it dark, kept on the next visit', async ({ page }) => {
+  test('the landing opens dark and its switch turns it light, kept on the next visit', async ({ page }) => {
     await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.locator('header').getByRole('button', { name: 'Switch to light mode' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await page.locator('header').getByRole('button', { name: 'Switch to dark mode' }).click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.goto('/privacy');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
   test('the phone menu closes on a tap outside it', async ({ page }, info) => {

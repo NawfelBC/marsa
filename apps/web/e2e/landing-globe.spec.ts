@@ -86,9 +86,9 @@ test('switching the theme keeps the globe drawing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(globe(page)).toHaveAttribute('data-state', 'still');
-  const light = await frame(page);
-  await page.locator('header').getByRole('button', { name: 'Switch to dark mode' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  // Redrawn with the dark tokens.
-  await expect.poll(() => frame(page)).not.toBe(light);
+  const dark = await frame(page);
+  await page.locator('header').getByRole('button', { name: 'Switch to light mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  // Redrawn with the light tokens.
+  await expect.poll(() => frame(page)).not.toBe(dark);
 });

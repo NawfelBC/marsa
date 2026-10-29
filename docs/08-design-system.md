@@ -90,7 +90,7 @@ Screens use these components and the classes in `marsa.css`; page-specific layou
 
 - One preference for the whole product: the `marsa-theme` cookie and `users.theme`. The root layout reads the
   cookie on the server and renders `<html data-theme>`, so a page never flashes the other theme.
-- Without a choice, the app, console, Outlook panel and sign-in open dark; the landing and legal pages open light.
+- Without a choice, every page opens dark, the landing and legal pages included.
 - Switches: the sidebar foot (app and console), the Outlook panel header, the sign-in header, the landing
   header, phone More and phone Settings ("Appearance: Light / Dark"). A switch changes the page in place,
   sets the cookie, and saves the choice to the profile; every sign-in copies the saved choice to the cookie.

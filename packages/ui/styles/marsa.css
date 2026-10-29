@@ -9297,7 +9297,7 @@ a.ops-ob:hover {
   min-width: 0;
 }
 
-/* ---------- Landing and legal pages (design/screens/Landing: its own tokens; light unless chosen, lib/theme) ---------- */
+/* ---------- Landing and legal pages (design/screens/Landing: its own tokens; dark unless chosen, lib/theme) ---------- */
 .site,
 :root[data-theme='dark'] .site {
   --bg: #111214;
