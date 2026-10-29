@@ -216,18 +216,20 @@ describe('the list and page wording (design/screens/Invoices, InvoiceDetail)', (
   });
 
   it('a possible duplicate links to the invoice it may repeat', () => {
+    const ID = '0b6f3c1e-8d2a-4f5b-9c7e-1a2b3c4d5e6f';
     const dup = (result: string, details: Record<string, unknown>): CheckRow[] => [
       { kind: 'invoice_duplicate', result, message: 'x', details },
     ];
-    expect(duplicateRef(dup('fail', { duplicateOf: 'INV-77310', duplicateOfId: 'abc' }))).toEqual({
+    expect(duplicateRef(dup('fail', { duplicateOf: 'INV-77310', duplicateOfId: ID }))).toEqual({
       label: 'INV-77310',
-      href: '/app/invoices/abc',
+      href: `/app/invoices/${ID}`,
     });
-    expect(duplicateRef(dup('warn', { duplicateOf: 'INV-77310', duplicateOfId: 'abc' }))).not.toBeNull();
+    expect(duplicateRef(dup('warn', { duplicateOf: 'INV-77310', duplicateOfId: ID }))).not.toBeNull();
     // Nothing to open: passed, no number to point at, or an older check without the id.
-    expect(duplicateRef(dup('pass', { duplicateOf: 'INV-77310', duplicateOfId: 'abc' }))).toBeNull();
-    expect(duplicateRef(dup('fail', { duplicateOf: null, duplicateOfId: 'abc' }))).toBeNull();
+    expect(duplicateRef(dup('pass', { duplicateOf: 'INV-77310', duplicateOfId: ID }))).toBeNull();
+    expect(duplicateRef(dup('fail', { duplicateOf: null, duplicateOfId: ID }))).toBeNull();
     expect(duplicateRef(dup('fail', { duplicateOf: 'INV-77310' }))).toBeNull();
+    expect(duplicateRef(dup('fail', { duplicateOf: 'INV-77310', duplicateOfId: 'INV-77310' }))).toBeNull();
     expect(duplicateRef(dup('fail', { missingNumber: true }))).toBeNull();
     expect(duplicateRef([])).toBeNull();
   });

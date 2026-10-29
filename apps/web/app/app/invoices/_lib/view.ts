@@ -28,6 +28,7 @@ export interface InvoiceLine {
 
 export type Tone = 'ok' | 'warn' | 'crit' | 'info' | 'muted';
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
 
@@ -268,8 +269,9 @@ export function duplicateRef(checks: CheckRow[]): { label: string; href: string 
   const c = find(checks, 'invoice_duplicate');
   if (!c || c.result === 'pass') return null;
   const label = str(c.details.duplicateOf);
+  // Only a row id opens a page; demo data seeded before the id was written there holds the number.
   const id = str(c.details.duplicateOfId);
-  return label && id ? { label, href: `/app/invoices/${id}` } : null;
+  return label && id && UUID.test(id) ? { label, href: `/app/invoices/${id}` } : null;
 }
 
 /** "Waiting for carrier" once the posting was declined and the supplier asked. */
