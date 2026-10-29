@@ -1,3 +1,4 @@
+import { EVAL_THRESHOLDS } from '@marsa/ai';
 import { evalsRepo } from '@marsa/db';
 import { Breadcrumbs, DataTable, Fact, FactsStrip, Panel, Section, StatusDot } from '@marsa/ui';
 import type { Metadata } from 'next';
@@ -70,7 +71,12 @@ export default async function EvalRunPage({ params }: { params: Promise<{ id: st
       </FactsStrip>
       <Section
         title="Accuracy per field"
-        action={<span className="meta">Critical fields need 98%, others 95% (10-testing §4)</span>}
+        action={
+          <span className="meta">
+            Critical fields need {pct(EVAL_THRESHOLDS.critical)}, others {pct(EVAL_THRESHOLDS.other)}{' '}
+            (10-testing §4)
+          </span>
+        }
       >
         <Panel>
           <DataTable

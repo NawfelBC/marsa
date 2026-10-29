@@ -5,7 +5,7 @@ import { DataTable, FilterMenu, Panel, SearchField, Segmented, StatusDot } from 
 import type { Metadata } from 'next';
 import { OpsHead } from '../_components/ops-head';
 import { opsContext, param, withParams, type SearchParams } from '../_lib/context';
-import { ERROR_STATUS_TONE, opsShort } from '../_lib/format';
+import { ERROR_STATUS_TONE, opsShort, shortTrace } from '../_lib/format';
 import { ErrorGroupPanel } from './_components/group-panel';
 
 export const metadata: Metadata = { title: 'Errors' };
@@ -24,9 +24,12 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Searc
   const sp = await searchParams;
   const { op, tenantId, now } = await opsContext(sp);
   const raw = param(sp, 'status');
-  const status: ErrorGroupStatus = (ERROR_GROUP_STATUSES as readonly string[]).includes(raw ?? '')
-    ? (raw as ErrorGroupStatus)
-    : 'open';
+  const status: ErrorGroupStatus | 'all' =
+    raw === 'all'
+      ? 'all'
+      : (ERROR_GROUP_STATUSES as readonly string[]).includes(raw ?? '')
+        ? (raw as ErrorGroupStatus)
+        : 'open';
   const all = await opsConsoleRepo.listErrorGroups(op, { now, tenantId, status: null, limit: 500 });
   const q = param(sp, 'q')?.trim().toLowerCase() || null;
   const ref = q ? parseTraceRef(q) : null;
@@ -44,7 +47,7 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Searc
   const filtered = all.filter(matches);
   const counts = { open: 0, resolved: 0, ignored: 0 };
   for (const g of filtered) counts[g.status]++;
-  const groups = filtered.filter((g) => g.status === status);
+  const groups = status === 'all' ? filtered : filtered.filter((g) => g.status === status);
   const selected = groups.find((g) => g.fingerprint === param(sp, 'fp')) ?? groups[0] ?? null;
   const link = (changes: Record<string, string | undefined>) =>
     withParams('/ops/errors', sp, { fp: undefined, ...changes });
@@ -64,17 +67,20 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Searc
           <Segmented
             label="Status"
             value={status}
-            options={(['open', 'resolved', 'ignored'] as const).map((s) => ({
-              value: s,
-              label: `${STATUS_LABEL[s]} ${counts[s]}`,
-              href: link({ status: s }),
-            }))}
+            options={[
+              ...(['open', 'resolved', 'ignored'] as const).map((s) => ({
+                value: s,
+                label: `${STATUS_LABEL[s]} ${counts[s]}`,
+                href: link({ status: s }),
+              })),
+              { value: 'all', label: `All ${filtered.length}`, href: link({ status: 'all' }) },
+            ]}
           />
         }
       />
 
       <div className="ops-filters">
-        <form method="get" role="search" className="ops-search">
+        <form method="get" role="search" aria-label="Errors" className="ops-search">
           {Object.entries(sp).map(([k, v]) =>
             k === 'q' || k === 'fp' || typeof v !== 'string' ? null : (
               <input key={k} type="hidden" name={k} value={v} />
@@ -125,7 +131,7 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Searc
           rows={groups}
           rowKey={(g) => g.fingerprint}
           selectedKey={selected?.fingerprint}
-          empty={`No ${STATUS_LABEL[status].toLowerCase()} errors.`}
+          empty={status === 'all' ? 'No errors.' : `No ${STATUS_LABEL[status].toLowerCase()} errors.`}
           columns={[
             {
               key: 'group',
@@ -155,6 +161,19 @@ export default async function ErrorsPage({ searchParams }: { searchParams: Searc
             { key: 'tenants', header: 'Tenants', align: 'right', render: (g) => g.tenants },
             { key: 'first', header: 'First seen', render: (g) => opsShort(g.firstSeen, now) },
             { key: 'last', header: 'Last seen', render: (g) => opsShort(g.lastSeen, now) },
+            {
+              key: 'trace',
+              header: 'Latest trace',
+              mono: true,
+              render: (g) =>
+                g.latestTraceId ? (
+                  <a href={`/ops/traces/${g.latestTraceId}`} className="lnk">
+                    {shortTrace(g.latestTraceId)}
+                  </a>
+                ) : (
+                  '—'
+                ),
+            },
             {
               key: 'status',
               header: 'Status',

@@ -88,7 +88,7 @@ export default async function AiCallsPage({ searchParams }: { searchParams: Sear
           </>
         }
         actions={
-          <form method="get" role="search" className="ops-search wide">
+          <form method="get" role="search" aria-label="AI calls" className="ops-search wide">
             {Object.entries(sp).map(([k, v]) =>
               k === 'q' || k === 'cursor' || typeof v !== 'string' ? null : (
                 <input key={k} type="hidden" name={k} value={v} />

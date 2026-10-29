@@ -221,7 +221,25 @@ export default async function TracePage({
     : running
       ? { tone: 'info' as const, label: 'Running' }
       : { tone: 'ok' as const, label: 'Completed' };
-  const errorsWithStack = t.errors.filter((e) => e.stack);
+  // Every failure in full: recorded errors with their stack, and job runs that failed or retried.
+  const failures = [
+    ...t.errors
+      .filter((e) => e.stack)
+      .map((e) => ({
+        key: `e-${e.fingerprint}-${e.createdAt.getTime()}`,
+        title: e.message,
+        at: e.createdAt,
+        text: e.stack!,
+      })),
+    ...t.jobs
+      .filter((e) => e.error)
+      .map((e, i) => ({
+        key: `j-${e.jobId}-${i}`,
+        title: `${e.jobName} · attempt ${e.attempt}`,
+        at: e.createdAt,
+        text: e.error!,
+      })),
+  ].sort((a, b) => a.at.getTime() - b.at.getTime());
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => ms(Math.round(span * f)));
 
   return (
@@ -378,15 +396,15 @@ export default async function TracePage({
               </div>
             </Section>
 
-            {errorsWithStack.length > 0 ? (
-              <Section title="Stacks">
-                {errorsWithStack.map((e) => (
-                  <details className="panel sec" key={`${e.fingerprint}-${e.createdAt.getTime()}`}>
+            {failures.length > 0 ? (
+              <Section title="Errors in full">
+                {failures.map((f) => (
+                  <details className="panel sec" key={f.key}>
                     <summary>
-                      <span>{e.message.slice(0, 120)}</span>
-                      <span className="meta">{opsClock(e.createdAt)}</span>
+                      <span>{f.title.slice(0, 120)}</span>
+                      <span className="meta">{opsClock(f.at)}</span>
                     </summary>
-                    <pre className="code flush">{e.stack}</pre>
+                    <pre className="code flush">{f.text}</pre>
                   </details>
                 ))}
               </Section>
@@ -425,7 +443,7 @@ export default async function TracePage({
           </div>
 
           {selected ? (
-            <aside className="ops-col-side" aria-label="Selected span">
+            <div className="ops-col-side">
               <Section
                 title="Selected span"
                 action={
@@ -489,7 +507,7 @@ export default async function TracePage({
                   </div>
                 </Panel>
               </Section>
-            </aside>
+            </div>
           ) : null}
         </div>
       ) : null}

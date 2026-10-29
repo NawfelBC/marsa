@@ -486,7 +486,47 @@ reviewer subagent on the diff, and a note here.
     command) and During the meeting. Specs and the demo checks follow the new controls (`tr[data-scenario]`,
     Live / Offline and Growth / Full buttons, "Advance 1 day" twice where 48 h was chosen).
 
-**Next step (resume here):** R5 checks and the reviewer on `72fb37d..HEAD`; then R6 landing (also
+  - [x] R5 checks + reviewer (2026-10-29). First e2e run (ops, ops-tenants, ops-evals, m13, m11, auth, theme,
+    m8 at both widths): 9 failures, fixed: axe label-content-name-mismatch on "+2 h" (aria-label without the
+    visible text), strict-mode names (two "New tenant" links, "Tenant" label, "Output" regions), and on a
+    phone the stacked console sidebar kept its 220 px column basis as a height, so the page covered the nav
+    and swallowed clicks (pre-existing since R1, found by the visual pass). Reviewer on `72fb37d..HEAD`
+    (no security findings). Fixed:
+    - Jobs and Overview mixed tenant and global figures: `queueJobCounts` and `jobEventsByName` take the
+      tenant; `queueByName` reads due jobs on the app clock and skips completed jobs older than a day.
+      New `ops-queue.int.test.ts` drives a real pg-boss queue (per name, per tenant, delayed jobs, the clock,
+      search by id, payload text, % and _ as text); `pg-boss` is a dev dependency of `@marsa/db`.
+    - The Overview's per-tenant figures that became words are on the tenant page's Health panel
+      (`_components/tenant-health.tsx`: mail sync, queue depth and age, failed jobs and the top one, AI error
+      rate 15 min / 24 h, spend against budget with its bar, oldest approval, needs review, brief, connections
+      in error).
+    - Advance time has +2 days again (the follow-up scans' usual step); the demo check uses it.
+    - Tenants count only `connected` connections as connected.
+    - The trace shows every failure in full ("Errors in full": stacks and job errors).
+    - m11 checks the four Full crew members are hired and let go again (it had become a button-state check).
+    - Return paths after triage and retries are resolved first and must stay in their section (`_lib/back.ts`,
+      unit-tested).
+    - Search forms are named landmarks; the trace's selected span is one region; Run buttons are named by
+      their scenario ("Run: New quote request from Al Majid"), crew Set buttons by their crew member; no
+      aria-expanded on links that navigate.
+    - Every Overview row's trace code links to the trace above the row's own link; the Errors list has its
+      Latest trace column back; Errors has an All view; Jobs has "Last 24 hours by job" back; a scenario's
+      run says it started; what the audience sees is the scenario name's tooltip (rows stay one line).
+    - Links keep the picked demo tenant (tenant page Reset, outbox breadcrumb, WhatsApp simulator, Quality's
+      way back); eval thresholds come from `EVAL_THRESHOLDS` in `@marsa/ai`.
+    Not changed: the month's AI spend starts at the UTC month (as alerts and budgets count it), so between
+    00:00 and 04:00 Dubai on the 1st the Overview's month still shows the previous one; Evals builds "latest
+    per suite" from the newest 300 runs; the audit CSV reads `details` it does not write (bounded at 10k rows).
+
+    Found by the re-run: under phone emulation the Evals, Audit and tenant pages were 540–887 px wide, so
+    clicks missed (two mobile timeouts). A visually hidden column heading (position: absolute) escaped its
+    table's scroll box; `.tbl-wrap` is now its containing block (kit-wide: every app table benefits).
+    Console section headers wrap their note. Crew Set buttons are "Set Pricing Officer's mode".
+    Final run (2026-10-29): lint, typecheck, unit, integration (with `ops-queue.int.test.ts`), build green;
+    full e2e 292 passed, 0 failed (156 one-width skips). Every `/ops` page measured at 390 px: no page wider
+    than the phone.
+
+**R5 is closed.** **Next step (resume here):** R6 landing (also
 `app/page.tsx` and `_components/legal-page.tsx`), R7 QA.
 
 Working notes (redesign):

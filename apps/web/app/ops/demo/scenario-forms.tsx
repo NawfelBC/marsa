@@ -14,6 +14,7 @@ export function RunScenario({
   variant = 'secondary',
   disabled = false,
   disabledReason,
+  name,
 }: {
   tenantId: string;
   scenarioKey: string;
@@ -23,6 +24,8 @@ export function RunScenario({
   variant?: 'primary' | 'secondary' | 'ghost';
   disabled?: boolean;
   disabledReason?: string;
+  /** The scenario's title: every row has a Run button, so each is named by its scenario. */
+  name?: string;
 }) {
   const [state, action, pending] = useActionState<ScenarioState, FormData>(runScenarioAction, {
     error: null,
@@ -37,6 +40,10 @@ export function RunScenario({
         <span className="err" role="alert">
           {state.error}
         </span>
+      ) : state.done && !pending ? (
+        <span className="ok-note" role="status">
+          {state.done}
+        </span>
       ) : null}
       <Button
         type="submit"
@@ -45,6 +52,7 @@ export function RunScenario({
         loading={pending}
         disabled={disabled}
         disabledReason={disabledReason}
+        aria-label={name ? `${label}: ${name}` : undefined}
       >
         {label}
       </Button>

@@ -87,7 +87,7 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
         actions={
           <>
             {offline ? <OfflineBadge /> : null}
-            <Button href="/ops/demo/whatsapp" variant="secondary">
+            <Button href={`/ops/demo/whatsapp?tenant=${tenant.id}`} variant="secondary">
               WhatsApp simulator
             </Button>
             {presenter ? (
@@ -223,7 +223,7 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
                 Laptop on Home as {presenter?.name.split(' ')[0] ?? 'the presenter'}, phone on the WhatsApp
                 simulator, this page in a second window that is not shared.
               </span>
-              <a href="/ops/demo/whatsapp" className="lnk">
+              <a href={`/ops/demo/whatsapp?tenant=${tenant.id}`} className="lnk">
                 Open the simulator and its kiosk link
               </a>
             </Panel>

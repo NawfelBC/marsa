@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { rawDb, schema } from '@marsa/db/admin';
 import { expect, test, type Page } from '@playwright/test';
+import { and, eq } from 'drizzle-orm';
 import { E2E_NOW } from './env';
 import { DEMO, signedIn, uniqueEmail } from './helpers';
 
@@ -676,10 +677,30 @@ test.describe('Full package switch (M11)', () => {
     const m = main(page);
     const controls = m.getByRole('region', { name: 'Controls' });
     const pkg = controls.getByRole('group', { name: 'Package' });
+    // The four Full crew members are hired by the switch and let go by "Growth" (09 §3.6).
+    const hired = async () => {
+      const check = testDb();
+      try {
+        const rows = await rawDb(check)
+          .select({ role: schema.tenantCrew.roleKey })
+          .from(schema.tenantCrew)
+          .where(and(eq(schema.tenantCrew.tenantId, tenantId), eq(schema.tenantCrew.enabled, true)));
+        return rows.map((r) => r.role).sort();
+      } finally {
+        await check.close();
+      }
+    };
+    const growth = await hired();
     await expect(pkg.getByRole('button', { name: 'Growth' })).toHaveAttribute('aria-pressed', 'true');
     await pkg.getByRole('button', { name: 'Full' }).click();
     await expect(controls.getByRole('status')).toContainText('Full package on');
     await expect(pkg.getByRole('button', { name: 'Full' })).toHaveAttribute('aria-pressed', 'true');
+    expect((await hired()).filter((r) => !growth.includes(r))).toEqual([
+      'cost_controller',
+      'credit_controller',
+      'knowledge_officer',
+      'tender_analyst',
+    ]);
     await axe(page);
 
     // The company's own people now see the Full crew's screens in the bar.
@@ -693,5 +714,6 @@ test.describe('Full package switch (M11)', () => {
     await pkg.getByRole('button', { name: 'Growth' }).click();
     await expect(controls.getByRole('status')).toContainText('Back to Growth');
     await expect(pkg.getByRole('button', { name: 'Growth' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await hired()).toEqual(growth);
   });
 });

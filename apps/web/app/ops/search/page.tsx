@@ -60,7 +60,7 @@ export default async function OpsSearch({ searchParams }: { searchParams: Search
   return (
     <>
       <OpsHead title="Search" meta={q ? `Results for “${q}”` : 'Type something to search.'} />
-      <form method="get" role="search" className="ops-search wide">
+      <form method="get" role="search" aria-label="Search again" className="ops-search wide">
         <SearchField
           label="Search the console"
           name="q"

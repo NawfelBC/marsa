@@ -34,6 +34,8 @@ import { z } from 'zod';
 import { clock, db } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
 import { OpsHead } from '../../_components/ops-head';
+import { TenantHealth } from '../../_components/tenant-health';
+import { tenantCards, thresholds } from '../../_lib/overview';
 import { ViewAsButton } from '../../_components/view-as-button';
 import { demoPresenter } from '../../_lib/demo';
 import { opsAgo } from '../../_lib/format';
@@ -89,6 +91,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
     opsConsoleRepo.overview(op, now),
   ]);
   const row = overview.find((r) => r.id === tenant.id);
+  const card = row ? (tenantCards([row], now, thresholds())[0] ?? null) : null;
   const forwardingConn = connections.find((c) => c.kind === 'forwarding' && c.status === 'connected');
   const forwarding = forwardingConn ? forwardingRepo.forwardingConfig(forwardingConn.config) : null;
   const ai = tenant.aiConfig as {
@@ -217,6 +220,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                         hidden={{ ...hidden, roleKey: c.roleKey }}
                         submit="Set"
                         inline
+                        submitName={`Set ${CREW[c.roleKey].title}'s mode`}
                       >
                         <Select
                           aria-label={`Mode of ${CREW[c.roleKey].title}`}
@@ -425,6 +429,8 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
         </div>
 
         <div className="ops-col-side">
+          {card ? <TenantHealth card={card} now={now} /> : null}
+
           <Section title="Connections">
             <Panel>
               {connections.length === 0 ? (
@@ -618,7 +624,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                     <b>Reset demo data</b>
                     <span className="d">Demo tenants only · re-seeds and runs seed:verify</span>
                   </div>
-                  <Button href="/ops/demo" variant="secondary" size="sm">
+                  <Button href={`/ops/demo?tenant=${tenant.id}`} variant="secondary" size="sm">
                     Reset
                   </Button>
                 </div>

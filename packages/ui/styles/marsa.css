@@ -495,6 +495,9 @@ mark {
 /* ---------- tables ---------- */
 .tbl-wrap {
   overflow-x: auto;
+  /* The containing block of visually hidden headings (position: absolute): without it they escape the
+     scroll box and widen the page on a phone. */
+  position: relative;
 }
 .tbl {
   width: 100%;
@@ -9236,4 +9239,20 @@ a.ops-ob:hover {
 }
 .ops-reset-main {
   flex: 1 1 360px;
+}
+.ops-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-align: right;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+/* A section's note wraps under its title rather than widening the page (a phone, a narrow column). */
+.ops .sec-head {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.ops .sec-head > :last-child {
+  min-width: 0;
 }

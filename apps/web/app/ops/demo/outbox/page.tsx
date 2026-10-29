@@ -44,7 +44,11 @@ export default async function DemoOutboxPage({ searchParams }: { searchParams: S
     <>
       <OpsHead
         stacked
-        above={<Breadcrumbs items={[{ label: 'Demo', href: '/ops/demo' }, { label: 'Outbox' }]} />}
+        above={
+          <Breadcrumbs
+            items={[{ label: 'Demo', href: `/ops/demo?tenant=${tenant.id}` }, { label: 'Outbox' }]}
+          />
+        }
         title="Outbox"
         meta={`${tenant.name} · what the demo tenant sent after a person approved it. Nothing here left the building.`}
       />
