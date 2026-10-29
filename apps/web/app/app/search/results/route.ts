@@ -7,5 +7,8 @@ import { runSearch } from '../_lib/run';
 export async function GET(request: Request) {
   const q = new URL(request.url).searchParams.get('q') ?? '';
   const { scope } = await requireAppUser('/app');
-  return NextResponse.json({ q, items: await runSearch(scope, q) }, { headers: { 'cache-control': 'no-store' } });
+  return NextResponse.json(
+    { q, items: await runSearch(scope, q) },
+    { headers: { 'cache-control': 'no-store' } },
+  );
 }

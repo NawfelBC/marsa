@@ -1,20 +1,21 @@
 'use client';
 
-import { Button, Dialog, Textarea } from '@marsa/ui/legacy';
-import { ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Badge, Button, Dialog, IconButton } from '@marsa/ui';
+import { ArrowUp, Plus, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useActionState, useRef, useState } from 'react';
 import { askAction, helpfulAction, type AskState } from './actions';
 
 const initial: AskState = { error: null };
 
+/** The question box's id, so "New question" can bring the cursor to it. */
+const BOX_ID = 'ask-question';
+
 /** The question box (02 §3.13): Enter asks, Shift+Enter starts a new line; a suggestion fills it. */
 export function AskBox({
   suggestions,
-  size = 'md',
   initial: start = '',
 }: {
   suggestions: string[];
-  size?: 'md' | 'lg';
   /** A question to start from (?q=, the demo's scenario 9). */
   initial?: string;
 }) {
@@ -25,7 +26,6 @@ export function AskBox({
       key={state.asked ?? 0}
       start={state.asked ? '' : start}
       suggestions={suggestions}
-      size={size}
       action={action}
       pending={pending}
       error={state.error}
@@ -36,14 +36,12 @@ export function AskBox({
 function AskForm({
   start,
   suggestions,
-  size,
   action,
   pending,
   error,
 }: {
   start: string;
   suggestions: string[];
-  size: 'md' | 'lg';
   action: (fd: FormData) => void;
   pending: boolean;
   error: string | null;
@@ -51,69 +49,109 @@ function AskForm({
   const [text, setText] = useState(start);
   const form = useRef<HTMLFormElement>(null);
   return (
-    <form ref={form} action={action} className="m-stack" style={{ gap: 10 }} aria-label="Ask a question">
-      <Textarea
-        name="question"
-        aria-label="Your question"
-        placeholder="Ask about a procedure, a customer's rules or how we do something"
-        rows={size === 'lg' ? 3 : 2}
-        value={text}
-        maxLength={1000}
-        onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            if (text.trim() && !pending) form.current?.requestSubmit();
-          }
-        }}
-      />
-      <div className="m-cluster" style={{ gap: 8, justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <div className="m-cluster" style={{ gap: 6, flexWrap: 'wrap', minWidth: 0 }}>
+    <form ref={form} action={action} className="ask-form" aria-label="Ask a question">
+      {suggestions.length ? (
+        <div className="ask-suggs">
           {suggestions.map((s) => (
-            // A suggestion longer than a phone is wide wraps instead of running off the screen.
-            <Button
-              key={s}
-              size="sm"
-              variant="ghost"
-              onClick={() => setText(s)}
-              style={{ whiteSpace: 'normal', textAlign: 'left', maxWidth: '100%', paddingBlock: 6 }}
-            >
+            <button key={s} type="button" className="ask-sugg" onClick={() => setText(s)}>
               {s}
-            </Button>
+            </button>
           ))}
         </div>
-        <div className="m-cluster" style={{ gap: 8 }}>
-          {error ? (
-            <span className="m-field-error" role="alert">
-              {error}
-            </span>
-          ) : pending ? (
-            <span className="m-meta" role="status">
-              Looking in your documents…
-            </span>
-          ) : null}
-          <Button type="submit" variant="primary" size={size} loading={pending} disabled={!text.trim()}>
-            Ask
-          </Button>
-        </div>
+      ) : null}
+      <div className="ask-box">
+        <textarea
+          id={BOX_ID}
+          aria-label="Your question"
+          name="question"
+          dir="auto"
+          placeholder="Ask about a procedure, a customer or a document…"
+          rows={2}
+          value={text}
+          maxLength={1000}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              if (text.trim() && !pending) form.current?.requestSubmit();
+            }
+          }}
+        />
+        <Button type="submit" variant="primary" loading={pending} disabled={!text.trim()}>
+          <ArrowUp size={15} strokeWidth={1.8} aria-hidden="true" />
+          Ask
+        </Button>
       </div>
+      {error ? (
+        <span className="ap-err" role="alert">
+          {error}
+        </span>
+      ) : pending ? (
+        <span className="meta" role="status">
+          Looking in your documents…
+        </span>
+      ) : null}
     </form>
   );
 }
 
-/** A numbered source chip: opens the passage the sentence came from. */
-export function CitationChip({ n, title, excerpt }: { n: number; title: string; excerpt: string | null }) {
+/** The header's "New question": an empty box with the cursor in it. */
+export function NewQuestion() {
+  return (
+    <Button
+      variant="secondary"
+      onClick={() => {
+        const box = document.getElementById(BOX_ID);
+        if (!(box instanceof HTMLTextAreaElement)) return;
+        box.scrollIntoView({ block: 'nearest' });
+        box.focus();
+      }}
+    >
+      <Plus size={15} strokeWidth={1.8} aria-hidden="true" />
+      New question
+    </Button>
+  );
+}
+
+/** A numbered source under an answer: its title, kind and opening words; it opens the whole passage. */
+export function SourceRow({
+  n,
+  title,
+  kind,
+  excerpt,
+}: {
+  n: number;
+  title: string;
+  kind: string | null;
+  excerpt: string | null;
+}) {
   const [open, setOpen] = useState(false);
+  const opening = excerpt ? excerpt.replace(/\s+/g, ' ').trim() : null;
   return (
     <>
-      <Button
-        size="sm"
-        variant="secondary"
+      <button
+        type="button"
+        className="ask-src"
         onClick={() => setOpen(true)}
-        aria-label={`Source ${n}: ${title}`}
       >
-        {n} · {title}
-      </Button>
+        <span className="ask-cite" aria-hidden="true">
+          {n}
+        </span>
+        <span className="sr-only">Source {n}: </span>
+        <span className="ask-src-main">
+          <span className="ask-src-head">
+            <span className="ask-src-title">{title}</span>
+            {kind ? <Badge>{kind}</Badge> : null}
+          </span>
+          {opening ? (
+            <span className="ask-src-quote" dir="auto">
+              “{opening.length > 180 ? `${opening.slice(0, 180).trimEnd()}…` : opening}”
+            </span>
+          ) : (
+            <span className="meta">This source was removed after the answer was given.</span>
+          )}
+        </span>
+      </button>
       <Dialog open={open} onClose={() => setOpen(false)} title={title} description={`Source ${n}`}>
         <p style={{ margin: 0, whiteSpace: 'pre-line' }} dir="auto">
           {excerpt ?? 'This source was removed after the answer was given.'}
@@ -127,35 +165,29 @@ export function CitationChip({ n, title, excerpt }: { n: number; title: string; 
 export function Helpful({ questionId, value }: { questionId: string; value: boolean | null }) {
   const [state, action, pending] = useActionState(helpfulAction, initial);
   return (
-    <form action={action} className="m-cluster" style={{ gap: 6 }}>
+    <form action={action} className="ask-helpful">
       <input type="hidden" name="questionId" value={questionId} />
-      <span className="m-meta">Was this helpful?</span>
-      <Button
+      <span className="meta">Was this helpful?</span>
+      <IconButton
         type="submit"
         name="helpful"
         value="yes"
-        size="sm"
-        variant={value === true ? 'primary' : 'ghost'}
         disabled={pending}
-        aria-label="Yes, it helped"
+        label="Yes, it helped"
         aria-pressed={value === true}
-      >
-        <ThumbsUp size={16} aria-hidden="true" />
-      </Button>
-      <Button
+        icon={<ThumbsUp size={15} strokeWidth={1.8} aria-hidden="true" />}
+      />
+      <IconButton
         type="submit"
         name="helpful"
         value="no"
-        size="sm"
-        variant={value === false ? 'primary' : 'ghost'}
         disabled={pending}
-        aria-label="No, it did not help"
+        label="No, it did not help"
         aria-pressed={value === false}
-      >
-        <ThumbsDown size={16} aria-hidden="true" />
-      </Button>
+        icon={<ThumbsDown size={15} strokeWidth={1.8} aria-hidden="true" />}
+      />
       {state.error ? (
-        <span className="m-field-error" role="alert">
+        <span className="ap-err" role="alert">
           {state.error}
         </span>
       ) : null}

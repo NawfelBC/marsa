@@ -79,3 +79,37 @@ test('the switch changes the page in place, survives a reload and follows the pe
   expect((await context.cookies()).find((c) => c.name === 'marsa-theme')?.value).toBe('light');
   await expect(html).toHaveAttribute('data-theme', 'light');
 });
+
+test('the phone switches the theme from More, beside its pages and sign out', async ({
+  page,
+  context,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'More is the phone tab');
+  const user = await withDb(async (db) => {
+    const tenant = await createTestTenant(db);
+    return createTestUser(db, tenant.id, {
+      role: 'owner',
+      email: uniqueEmail('theme-phone'),
+      password: 'owner-password-123',
+    });
+  });
+  await signedIn(page, user.email, '/app/more', 'owner-password-123');
+  const main = page.locator('main:visible');
+  await expect(main.getByRole('navigation', { name: 'More pages' }).getByRole('link')).toContainText([
+    'Crew',
+    'Reports',
+    'Inbox',
+    'Customers',
+    'Settings',
+  ]);
+  await expect(main.getByRole('button', { name: 'Sign out' })).toBeVisible();
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  const look = main.getByRole('radiogroup', { name: 'Appearance' });
+  await look.getByRole('radio', { name: 'Light' }).click();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(look.getByRole('radio', { name: 'Light' })).toHaveAttribute('aria-checked', 'true');
+  expect((await context.cookies()).find((c) => c.name === 'marsa-theme')?.value).toBe('light');
+  await page.reload();
+  await expect(html).toHaveAttribute('data-theme', 'light');
+});

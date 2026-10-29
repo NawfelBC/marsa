@@ -535,7 +535,9 @@ test.describe('Knowledge Officer (M11)', () => {
     await noSideScroll(page);
   });
 
-  test('the conversation with numbered sources, thumbs, and the questions not answered', async ({ page }) => {
+  test('the conversation with numbered sources, thumbs, and the questions not answered', async ({
+    page,
+  }, info) => {
     const c = await knowledgeCompany();
     await signedIn(page, c.owner, '/app/ask?q=Does%20Oasis%20need%20a%20CO%3F', password);
     const m = main(page);
@@ -554,9 +556,19 @@ test.describe('Knowledge Officer (M11)', () => {
       'aria-pressed',
       'true',
     );
-    await expect(m.getByRole('region', { name: "Questions we couldn't answer" })).toContainText(
+    await expect(m.getByRole('region', { name: "Couldn't answer" })).toContainText(
       'Do we offer rail to Almaty?',
     );
+    // Recent questions lead back to their answer; the sources say what kind each is.
+    await expect(
+      m.getByRole('region', { name: 'Recent questions' }).getByRole('link').first(),
+    ).toHaveAttribute('href', /^#q-/);
+    await expect(m.getByRole('region', { name: 'Sources' })).toContainText('Batha border crossing checklist');
+    if (info.project.name === 'desktop') {
+      // "New question" brings the cursor to the box (the phone's box is right under the conversation).
+      await m.getByRole('button', { name: 'New question' }).click();
+      await expect(m.getByRole('textbox', { name: 'Your question' })).toBeFocused();
+    }
     await noSideScroll(page);
     await axe(page);
   });

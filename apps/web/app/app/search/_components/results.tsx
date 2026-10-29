@@ -1,16 +1,7 @@
 'use client';
 
 import { EmptyState, StatusDot } from '@marsa/ui';
-import {
-  Box,
-  Building2,
-  Clock,
-  Mail,
-  ReceiptText,
-  Search,
-  Tag,
-  type LucideIcon,
-} from 'lucide-react';
+import { Box, Building2, Clock, Mail, ReceiptText, Search, Tag, type LucideIcon } from 'lucide-react';
 import { useMemo, useSyncExternalStore } from 'react';
 import { Highlight } from '../_lib/highlight-text';
 import { GROUP_LABEL, type SearchGroup, type SearchItem } from '../_lib/items';
@@ -126,12 +117,7 @@ export function SearchResults({
           {recent.map((i) => {
             const Icon = GROUP_ICON[i.group];
             return (
-              <a
-                key={i.href}
-                href={i.href!}
-                className="srch-rec"
-                onClick={() => remember(scope, i)}
-              >
+              <a key={i.href} href={i.href!} className="srch-rec" onClick={() => remember(scope, i)}>
                 <Icon size={15} strokeWidth={1.8} aria-hidden="true" />
                 <span className={i.group === 'organizations' || i.group === 'messages' ? undefined : 'num'}>
                   {i.title}

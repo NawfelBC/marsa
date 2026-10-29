@@ -204,6 +204,7 @@ export async function chunksByIds(scope: TenantDb, ids: string[]) {
       id: knowledgeChunks.id,
       content: knowledgeChunks.content,
       title: knowledgeSources.title,
+      kind: knowledgeSources.kind,
       sourceId: knowledgeSources.id,
     })
     .from(knowledgeChunks)

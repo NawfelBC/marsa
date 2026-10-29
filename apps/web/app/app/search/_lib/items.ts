@@ -119,7 +119,11 @@ export function searchItems(
       title: q.number,
       detail: join(route(q.originName, q.destinationName), q.customerName),
       href: `/app/quotes/${q.id}`,
-      status: { label: QUOTE_STATUS[q.status as QuoteStatus] ?? q.status, tone: 'muted' as const, dot: false },
+      status: {
+        label: QUOTE_STATUS[q.status as QuoteStatus] ?? q.status,
+        tone: 'muted' as const,
+        dot: false,
+      },
     })),
     ...r.invoices.map((i) => {
       const line = STATUS_LINE[i.status as SupplierInvoiceStatus];

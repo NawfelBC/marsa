@@ -275,8 +275,38 @@ reviewer subagent on the diff, and a note here.
     (inbox, tenancy), build, e2e m5 / notifications / m12-phone / screens / m2 at both widths. Seen once: the
     m5 Graph webhook test failed in a parallel run and passed alone (not touched here; watch at the R4 run).
 
-**Next step (resume here):** R4 item 7, Search page (SearchPalette, PhoneSearch), Ask, More (PhoneMore with
-the theme segmented; Inbox cell already added). The next full suite run is at the end of R4.
+  - [x] Search (`/app/search`, the palette): PhoneSearch 4.5–6.4% (data: "al noor" matches more records than
+    the design's five, 20 a kind). Rows say where each record stands in their own list's words: a shipment's
+    list state (`shipmentViewsRepo.statesOf`, tenancy-tested), a supplier invoice's status line, a quote's
+    status in a word or two; the palette shows them too (SearchPalette). Desktop page: the palette's rows
+    in panels under group labels, the field, the record count; recents ("Recently opened", shared with the
+    palette in `search/_lib/recent.ts`; a status is never stored) before a search. Phone: the design's top
+    bar (field + Cancel, `AppScreen` `mobile.topBar`), no tab bar, rows with icon tile, title, meta that
+    wraps and status, Recent chips. A query of several words marks only the piece that holds them all when
+    there is one ("al noor" no longer marks the "Al" of "Jebel Ali"). Kept: the phone search is submit-based
+    (works without JavaScript), not live.
+  - [x] Ask (`/app/ask`): compared with Ask on the m11 Full-package test company (the demo tenant has no
+    Knowledge Officer, so `design:shots` there only shows the "part of the Full package" state). One copy for both widths (`shared`, the box is a form): header
+    with icon tile and "New question" (cursor to the box), the conversation (question bubble "You · 10:12",
+    the answer with the Knowledge Officer's tile, paragraphs, the numbered sources panel with kind badge and
+    opening words, each opening the passage; "Not in your documents" badge; thumbs; "Answers come only from
+    your documents. Not legal advice."), the composer (suggestion chips, the bordered box with Ask), and the
+    aside: Sources (procedure / customer rule counts, five ready sources with their kind, Manage for
+    managers, "All N sources"), Recent questions (anchors to their answer), Couldn't answer (managers, as
+    before, listed). `knowledgeRepo.chunksByIds` returns the source kind. Omitted: the design's inline
+    citation numbers inside the paragraphs (answers carry no markers; the sources panel numbers them).
+    Phone (no design): the top bar title, the intro line, then the same column stacked. Reviewed fixes: a
+    source kind never wraps ("SO/P"), every source row keeps its divider, the source button is named by its
+    text (axe label-content-name-mismatch), the last source has no doubled border on the phone.
+  - [x] More (`/app/more`): PhoneMore 1.5–1.7%. Profile card (to the profile), Appearance (the theme
+    segmented, saved like the sidebar switch), More pages (Quotes "N drafted" = quote approvals waiting for
+    you, Crew with the green "8 working", Reports "Week 43", Inbox, Customers, Ask and Tenders when in the
+    package, Settings), then the owner's brief with its time, Help (operator's WhatsApp when set) and Sign
+    out in crit. No search/bell in its top bar (as designed). On a computer the same list beside the sidebar.
+    New e2e: the phone's theme switch on More (`theme.spec.ts`).
+
+**Next step (resume here):** R4 item 8, Settings (every section, Settings + PhoneSettings; auto-send switches
+locked, D7) and Setup (Onboarding). The next full suite run is at the end of R4.
 
 Working notes (redesign):
 - The kit's phone icon button is `.ib`: page prefixes avoid `ib-` (the Inbox uses `inb-`, Notifications `nt-`).
