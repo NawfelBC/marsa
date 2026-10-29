@@ -62,6 +62,7 @@ import {
 } from './jobs/invoices';
 import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
 import { REQUIREMENTS_JOB, requirementsScanJob } from './jobs/requirements';
+import { FREE_TIME_JOB, freeTimeScanJob, TRACKING_READ_JOB, trackingReadJob } from './jobs/tracking';
 import { REPORTS_JOB, reportsJob } from './jobs/reports';
 import { PRICE_JOB, priceQuoteJob, REDRAFT_JOB, redraftForRuleJob } from './jobs/quotes';
 import {
@@ -509,6 +510,18 @@ export function createWorker(options: WorkerOptions): Worker {
           runner,
           { retryLimit: JOBS[REQUIREMENTS_JOB].retryLimit, recordSuccess: false },
           requirementsScanJob(invoices),
+        );
+        handlers[TRACKING_READ_JOB] = wrapHandler(
+          TRACKING_READ_JOB,
+          runner,
+          { retryLimit: JOBS[TRACKING_READ_JOB].retryLimit },
+          trackingReadJob(invoices),
+        );
+        handlers[FREE_TIME_JOB] = wrapHandler(
+          FREE_TIME_JOB,
+          runner,
+          { retryLimit: JOBS[FREE_TIME_JOB].retryLimit, recordSuccess: false },
+          freeTimeScanJob(invoices),
         );
         handlers[INVOICE_BATCH_JOB] = wrapHandler(
           INVOICE_BATCH_JOB,

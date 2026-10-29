@@ -16,3 +16,8 @@ Sets (10-testing §4.1 sizes): `message.classify` 122 cases (24 Arabic or mixed)
 Cases 001–013 of `message.classify` are hand-made; the rest are generated from `packages/fixtures/src/golden`
 by `pnpm fixtures:generate` (edit the data there, never the generated folders). After changing cases or
 prompts, run `pnpm fixtures:record` (or `pnpm eval --suite <key> --record`) to refresh the recordings.
+
+`tracking.extract_milestones` (FEATURES-WOW §6): 8 hand-made cases, five carrier formats (MSC, Maersk, an Arabic
+feeder line, Hapag-Lloyd multi-container, a trucker) and two airline emails (one Arabic), plus one email that is not
+a status update. Case 007 scores the Arabic airline email on ARR alone: "وصلت … وتم استلامها في المستودع" reads as
+one arrival, and ARR and RCF translate to the same `arrived` milestone, so the second code would add nothing.

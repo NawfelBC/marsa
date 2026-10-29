@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "isStatusUpdate": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "events.*.status": {
+      "value": ["discharged"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "events.*.time.value": {
+      "value": ["2026-10-24T07:30"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "events.*.containerNumber.value": {
+      "value": ["TGHU9154420"],
+      "scorer": "setMatch"
+    },
+    "language": {
+      "value": "ar",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["ar"]
+}

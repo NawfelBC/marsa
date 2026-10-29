@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "isStatusUpdate": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "events.*.status": {
+      "value": ["ARR"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "events.*.time.value": {
+      "value": ["2026-10-26T22:40"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["ar", "airline"]
+}

@@ -1,0 +1,94 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "55a44903cd589ca01cfae90d07eeeaa94d13c652c83c2716ccd89e2461d50667",
+  "inputPreview": "{\"bodyText\":\"Please be advised that MAERSK KENSINGTON voyage 442W is delayed by 2 days due to port congestion in Colombo. New ETA Jebel Ali: 31 Oct 2026. Container MSKU4821930 under B/L MAEU245678901 is affected.\",\"expectedRefs\":[],\"from\":{\"address\":\"noreply@maersk.com\",\"name\":\"Maersk\"},\"messageDate",
+  "response": {
+    "data": {
+      "isStatusUpdate": true,
+      "sourceKind": "sea_carrier",
+      "events": [
+        {
+          "status": "eta_changed",
+          "classifier": "estimated",
+          "time": {
+            "value": "2026-10-31",
+            "confidence": 1,
+            "source": {
+              "quote": "New ETA Jebel Ali: 31 Oct 2026.",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "New ETA Jebel Ali: 31 Oct 2026.",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": "MSKU4821930",
+            "confidence": 1,
+            "source": {
+              "quote": "Container MSKU4821930",
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": "MAERSK KENSINGTON",
+            "confidence": 1,
+            "source": {
+              "quote": "MAERSK KENSINGTON",
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": "442W",
+            "confidence": 1,
+            "source": {
+              "quote": "442W",
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"sea_carrier\",\n  \"events\": [\n    {\n      \"status\": \"eta_changed\",\n      \"classifier\": \"estimated\",\n      \"time\": {\n        \"value\": \"2026-10-31\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"New ETA Jebel Ali: 31 Oct 2026.\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"New ETA Jebel Ali: 31 Oct 2026.\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"MSKU4821930\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"Container MSKU4821930\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": \"MAERSK KENSINGTON\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"MAERSK KENSINGTON\",\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": \"442W\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"442W\",\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1220,
+    "outputTokens": 488
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T17:18:57.015Z",
+  "latencyMs": 1961,
+  "input": {
+    "bodyText": "Please be advised that MAERSK KENSINGTON voyage 442W is delayed by 2 days due to port congestion in Colombo. New ETA Jebel Ali: 31 Oct 2026. Container MSKU4821930 under B/L MAEU245678901 is affected.",
+    "expectedRefs": [],
+    "from": {
+      "address": "noreply@maersk.com",
+      "name": "Maersk"
+    },
+    "messageDate": "2026-10-26 (Monday)",
+    "subject": "Schedule change: MAERSK KENSINGTON 442W"
+  }
+}

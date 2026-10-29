@@ -22,6 +22,7 @@ import {
   checkRateRequest,
 } from './quote-checks';
 import { checkConciergeReply, checkFollowupDraft, checkQuoteOutcome } from './sales-checks';
+import { checkMilestones } from './tracking-checks';
 
 // Prompt-specific post-validation (06-ai-layer §6 step 10). A hook may clean the output (drop what is
 // not grounded), compute the combined confidence, or reject the answer (which triggers one repair).
@@ -35,6 +36,7 @@ type Hook<K extends PromptKey> = (
 ) => PostValidation<PromptOutput<K>>;
 
 const HOOKS: { [K in PromptKey]: Hook<K> } = {
+  'tracking.extract_milestones': (data, input) => checkMilestones(data, input),
   'message.classify': (data, input) => {
     const source = `${input.subject ?? ''}\n${input.bodyText}`;
     // A reference must come from the message: its quote is in the text and its value in its quote.

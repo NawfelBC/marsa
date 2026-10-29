@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "noreply@maersk.com",
+    "name": "Maersk"
+  },
+  "subject": "Schedule change: MAERSK KENSINGTON 442W",
+  "bodyText": "Please be advised that MAERSK KENSINGTON voyage 442W is delayed by 2 days due to port congestion in Colombo. New ETA Jebel Ali: 31 Oct 2026. Container MSKU4821930 under B/L MAEU245678901 is affected.",
+  "messageDate": "2026-10-26 (Monday)",
+  "expectedRefs": []
+}

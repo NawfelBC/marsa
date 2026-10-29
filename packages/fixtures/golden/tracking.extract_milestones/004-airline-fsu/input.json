@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "cargo.status@skycargo.example",
+    "name": "SkyCargo Status"
+  },
+  "subject": "AWB 176-48213365 status update",
+  "bodyText": "AWB 176-48213365  DXB-FRA  3 PCS 420 KG\n\nDEP  EK9911  27OCT 02:15 DXB\nARR  EK9911  27OCT 06:40 FRA\nRCF  27OCT 08:05 FRA\n\nTimes are local.",
+  "messageDate": "2026-10-27 (Tuesday)",
+  "expectedRefs": []
+}

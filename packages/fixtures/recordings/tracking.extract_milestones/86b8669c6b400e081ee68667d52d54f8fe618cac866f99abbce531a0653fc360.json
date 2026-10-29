@@ -1,0 +1,158 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "86b8669c6b400e081ee68667d52d54f8fe618cac866f99abbce531a0653fc360",
+  "inputPreview": "{\"bodyText\":\"Dear Customer, Please note the following update for your shipment under B/L MEDUQ4417286. Event: Vessel departure Vessel / Voyage: MSC AURORA / FE243W Port: Ningbo, China (CNNGB) Date/Time: 21-Oct-2026 14:00 (local) Container: MSCU6612083 Estimated arrival Jebel Ali: 29-Oct-2026. This i",
+  "response": {
+    "data": {
+      "isStatusUpdate": true,
+      "sourceKind": "sea_carrier",
+      "events": [
+        {
+          "status": "vessel_departed",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-21T14:00",
+            "confidence": 1,
+            "source": {
+              "quote": "21-Oct-2026 14:00",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "Ningbo, China",
+            "confidence": 1,
+            "source": {
+              "quote": "Ningbo, China (CNNGB)",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": "CNNGB",
+            "confidence": 1,
+            "source": {
+              "quote": "CNNGB",
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": "MSCU6612083",
+            "confidence": 1,
+            "source": {
+              "quote": "MSCU6612083",
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": "MSC AURORA",
+            "confidence": 1,
+            "source": {
+              "quote": "MSC AURORA",
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": "FE243W",
+            "confidence": 1,
+            "source": {
+              "quote": "FE243W",
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        },
+        {
+          "status": "eta_changed",
+          "classifier": "estimated",
+          "time": {
+            "value": "2026-10-29",
+            "confidence": 1,
+            "source": {
+              "quote": "29-Oct-2026",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": "MSCU6612083",
+            "confidence": 1,
+            "source": {
+              "quote": "MSCU6612083",
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": "MSC AURORA",
+            "confidence": 1,
+            "source": {
+              "quote": "MSC AURORA",
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": "FE243W",
+            "confidence": 1,
+            "source": {
+              "quote": "FE243W",
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"sea_carrier\",\n  \"events\": [\n    {\n      \"status\": \"vessel_departed\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-21T14:00\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"21-Oct-2026 14:00\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"Ningbo, China\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ningbo, China (CNNGB)\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": \"CNNGB\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"CNNGB\",\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"MSCU6612083\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"MSCU6612083\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": \"MSC AURORA\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"MSC AURORA\",\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": \"FE243W\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"FE243W\",\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"status\": \"eta_changed\",\n      \"classifier\": \"estimated\",\n      \"time\": {\n        \"value\": \"2026-10-29\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"29-Oct-2026\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"MSCU6612083\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"MSCU6612083\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": \"MSC AURORA\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"MSC AURORA\",\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": \"FE243W\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"FE243W\",\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1315,
+    "outputTokens": 887
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T17:25:24.995Z",
+  "latencyMs": 3018,
+  "input": {
+    "bodyText": "Dear Customer, Please note the following update for your shipment under B/L MEDUQ4417286. Event: Vessel departure Vessel / Voyage: MSC AURORA / FE243W Port: Ningbo, China (CNNGB) Date/Time: 21-Oct-2026 14:00 (local) Container: MSCU6612083 Estimated arrival Jebel Ali: 29-Oct-2026. This is an automated message.",
+    "expectedRefs": [
+      "KCS-T1",
+      "MEDUQ4417286",
+      "MSCU6612083"
+    ],
+    "from": {
+      "address": "noreply@msc.com",
+      "name": "MSC Notifications"
+    },
+    "messageDate": "2026-10-21 (Wednesday)",
+    "subject": "MSC Tracking: Vessel departure – B/L MEDUQ4417286"
+  }
+}

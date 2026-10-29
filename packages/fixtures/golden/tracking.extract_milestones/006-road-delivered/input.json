@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "dispatch@desertline-trucking.example",
+    "name": "Desert Line Trucking"
+  },
+  "subject": "KCS-10341 delivered",
+  "bodyText": "Hi team, truck DXB 48213 delivered the cargo for KCS-10341 at Muscat warehouse today at 09:10. POD attached. Regards, Dispatch",
+  "messageDate": "2026-10-27 (Tuesday)",
+  "expectedRefs": []
+}

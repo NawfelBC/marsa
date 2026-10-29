@@ -88,6 +88,16 @@ export function documentExtractJob(deps: DocumentJobDeps) {
         {},
       );
     }
+    // An arrival notice or delivery order also carries milestones and free days (FEATURES-WOW §6).
+    if (outcome.kind === 'extracted')
+      for (const d of outcome.documents.filter(
+        (x) => x.docType === 'arrival_notice' || x.docType === 'delivery_order',
+      ))
+        await deps.send(
+          'tracking.read',
+          { documentId: d.id, tenantId: data.tenantId, traceId: data.traceId, parentJobId: job.id },
+          {},
+        );
     const shipmentIds = 'shipmentIds' in outcome ? outcome.shipmentIds : [];
     for (const shipmentId of shipmentIds) {
       // The queue keeps one waiting and one running check per shipment (stately): files of one email that

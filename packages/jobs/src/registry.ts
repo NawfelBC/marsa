@@ -108,6 +108,24 @@ export const JOBS = {
     quiet: true,
     crewRoleKey: 'accounts_payable_officer',
   },
+  // FEATURES-WOW §6: one status email or arrival notice / delivery order read into milestones (an AI
+  // outage retries like document.extract).
+  'tracking.read': {
+    retryLimit: 5,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 300,
+    crewRoleKey: 'operations_coordinator',
+  },
+  // The free-time watch: demurrage and detention clocks, alerts at 3, 1 and 0 days (hourly, every tenant).
+  'tracking.free_time_scan': {
+    retryLimit: 2,
+    retryDelay: 60,
+    expireInSeconds: 900,
+    cron: '25 * * * *',
+    quiet: true,
+    crewRoleKey: 'shipment_controller',
+  },
   // One run per shipment at a time (review M4): send with singletonKey `check:{shipmentId}`.
   'shipment.check_documents': {
     policy: 'stately',

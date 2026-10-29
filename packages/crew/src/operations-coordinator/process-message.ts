@@ -76,7 +76,8 @@ export type Downstream =
   | { job: 'quote.price'; payload: { messageId: string } }
   | { job: 'quotes.reply_received'; payload: { messageId: string } }
   | { job: 'rates.parse_reply'; payload: { messageId: string } }
-  | { job: 'ar.read_reply'; payload: { messageId: string } };
+  | { job: 'ar.read_reply'; payload: { messageId: string } }
+  | { job: 'tracking.read'; payload: { messageId: string } };
 
 /** Who picks up each follow-up job (the trace's "Handed to …"). */
 const DOWNSTREAM_CREW: Record<Downstream['job'], string> = {
@@ -85,6 +86,7 @@ const DOWNSTREAM_CREW: Record<Downstream['job'], string> = {
   'quotes.reply_received': 'Sales Coordinator',
   'rates.parse_reply': 'Procurement Officer',
   'ar.read_reply': 'Credit Controller',
+  'tracking.read': 'Operations Coordinator',
 };
 
 export type ProcessOutcome =
@@ -180,15 +182,13 @@ async function processOne(
   if (refs.length > 0)
     await trace.task.step(referencesLabel(refs.map((r) => r.value)), {
       stage: 'extract',
-      refs: refs
-        .slice(0, 6)
-        .map((r) => ({
-          kind: 'quote' as const,
-          source: 'message' as const,
-          id: m.id,
-          field: r.kind,
-          text: r.value,
-        })),
+      refs: refs.slice(0, 6).map((r) => ({
+        kind: 'quote' as const,
+        source: 'message' as const,
+        id: m.id,
+        field: r.kind,
+        text: r.value,
+      })),
     });
   const code = await codeLink(scope, m, { text, bodyPart, refs, bodyRefs: extract(bodyPart) });
 
@@ -426,7 +426,11 @@ async function processOne(
           : [],
     },
   );
-  const handedTo = [...new Set(downstream.map((d) => DOWNSTREAM_CREW[d.job]).filter(Boolean))];
+  const handedTo = [
+    ...new Set(
+      downstream.map((d) => DOWNSTREAM_CREW[d.job]).filter((who) => who !== 'Operations Coordinator'),
+    ),
+  ];
   if (handedTo.length > 0) await trace.task.step(`Handed to ${handedTo.join(' and ')}`, { stage: 'send' });
   await writeAudit(scope, {
     action: 'message.processed',
@@ -589,6 +593,8 @@ export function followUps(
   if (classification === 'rate_reply') out.push({ job: 'rates.parse_reply', payload: { messageId } });
   // About money owed (a reply to a reminder): the Credit Controller reads it (02 §3.11 edge cases).
   if (classification === 'payment') out.push({ job: 'ar.read_reply', payload: { messageId } });
+  // A carrier's or airline's status email: its milestones are read (FEATURES-WOW §6).
+  if (classification === 'shipment_update') out.push({ job: 'tracking.read', payload: { messageId } });
   return out;
 }
 

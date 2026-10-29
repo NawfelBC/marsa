@@ -174,6 +174,7 @@ describe('alerts at 3, 1 and 0 days left', () => {
     [0, [], 0],
     [-2, [3, 1, 0], null],
     [1, [0], null],
+    [3, [-1], 3],
   ])('%i days left, sent %j → %j', (left, sent, due) => {
     expect(alertDue(running(left), [3, 1, 0], sent)).toBe(due);
   });

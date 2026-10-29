@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "ops@gulfbridge-feeder.ae",
+    "name": "Gulf Bridge Feeder"
+  },
+  "subject": "إشعار تفريغ – الحاوية TGHU9154420",
+  "bodyText": "السادة الكرام،\nنود إعلامكم بأنه تم تفريغ الحاوية TGHU9154420 من السفينة GULF BRIDGE 3 في ميناء جبل علي بتاريخ 2026-10-24 الساعة 07:30.\nيرجى ترتيب الاستلام قبل انتهاء فترة السماح.\nمع التحية",
+  "messageDate": "2026-10-24 (Saturday)",
+  "expectedRefs": []
+}

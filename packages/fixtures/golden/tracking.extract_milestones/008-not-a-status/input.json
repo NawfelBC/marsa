@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "billing@msc.com",
+    "name": "MSC Billing"
+  },
+  "subject": "Invoice 7712044 for B/L MEDUQ4417286",
+  "bodyText": "Please find attached invoice 7712044 for terminal handling under B/L MEDUQ4417286, amount AED 950.00, payable within 30 days.",
+  "messageDate": "2026-10-27 (Tuesday)",
+  "expectedRefs": []
+}
