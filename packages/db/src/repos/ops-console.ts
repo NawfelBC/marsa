@@ -1040,12 +1040,17 @@ export async function listQueueJobs(
   return result.rows.map(toQueueJob);
 }
 
-export async function queueJobCounts(op: OperatorDb, now: Date): Promise<Record<JobTab, number>> {
+export async function queueJobCounts(
+  op: OperatorDb,
+  now: Date,
+  tenantId: string | null = null,
+): Promise<Record<JobTab, number>> {
   const counts: Record<JobTab, number> = { queued: 0, active: 0, failed: 0, completed: 0 };
   if (!(await queueTableExists(op))) return counts;
   const result = await unwrap(op).execute<{ state: string; count: number }>(sql`
     select state::text as state, count(*)::int as count from pgboss.job
-    where state <> 'completed' or completed_on >= ${new Date(now.getTime() - 86_400_000)}
+    where (state <> 'completed' or completed_on >= ${new Date(now.getTime() - 86_400_000)})
+      ${tenantId ? sql`and data->>'tenantId' = ${tenantId}` : sql``}
     group by state`);
   for (const r of result.rows) {
     const tab = (Object.keys(TAB_STATES) as JobTab[]).find((t) => TAB_STATES[t].includes(r.state));
@@ -1064,10 +1069,13 @@ export interface QueueSummary {
   lastCompletedAt: Date | null;
 }
 
-/** Each job name's queue now (Overview and Jobs, design/screens/Ops "Job queues"). */
+/**
+ * Each job name's queue now (Overview and Jobs, design/screens/Ops "Job queues"). `now` is the app's clock
+ * (a fake one in tests and design:serve); completed jobs older than a day are not read.
+ */
 export async function queueByName(
   op: OperatorDb,
-  options: { tenantId?: string | null } = {},
+  options: { now: Date; tenantId?: string | null },
 ): Promise<QueueSummary[]> {
   if (!(await queueTableExists(op))) return [];
   const result = await unwrap(op).execute<{
@@ -1082,10 +1090,11 @@ export async function queueByName(
       count(*) filter (where state = 'created')::int as queued,
       count(*) filter (where state = 'retry')::int as retry,
       count(*) filter (where state = 'active')::int as active,
-      min(greatest(created_on, start_after)) filter (where state in ('created', 'retry') and start_after <= now()) as oldest,
+      min(greatest(created_on, start_after)) filter (where state in ('created', 'retry') and start_after <= ${options.now}) as oldest,
       max(completed_on) filter (where state = 'completed') as last_completed
     from pgboss.job
-    ${options.tenantId ? sql`where data->>'tenantId' = ${options.tenantId}` : sql``}
+    where (state <> 'completed' or completed_on >= ${new Date(options.now.getTime() - 86_400_000)})
+      ${options.tenantId ? sql`and data->>'tenantId' = ${options.tenantId}` : sql``}
     group by name order by name`);
   return result.rows.map((r) => ({
     name: r.name,
@@ -1135,7 +1144,7 @@ export async function listSchedules(op: OperatorDb) {
 }
 
 /** Recent runs of jobs by name, for the Jobs page's "failed in the last 24 h" counts. */
-export async function jobEventsByName(op: OperatorDb, since: Date) {
+export async function jobEventsByName(op: OperatorDb, since: Date, tenantId: string | null = null) {
   return unwrap(op)
     .select({
       jobName: jobEvents.jobName,
@@ -1145,7 +1154,7 @@ export async function jobEventsByName(op: OperatorDb, since: Date) {
       p95: sql<number | null>`percentile_cont(0.95) within group (order by ${jobEvents.durationMs})`,
     })
     .from(jobEvents)
-    .where(gt(jobEvents.createdAt, since))
+    .where(and(gt(jobEvents.createdAt, since), tenantId ? eq(jobEvents.tenantId, tenantId) : undefined))
     .groupBy(jobEvents.jobName)
     .orderBy(asc(jobEvents.jobName));
 }

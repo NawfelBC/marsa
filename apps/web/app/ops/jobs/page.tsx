@@ -68,11 +68,11 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
   const ref = q ? parseTraceRef(q) : null;
   const search = ref ? ref.value : q;
   const [counts, jobs, stats, schedules, queues] = await Promise.all([
-    opsConsoleRepo.queueJobCounts(op, now),
+    opsConsoleRepo.queueJobCounts(op, now, tenantId),
     tab === 'scheduled' ? [] : opsConsoleRepo.listQueueJobs(op, { tab, now, tenantId, name, search }),
-    opsConsoleRepo.jobEventsByName(op, new Date(now.getTime() - 86_400_000)),
+    opsConsoleRepo.jobEventsByName(op, new Date(now.getTime() - 86_400_000), tenantId),
     opsConsoleRepo.listSchedules(op),
-    opsConsoleRepo.queueByName(op, { tenantId }),
+    opsConsoleRepo.queueByName(op, { now, tenantId }),
   ]);
   const band = thresholds().overview.queueOldestMinutes;
   const tenantName = (id: unknown) => tenants.find((t) => t.id === id)?.name ?? 'System';
@@ -183,6 +183,29 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
         </Panel>
       </Section>
 
+      <Section title="Last 24 hours by job" action={<span className="meta">Runs from job_events</span>}>
+        <Panel>
+          <DataTable
+            caption="Runs by job in the last 24 hours"
+            rows={stats}
+            rowKey={(st) => st.jobName}
+            empty="No job has run in the last day."
+            columns={[
+              { key: 'name', header: 'Job', mono: true, strong: true, render: (st) => st.jobName },
+              { key: 'ok', header: 'Succeeded', align: 'right', render: (st) => st.succeeded },
+              { key: 'retry', header: 'Retrying', align: 'right', render: (st) => st.retrying },
+              { key: 'fail', header: 'Failed', align: 'right', render: (st) => st.failed },
+              {
+                key: 'p95',
+                header: 'p95',
+                align: 'right',
+                render: (st) => (st.p95 === null ? '—' : ms(Math.round(Number(st.p95)))),
+              },
+            ]}
+          />
+        </Panel>
+      </Section>
+
       <section className="sec" aria-label="Jobs by state">
         <Tabs
           label="Job states"
@@ -249,7 +272,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
         ) : (
           <>
             <div className="ops-filters">
-              <form method="get" role="search" className="ops-search">
+              <form method="get" role="search" aria-label="Jobs" className="ops-search">
                 <input type="hidden" name="tab" value={tab} />
                 {name ? <input type="hidden" name="name" value={name} /> : null}
                 <SearchField
@@ -312,12 +335,7 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                         const row = (
                           <tr key={j.id} className={open ? 'open' : undefined}>
                             <td className="mono strong">
-                              <a
-                                href={withParams('/ops/jobs', sp, { ...clean, open: j.id })}
-                                aria-expanded={open}
-                              >
-                                {j.name}
-                              </a>
+                              <a href={withParams('/ops/jobs', sp, { ...clean, open: j.id })}>{j.name}</a>
                             </td>
                             <td>{tenantName(j.data.tenantId)}</td>
                             <td className="mono">

@@ -1,4 +1,4 @@
-import { findRecordingsDir, goldenRoot, goldenSuites } from '@marsa/ai';
+import { EVAL_THRESHOLDS, findRecordingsDir, goldenRoot, goldenSuites } from '@marsa/ai';
 import { evalsRepo } from '@marsa/db';
 import { Badge, Button, DataTable, Fact, FactsStrip, Panel, Section, StatusDot } from '@marsa/ui';
 import type { Metadata } from 'next';
@@ -69,7 +69,14 @@ export default async function EvalsPage({ searchParams }: { searchParams: Search
         />
         <Fact label="Cases passed" value={sum((s) => s.passed)} />
         <Fact label="Cost of last run" value={`USD ${sum((s) => s.costUsd).toFixed(2)}`} />
-        <Fact label="Thresholds" value={<span className="ops-fact-words">Critical 98% · other 95%</span>} />
+        <Fact
+          label="Thresholds"
+          value={
+            <span className="ops-fact-words">
+              Critical {pct(EVAL_THRESHOLDS.critical)} · other {pct(EVAL_THRESHOLDS.other)}
+            </span>
+          }
+        />
       </FactsStrip>
 
       <div className="ops-cols">

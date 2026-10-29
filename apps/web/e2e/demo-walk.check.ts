@@ -99,7 +99,7 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
   // 4:00 Scenario 1 from the hidden window; the Pricing Officer drafts Q-1195.
   await ops.goto('/ops/demo');
   const s1 = ops.locator('tr[data-scenario="quote_request"]');
-  await s1.getByRole('button', { name: /^Run( again)?$/ }).click();
+  await s1.getByRole('button', { name: /^Run( again)?:/ }).click();
   await expect(s1.getByText(/^Done/)).toBeVisible({ timeout: WAIT });
 
   // 7:00 Approvals → the new quote → Approve & send; the outbox shows it.

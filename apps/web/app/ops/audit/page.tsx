@@ -62,7 +62,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
       />
 
       <div className="ops-filters">
-        <form method="get" role="search" className="ops-search">
+        <form method="get" role="search" aria-label="Audit log" className="ops-search">
           {Object.entries(sp).map(([k, v]) =>
             ['q', 'cursor', 'open'].includes(k) || typeof v !== 'string' ? null : (
               <input key={k} type="hidden" name={k} value={v} />
@@ -184,7 +184,6 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
                         <a
                           href={open ? link({}) : link({ open: r.id })}
                           className="lnk"
-                          aria-expanded={open}
                           aria-label={open ? 'Close details' : `Details of ${r.action}`}
                         >
                           {open ? 'Close' : 'Details'}

@@ -58,7 +58,7 @@ export default async function QualityPage({ searchParams }: { searchParams: Sear
         meta={`Is the crew good? ${tenantId ? (tenants.find((t) => t.id === tenantId)?.name ?? '') : 'All tenants'} · weekly review on Thursdays`}
         actions={
           custom ? (
-            <a href="/ops/quality" className="lnk">
+            <a href={withParams('/ops/quality', sp, { from: undefined, to: undefined })} className="lnk">
               Back to the last 30 days
             </a>
           ) : (

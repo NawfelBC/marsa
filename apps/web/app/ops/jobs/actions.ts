@@ -8,6 +8,7 @@ import { queue } from '@/lib/queue';
 import { requestIp, tracedAction } from '@/lib/request-context';
 import { db } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
+import { backTo } from '../_lib/back';
 
 // Jobs actions (07 §4.4): retry failed jobs (one or a confirmed filtered set), cancel queued ones. A retry
 // of the approval executor needs the approval reference typed in, and its idempotency key prevents a
@@ -19,7 +20,7 @@ export const retryJobsAction = tracedAction(async (formData: FormData) => {
   const operator = await requireOperator();
   const ids = z.array(z.uuid()).min(1).max(MAX_BULK).safeParse(formData.getAll('jobId'));
   if (!ids.success) notFound();
-  const back = z.string().startsWith('/ops/jobs').catch('/ops/jobs?tab=failed').parse(formData.get('back'));
+  const back = backTo(formData.get('back'), '/ops/jobs', '/ops/jobs?tab=failed');
   if (ids.data.length > 1 && formData.get('confirm') !== String(ids.data.length)) {
     redirect(
       `${back}${back.includes('?') ? '&' : '?'}error=${encodeURIComponent('Confirm the number of jobs to retry')}`,

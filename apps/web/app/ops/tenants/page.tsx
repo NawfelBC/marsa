@@ -54,7 +54,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Sear
         meta={`${listed.length} ${listed.length === 1 ? 'tenant' : 'tenants'} · ${demos} demo · ${listed.length - demos} ${listed.length - demos === 1 ? 'client' : 'clients'}`}
         actions={
           <>
-            <form method="get" role="search" className="ops-search">
+            <form method="get" role="search" aria-label="Tenants" className="ops-search">
               {Object.entries(sp).map(([k, v]) =>
                 k === 'q' || typeof v !== 'string' ? null : (
                   <input key={k} type="hidden" name={k} value={v} />
@@ -151,7 +151,7 @@ export default async function TenantsPage({ searchParams }: { searchParams: Sear
               render: ({ card }) => {
                 const all = card?.row.connections ?? [];
                 if (all.length === 0) return <StatusDot tone="muted">None</StatusDot>;
-                const ok = all.filter((c) => c.status !== 'error').length;
+                const ok = all.filter((c) => c.status === 'connected').length;
                 return (
                   <StatusDot tone={ok === all.length ? 'ok' : 'warn'}>
                     {ok} of {all.length} connected

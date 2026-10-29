@@ -15,7 +15,7 @@ const row = (page: Page, key: string): Locator => page.locator(`tr[data-scenario
 
 async function run(page: Page, key: string) {
   const r = row(page, key);
-  await r.getByRole('button', { name: /^Run( again)?$/ }).click();
+  await r.getByRole('button', { name: /^Run( again)?:/ }).click();
   const def = DEMO_SCENARIOS.find((s) => s.key === key)!;
   if (def.followUp) {
     await expect(r.getByRole('button', { name: def.followUp.label })).toBeVisible({ timeout: WAIT });
@@ -118,13 +118,9 @@ test('Advance time runs the follow-up, chase and reminder scans on the later clo
   const since = new Date();
   await signedIn(page, DEMO.operator, '/ops/demo');
   const controls = page.getByRole('region', { name: 'Controls' });
-  // Two days, a day at a time: each jump runs the scans on its new clock.
-  for (let day = 0; day < 2; day++) {
-    await controls.getByRole('button', { name: '+1 day' }).click();
-    await confirmDialog(page, 'Advance 1 day');
-    await expect(controls.getByRole('status')).toContainText('follow-ups, chases and reminders');
-    await page.reload();
-  }
+  await controls.getByRole('button', { name: '+2 days' }).click();
+  await confirmDialog(page, 'Advance 2 days');
+  await expect(controls.getByRole('status')).toContainText('follow-ups, chases and reminders');
   const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
   try {
     const names = ['quotes.followup_scan', 'requirements.scan', 'ar.overdue_scan'];

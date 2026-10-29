@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { requestIp, tracedAction } from '@/lib/request-context';
 import { db } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
+import { backTo } from '../_lib/back';
 
 // Error triage (07 §4.5): an operator marks a group open, resolved or ignored, with a note.
 const Form = z.object({
@@ -41,6 +42,5 @@ export const setErrorGroupAction = tracedAction(async (formData: FormData) => {
     ip: await requestIp(),
   });
   // Back to the list the group was opened from, else to the group's own page.
-  const back = z.string().startsWith('/ops/errors').max(2000).safeParse(formData.get('back'));
-  redirect(back.success ? back.data : `/ops/errors/${fingerprint}`);
+  redirect(backTo(formData.get('back'), '/ops/errors', `/ops/errors/${fingerprint}`));
 });

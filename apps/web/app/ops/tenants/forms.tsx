@@ -18,6 +18,7 @@ export function OpsForm({
   confirm,
   size,
   className,
+  submitName,
 }: {
   action: Action;
   hidden: Record<string, string>;
@@ -30,6 +31,8 @@ export function OpsForm({
   /** Small buttons in a control row (design/screens/Ops "Demo controls"); inline forms are small too. */
   size?: 'sm' | 'md';
   className?: string;
+  /** The button's accessible name when its text repeats down a table ("Set Pricing Officer's mode"). */
+  submitName?: string;
 }) {
   const [state, run, pending] = useActionState(action, { error: null });
   const buttonSize = size ?? (inline ? 'sm' : 'md');
@@ -41,11 +44,17 @@ export function OpsForm({
       {children}
       <div className="ops-form-row">
         {confirm ? (
-          <ConfirmButton variant={variant} size={buttonSize} loading={pending} {...confirm}>
+          <ConfirmButton
+            variant={variant}
+            size={buttonSize}
+            loading={pending}
+            aria-label={submitName}
+            {...confirm}
+          >
             {submit}
           </ConfirmButton>
         ) : (
-          <Button type="submit" variant={variant} size={buttonSize} loading={pending}>
+          <Button type="submit" variant={variant} size={buttonSize} loading={pending} aria-label={submitName}>
             {submit}
           </Button>
         )}

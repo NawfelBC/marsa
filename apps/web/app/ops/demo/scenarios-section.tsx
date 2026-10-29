@@ -107,7 +107,8 @@ export async function ScenariosSection({
                     <td className="r num c-muted">{def.number}</td>
                     <td className="strong">
                       <span className="ops-two-line">
-                        <span className="ops-name">
+                        {/* What the audience sees (09 §3.3), on hover: the rows stay one line as designed. */}
+                        <span className="ops-name" title={def.sees}>
                           {def.title.replace(/\s*\(Full\)$/, '')}
                           {def.full ? <Badge tone="muted">Full</Badge> : null}
                         </span>
@@ -152,6 +153,7 @@ export async function ScenariosSection({
                                 tenantId={tenantId}
                                 scenarioKey={def.key}
                                 label={def.followUp.label}
+                                name={def.title}
                                 step={2}
                                 runId={view.runId}
                                 variant="primary"
@@ -161,6 +163,7 @@ export async function ScenariosSection({
                               tenantId={tenantId}
                               scenarioKey={def.key}
                               label={view.status === 'idle' ? 'Run' : 'Run again'}
+                              name={def.title}
                               disabled={locked}
                             />
                           </>

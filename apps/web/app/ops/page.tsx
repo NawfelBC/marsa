@@ -46,6 +46,17 @@ const PACKAGE_LABEL = { core: 'Core', growth: 'Growth', full: 'Full' } as const;
 
 const QUEUE_ROWS = 6;
 
+/** A trace code that opens the trace, above the row's own link (07 §4: every row links to its trace). */
+function TraceLink({ id }: { id: string | null }) {
+  return id ? (
+    <a href={`/ops/traces/${id}`} className="lnk mono row-act">
+      {shortTrace(id)}
+    </a>
+  ) : (
+    '—'
+  );
+}
+
 export default async function OpsOverview() {
   const { op, tenantId, tenants, now } = await opsContext();
   const t = thresholds();
@@ -61,8 +72,8 @@ export default async function OpsOverview() {
       opsRepo.listTenantsForOps(op),
       opsConsoleRepo.listAiCalls(op, { tenantId }, { limit: 5 }),
       opsConsoleRepo.listErrorGroups(op, { now, tenantId, status: 'open', limit: 5 }),
-      opsConsoleRepo.queueByName(op, { tenantId }),
-      opsConsoleRepo.jobEventsByName(op, day),
+      opsConsoleRepo.queueByName(op, { now, tenantId }),
+      opsConsoleRepo.jobEventsByName(op, day, tenantId),
     ]);
   const cards = tenantCards(tenantId ? rows.filter((r) => r.id === tenantId) : rows, now, t);
   const latestBeat = beats[0]?.lastBeatAt ?? null;
@@ -109,7 +120,7 @@ export default async function OpsOverview() {
           <>
             {demoOffline ? <OfflineBadge /> : null}
             {demo ? (
-              <Button href="/ops/demo/whatsapp" variant="secondary">
+              <Button href={`/ops/demo/whatsapp?tenant=${demo.id}`} variant="secondary">
                 WhatsApp simulator
               </Button>
             ) : null}
@@ -266,8 +277,7 @@ export default async function OpsOverview() {
                     key: 'trace',
                     header: 'Trace',
                     mono: true,
-                    muted: true,
-                    render: (c) => shortTrace(c.traceId),
+                    render: (c) => <TraceLink id={c.traceId} />,
                   },
                 ]}
               />
@@ -315,8 +325,7 @@ export default async function OpsOverview() {
                     key: 'trace',
                     header: 'Trace',
                     mono: true,
-                    muted: true,
-                    render: (g) => shortTrace(g.latestTraceId),
+                    render: (g) => <TraceLink id={g.latestTraceId} />,
                   },
                 ]}
               />
@@ -407,8 +416,7 @@ export default async function OpsOverview() {
                     key: 'trace',
                     header: 'Trace',
                     mono: true,
-                    muted: true,
-                    render: (p) => shortTrace(p.traceId),
+                    render: (p) => <TraceLink id={p.traceId} />,
                   },
                 ]}
               />
@@ -484,6 +492,7 @@ export default async function OpsOverview() {
                               tenantId={demo.id}
                               scenarioKey={def.key}
                               label="Run"
+                              name={def.title}
                               variant="ghost"
                               disabled={locked}
                               disabledReason={locked ? 'Needs the Full package' : undefined}

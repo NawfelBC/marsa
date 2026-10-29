@@ -271,6 +271,17 @@ export function AdvanceTimeRow({ tenantId, clock }: { tenantId: string; clock?: 
           >
             +1 day
           </ConfirmButton>
+          <ConfirmButton
+            variant="secondary"
+            size="sm"
+            name="hours"
+            value="48"
+            loading={pending}
+            confirmLabel="Advance 2 days"
+            {...confirm}
+          >
+            +2 days
+          </ConfirmButton>
         </div>
       </Row>
     </form>

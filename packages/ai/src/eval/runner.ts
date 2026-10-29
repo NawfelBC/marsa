@@ -48,8 +48,10 @@ export interface RunOptions {
   onCase?: (result: CaseResult) => Promise<void> | void;
 }
 
-const CRITICAL_THRESHOLD = 0.98;
-const OTHER_THRESHOLD = 0.95;
+/** Field accuracy a suite needs (10-testing §4): critical fields and the others. */
+export const EVAL_THRESHOLDS = { critical: 0.98, other: 0.95 } as const;
+const CRITICAL_THRESHOLD = EVAL_THRESHOLDS.critical;
+const OTHER_THRESHOLD = EVAL_THRESHOLDS.other;
 
 function percentile(values: number[], p: number): number | null {
   if (values.length === 0) return null;
