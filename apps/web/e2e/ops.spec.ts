@@ -201,10 +201,10 @@ test.describe('Operator console', () => {
   test('the tenant switcher narrows the console to one tenant', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
     await operator(page);
-    await page.getByLabel('Tenant').selectOption({ label: seeded.tenantName });
+    await page.getByLabel('Tenant', { exact: true }).selectOption({ label: seeded.tenantName });
     await expect(tenantRow(page, 'Kanzara Cargo Services')).toHaveCount(0);
     await expect(tenantRow(page, seeded.tenantName)).toBeVisible();
-    await page.getByLabel('Tenant').selectOption({ label: 'All tenants' });
+    await page.getByLabel('Tenant', { exact: true }).selectOption({ label: 'All tenants' });
     await expect(tenantRow(page, 'Kanzara Cargo Services')).toBeVisible();
   });
 
@@ -230,7 +230,7 @@ test.describe('Operator console', () => {
     await expect(page.getByRole('region', { name: 'Rendered prompt' })).toContainText(
       'You are the Operations Coordinator.',
     );
-    await expect(page.getByRole('region', { name: 'Output' })).toContainText('quote_request');
+    await expect(page.getByRole('region', { name: 'Output', exact: true })).toContainText('quote_request');
     await expect(page.getByText('$0.000668')).toBeVisible();
     // Replay on the fake provider answers from the recording of this smoke input.
     await page.getByLabel('Provider').selectOption('fake');

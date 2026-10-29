@@ -256,7 +256,6 @@ export function AdvanceTimeRow({ tenantId, clock }: { tenantId: string; clock?: 
             value="2"
             loading={pending}
             confirmLabel="Advance 2 hours"
-            aria-label="Advance 2 hours"
             {...confirm}
           >
             +2 h
@@ -268,7 +267,6 @@ export function AdvanceTimeRow({ tenantId, clock }: { tenantId: string; clock?: 
             value="24"
             loading={pending}
             confirmLabel="Advance 1 day"
-            aria-label="Advance 1 day"
             {...confirm}
           >
             +1 day

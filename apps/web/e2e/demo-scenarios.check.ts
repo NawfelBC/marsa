@@ -120,7 +120,7 @@ test('Advance time runs the follow-up, chase and reminder scans on the later clo
   const controls = page.getByRole('region', { name: 'Controls' });
   // Two days, a day at a time: each jump runs the scans on its new clock.
   for (let day = 0; day < 2; day++) {
-    await controls.getByRole('button', { name: 'Advance 1 day' }).click();
+    await controls.getByRole('button', { name: '+1 day' }).click();
     await confirmDialog(page, 'Advance 1 day');
     await expect(controls.getByRole('status')).toContainText('follow-ups, chases and reminders');
     await page.reload();

@@ -9205,3 +9205,35 @@ a.ops-ob:hover {
   line-height: 1.7;
   padding: 16px;
 }
+@media (max-width: 767px) {
+  /* Stacked above the page, the console's sidebar is as tall as its content: its 220 px column basis
+     would otherwise become a fixed height and the page would cover the nav. */
+  .shell.ops .side {
+    flex: none;
+    overflow: visible;
+  }
+  /* The console keeps its dense buttons on a phone (it is an operator's tool, not the phone app). */
+  .ops .btn {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+  }
+  .ops .btn-sm {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+}
+/* The reset button is the panel's one big action (design/screens/OpsDemo). */
+.ops-reset-side .btn {
+  height: 34px;
+  padding: 0 16px;
+}
+.ops-reset-side .meta {
+  max-width: 320px;
+  text-align: right;
+}
+.ops-reset-main {
+  flex: 1 1 360px;
+}

@@ -71,7 +71,7 @@ test.describe('Demo controls (M13)', () => {
     await expect(first).toContainText('New quote request from Al Majid');
     await expect(first).toContainText('Idle');
     // The Full package's two wait for the switch; the staff question opens a screen.
-    await expect(scenarios.locator('tr[data-scenario="tender"]')).toContainText('Needs the Full package.');
+    await expect(scenarios.locator('tr[data-scenario="tender"]')).toContainText('Needs Full package');
     await expect(
       scenarios.locator('tr[data-scenario="tender"]').getByRole('button', { name: 'Run' }),
     ).toBeDisabled();
@@ -135,7 +135,7 @@ test.describe('Demo controls (M13)', () => {
     const outbox = main(page).getByRole('region', { name: 'Demo outbox' });
     await outbox.getByRole('button', { name: 'Clear outbox' }).click();
     await expect(outbox.getByText('Outbox cleared.')).toBeVisible();
-    await controls.getByRole('button', { name: 'Advance 1 day' }).click();
+    await controls.getByRole('button', { name: '+1 day' }).click();
     await confirmDialog(page, 'Advance 1 day');
     await expect(controls.getByText(/follow-ups, chases and reminders are being checked/)).toBeVisible();
     await axe(page);
