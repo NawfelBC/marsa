@@ -1706,7 +1706,8 @@ button.side-user-row:hover {
     border-radius: 8px;
   }
   .app .seg a,
-  .app .seg button {
+  .app .seg button,
+  .app .seg label {
     flex: 1;
     height: 32px;
     border-radius: 6px;
@@ -2299,6 +2300,115 @@ button.side-user-row:hover {
 }
 
 /* ---------- forms ---------- */
+/* Pages with their own header block (QuoteNew, detail pages): a tighter frame than the overview pages. */
+.main-panel.tight {
+  padding: 20px 32px 48px;
+  gap: 24px;
+}
+/* A long form beside a side panel (design/screens/QuoteNew): sections, then the panel with the submit. */
+.form-cols {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px;
+}
+.form-main {
+  flex: 999 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.form-aside {
+  flex: 1 1 340px;
+  max-width: 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.form-submit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.form-submit > .meta {
+  text-align: center;
+}
+.fs {
+  border: 0;
+  margin: 0;
+  padding: 0 0 24px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.fs:last-of-type {
+  border-bottom: 0;
+}
+.fs > legend {
+  padding: 0;
+  margin-bottom: 14px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.fs-inline {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fs-inline > legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 14px;
+}
+/* Radio buttons drawn as a segmented control (Mode on QuoteNew): each radio lies, transparent, over its
+   label, so it stays the control that is clicked, focused and announced. */
+.seg label {
+  position: relative;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.seg label > input[type='radio'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.seg label:has(:checked) {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: var(--seg-shadow);
+}
+.seg label:has(:focus-visible) {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 1px;
+}
 .flbl-inner {
   display: flex;
   flex-direction: column;
@@ -3690,6 +3800,71 @@ button.side-user-row:hover {
   white-space: nowrap;
 }
 
+/* ---------- Quote detail (design/screens/QuoteDetail) ---------- */
+.qd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.h1.qd-title {
+  font-size: 22px;
+}
+.qd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.qd-who {
+  font-weight: 550;
+}
+.qd-cols {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px;
+}
+.qd-main {
+  flex: 999 1 480px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.qd-aside {
+  flex: 1 1 280px;
+  max-width: 340px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.qd-aside .sec + .sec {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.next-subject {
+  font-size: 13px;
+  font-weight: 550;
+}
+p.next-letter {
+  margin: 0;
+}
+.opt-head {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+ul.plain-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* ---------- Shipment detail (design/screens/ShipmentDetail, PhoneShipmentDetail) ---------- */
 .main-panel.sd {
   padding: 20px 32px 48px;
@@ -3747,6 +3922,9 @@ button.side-user-row:hover {
   font-size: 12.5px;
   font-weight: 550;
   color: var(--crit);
+}
+.next-label.due {
+  color: var(--accent-text);
 }
 .next-title {
   margin: 0;

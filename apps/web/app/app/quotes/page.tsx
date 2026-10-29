@@ -60,8 +60,9 @@ function Summary({ f }: { f: QuoteFigures }) {
   return (
     <span className="meta">
       {f.period.label}: <span className="num">{f.requests.toLocaleString('en-US')}</span> requests · median
-      first reply <span className="num">{f.medianSeconds === null ? 'none yet' : formatDuration(f.medianSeconds)}</span>{' '}
-      · win rate <span className="num">{f.winRate === null ? 'none decided' : `${f.winRate}%`}</span>
+      first reply{' '}
+      <span className="num">{f.medianSeconds === null ? 'none yet' : formatDuration(f.medianSeconds)}</span> ·
+      win rate <span className="num">{f.winRate === null ? 'none decided' : `${f.winRate}%`}</span>
     </span>
   );
 }
@@ -233,7 +234,10 @@ export default async function QuotesPage({
       title={filtered ? 'No quote matches these filters' : 'No quotes here yet'}
       action={
         filtered ? (
-          <Button size="sm" href={quotesHref(query, { mode: undefined, customerId: undefined, search: undefined })}>
+          <Button
+            size="sm"
+            href={quotesHref(query, { mode: undefined, customerId: undefined, search: undefined })}
+          >
             Clear filters
           </Button>
         ) : undefined
@@ -372,7 +376,11 @@ export default async function QuotesPage({
                   render: (c) => <StatusDot tone={tone(c)}>{c.stateLine}</StatusDot>,
                 },
                 { key: 'who', header: 'Handled by', hideBelow: 1200, render: (c) => c.handledBy },
-                { key: 'updated', header: 'Last update', render: (c) => <span className="num">{c.updated}</span> },
+                {
+                  key: 'updated',
+                  header: 'Last update',
+                  render: (c) => <span className="num">{c.updated}</span>,
+                },
               ]}
             />
           </section>

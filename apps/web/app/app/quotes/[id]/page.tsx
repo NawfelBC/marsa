@@ -1,42 +1,53 @@
+import type { MessageDraft } from '@marsa/core/approval-kinds';
+import { CREW, isRoleInPackage } from '@marsa/core/crew';
 import { forwardedSenderNote } from '@marsa/core/forwarding';
-import { isRoleInPackage } from '@marsa/core/crew';
 import { formatAmount, formatMoney } from '@marsa/core/format';
-import { clockTime, shortDate } from '@marsa/core/metrics';
+import { agoLabel, clockTime, formatDuration, shortDate, weekdayName } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
-import { cardState, laneText, weightText, customerAskedFrom } from '@marsa/core/pipeline';
+import {
+  amountText,
+  cardState,
+  customerAskedFrom,
+  modeWord,
+  routeText,
+  weightText,
+} from '@marsa/core/pipeline';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
 import { quotesRepo, rateRequestsRepo, tenantsRepo } from '@marsa/db';
 import {
+  Badge,
   Button,
-  Card,
-  Chip,
   DataTable,
   DesktopOnly,
   EmptyState,
-  Field,
-  FieldGrid,
+  Fact,
+  FactsStrip,
   KeyValue,
-  MobileList,
-  MobileListItem,
   MobileOnly,
-  Stack,
+  Section,
+  StatusDot,
   Timeline,
-} from '@marsa/ui/legacy';
+  type Tone,
+} from '@marsa/ui';
+import { Clock, Send } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { HistorySection } from '../../_components/history';
+import { QuickApprove } from '../../approvals/_components/quick-approve';
 import { AppScreen } from '../../_shell/screen';
-import { quoteTimeline } from '../_lib/view';
 import { suggestionView } from '../_lib/outcome';
-import { OutcomeForms } from '../forms';
+import { quoteTimeline } from '../_lib/view';
+import { OutcomeButtons, SuggestionNote } from '../forms';
 import { RepriceButton } from '../reprice';
 
 export const metadata: Metadata = { title: 'Quote' };
 
-// One quote (02 §2.9 quote detail): its status timeline, the options and their breakdown, partner
-// rates when the Procurement Officer asked for them, the conversation, and the outcome controls.
+// One quote (02 §2.9 quote detail, design/screens/QuoteDetail): the route and its state, the next step with
+// the drafted message, the key facts, then the options and their breakdown, partner rates when the
+// Procurement Officer asked for them, the conversation and the history; the customer and the status
+// steps beside them. "Mark as won" / "Mark as lost" record an answer given outside Marsa.
 
 type Option = {
   id?: string;
@@ -52,9 +63,18 @@ type Option = {
   lines?: Array<{ label: string; basis?: string; sellMinor?: number }>;
 };
 
-const TONE = { accent: 'accent', ok: 'ok', warn: 'warn', muted: 'muted' } as const;
 // The statuses the repository lets a person decide (a draft waiting for approval is decided there).
 const OPEN_FOR_OUTCOME = ['draft', 'sent', 'expired'];
+
+const NEXT: Record<string, { title: (to: string) => string; review: string }> = {
+  send_followup: { title: (to) => `Send the follow-up to ${to}`, review: 'Review the follow-up' },
+  send_quote: { title: (to) => `Send the quote to ${to}`, review: 'Review the draft' },
+  send_email: { title: (to) => `Ask ${to} for the missing details`, review: 'Review the question' },
+  send_whatsapp: { title: (to) => `Ask ${to} for the missing details`, review: 'Review the question' },
+};
+
+const isDraft = (v: unknown): v is MessageDraft =>
+  typeof v === 'object' && v !== null && typeof (v as { body?: unknown }).body === 'string';
 
 export default async function QuotePage({
   params,
@@ -112,9 +132,16 @@ export default async function QuotePage({
     weight === null && typeof evidence.grossWeight?.value === 'number'
       ? `${evidence.grossWeight.value}${typeof evidence.grossWeightUnit?.value === 'string' ? ` ${evidence.grossWeightUnit.value}` : ''} as written`
       : null;
-  const lane = laneText({ ...quote, cargo }, tenant.country);
+  const lane = { ...quote, cargo };
+  const route = routeText(lane);
+  const mode = modeWord(lane);
+  const title =
+    quote.originName || quote.originCode
+      ? `${mode ? `${mode} freight, ` : ''}${route}`
+      : `Quote ${quote.number}`;
   const options = quote.options as Option[];
-  const when = (d: Date | null) => (d ? `${shortDate(d, tz)}, ${clockTime(d, tz)}` : '—');
+  const when = (d: Date | null) =>
+    d ? `${weekdayName(d, tz)} ${shortDate(d, tz)}, ${clockTime(d, tz)}` : '—';
   const actingAs = user.operator ? user.name : null;
   const canDecide = canRecordQuoteOutcome(user) && OPEN_FOR_OUTCOME.includes(quote.status);
   const suggestion = suggestionView(quote.suggestedOutcome, options);
@@ -126,6 +153,128 @@ export default async function QuotePage({
       : query.marked === 'lost' && quote.status === 'lost'
         ? 'Marked lost.'
         : null;
+
+  const badgeTone: Tone = state.tone;
+  const header = (
+    <header className="stack" style={{ gap: 10 }}>
+      <div className="qd-head">
+        <div className="stack" style={{ gap: 6, minWidth: 0 }}>
+          <div className="cluster" style={{ gap: 10 }}>
+            <h1 className="h1 qd-title">{title}</h1>
+            <Badge tone={badgeTone}>{state.detail ?? state.label}</Badge>
+          </div>
+          <div className="qd-meta">
+            {quote.customerId ? (
+              <a href={`/app/customers/${quote.customerId}`} className="qd-who">
+                {customer}
+              </a>
+            ) : (
+              <span className="qd-who">{customer}</span>
+            )}
+            {quote.request?.fromName ? <span>{quote.request.fromName}</span> : null}
+            <span className="c-muted">
+              {quote.sentAt
+                ? `Sent ${when(quote.sentAt)}${quote.request?.mailbox ? ` from ${quote.request.mailbox}` : ''}`
+                : `Requested ${when(quote.requestReceivedAt)}`}
+            </span>
+          </div>
+        </div>
+        {canDecide && options.length > 0 ? (
+          <div className="cluster" style={{ gap: 8 }}>
+            <OutcomeButtons
+              quoteId={quote.id}
+              options={options.map((o, i) => ({
+                index: i,
+                label: `${o.label ?? `Option ${i + 1}`}${typeof o.totalMinor === 'number' ? ` · ${formatMoney(o.totalMinor, o.currency ?? tenant.currency)}` : ''}`,
+              }))}
+              shipmentRef={quote.shipmentRef}
+              actingAs={actingAs}
+              suggestion={suggestion}
+            />
+          </div>
+        ) : null}
+      </div>
+    </header>
+  );
+
+  // The decision waiting on this quote, with its drafted message beside it.
+  const message = pending && isDraft(pending.payload.message) ? pending.payload.message : null;
+  const to =
+    message && message.channel === 'email'
+      ? (message.to[0]?.name ?? message.to[0]?.email ?? customer)
+      : customer;
+  const next = pending
+    ? (NEXT[pending.kind] ?? { title: () => 'A decision is waiting', review: 'Review it' })
+    : null;
+  const nextStep =
+    pending && next ? (
+      <section className="panel next-step" aria-label="Next step">
+        <div className="next-main">
+          <span className="next-label due">
+            <Clock size={14} strokeWidth={1.9} aria-hidden />
+            Next step
+          </span>
+          <h2 className="next-title">{next.title(to)}</h2>
+          <p className="next-why">
+            {state.detail && pending.kind === 'send_followup' ? `${state.detail}. ` : ''}
+            {CREW[pending.crewRoleKey].title} drafted it {agoLabel(pending.createdAt, now)}.
+          </p>
+          <div className="cluster" style={{ gap: 8, marginTop: 4 }}>
+            {user.operator ? (
+              <Button variant="primary" href={`/app/approvals/${pending.id}`}>
+                {next.review}
+              </Button>
+            ) : (
+              <QuickApprove
+                id={pending.id}
+                label="Approve & send"
+                icon={<Send size={15} strokeWidth={1.8} aria-hidden />}
+                next={`/app/quotes/${quote.id}`}
+              />
+            )}
+            <Button href={`/app/approvals/${pending.id}`}>Edit</Button>
+          </div>
+        </div>
+        {message ? (
+          <div className="next-draft">
+            <span className="meta">
+              To{' '}
+              {message.channel === 'email'
+                ? message.to.map((r) => (r.name ? `${r.name} <${r.email}>` : r.email)).join(', ')
+                : customer}
+            </span>
+            {message.channel === 'email' && message.subject ? (
+              <span className="next-subject">{message.subject}</span>
+            ) : null}
+            <div className="next-letter" dir="auto">
+              {message.body.split(/\n\s*\n/).map((p, i) => (
+                <p key={i}>{p}</p>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </section>
+    ) : null;
+
+  const facts = (
+    <FactsStrip variant="text">
+      <Fact label="Route" value={route} />
+      <Fact label="Mode" value={mode ?? '—'} />
+      <Fact
+        label="Quoted price"
+        value={<span className="num">{amountText(options, quote.selectedOptionIndex) ?? '—'}</span>}
+      />
+      <Fact label="Requested" value={when(quote.requestReceivedAt)} />
+      <Fact
+        label="First reply"
+        value={
+          <span className="num">
+            {quote.firstReplySeconds === null ? '—' : formatDuration(quote.firstReplySeconds)}
+          </span>
+        }
+      />
+    </FactsStrip>
+  );
 
   const lineLabels = [...new Set(options.flatMap((o) => (o.lines ?? []).map((l) => l.label)))];
   type Row = { key: string; label: string; values: Array<string | null>; strong?: boolean };
@@ -156,20 +305,33 @@ export default async function QuotePage({
       ),
     },
   ];
+  const optionName = (o: Option, i: number) => {
+    const [name, ...rest] = (o.label ?? `Option ${i + 1}`).split(' · ');
+    const tags = [
+      ...rest,
+      o.recommended ? 'recommended' : null,
+      quote.selectedOptionIndex === i ? 'taken' : null,
+    ].filter(Boolean);
+    return { name: name!, tags };
+  };
 
-  const optionsCard = (
-    <Card as="section" aria-label="Options">
-      <Stack gap={10}>
-        <h2 className="m-h3">Options</h2>
-        {options.length === 0 ? (
-          <EmptyState>
-            {rateRequest ? 'The price comes from the partners’ rates once they answer.' : 'No price yet.'}
+  const optionsSection = (
+    <Section title="Options">
+      {options.length === 0 ? (
+        <div className="panel">
+          <EmptyState title="No price yet">
+            {rateRequest
+              ? 'The price comes from the partners’ rates once they answer.'
+              : 'The Pricing Officer is on it.'}
           </EmptyState>
-        ) : (
-          <>
-            <DesktopOnly>
+        </div>
+      ) : (
+        <>
+          <DesktopOnly>
+            <div className="panel tbl-wrap">
               <DataTable
                 caption="Options and breakdown"
+                density="compact"
                 rows={rows}
                 rowKey={(r) => r.key}
                 columns={[
@@ -178,325 +340,266 @@ export default async function QuotePage({
                     header: 'Line',
                     render: (r) => (r.strong ? <strong>{r.label}</strong> : r.label),
                   },
-                  ...options.map((o, i) => ({
-                    key: `o${i}`,
-                    // Name over routing, as on the approval (B140): one long line per option made the
-                    // table wider than its card at 1024px.
-                    header: (() => {
-                      const [name, ...rest] = (o.label ?? `Option ${i + 1}`).split(' · ');
-                      const tags = [
-                        ...rest,
-                        o.recommended ? 'recommended' : null,
-                        quote.selectedOptionIndex === i ? 'taken' : null,
-                      ].filter(Boolean);
-                      return (
-                        <span className="ap-opt">
+                  ...options.map((o, i) => {
+                    const { name, tags } = optionName(o, i);
+                    return {
+                      key: `o${i}`,
+                      // Name over routing (B140): one long line per option made the table too wide at 1024.
+                      header: (
+                        <span className="opt-head">
                           <span>{name}</span>
                           {tags.length > 0 ? (
                             <>
                               {/* Read as one name: "Option B · via Doha · taken". */}
-                              <span className="m-sr"> · </span>
-                              <span className="ap-opt-detail">{tags.join(' · ')}</span>
+                              <span className="sr-only"> · </span>
+                              <span className="meta">{tags.join(' · ')}</span>
                             </>
                           ) : null}
                         </span>
-                      );
-                    })(),
-                    align: 'right' as const,
-                    highlight:
-                      quote.selectedOptionIndex === i ||
-                      (quote.selectedOptionIndex === null && o.recommended === true),
-                    render: (r: Row) => r.values[i] ?? '—',
-                  })),
+                      ),
+                      align: 'right' as const,
+                      render: (r: Row) => r.values[i] ?? '—',
+                    };
+                  }),
                 ]}
               />
-            </DesktopOnly>
-            {/* A column per option is wider than a phone: one block per option, its lines below it. */}
-            <MobileOnly>
-              <Stack gap={10}>
-                {options.map((o, i) => {
-                  const taken = quote.selectedOptionIndex === i;
-                  const picked = taken || (quote.selectedOptionIndex === null && o.recommended === true);
-                  return (
-                    <section
-                      key={o.id ?? i}
-                      className={picked ? 'm-inset qp-option is-on' : 'm-inset qp-option'}
-                      aria-label={o.label ?? `Option ${i + 1}`}
-                    >
-                      <div className="qp-option-head">
-                        <span className="m-h3">{o.label ?? `Option ${i + 1}`}</span>
-                        {taken ? (
-                          <Chip tone="ok">Taken</Chip>
-                        ) : o.recommended ? (
-                          <Chip tone="accent">Recommended</Chip>
-                        ) : null}
-                      </div>
-                      {rows.map((r) => (
-                        <KeyValue
-                          key={r.key}
-                          label={r.label}
-                          value={
-                            r.strong ? (
-                              <span style={{ color: 'var(--accent-text)' }}>{r.values[i] ?? '—'}</span>
-                            ) : (
-                              (r.values[i] ?? '—')
-                            )
-                          }
-                        />
-                      ))}
-                    </section>
-                  );
-                })}
-              </Stack>
-            </MobileOnly>
-          </>
-        )}
-      </Stack>
-    </Card>
+            </div>
+          </DesktopOnly>
+          {/* A column per option is wider than a phone: one block per option, its lines below it. */}
+          <MobileOnly>
+            <div className="stack" style={{ gap: 10 }}>
+              {options.map((o, i) => {
+                const taken = quote.selectedOptionIndex === i;
+                return (
+                  <section
+                    key={o.id ?? i}
+                    className="group pad-m stack"
+                    style={{ gap: 8 }}
+                    aria-label={o.label ?? `Option ${i + 1}`}
+                  >
+                    <div className="kpi-line nowrap">
+                      <b className="kpi-name">{o.label ?? `Option ${i + 1}`}</b>
+                      {taken ? (
+                        <Badge tone="ok">Taken</Badge>
+                      ) : o.recommended ? (
+                        <Badge tone="accent">Recommended</Badge>
+                      ) : null}
+                    </div>
+                    <KeyValue
+                      items={rows.map((r) => ({
+                        key: r.key,
+                        label: r.label,
+                        value: r.strong ? (
+                          <strong className="num">{r.values[i] ?? '—'}</strong>
+                        ) : (
+                          <span className="num">{r.values[i] ?? '—'}</span>
+                        ),
+                      }))}
+                    />
+                  </section>
+                );
+              })}
+            </div>
+          </MobileOnly>
+        </>
+      )}
+    </Section>
   );
 
   // Drafted, not yet approved: nobody has been asked, so no partner is "waiting" and no deadline runs.
   const ratesNotSent = rateRequest?.status === 'drafted';
-  // One row per partner asked: its reply (rate, transit) and where it stands.
   const partnerRows = recipients.map((r) => {
     const reply = responses.find((x) => x.partnerId === r.partnerId);
+    const priced = reply?.totalMinor !== null && reply?.totalMinor !== undefined;
+    const status: { tone: Tone; label: string } = ratesNotSent
+      ? { tone: 'muted', label: 'Not sent yet' }
+      : reply?.isBest
+        ? { tone: 'ok', label: 'Best' }
+        : r.status === 'replied'
+          ? { tone: 'muted', label: 'Replied' }
+          : r.status === 'declined'
+            ? { tone: 'muted', label: 'Declined' }
+            : { tone: 'warn', label: 'Waiting' };
     return {
       partnerId: r.partnerId,
       name: displayOrganizationName(r.name),
-      rate:
-        reply?.totalMinor !== null && reply?.totalMinor !== undefined && reply.currency
-          ? formatMoney(reply.totalMinor, reply.currency)
-          : '—',
+      rate: priced && reply?.currency ? formatMoney(reply.totalMinor!, reply.currency) : '—',
       transit: reply?.transitDays ? `${reply.transitDays} days` : '—',
-      status: ratesNotSent ? (
-        <Chip tone="muted">Not sent yet</Chip>
-      ) : reply?.isBest ? (
-        <Chip tone="ok">Best</Chip>
-      ) : r.status === 'replied' ? (
-        <Chip tone="muted">Replied</Chip>
-      ) : r.status === 'declined' ? (
-        <Chip tone="muted">Declined</Chip>
-      ) : (
-        <Chip tone="warn">Waiting</Chip>
-      ),
-      priced: reply?.totalMinor !== null && reply?.totalMinor !== undefined,
+      status,
+      priced,
     };
   });
-  const ratesCard = rateRequest ? (
-    <Card as="section" aria-label="Partner rates">
-      <Stack gap={10}>
-        <div className="m-head">
-          <h2 className="m-h3">Partner rates</h2>
-          <span className="m-desc">
-            <span className="m-mono">{rateRequest.ref}</span> ·{' '}
-            {ratesNotSent ? (
-              'not sent yet'
-            ) : (
-              <>
-                {recipients.filter((r) => r.status === 'replied').length} of {recipients.length} in
-                {rateRequest.deadlineAt ? ` · deadline ${when(rateRequest.deadlineAt)}` : ''}
-              </>
-            )}
-          </span>
-        </div>
-        {ratesNotSent ? (
-          <p className="m-desc" style={{ margin: 0 }}>
-            The Procurement Officer drafted this request to {recipients.length} partner
-            {recipients.length === 1 ? '' : 's'}. It goes out when someone approves it in{' '}
-            <a href="/app/approvals">Approvals</a>; the reply deadline starts then.
-          </p>
-        ) : null}
-        <DesktopOnly>
+  const ratesSection = rateRequest ? (
+    <Section
+      title="Partner rates"
+      action={
+        <span className="meta">
+          <span className="mono">{rateRequest.ref}</span> ·{' '}
+          {ratesNotSent
+            ? 'not sent yet'
+            : `${recipients.filter((r) => r.status === 'replied').length} of ${recipients.length} in${rateRequest.deadlineAt ? ` · deadline ${when(rateRequest.deadlineAt)}` : ''}`}
+        </span>
+      }
+    >
+      {ratesNotSent ? (
+        <p className="meta" style={{ margin: 0 }}>
+          The Procurement Officer drafted this request to {recipients.length} partner
+          {recipients.length === 1 ? '' : 's'}. It goes out when someone approves it in{' '}
+          <a href="/app/approvals" className="lnk">
+            Approvals
+          </a>
+          ; the reply deadline starts then.
+        </p>
+      ) : null}
+      <DesktopOnly>
+        <div className="panel tbl-wrap">
           <DataTable
             caption="Partner rates"
+            density="compact"
             rows={partnerRows}
             rowKey={(r) => r.partnerId}
             columns={[
-              { key: 'partner', header: 'Partner', render: (r) => r.name },
+              { key: 'partner', header: 'Partner', strong: true, render: (r) => r.name },
               { key: 'rate', header: 'Rate', align: 'right', render: (r) => r.rate },
               { key: 'transit', header: 'Transit', render: (r) => r.transit },
-              { key: 'status', header: 'Status', render: (r) => r.status },
+              {
+                key: 'status',
+                header: 'Status',
+                render: (r) => <Badge tone={r.status.tone}>{r.status.label}</Badge>,
+              },
             ]}
           />
-        </DesktopOnly>
-        {/* Four columns don't fit a phone: one card per partner, the status opposite its name. */}
-        <MobileOnly>
-          <MobileList label="Partner rates">
-            {partnerRows.map((r) => (
-              <MobileListItem
-                key={r.partnerId}
-                title={r.name}
-                badge={r.status}
-                desc={r.priced ? `${r.rate} · ${r.transit}` : 'No rate'}
-              />
-            ))}
-          </MobileList>
-        </MobileOnly>
-      </Stack>
-    </Card>
+        </div>
+      </DesktopOnly>
+      {/* Four columns don't fit a phone: one row per partner, the status opposite its name. */}
+      <MobileOnly>
+        <ul className="group plain-list" aria-label="Partner rates">
+          {partnerRows.map((r) => (
+            <li key={r.partnerId} className="item">
+              <span className="row-main">
+                <span className="item-title">{r.name}</span>
+                <span className="meta num">{r.priced ? `${r.rate} · ${r.transit}` : 'No rate'}</span>
+              </span>
+              <Badge tone={r.status.tone}>{r.status.label}</Badge>
+            </li>
+          ))}
+        </ul>
+      </MobileOnly>
+    </Section>
   ) : null;
 
-  const conversationCard = (
-    <Card as="section" aria-label="Conversation">
-      <Stack gap={12}>
-        <h2 className="m-h3">Conversation</h2>
-        {activity.conversation.length === 0 ? (
-          <EmptyState>No messages linked to this quote.</EmptyState>
-        ) : (
-          activity.conversation.map((m) => (
+  const conversation = (
+    <Section title="Conversation">
+      {activity.conversation.length === 0 ? (
+        <div className="panel">
+          <EmptyState title="No messages linked to this quote" />
+        </div>
+      ) : (
+        <div className="stack" style={{ gap: 10 }}>
+          {activity.conversation.map((m) => (
             <article
               key={m.id}
-              className="m-inset"
-              style={{ padding: 14 }}
+              className="panel pad stack"
+              style={{ gap: 6 }}
               aria-label={m.subject ?? 'Message'}
             >
-              <Stack gap={6}>
-                <span className="m-meta">
-                  {m.direction === 'inbound' ? (m.fromName ?? m.fromAddress ?? 'Customer') : 'Sent by us'} ·{' '}
-                  {when(m.at)}
-                  {forwardedSenderNote(m) ? ` · ${forwardedSenderNote(m)}` : ''}
-                </span>
-                {m.subject ? <span className="qp-name">{m.subject}</span> : null}
-                {m.bodyText ? (
-                  <p className="qp-line" style={{ margin: 0, whiteSpace: 'pre-wrap' }}>
-                    {m.bodyText}
-                  </p>
-                ) : m.summary ? (
-                  <p className="qp-line" style={{ margin: 0 }}>
-                    {m.summary}
-                  </p>
-                ) : null}
-              </Stack>
+              <span className="meta">
+                {m.direction === 'inbound' ? (m.fromName ?? m.fromAddress ?? 'Customer') : 'Sent by us'} ·{' '}
+                {when(m.at)}
+                {forwardedSenderNote(m) ? ` · ${forwardedSenderNote(m)}` : ''}
+              </span>
+              {m.subject ? <span className="next-subject">{m.subject}</span> : null}
+              {m.bodyText || m.summary ? (
+                <p className="next-letter" dir="auto">
+                  {m.bodyText ?? m.summary}
+                </p>
+              ) : null}
             </article>
-          ))
-        )}
-      </Stack>
-    </Card>
+          ))}
+        </div>
+      )}
+    </Section>
   );
 
-  const side = (
+  const aside = (
     <>
       {quote.status === 'expired' && !quote.sentAt && quote.requestMessageId && canDecide ? (
-        <Card as="section" aria-label="Expired before it was sent">
-          <Stack gap={12}>
-            <div className="m-stack" style={{ gap: 4 }}>
-              <h2 className="m-h3">Expired before it was sent</h2>
-              <span className="m-desc">The draft waited too long. Price it again with today’s rates.</span>
-            </div>
-            <RepriceButton quoteId={quote.id} actingAs={actingAs} />
-          </Stack>
-        </Card>
+        <Section title="Expired before it was sent">
+          <span className="meta">The draft waited too long. Price it again with today’s rates.</span>
+          <RepriceButton quoteId={quote.id} actingAs={actingAs} />
+        </Section>
       ) : null}
-      <Card as="section" aria-label="Status">
-        <Stack gap={12}>
-          <h2 className="m-h3">Status</h2>
-          <Timeline label="Quote status" items={quoteTimeline(quote, activity.decisions, tz)} />
-        </Stack>
-      </Card>
-      {canDecide ? (
-        <Card as="section" aria-label="Outcome">
-          <Stack gap={12}>
-            <div className="m-stack" style={{ gap: 4 }}>
-              <h2 className="m-h3">Outcome</h2>
-              <span className="m-desc">When the customer answered by phone or in person.</span>
-            </div>
-            <OutcomeForms
-              quoteId={quote.id}
-              options={options.map((o, i) => ({
-                index: i,
-                label: `${o.label ?? `Option ${i + 1}`}${typeof o.totalMinor === 'number' ? ` · ${formatMoney(o.totalMinor, o.currency ?? tenant.currency)}` : ''}`,
-              }))}
-              shipmentRef={quote.shipmentRef}
-              actingAs={actingAs}
-              suggestion={suggestion}
-            />
-          </Stack>
-        </Card>
-      ) : null}
-      <Card as="section" aria-label="Details">
-        <FieldGrid>
-          <Field label="Requested" value={when(quote.requestReceivedAt)} />
-          <Field
-            label="Valid until"
-            value={quote.validUntil ? shortDate(new Date(`${quote.validUntil}T12:00:00Z`), tz) : '—'}
-          />
-          <Field label="Weight" value={weight ?? writtenWeight ?? '—'} />
-          <Field label="Commodity" value={typeof cargo.commodity === 'string' ? cargo.commodity : '—'} />
-          <Field
-            label="Shipment"
-            mono
-            value={
-              quote.shipmentRef ? (
-                <a href={`/app/shipments/${quote.shipmentRef}`}>{quote.shipmentRef}</a>
+      <Section title={customer}>
+        <KeyValue
+          items={[
+            { label: 'Weight', value: <span className="num">{weight ?? writtenWeight ?? '—'}</span> },
+            { label: 'Commodity', value: typeof cargo.commodity === 'string' ? cargo.commodity : '—' },
+            {
+              label: 'Valid until',
+              value: quote.validUntil ? shortDate(new Date(`${quote.validUntil}T12:00:00Z`), tz) : '—',
+            },
+            {
+              label: 'Came by',
+              value:
+                quote.sourceChannel === 'whatsapp'
+                  ? 'WhatsApp'
+                  : quote.sourceChannel === 'manual'
+                    ? 'Entered by hand'
+                    : 'Email',
+            },
+            {
+              label: 'Shipment',
+              value: quote.shipmentRef ? (
+                <a href={`/app/shipments/${quote.shipmentRef}`} className="lnk num">
+                  {quote.shipmentRef}
+                </a>
               ) : (
                 '—'
-              )
-            }
-          />
-          <Field
-            label="Came by"
-            value={
-              quote.sourceChannel === 'whatsapp'
-                ? 'WhatsApp'
-                : quote.sourceChannel === 'manual'
-                  ? 'Entered by hand'
-                  : 'Email'
-            }
-          />
-        </FieldGrid>
-      </Card>
-      <HistorySection
-        scope={scope}
-        subjectType="quote"
-        subjectIds={[quote.id]}
-        timeZone={tz}
-        variant="desktop"
-      />
+              ),
+            },
+          ]}
+        />
+      </Section>
+      <Section title="Status">
+        <Timeline label="Quote status" items={quoteTimeline(quote, activity.decisions, tz)} />
+      </Section>
     </>
   );
 
   return (
     <AppScreen
       active="quotes"
+      mainClassName="tight"
       mobile={{ title: quote.number, subtitle: customer, back: { href: '/app/quotes', label: 'Quotes' } }}
       shared={
         <>
-          <div className="m-head" style={{ alignItems: 'flex-end' }}>
-            <Stack gap={6}>
-              <nav className="m-crumbs" aria-label="Breadcrumb">
-                <a href="/app/quotes">Quotes</a>
-                <span aria-hidden="true">/</span>
-                <span className="m-mono">{quote.number}</span>
-              </nav>
-              <h1 className="m-h1">{customer}</h1>
-              <p className="m-sub">
-                <span className="m-mono">{quote.number}</span> · {lane}
-                {weight ? ` · ${weight}` : ''}
-              </p>
-            </Stack>
-            <div className="m-cluster" style={{ gap: 10 }}>
-              <Chip tone={TONE[state.tone]}>{state.label}</Chip>
-              {pending ? (
-                <Button href={`/app/approvals/${pending.id}`} variant="primary">
-                  {pending.kind === 'send_followup' ? 'Review the follow-up' : 'Review the draft'}
-                </Button>
-              ) : null}
-            </div>
-          </div>
+          {header}
           {notice ? (
-            <Chip tone="ok" role="status" style={{ alignSelf: 'flex-start' }}>
-              {notice}
-            </Chip>
+            <p role="status" className="ap-note">
+              <StatusDot tone="ok">{notice}</StatusDot>
+            </p>
           ) : null}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-            <div className="m-stack" style={{ gap: 16, flex: '2 1 520px', minWidth: 0 }}>
-              {optionsCard}
-              {ratesCard}
-              {conversationCard}
+          {suggestion && canDecide ? (
+            <SuggestionNote quoteId={quote.id} suggestion={suggestion} actingAs={actingAs} />
+          ) : null}
+          {nextStep}
+          {facts}
+          <div className="qd-cols">
+            <div className="qd-main">
+              {optionsSection}
+              {ratesSection}
+              {conversation}
+              <HistorySection
+                scope={scope}
+                subjectType="quote"
+                subjectIds={[quote.id]}
+                timeZone={tz}
+                variant="desktop"
+              />
             </div>
-            <div className="m-stack" style={{ gap: 16, flex: '1 1 300px', minWidth: 0 }}>
-              {side}
-            </div>
+            <aside className="qd-aside" aria-label="About this quote">
+              {aside}
+            </aside>
           </div>
         </>
       }

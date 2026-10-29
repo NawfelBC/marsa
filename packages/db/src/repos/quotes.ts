@@ -342,6 +342,9 @@ export async function quoteActivity(scope: TenantDb, quoteId: string, requestMes
       id: approvals.id,
       kind: approvals.kind,
       status: approvals.status,
+      crewRoleKey: approvals.crewRoleKey,
+      /** The drafted message, shown beside the next step while it waits. */
+      payload: approvals.payload,
       edited: approvals.edited,
       createdAt: approvals.createdAt,
       decidedAt: approvals.decidedAt,

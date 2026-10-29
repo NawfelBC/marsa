@@ -179,8 +179,12 @@ test.describe('Customers gone quiet (M10)', () => {
     await expect(fajr).toContainText('To procurement@alfajrbm.ae');
     await expect(fajr).toContainText('السيد سعيد');
     await expect(fajr.getByRole('button', { name: 'Put up for approval' })).toBeEnabled();
-    await expect(m.getByRole('region', { name: 'Oasis Medical Supplies' })).toContainText('Medium lost volume');
-    await expect(m.getByRole('region', { name: 'Pearl Home Furnishings' })).toContainText('Medium lost volume');
+    await expect(m.getByRole('region', { name: 'Oasis Medical Supplies' })).toContainText(
+      'Medium lost volume',
+    );
+    await expect(m.getByRole('region', { name: 'Pearl Home Furnishings' })).toContainText(
+      'Medium lost volume',
+    );
     await axe(page);
   });
 
@@ -241,10 +245,11 @@ test.describe('Suggested outcome (M10)', () => {
     await expect(note).toContainText('Sales Coordinator suggests: won');
     await expect(note).toContainText('Option B · via Doha');
     await expect(note).toContainText('Fine, we take the one via Doha');
-    await expect(
-      m.getByRole('form', { name: 'Mark won' }).getByLabel('Option the customer took'),
-    ).toHaveValue('1');
     await axe(page);
+    await m.getByRole('button', { name: 'Mark as won' }).click();
+    const won = page.getByRole('dialog', { name: 'Mark this quote won?' });
+    await expect(won.getByLabel('Option the customer took')).toHaveValue('1');
+    await won.getByRole('button', { name: 'Cancel' }).click();
     await note.getByRole('button', { name: 'Not right' }).click();
     await expect(m.getByRole('note', { name: 'Suggested outcome' })).toHaveCount(0);
   });
