@@ -38,6 +38,9 @@
   /* Fixed in both themes (§4): text on the accent count, a switch's knob. */
   --on-accent: #1a0e08;
   --knob: #ffffff;
+  /* Page background (FEATURES-WOW §9): the faint grid and the warm glow. */
+  --pg-grid: rgba(255, 255, 255, 0.045);
+  --pg-glow: rgba(242, 117, 63, 0.13);
   color-scheme: dark;
 }
 :root[data-theme='light'],
@@ -73,6 +76,8 @@
   --knob-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   --on-accent: #1a0e08;
   --knob: #ffffff;
+  --pg-grid: rgba(24, 25, 27, 0.05);
+  --pg-glow: rgba(238, 106, 53, 0.11);
   color-scheme: light;
 }
 
@@ -1203,6 +1208,7 @@ pre.code {
   min-height: calc(100vh - 16px);
   margin: 8px 8px 8px 0;
   background: var(--surface);
+  --pg-base: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 32px 40px 48px;
@@ -10423,4 +10429,256 @@ a.ops-ob:hover {
     padding-top: 40px;
     padding-bottom: 64px;
   }
+}
+
+/* ---------- page background (FEATURES-WOW §9) ----------
+   Every app page's main panel and the phone screen: a 40 px grid (32 px on a phone) under a warm glow in
+   the top-right corner, both fading out downwards into the page's own surface. One layered background on
+   the element itself: nothing fixed, nothing animated, so scrolling never repaints it. Cards and tables
+   keep their solid surfaces on top. The map page opts out with .no-pg (it draws its own map). */
+.main-panel:not(.no-pg),
+.mob:not(.no-pg),
+.pg {
+  --pg-size: 40px;
+  --pg-fade: 620px;
+  --pg-glow-shape: 900px 460px at 88% -8%;
+  background:
+    radial-gradient(ellipse var(--pg-glow-shape), var(--pg-glow), transparent 72%),
+    linear-gradient(to bottom, transparent 0, var(--pg-base, var(--bg)) var(--pg-fade)),
+    linear-gradient(to right, var(--pg-grid) 1px, transparent 1px) 0 0 / var(--pg-size) var(--pg-size),
+    linear-gradient(to bottom, var(--pg-grid) 1px, transparent 1px) 0 0 / var(--pg-size) var(--pg-size),
+    var(--pg-base, var(--bg));
+}
+.mob:not(.no-pg) {
+  --pg-base: var(--bg);
+  --pg-size: 32px;
+  --pg-fade: 380px;
+  --pg-glow-shape: 420px 300px at 92% -6%;
+}
+
+/* ---------- motion kit (FEATURES-WOW §0.3) ----------
+   Only transform and opacity move. Every element's resting style is its final state and the animations
+   start from somewhere else, so the reduced-motion rule above (animation: none) shows final values. */
+@keyframes mk-ring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+@keyframes mk-fadeup {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes mk-slidein {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes mk-fadein {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mk-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes mk-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(160%);
+  }
+}
+@keyframes mk-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes mk-soft {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.live-pulse {
+  position: relative;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+.live-pulse::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+  animation: mk-ring 2s ease-out infinite;
+}
+.live-pulse.c-accent {
+  color: var(--accent);
+}
+.shimmer {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.shimmer.on::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--accent-tint), transparent);
+  opacity: 0.85;
+  mix-blend-mode: normal;
+  animation: mk-sweep 1.8s linear infinite;
+  pointer-events: none;
+}
+.count-up {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+.count-up > [aria-hidden] {
+  grid-area: 1 / 1;
+  text-align: inherit;
+}
+.count-up-final {
+  visibility: hidden;
+}
+.reveal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.reveal-item {
+  animation: mk-fadeup 0.45s ease both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+.grow-bar {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hover);
+  overflow: hidden;
+}
+.grow-bar b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transform-origin: left center;
+  transition: transform 0.6s ease;
+}
+.grow-bar b.c-accent {
+  color: var(--accent);
+}
+.ring-chart {
+  position: relative;
+  flex: none;
+}
+.ring-track {
+  stroke: var(--hover);
+}
+.ring-seg {
+  animation: mk-fadein 0.5s ease both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+.ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.ticker {
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: mk-marquee var(--ticker-s, 60s) linear infinite;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track {
+  animation-play-state: paused;
+}
+.ticker-items {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticker-copy {
+    display: none;
+  }
+  .ticker {
+    overflow-x: auto;
+  }
+}
+/* A change shown by the pacer: a short soft highlight that fades (opacity only). */
+.just-changed {
+  position: relative;
+}
+.just-changed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent-tint);
+  opacity: 0;
+  animation: mk-soft 1.6s ease-out;
+  pointer-events: none;
+}
+.slide-in {
+  animation: mk-slidein 0.45s ease both;
+}
+.fade-up {
+  animation: mk-fadeup 0.45s ease both;
+}
+/* The atmosphere behind Live, Results and the map header (Landing's grid and glow). */
+.hero-host {
+  position: relative;
+  isolation: isolate;
+}
+.hero-host > .grid-layer,
+.hero-host > .glow {
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.hero-host > .grid-layer {
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--pg-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--pg-grid) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 70% 120% at 85% 0%, #000 20%, transparent 75%);
+}
+.hero-host > .glow {
+  width: 820px;
+  height: 820px;
+  right: -220px;
+  top: -520px;
+  background: radial-gradient(closest-side, var(--pg-glow), transparent);
 }

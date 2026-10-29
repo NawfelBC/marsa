@@ -57,7 +57,9 @@
     "./knowledge": "./src/knowledge.ts",
     "./tender": "./src/tender.ts",
     "./memory": "./src/memory.ts",
-    "./locodes": "./src/locodes.ts"
+    "./locodes": "./src/locodes.ts",
+    "./live": "./src/live.ts",
+    "./step-labels": "./src/step-labels.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

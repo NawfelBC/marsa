@@ -23,6 +23,7 @@ export function retentionPurgeJob(deps: {
     const system = deps.system();
     const now = deps.clock.now();
     const aiCalls = await retentionRepo.purgeAiCallInputs(system, { now, maxDays: deps.maxDays });
+    const liveEvents = await retentionRepo.purgeCrewEvents(system, { now });
     let rawEmails = 0;
     for (;;) {
       const batch = await retentionRepo.expiredRawEmails(system, { now, limit: BATCH });
@@ -35,6 +36,6 @@ export function retentionPurgeJob(deps: {
       rawEmails += batch.length;
       if (batch.length < BATCH) break;
     }
-    deps.log.info({ event: 'retention.purged', aiCalls, rawEmails });
+    deps.log.info({ event: 'retention.purged', aiCalls, rawEmails, liveEvents });
   };
 }
