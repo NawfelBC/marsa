@@ -249,10 +249,37 @@ reviewer subagent on the diff, and a note here.
     column. The phone's share icon is Download PDF (no share sheet). Checks: lint, typecheck, unit (web 318,
     ui 98), build, e2e m8 / m12 (reminders) / m12-phone / authz at both widths.
 
-**Next step (resume here):** R4 item 6, Inbox (+`[id]`, PhoneInbox), Notifications (+ phone); spec m5. The
-next full suite run is at the end of R4.
+  - [x] Inbox (`/app/inbox`, `/[id]`): Inbox 3.7% desktop, PhoneInbox 3.2% (data: the seed has no unsure
+    emails and no attachment read today). "Emails to sort" became the design's inbox of every inbound email
+    and WhatsApp message (B171): views All / Needs a person / Linked / Unlinked (phone: All / Emails /
+    WhatsApp / Needs a person) from `inboxRepo.listInbox` / `inboxCounts` (integration- and tenancy-tested),
+    25 a page with Newer/Older. Rows: accent dot when it waits for you, sender, time (clock today, date
+    before), subject or the chat's words, chips from data (`inbox/_lib/view.ts`, unit-tested: link, crew
+    member by classification, quote state, invoice state, WhatsApp answered/handed over, attachments).
+    Desktop opens the view's newest message beside the list and `/[id]` keeps the view; the pane has the
+    place badge with "by … · time", Link to another shipment (dialog) and Open buttons, the email with values
+    read from its documents highlighted, attachments ("read as … by the Documentation Officer", tender start
+    for .xlsx), "What Marsa did", "Read from the document" (first document's fields), the shipment's state;
+    an unplaced email shows the link form in the aside. Phone: from More (Inbox cell added) with back and
+    search, full-bleed rows with channel tile and the one-line outcome; a message opens on its own page.
+    "Not about a shipment" now ignores the email (`not_about_a_shipment`), so it is never unlinked; Home's
+    "Sort them in Inbox" opens Needs a person. Omitted: the design's "Showing today · …" footer (the list is
+    not limited to today; the header gives today's figures).
+  - [x] Notifications (`/app/notifications`): Notifications 1.9%, PhoneNotifications 4.9% (compared with seven
+    rows inserted for the run and removed: the seed has none). Views All / Approvals / Mentions / System with
+    unread counts, Today / Earlier in the tenant zone, icon tile from the link and tone from the kind
+    (failed send crit, decisions and crew problems warn), times "09:30" / "Mon 06:00" / "Fri 16 Oct"
+    (`notifications/_lib/view.ts`, unit-tested), Mark all as read; phone: groups with "Today · N unread",
+    "Mark all read" in the top bar. New e2e `notifications.spec.ts` at both widths. Omitted: the design's
+    green "sent" tile (no kind says a send succeeded). Checks: lint, typecheck, unit (web 335), integration
+    (inbox, tenancy), build, e2e m5 / notifications / m12-phone / screens / m2 at both widths. Seen once: the
+    m5 Graph webhook test failed in a parallel run and passed alone (not touched here; watch at the R4 run).
+
+**Next step (resume here):** R4 item 7, Search page (SearchPalette, PhoneSearch), Ask, More (PhoneMore with
+the theme segmented; Inbox cell already added). The next full suite run is at the end of R4.
 
 Working notes (redesign):
+- The kit's phone icon button is `.ib`: page prefixes avoid `ib-` (the Inbox uses `inb-`, Notifications `nt-`).
 - After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build
   rewrites `next-env.d.ts` and the dev server reload-loops; e2e resets the DB, so use `--seed`.
 - Server pages cannot pass render props to client components (the `Menu` trigger): wrap such menus in a

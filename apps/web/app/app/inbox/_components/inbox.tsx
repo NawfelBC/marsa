@@ -253,7 +253,9 @@ export function PhoneInboxList({
         })}
       </nav>
       {list.rows.length === 0 ? (
-        <div className="group">{emptyFor(query.view)}</div>
+        <section className="group" aria-label="Messages">
+          {emptyFor(query.view)}
+        </section>
       ) : (
         <section className="inb-plist" aria-label="Messages">
           {list.rows.map((r) => {
@@ -416,11 +418,9 @@ export function MessagePane({
       </header>
 
       {justLinked ? (
-        <div role="status">
-          <Notice tone="ok" icon={<Check size={15} strokeWidth={2} />} title="Linked.">
-            The crew will remember this for {m.organizationName ?? 'this sender'}.
-          </Notice>
-        </div>
+        <Notice tone="ok" icon={<Check size={15} strokeWidth={2} />} title="Linked.">
+          The crew will remember this for {m.organizationName ?? 'this sender'}.
+        </Notice>
       ) : null}
 
       <div className="inb-read-body">

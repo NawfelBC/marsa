@@ -5943,3 +5943,139 @@ ul.plain-list {
     min-height: 44px;
   }
 }
+
+/* ---------- Notifications (design/screens/Notifications, PhoneNotifications) ---------- */
+.nt-page {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.nt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.nt-page .seg {
+  display: flex;
+  align-self: stretch;
+}
+.nt-page .seg a {
+  height: 28px;
+}
+.nt-group {
+  margin: 0;
+  padding: 20px 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.nt-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+}
+.nt-row:last-child {
+  border-bottom: 0;
+}
+a.nt-row:hover {
+  background: var(--subtle);
+  color: inherit;
+}
+.nt-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-top: 7px;
+  flex: none;
+}
+.nt-dot.on {
+  background: var(--accent);
+}
+.nt-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: var(--hover);
+  color: var(--text-2);
+}
+.nt-ico.warn {
+  background: var(--warn-tint);
+  color: var(--warn);
+}
+.nt-ico.crit {
+  background: var(--crit-tint);
+  color: var(--crit);
+}
+.nt-ico.ok {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+.nt-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nt-title {
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.nt-row:not(.unread) .nt-title {
+  font-weight: 450;
+  color: var(--text-2);
+}
+.nt-time {
+  flex: none;
+  white-space: nowrap;
+}
+.nt-body {
+  font-size: 14px;
+  color: var(--text-2);
+}
+/* Phone */
+.nt-p-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.nt-p-group .nt-group {
+  padding: 0 2px;
+  font-size: 12.5px;
+}
+.nt-p-group .nt-row {
+  gap: 12px;
+  padding: 12px 14px;
+  min-height: 64px;
+}
+.nt-p-group .nt-dot {
+  width: 8px;
+  height: 8px;
+}
+.nt-p-group .nt-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+.nt-p-group .nt-row:not(.unread) .nt-title {
+  font-weight: 500;
+}
+.btn.nt-mark {
+  color: var(--accent-text);
+  font-size: 14px;
+  height: 44px;
+  padding: 0 8px;
+}
