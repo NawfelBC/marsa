@@ -80,7 +80,6 @@ export async function seedReporting(
     const { period, end } = reportPeriods(kind, start, tz);
     const figures = await metrics.reportFigures(scope, period, {
       timeZone: tz,
-      minutesPerTask: rules.timeSaved.minutesPerTask,
       followUp: {
         afterBusinessDays: rules.sales.followUpAfterBusinessDays,
         calendar: {

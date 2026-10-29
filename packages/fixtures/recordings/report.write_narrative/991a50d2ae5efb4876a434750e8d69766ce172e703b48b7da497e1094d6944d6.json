@@ -1,0 +1,94 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "991a50d2ae5efb4876a434750e8d69766ce172e703b48b7da497e1094d6944d6",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 6,910\",\"median first reply to a quote request\":\"14 min\",\"tasks handled\":\"3,412\"},\"notableItems\":[\"19 document errors caught before filing\",\"e",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "Median first reply to a quote request reached 14 min in Week 43, compared to the diagnostic baseline of 3 h 20 min.",
+        "paragraphs": [
+          "During Week 43 · 19 to 25 October, the median first reply to a quote request stood at 14 min, improving against the diagnostic baseline of 3 h 20 min.",
+          "The crew assisted the team across 3,412 tasks handled, including 1,840 by the Operations Coordinator and 864 by the Documentation Officer, while errors caught before payment totaled AED 6,910. In addition, 19 document errors caught before filing were resolved and every quote followed up.",
+          "We recommend continuing the active follow-up routine for incoming quote requests to keep response times steady."
+        ],
+        "highlights": [
+          "Tasks handled: 3,412",
+          "Median first reply to a quote request: 14 min (baseline: 3 h 20 min)",
+          "Errors caught before payment: AED 6,910",
+          "19 document errors caught before filing",
+          "every quote followed up",
+          "Operations Coordinator tasks handled: 1,840"
+        ]
+      },
+      "ar": {
+        "headline": "وصل الوسيط الزمني لأول رد على طلب تسعير إلى 14 min خلال الأسبوع 43 مقارنة بخط الأساس البالغ 3 h 20 min.",
+        "paragraphs": [
+          "خلال Week 43 · 19 to 25 October، بلغ الوسيط الزمني لأول رد على طلب تسعير 14 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.",
+          "ساند الفريق الرقمي الكادر في إنجاز 3,412 مهمة، منها 1,840 مهمة عبر منسق العمليات و864 مهمة عبر مسؤول التوثيق، وبلغت الأخطاء المرصودة قبل الدفع AED 6,910. كما تم رصد 19 خطأ في المستندات قبل التقديم وتمت متابعة كل عرض سعر لدعم العمليات.",
+          "نوصي بمواصلة إجراءات المتابعة المنتظمة لطلبات التسعير الواردة للحفاظ على سرعة الاستجابة الحالية."
+        ],
+        "highlights": [
+          "إجمالي المهام المنجزة: 3,412",
+          "الوسيط الزمني لأول رد على طلب تسعير: 14 min (خط الأساس: 3 h 20 min)",
+          "الأخطاء المرصودة قبل الدفع: AED 6,910",
+          "19 خطأ في المستندات تم رصدها قبل التقديم",
+          "متابعة كل عرض سعر",
+          "مهام منسق العمليات: 1,840"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"Median first reply to a quote request reached 14 min in Week 43, compared to the diagnostic baseline of 3 h 20 min.\",\"paragraphs\":[\"During Week 43 · 19 to 25 October, the median first reply to a quote request stood at 14 min, improving against the diagnostic baseline of 3 h 20 min.\",\"The crew assisted the team across 3,412 tasks handled, including 1,840 by the Operations Coordinator and 864 by the Documentation Officer, while errors caught before payment totaled AED 6,910. In addition, 19 document errors caught before filing were resolved and every quote followed up.\",\"We recommend continuing the active follow-up routine for incoming quote requests to keep response times steady.\"],\"highlights\":[\"Tasks handled: 3,412\",\"Median first reply to a quote request: 14 min (baseline: 3 h 20 min)\",\"Errors caught before payment: AED 6,910\",\"19 document errors caught before filing\",\"every quote followed up\",\"Operations Coordinator tasks handled: 1,840\"]},\"ar\":{\"headline\":\"وصل الوسيط الزمني لأول رد على طلب تسعير إلى 14 min خلال الأسبوع 43 مقارنة بخط الأساس البالغ 3 h 20 min.\",\"paragraphs\":[\"خلال Week 43 · 19 to 25 October، بلغ الوسيط الزمني لأول رد على طلب تسعير 14 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.\",\"ساند الفريق الرقمي الكادر في إنجاز 3,412 مهمة، منها 1,840 مهمة عبر منسق العمليات و864 مهمة عبر مسؤول التوثيق، وبلغت الأخطاء المرصودة قبل الدفع AED 6,910. كما تم رصد 19 خطأ في المستندات قبل التقديم وتمت متابعة كل عرض سعر لدعم العمليات.\",\"نوصي بمواصلة إجراءات المتابعة المنتظمة لطلبات التسعير الواردة للحفاظ على سرعة الاستجابة الحالية.\"],\"highlights\":[\"إجمالي المهام المنجزة: 3,412\",\"الوسيط الزمني لأول رد على طلب تسعير: 14 min (خط الأساس: 3 h 20 min)\",\"الأخطاء المرصودة قبل الدفع: AED 6,910\",\"19 خطأ في المستندات تم رصدها قبل التقديم\",\"متابعة كل عرض سعر\",\"مهام منسق العمليات: 1,840\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 913,
+    "outputTokens": 589,
+    "thinkingTokens": 1375
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:41:53.148Z",
+  "latencyMs": 14314,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 6,910",
+      "median first reply to a quote request": "14 min",
+      "tasks handled": "3,412"
+    },
+    "notableItems": [
+      "19 document errors caught before filing",
+      "every quote followed up"
+    ],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 43 · 19 to 25 October"
+    },
+    "previousMetrics": null
+  }
+}

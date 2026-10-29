@@ -98,9 +98,6 @@ describe('metrics (02 §2.4)', () => {
     const period = localDay(at('2026-10-27', '12:00'), TZ);
     expect(await metrics.tasksHandled(t.scope, period)).toBe(1);
     expect((await metrics.tasksByCrew(t.scope, period)).get('operations_coordinator')).toBe(1);
-    // Only that one task counts, at its minutes from the table; actions without minutes add nothing.
-    expect(await metrics.hoursSaved(t.scope, period, { 'message.processed': 90 })).toBe(2);
-    expect(await metrics.hoursSaved(t.scope, period, {})).toBe(0);
   });
 
   it('quote requests: requests received, the median of sent replies, and replies within 30 minutes', async () => {
@@ -157,7 +154,6 @@ describe('metrics (02 §2.4)', () => {
     await quote(6, at('2026-10-30', '10:00'), null);
     const r = await metrics.reportFigures(t.scope, weeks, {
       timeZone: TZ,
-      minutesPerTask: {},
       followUp: {
         afterBusinessDays: 2,
         calendar: { timeZone: TZ, workingDays: ['mon', 'tue', 'wed', 'thu', 'fri'], publicHolidays: [] },

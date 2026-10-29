@@ -83,7 +83,7 @@ export async function reportPdf(
   // The three headline figures.
   const cols = [
     [view.tasks, 'tasks handled by the crew'],
-    [view.hours, 'of staff time freed, estimated'],
+    [view.reply, 'median first reply to quote requests'],
     [view.caught, 'in errors caught before payment'],
   ] as const;
   ensure(50);

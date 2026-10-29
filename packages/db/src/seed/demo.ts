@@ -11,7 +11,6 @@ import {
   DEMO_TENANT,
   DEMO_USERS,
   DEMO_BASELINE,
-  DEMO_TIME_SAVED,
 } from '@marsa/fixtures';
 import { eq, sql } from 'drizzle-orm';
 import type { Database } from '../client';
@@ -151,7 +150,6 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
             whatsappSupportNumber: '+971558077451',
             name: DEMO_OPERATOR.name,
           },
-          timeSaved: { minutesPerTask: DEMO_TIME_SAVED },
           baseline: DEMO_BASELINE,
         },
       })

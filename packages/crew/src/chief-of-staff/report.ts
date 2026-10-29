@@ -1,7 +1,7 @@
 import { callAi, type AiRuntime } from '@marsa/ai';
 import { CREW } from '@marsa/core/crew';
 import { formatMoney, formatNumber } from '@marsa/core/format';
-import { durationText, periodLabel, periodSlug, reportMetrics, reportPeriods } from '@marsa/core/reports';
+import { durationText, periodLabel, reportMetrics, reportPeriods } from '@marsa/core/reports';
 import type { Rules } from '@marsa/core/rules';
 import { addDays } from '@marsa/core/time';
 import { metrics, reportsRepo, usersRepo, writeAudit, type TenantDb } from '@marsa/db';
@@ -31,7 +31,6 @@ export async function composeReport(
   const { period, previous, end } = reportPeriods(input.kind, input.start, tz);
   const options = {
     timeZone: tz,
-    minutesPerTask: rules.timeSaved.minutesPerTask,
     followUp: {
       afterBusinessDays: rules.sales.followUpAfterBusinessDays,
       calendar: {
@@ -50,7 +49,6 @@ export async function composeReport(
   const { table, label } = record;
   const formatted = {
     'tasks handled': formatNumber(figures.tasks),
-    'staff time freed (estimated)': `~${formatNumber(figures.hoursFreed)} h`,
     'errors caught before payment': formatMoney(figures.errorsCaughtMinor, base),
     ...(figures.measures.medianFirstReplySeconds !== null
       ? { 'median first reply to a quote request': durationText(figures.measures.medianFirstReplySeconds) }
@@ -125,32 +123,21 @@ export async function sendReportToOwner(
   const m = report.metrics as {
     label?: string;
     tasks?: number;
-    hoursFreed?: number;
     errorsCaughtMinor?: number;
   };
   const label = m.label ?? periodLabel(report.periodKind, report.periodStart);
   const tasks = formatNumber(m.tasks ?? 0);
-  const hours = `~${formatNumber(m.hoursFreed ?? 0)} h`;
   const caught = formatMoney(m.errorsCaughtMinor ?? 0, deps.currency);
   const narrative = report.narrative as Record<'en' | 'ar', { headline?: string }> | null;
-  const path = `/app/reports/${periodSlug(report.periodKind, report.periodStart)}`;
+  // The owner's report links to Results, the page of what Marsa is worth (FEATURES-WOW §4).
+  const path = `/app/results?period=${report.periodKind === 'month' ? 'month' : 'week'}`;
   const link = `${deps.appUrl.replace(/\/$/, '')}${path}`;
   for (const language of rules.brief.weeklyReportLanguages) {
     const headline = narrative?.[language]?.headline ?? null;
     const lines =
       language === 'ar'
-        ? [
-            `نتائج ${label}`,
-            `${tasks} مهمة · ${hours} من وقت الفريق (تقديري) · ${caught} أخطاء اكتُشفت قبل الدفع`,
-            headline,
-            link,
-          ]
-        : [
-            label,
-            `${tasks} tasks · ${hours} of staff time freed (estimated) · ${caught} in errors caught before payment`,
-            headline,
-            link,
-          ];
+        ? [`نتائج ${label}`, `${tasks} مهمة · ${caught} أخطاء اكتُشفت قبل الدفع`, headline, link]
+        : [label, `${tasks} tasks · ${caught} in errors caught before payment`, headline, link];
     const text = lines.filter(Boolean).join('\n');
     await deps.notifier.notify({
       tenantId: scope.tenantId,

@@ -1,0 +1,94 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "b2ef9075632e45b5d7b822a075e94d60c8d43f656b9ad465a89d2ca2debf5058",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 9,450\",\"median first reply to a quote request\":\"15 min\",\"tasks handled\":\"3,190\"},\"notableItems\":[\"9 supplier invoices flagged\",\"VAT at risk A",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "Median first reply to quote requests reached 15 min in Week 47, down from the diagnostic baseline of 3 h 20 min.",
+        "paragraphs": [
+          "The median first reply to a quote request reached 15 min during Week 47 · 16 to 22 November, improving from the baseline of 3 h 20 min.",
+          "Across the period, the crew assisted with 3,190 tasks, including 1,840 handled by the Operations Coordinator and 864 by the Documentation Officer, while catching AED 9,450 in errors before payment.",
+          "We recommend reviewing the 9 supplier invoices flagged, which include VAT at risk AED 1,412 shown separately, before approving final disbursements."
+        ],
+        "highlights": [
+          "3,190 tasks handled across all crew members",
+          "Median first reply to a quote request reached 15 min compared to baseline of 3 h 20 min",
+          "AED 9,450 in errors caught before payment",
+          "1,840 tasks assisted by the Operations Coordinator",
+          "9 supplier invoices flagged",
+          "VAT at risk AED 1,412 shown separately"
+        ]
+      },
+      "ar": {
+        "headline": "وصل الوسيط الزمني للرد الأول على طلبات الأسعار إلى 15 min خلال الأسبوع 47 مقارنة بـ 3 h 20 min في خط الأساس.",
+        "paragraphs": [
+          "انخفض الوسيط الزمني للرد الأول على طلبات الأسعار إلى 15 min خلال Week 47 · 16 to 22 November مقارنة بخط الأساس البالغ 3 h 20 min.",
+          "ساند الفريق الآلي طاقم العمل في إنجاز 3,190 مهمة، شملت 1,840 مهمة بواسطة منسق العمليات و864 مهمة بواسطة مسؤول التوثيق، مع رصد أخطاء بقيمة AED 9,450 قبل السداد.",
+          "نوصي بمراجعة 9 فواتير موردين تم الإبلاغ عنها، وتتضمن ضريبة قيمة مضافة معرضة للخطر بقيمة AED 1,412 معروضة بشكل منفصل، قبل اعتماد الدفع."
+        ],
+        "highlights": [
+          "معالجة 3,190 مهمة لمساندة الفريق",
+          "الوسيط الزمني للرد الأول على طلب التسعير وصل إلى 15 min مقابل 3 h 20 min في خط الأساس",
+          "رصد أخطاء بقيمة AED 9,450 قبل السداد",
+          "إنجاز 1,840 مهمة بواسطة منسق العمليات",
+          "تم الإبلاغ عن 9 فواتير موردين",
+          "ضريبة القيمة المضافة المعرضة للخطر بقيمة AED 1,412 موضحة بشكل منفصل"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"Median first reply to quote requests reached 15 min in Week 47, down from the diagnostic baseline of 3 h 20 min.\",\"paragraphs\":[\"The median first reply to a quote request reached 15 min during Week 47 · 16 to 22 November, improving from the baseline of 3 h 20 min.\",\"Across the period, the crew assisted with 3,190 tasks, including 1,840 handled by the Operations Coordinator and 864 by the Documentation Officer, while catching AED 9,450 in errors before payment.\",\"We recommend reviewing the 9 supplier invoices flagged, which include VAT at risk AED 1,412 shown separately, before approving final disbursements.\"],\"highlights\":[\"3,190 tasks handled across all crew members\",\"Median first reply to a quote request reached 15 min compared to baseline of 3 h 20 min\",\"AED 9,450 in errors caught before payment\",\"1,840 tasks assisted by the Operations Coordinator\",\"9 supplier invoices flagged\",\"VAT at risk AED 1,412 shown separately\"]},\"ar\":{\"headline\":\"وصل الوسيط الزمني للرد الأول على طلبات الأسعار إلى 15 min خلال الأسبوع 47 مقارنة بـ 3 h 20 min في خط الأساس.\",\"paragraphs\":[\"انخفض الوسيط الزمني للرد الأول على طلبات الأسعار إلى 15 min خلال Week 47 · 16 to 22 November مقارنة بخط الأساس البالغ 3 h 20 min.\",\"ساند الفريق الآلي طاقم العمل في إنجاز 3,190 مهمة، شملت 1,840 مهمة بواسطة منسق العمليات و864 مهمة بواسطة مسؤول التوثيق، مع رصد أخطاء بقيمة AED 9,450 قبل السداد.\",\"نوصي بمراجعة 9 فواتير موردين تم الإبلاغ عنها، وتتضمن ضريبة قيمة مضافة معرضة للخطر بقيمة AED 1,412 معروضة بشكل منفصل، قبل اعتماد الدفع.\"],\"highlights\":[\"معالجة 3,190 مهمة لمساندة الفريق\",\"الوسيط الزمني للرد الأول على طلب التسعير وصل إلى 15 min مقابل 3 h 20 min في خط الأساس\",\"رصد أخطاء بقيمة AED 9,450 قبل السداد\",\"إنجاز 1,840 مهمة بواسطة منسق العمليات\",\"تم الإبلاغ عن 9 فواتير موردين\",\"ضريبة القيمة المضافة المعرضة للخطر بقيمة AED 1,412 موضحة بشكل منفصل\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 935,
+    "outputTokens": 596,
+    "thinkingTokens": 1451
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:46:34.029Z",
+  "latencyMs": 15637,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 9,450",
+      "median first reply to a quote request": "15 min",
+      "tasks handled": "3,190"
+    },
+    "notableItems": [
+      "9 supplier invoices flagged",
+      "VAT at risk AED 1,412 shown separately"
+    ],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 47 · 16 to 22 November"
+    },
+    "previousMetrics": null
+  }
+}

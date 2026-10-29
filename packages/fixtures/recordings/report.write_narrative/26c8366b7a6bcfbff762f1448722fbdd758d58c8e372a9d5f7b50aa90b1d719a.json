@@ -1,0 +1,95 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "26c8366b7a6bcfbff762f1448722fbdd758d58c8e372a9d5f7b50aa90b1d719a",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 1,980\",\"median first reply to a quote request\":\"21 min\",\"tasks handled\":\"3,210\"},\"notableItems\":[\"two staff on leave\"],\"perCrew\":[{\"crew\":\"Op",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "The team handled 3,210 tasks and caught AED 1,980 in errors before payment during Week 45 · 2 to 8 November.",
+        "paragraphs": [
+          "The median first reply to a quote request reached 21 min, compared to 11 min in the previous period and 3 h 20 min in the diagnostic baseline.",
+          "The crew assisted the team across 3,210 tasks, led by the Operations Coordinator with 1,840 tasks and the Documentation Officer with 864 tasks while two staff on leave.",
+          "We recommend reviewing pricing assignment workflows during leave periods to help bring response times back toward 11 min."
+        ],
+        "highlights": [
+          "3,210 tasks handled with AI crew assistance",
+          "AED 1,980 in errors caught before payment",
+          "Median first reply to a quote request stood at 21 min against baseline of 3 h 20 min",
+          "Operations Coordinator assisted with 1,840 tasks",
+          "Documentation Officer supported 864 tasks",
+          "Operational support maintained while two staff on leave"
+        ]
+      },
+      "ar": {
+        "headline": "أنجز الفريق 3,210 مهمة واكتشف أخطاء بقيمة AED 1,980 قبل الدفع خلال Week 45 · 2 to 8 November.",
+        "paragraphs": [
+          "بلغ الوسيط الزمني لأول رد على طلب تسعير 21 min، مقارنة بنحو 11 min في الفترة السابقة و 3 h 20 min في خط الأساس التشخيصي.",
+          "ساند الطاقم الفريق في معالجة 3,210 مهمة، حيث تولى منسق العمليات 1,840 مهمة ومسؤول التوثيق 864 مهمة في ظل وجود two staff on leave.",
+          "نوصي بتنظيم توزيع طلبات التسعير خلال فترات الإجازات للمساعدة في إعادة زمن الرد نحو 11 min."
+        ],
+        "highlights": [
+          "إنجاز 3,210 مهمة بمساعدة طاقم الذكاء الاصطناعي",
+          "رصد أخطاء بقيمة AED 1,980 قبل تنفيذ الدفع",
+          "الوسيط الزمني لأول رد على طلب تسعير بلغ 21 min مقابل 3 h 20 min لخط الأساس",
+          "منسق العمليات ساند الفريق في 1,840 مهمة",
+          "مسؤول التوثيق أنجز 864 مهمة",
+          "استمرار التغطية التشغيلية في ظل وجود two staff on leave"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"The team handled 3,210 tasks and caught AED 1,980 in errors before payment during Week 45 · 2 to 8 November.\",\"paragraphs\":[\"The median first reply to a quote request reached 21 min, compared to 11 min in the previous period and 3 h 20 min in the diagnostic baseline.\",\"The crew assisted the team across 3,210 tasks, led by the Operations Coordinator with 1,840 tasks and the Documentation Officer with 864 tasks while two staff on leave.\",\"We recommend reviewing pricing assignment workflows during leave periods to help bring response times back toward 11 min.\"],\"highlights\":[\"3,210 tasks handled with AI crew assistance\",\"AED 1,980 in errors caught before payment\",\"Median first reply to a quote request stood at 21 min against baseline of 3 h 20 min\",\"Operations Coordinator assisted with 1,840 tasks\",\"Documentation Officer supported 864 tasks\",\"Operational support maintained while two staff on leave\"]},\"ar\":{\"headline\":\"أنجز الفريق 3,210 مهمة واكتشف أخطاء بقيمة AED 1,980 قبل الدفع خلال Week 45 · 2 to 8 November.\",\"paragraphs\":[\"بلغ الوسيط الزمني لأول رد على طلب تسعير 21 min، مقارنة بنحو 11 min في الفترة السابقة و 3 h 20 min في خط الأساس التشخيصي.\",\"ساند الطاقم الفريق في معالجة 3,210 مهمة، حيث تولى منسق العمليات 1,840 مهمة ومسؤول التوثيق 864 مهمة في ظل وجود two staff on leave.\",\"نوصي بتنظيم توزيع طلبات التسعير خلال فترات الإجازات للمساعدة في إعادة زمن الرد نحو 11 min.\"],\"highlights\":[\"إنجاز 3,210 مهمة بمساعدة طاقم الذكاء الاصطناعي\",\"رصد أخطاء بقيمة AED 1,980 قبل تنفيذ الدفع\",\"الوسيط الزمني لأول رد على طلب تسعير بلغ 21 min مقابل 3 h 20 min لخط الأساس\",\"منسق العمليات ساند الفريق في 1,840 مهمة\",\"مسؤول التوثيق أنجز 864 مهمة\",\"استمرار التغطية التشغيلية في ظل وجود two staff on leave\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 887,
+    "outputTokens": 543,
+    "thinkingTokens": 2682
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:44:11.328Z",
+  "latencyMs": 25855,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 1,980",
+      "median first reply to a quote request": "21 min",
+      "tasks handled": "3,210"
+    },
+    "notableItems": [
+      "two staff on leave"
+    ],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 45 · 2 to 8 November"
+    },
+    "previousMetrics": {
+      "median first reply to a quote request": "11 min"
+    }
+  }
+}

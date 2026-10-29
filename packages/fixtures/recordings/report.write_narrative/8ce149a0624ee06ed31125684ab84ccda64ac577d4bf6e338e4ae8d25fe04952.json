@@ -1,0 +1,91 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "8ce149a0624ee06ed31125684ab84ccda64ac577d4bf6e338e4ae8d25fe04952",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 11,200\",\"median first reply to a quote request\":\"17 min\",\"tasks handled\":\"12,410\"},\"notableItems\":[],\"perCrew\":[{\"crew\":\"Operations Coordinat",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "In September 2026, median first reply to a quote request reached 17 min, down from the baseline of 3 h 20 min.",
+        "paragraphs": [
+          "The median first reply to a quote request improved significantly to 17 min in September 2026, compared to the diagnostic baseline of 3 h 20 min.",
+          "The AI crew supported the team across 12,410 tasks handled, with the Operations Coordinator completing 1,840 tasks and the Documentation Officer handling 864 tasks. In addition, the crew identified errors caught before payment totaling AED 11,200.",
+          "We recommend continuing to streamline quote routing to assist the Pricing Officer in sustaining faster turnarounds."
+        ],
+        "highlights": [
+          "Median first reply to a quote request reached 17 min (baseline: 3 h 20 min)",
+          "Total tasks handled: 12,410",
+          "Errors caught before payment: AED 11,200",
+          "Operations Coordinator handled 1,840 tasks",
+          "Documentation Officer handled 864 tasks",
+          "Accounts Payable Officer handled 212 tasks"
+        ]
+      },
+      "ar": {
+        "headline": "خلال شهر September 2026، وصل الوسيط الزمني للرد الأول على طلب عرض السعر إلى 17 min مقارنة بخط الأساس البالغ 3 h 20 min.",
+        "paragraphs": [
+          "شهد شهر September 2026 تحسناً ملحوظاً حيث بلغ الوسيط الزمني للرد الأول على طلب عرض السعر 17 min، مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.",
+          "ساند الطاقم الآلي الفريق في إنجاز 12,410 من المهام المعالجة، حيث أنجز منسق العمليات 1,840 مهمة ومسؤول التوثيق 864 مهمة. كما بلغت الأخطاء المكتشفة قبل الدفع AED 11,200.",
+          "نوصي بمواصلة مراجعة مسارات تسعير الشحنات لتقديم دعم تشغيلي أكبر لمسؤول التسعير والحفاظ على سرعة الاستجابة."
+        ],
+        "highlights": [
+          "الوسيط الزمني للرد الأول على طلب عرض السعر: 17 min (خط الأساس: 3 h 20 min)",
+          "إجمالي المهام المعالجة: 12,410",
+          "الأخطاء المكتشفة قبل الدفع: AED 11,200",
+          "مهام منسق العمليات: 1,840",
+          "مهام مسؤول التوثيق: 864",
+          "مهام مسؤول الحسابات الدائنة: 212"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"en\": {\n    \"headline\": \"In September 2026, median first reply to a quote request reached 17 min, down from the baseline of 3 h 20 min.\",\n    \"paragraphs\": [\n      \"The median first reply to a quote request improved significantly to 17 min in September 2026, compared to the diagnostic baseline of 3 h 20 min.\",\n      \"The AI crew supported the team across 12,410 tasks handled, with the Operations Coordinator completing 1,840 tasks and the Documentation Officer handling 864 tasks. In addition, the crew identified errors caught before payment totaling AED 11,200.\",\n      \"We recommend continuing to streamline quote routing to assist the Pricing Officer in sustaining faster turnarounds.\"\n    ],\n    \"highlights\": [\n      \"Median first reply to a quote request reached 17 min (baseline: 3 h 20 min)\",\n      \"Total tasks handled: 12,410\",\n      \"Errors caught before payment: AED 11,200\",\n      \"Operations Coordinator handled 1,840 tasks\",\n      \"Documentation Officer handled 864 tasks\",\n      \"Accounts Payable Officer handled 212 tasks\"\n    ]\n  },\n  \"ar\": {\n    \"headline\": \"خلال شهر September 2026، وصل الوسيط الزمني للرد الأول على طلب عرض السعر إلى 17 min مقارنة بخط الأساس البالغ 3 h 20 min.\",\n    \"paragraphs\": [\n      \"شهد شهر September 2026 تحسناً ملحوظاً حيث بلغ الوسيط الزمني للرد الأول على طلب عرض السعر 17 min، مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.\",\n      \"ساند الطاقم الآلي الفريق في إنجاز 12,410 من المهام المعالجة، حيث أنجز منسق العمليات 1,840 مهمة ومسؤول التوثيق 864 مهمة. كما بلغت الأخطاء المكتشفة قبل الدفع AED 11,200.\",\n      \"نوصي بمواصلة مراجعة مسارات تسعير الشحنات لتقديم دعم تشغيلي أكبر لمسؤول التسعير والحفاظ على سرعة الاستجابة.\"\n    ],\n    \"highlights\": [\n      \"الوسيط الزمني للرد الأول على طلب عرض السعر: 17 min (خط الأساس: 3 h 20 min)\",\n      \"إجمالي المهام المعالجة: 12,410\",\n      \"الأخطاء المكتشفة قبل الدفع: AED 11,200\",\n      \"مهام منسق العمليات: 1,840\",\n      \"مهام مسؤول التوثيق: 864\",\n      \"مهام مسؤول الحسابات الدائنة: 212\"\n    ]\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 855,
+    "outputTokens": 678,
+    "thinkingTokens": 1367
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:44:43.305Z",
+  "latencyMs": 15511,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 11,200",
+      "median first reply to a quote request": "17 min",
+      "tasks handled": "12,410"
+    },
+    "notableItems": [],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "month",
+      "label": "September 2026"
+    },
+    "previousMetrics": null
+  }
+}

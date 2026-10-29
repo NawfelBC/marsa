@@ -1,20 +1,10 @@
 import type { ReportPeriodKind } from './enums';
-import type { Rules, TaskAction } from './rules';
+import type { Rules } from './rules';
 import { addDays, isoWeek, weekdayOf, zonedTime } from './time';
 
-// The results report's derived numbers (02 §2.12): the hours of staff time freed (an estimate from the
-// tenant's minutes-per-task table) and the "before and after" table against the diagnostic baseline,
-// with the change written the way the mockup says it ("14× faster", "+36 points", "every quote").
-
-/** Σ tasks × minutes per task ÷ 60, rounded to whole hours ("~186 h, estimated"). */
-export function hoursFreed(
-  byAction: Map<string, number>,
-  minutesPerTask: Partial<Record<TaskAction, number>>,
-): number {
-  let minutes = 0;
-  for (const [action, n] of byAction) minutes += n * (minutesPerTask[action as TaskAction] ?? 0);
-  return Math.round(minutes / 60);
-}
+// The results report's derived numbers (02 §2.12): the "before and after" table against the diagnostic
+// baseline, with the change written the way the mockup says it ("14× faster", "+36 points", "every
+// quote"). No staff-time estimate: tasks are counted, never converted to hours (FEATURES-WOW §4).
 
 export type BaselineValue = number | 'not_measured' | 'spot_checks' | undefined;
 

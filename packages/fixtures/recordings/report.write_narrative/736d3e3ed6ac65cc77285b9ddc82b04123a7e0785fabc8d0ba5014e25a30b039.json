@@ -1,0 +1,91 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "736d3e3ed6ac65cc77285b9ddc82b04123a7e0785fabc8d0ba5014e25a30b039",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 2,150\",\"median first reply to a quote request\":\"18 min\",\"tasks handled\":\"2,980\"},\"notableItems\":[],\"perCrew\":[{\"crew\":\"Operations Coordinator",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "The crew handled 2,980 tasks in Week 41, bringing median quote response times to 18 min.",
+        "paragraphs": [
+          "Median first reply to a quote request reached 18 min this week, compared to the diagnostic baseline of 3 h 20 min.",
+          "The crew assisted the team across 2,980 tasks, while catching AED 2,150 in errors before payment.",
+          "We recommend keeping quoting and operations queues closely monitored to maintain these response speeds."
+        ],
+        "highlights": [
+          "Median first reply to a quote request: 18 min (baseline: 3 h 20 min)",
+          "Errors caught before payment: AED 2,150",
+          "Total tasks handled: 2,980",
+          "Operations Coordinator: 1,840 tasks",
+          "Documentation Officer: 864 tasks",
+          "Accounts Payable Officer: 212 tasks"
+        ]
+      },
+      "ar": {
+        "headline": "أنجز الفريق المساعد 2,980 مهمة في الأسبوع 41 مع خفض وقت الرد على عروض الأسعار إلى 18 min.",
+        "paragraphs": [
+          "وصل الوسيط الزمني للرد الأول على طلبات عروض الأسعار إلى 18 min مقارنة بخط الأساس البالغ 3 h 20 min.",
+          "ساند الفريق طاقم العمل في إنجاز 2,980 مهمة، مع رصد أخطاء بقيمة AED 2,150 قبل إتمام الدفع.",
+          "نوصي بمواصلة المتابعة المنتظمة لطلبات الأسعار والعمليات للحفاظ على سرعة الاستجابة الحالية."
+        ],
+        "highlights": [
+          "الوسيط الزمني للرد الأول على طلب عرض السعر: 18 min (خط الأساس: 3 h 20 min)",
+          "الأخطاء المكتشفة قبل السداد: AED 2,150",
+          "إجمالي المهام المنجزة: 2,980",
+          "منسق العمليات: 1,840 مهمة",
+          "مسؤول التوثيق: 864 مهمة",
+          "مسؤول الحسابات الدائنة: 212 مهمة"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"The crew handled 2,980 tasks in Week 41, bringing median quote response times to 18 min.\",\"paragraphs\":[\"Median first reply to a quote request reached 18 min this week, compared to the diagnostic baseline of 3 h 20 min.\",\"The crew assisted the team across 2,980 tasks, while catching AED 2,150 in errors before payment.\",\"We recommend keeping quoting and operations queues closely monitored to maintain these response speeds.\"],\"highlights\":[\"Median first reply to a quote request: 18 min (baseline: 3 h 20 min)\",\"Errors caught before payment: AED 2,150\",\"Total tasks handled: 2,980\",\"Operations Coordinator: 1,840 tasks\",\"Documentation Officer: 864 tasks\",\"Accounts Payable Officer: 212 tasks\"]},\"ar\":{\"headline\":\"أنجز الفريق المساعد 2,980 مهمة في الأسبوع 41 مع خفض وقت الرد على عروض الأسعار إلى 18 min.\",\"paragraphs\":[\"وصل الوسيط الزمني للرد الأول على طلبات عروض الأسعار إلى 18 min مقارنة بخط الأساس البالغ 3 h 20 min.\",\"ساند الفريق طاقم العمل في إنجاز 2,980 مهمة، مع رصد أخطاء بقيمة AED 2,150 قبل إتمام الدفع.\",\"نوصي بمواصلة المتابعة المنتظمة لطلبات الأسعار والعمليات للحفاظ على سرعة الاستجابة الحالية.\"],\"highlights\":[\"الوسيط الزمني للرد الأول على طلب عرض السعر: 18 min (خط الأساس: 3 h 20 min)\",\"الأخطاء المكتشفة قبل السداد: AED 2,150\",\"إجمالي المهام المنجزة: 2,980\",\"منسق العمليات: 1,840 مهمة\",\"مسؤول التوثيق: 864 مهمة\",\"مسؤول الحسابات الدائنة: 212 مهمة\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 890,
+    "outputTokens": 460,
+    "thinkingTokens": 1273
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:42:33.574Z",
+  "latencyMs": 13932,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 2,150",
+      "median first reply to a quote request": "18 min",
+      "tasks handled": "2,980"
+    },
+    "notableItems": [],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 41 · 5 to 11 October"
+    },
+    "previousMetrics": null
+  }
+}

@@ -683,7 +683,6 @@ const narrative = (
   slug: string,
   label: string,
   tasks: string,
-  hours: string,
   caught: string,
   reply: string,
   extra: Partial<NarrativeCase> = {},
@@ -693,7 +692,6 @@ const narrative = (
   label,
   metrics: {
     'tasks handled': tasks,
-    'staff time freed (estimated)': hours,
     'errors caught before payment': caught,
     'median first reply to a quote request': reply,
   },
@@ -709,63 +707,55 @@ const narrative = (
 });
 
 export const NARRATIVE_CASES: NarrativeCase[] = [
-  narrative('week-43', 'Week 43 · 19 to 25 October', '3,412', '~186 h', 'AED 6,910', '14 min', {
+  narrative('week-43', 'Week 43 · 19 to 25 October', '3,412', 'AED 6,910', '14 min', {
     notableItems: ['19 document errors caught before filing', 'every quote followed up'],
   }),
-  narrative('week-42', 'Week 42 · 12 to 18 October', '3,105', '~171 h', 'AED 4,220', '16 min', {
+  narrative('week-42', 'Week 42 · 12 to 18 October', '3,105', 'AED 4,220', '16 min', {
     previousMetrics: { 'tasks handled': '2,980' },
   }),
-  narrative('week-41', 'Week 41 · 5 to 11 October', '2,980', '~160 h', 'AED 2,150', '18 min'),
-  narrative('quiet-week', 'Week 40 · 28 September to 4 October', '1,204', '~62 h', 'AED 0', '22 min', {
+  narrative('week-41', 'Week 41 · 5 to 11 October', '2,980', 'AED 2,150', '18 min'),
+  narrative('quiet-week', 'Week 40 · 28 September to 4 October', '1,204', 'AED 0', '22 min', {
     notableItems: ['public holiday on Thursday'],
   }),
-  narrative('big-catch', 'Week 39 · 21 to 27 September', '2,640', '~140 h', 'AED 18,400', '19 min', {
+  narrative('big-catch', 'Week 39 · 21 to 27 September', '2,640', 'AED 18,400', '19 min', {
     notableItems: ['a duplicate carrier invoice of AED 12,900 stopped before payment'],
   }),
-  narrative(
-    'reply-improved',
-    'Week 44 · 26 October to 1 November',
-    '3,560',
-    '~192 h',
-    'AED 3,300',
-    '11 min',
-    {
-      previousMetrics: { 'median first reply to a quote request': '14 min' },
-    },
-  ),
-  narrative('reply-slower', 'Week 45 · 2 to 8 November', '3,210', '~175 h', 'AED 1,980', '21 min', {
+  narrative('reply-improved', 'Week 44 · 26 October to 1 November', '3,560', 'AED 3,300', '11 min', {
+    previousMetrics: { 'median first reply to a quote request': '14 min' },
+  }),
+  narrative('reply-slower', 'Week 45 · 2 to 8 November', '3,210', 'AED 1,980', '21 min', {
     previousMetrics: { 'median first reply to a quote request': '11 min' },
     notableItems: ['two staff on leave'],
   }),
   {
-    ...narrative('october', 'October 2026', '13,880', '~752 h', 'AED 18,640', '14 min'),
+    ...narrative('october', 'October 2026', '13,880', 'AED 18,640', '14 min'),
     kind: 'month',
     previousMetrics: { 'tasks handled': '12,410', 'errors caught before payment': 'AED 11,200' },
   },
   {
-    ...narrative('september', 'September 2026', '12,410', '~668 h', 'AED 11,200', '17 min'),
+    ...narrative('september', 'September 2026', '12,410', 'AED 11,200', '17 min'),
     kind: 'month',
   },
-  narrative('docs-heavy', 'Week 38 · 14 to 20 September', '2,900', '~158 h', 'AED 1,040', '20 min', {
+  narrative('docs-heavy', 'Week 38 · 14 to 20 September', '2,900', 'AED 1,040', '20 min', {
     perCrew: [
       { crew: 'Documentation Officer', tasks: '1,320' },
       { crew: 'Operations Coordinator', tasks: '1,100' },
     ],
   }),
-  narrative('quotes-heavy', 'Week 37 · 7 to 13 September', '2,750', '~151 h', 'AED 760', '25 min', {
+  narrative('quotes-heavy', 'Week 37 · 7 to 13 September', '2,750', 'AED 760', '25 min', {
     notableItems: ['386 quote requests in the month so far'],
   }),
-  narrative('first-week', 'Week 36 · 31 August to 6 September', '980', '~51 h', 'AED 300', '41 min', {
+  narrative('first-week', 'Week 36 · 31 August to 6 September', '980', 'AED 300', '41 min', {
     notableItems: ['first week with the crew'],
     baseline: { 'median first reply to a quote request': '3 h 20 min' },
   }),
-  narrative('no-baseline', 'Week 46 · 9 to 15 November', '3,330', '~180 h', 'AED 2,600', '13 min', {
+  narrative('no-baseline', 'Week 46 · 9 to 15 November', '3,330', 'AED 2,600', '13 min', {
     baseline: null,
   }),
-  narrative('invoices-week', 'Week 47 · 16 to 22 November', '3,190', '~174 h', 'AED 9,450', '15 min', {
+  narrative('invoices-week', 'Week 47 · 16 to 22 November', '3,190', 'AED 9,450', '15 min', {
     notableItems: ['9 supplier invoices flagged', 'VAT at risk AED 1,412 shown separately'],
   }),
-  narrative('ramadan-week', 'Week 48 · 23 to 29 November', '2,410', '~130 h', 'AED 1,100', '17 min', {
+  narrative('ramadan-week', 'Week 48 · 23 to 29 November', '2,410', 'AED 1,100', '17 min', {
     notableItems: ['shorter working hours'],
   }),
 ];

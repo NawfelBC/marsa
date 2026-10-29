@@ -23,7 +23,7 @@ const timezone = z.string().refine((tz) => {
   }
 }, 'must be an IANA time zone such as Asia/Dubai');
 
-/** Task actions counted as "tasks" (02 §2.8, §2.12) with default minutes of staff time saved. */
+/** Task actions counted as "tasks" (02 §2.8, §2.12). */
 export const TASK_ACTIONS = [
   'message.processed',
   'document.extracted',
@@ -44,26 +44,6 @@ export const TASK_ACTIONS = [
   'checkin.drafted',
 ] as const;
 export type TaskAction = (typeof TASK_ACTIONS)[number];
-
-export const DEFAULT_MINUTES_PER_TASK: Record<TaskAction, number> = {
-  'message.processed': 1,
-  'document.extracted': 3,
-  'document.checked': 2,
-  'invoice.checked': 5,
-  'quote.drafted': 12,
-  'chase.drafted': 3,
-  'followup.drafted': 3,
-  'rate_request.drafted': 8,
-  'rate_reply.parsed': 4,
-  'whatsapp.answered': 3,
-  'reminder.drafted': 3,
-  'brief.sent': 15,
-  'report.composed': 30,
-  'tender.priced': 120,
-  'knowledge.answered': 5,
-  'margin.scanned': 2,
-  'checkin.drafted': 5,
-};
 
 export const RequirementTemplateSchema = z.object({
   mode: z.enum(['sea', 'air', 'road']),
@@ -369,14 +349,6 @@ export const RulesSchema = z.strictObject({
       name: z.string().trim().min(1).max(80).optional(),
     })
     .prefault({}),
-  timeSaved: z
-    .strictObject({
-      minutesPerTask: z
-        .partialRecord(z.enum(TASK_ACTIONS), z.number().min(0))
-        .default(DEFAULT_MINUTES_PER_TASK)
-        .transform((m) => ({ ...DEFAULT_MINUTES_PER_TASK, ...m })),
-    })
-    .prefault({}),
   /**
    * Tracking (FEATURES-WOW §6): milestones from the emails and documents Marsa already reads. Free days
    * are never assumed: null means "unknown, ask". Rates are per day, only when an agreement states one.
@@ -447,8 +419,20 @@ export interface FieldError {
 export type ParseRulesResult = { ok: true; rules: Rules } | { ok: false; errors: FieldError[] };
 
 /** Validates stored or submitted settings; returns field-level messages for the settings forms. */
+/**
+ * Settings that no longer exist, dropped from what was stored before they were removed: `timeSaved`, the
+ * minutes-per-task table behind "hours saved", retired with every staff-time estimate (FEATURES-WOW §4).
+ */
+const RETIRED_KEYS = ['timeSaved'] as const;
+
 export function parseRules(input: unknown): ParseRulesResult {
-  const result = RulesSchema.safeParse(input ?? {});
+  const stored =
+    input && typeof input === 'object' && !Array.isArray(input)
+      ? Object.fromEntries(
+          Object.entries(input).filter(([k]) => !(RETIRED_KEYS as readonly string[]).includes(k)),
+        )
+      : input;
+  const result = RulesSchema.safeParse(stored ?? {});
   if (result.success) return { ok: true, rules: result.data };
   return {
     ok: false,

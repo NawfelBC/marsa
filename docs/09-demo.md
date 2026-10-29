@@ -251,12 +251,12 @@ Pricing Officer page: October 352 quotes drafted of 386 requests; approved witho
 | Item | Value |
 |---|---|
 | Header | "Week 43 · 19 to 25 October" (computed), compared with diagnostic numbers measured 8 to 19 September |
-| This week | 3,412 tasks; ~186 h of staff time freed (estimated); AED 6,910 in errors caught before payment |
+| This week | 3,412 tasks; median first reply 14 min; AED 6,910 in errors caught before payment (no staff-time estimate, FEATURES-WOW §4) |
 | Tasks per day Mon–Sun | 612, 571, 598, 640, 452, 389, 150 (sum 3,412) |
 | By crew member | Operations Coordinator 1,840; Documentation Officer 864; Accounts Payable Officer 212; Customer Service Officer 196; Pricing Officer 94; Others (4) 206 (sum 3,412) |
 | Before and after | Median first reply 3 h 20 min → 14 min (14× faster); quote requests answered same day 61% → 97% (+36 points); quotes followed up 12% → 100%; document errors caught before filing: not measured → 19 (new); supplier invoices checked line by line: spot checks → 100% |
 
-Hours-freed estimate: a per-task-type minutes table in tenant settings (e.g. link email 1 min, check document 4 min, draft quote 12 min, check invoice 5 min), summed and shown as "~N h (estimated)". Seed the table so week 43 gives ~186 h.
+No hours-freed estimate (removed with its minutes-per-task setting, FEATURES-WOW §4, DECISIONS B175): tasks are counted, never turned into staff time.
 
 Note: Mission Control "571 tasks since 07:00" today and Tuesday of week 43 = 571 in the chart are both canonical; that is a coincidence in the mockups and fine.
 
@@ -447,7 +447,7 @@ Setup before entering (see §5): demo reset with today's anchor, offline mode on
 | 10:00–12:30 | Mission Control → Weight mismatch → Document cross-check | "Second job: documents. The shipping line sent a draft Bill of Lading. The Documentation Officer compared it with the packing list and invoice: 11 fields match, but the weight says 18,400 instead of 18,040. Digits swapped. If this goes final, it's an amendment fee, maybe a customs hold. The correction email is drafted." Approve "Send correction request". |
 | 12:30–15:00 | Invoices → INV-20931 | "Third: supplier invoices. Every bill is read and checked line by line before it's paid. This trucker's lines add up to 3,328.50, but the total says 5,478.50. AED 2,150 too much. And the crew noticed something else: 600 dirhams of waiting time that was never billed to the customer." (If Full is on: Cost Controller.) "This month: 412 invoices checked, AED 18,640 caught before payment." |
 | 15:00–17:00 | Phone: WhatsApp simulator (hand the phone over). In ops: Send brief now | "And this is what you'd get every morning at 7:30 on WhatsApp." The brief arrives on the phone. "Yesterday's business in 30 seconds, and the three decisions waiting for you." Ask him to type "Approve the Al Majid quote" (or inject scenario 5). Marsa asks him to confirm with YES; he types YES and the confirmation comes back. "You can run the office from your phone, and nothing goes out without your YES." |
-| 17:00–18:30 | Crew page, then Reports | "Each crew member has a job and a scorecard, and learns from your team's corrections." Show the pending learned rule on the Pricing Officer page. Reports: "Every week you get this: hours freed, errors caught, before and after." |
+| 17:00–18:30 | Crew page, then Reports | "Each crew member has a job and a scorecard, and learns from your team's corrections." Show the pending learned rule on the Pricing Officer page. Reports: "Every week you get this: tasks handled, errors caught, before and after." |
 | 18:30–20:00 | Close (no screen) | "We don't sell software. We set this up on your emails, your rate sheets and your systems, and we run it for you. The first step is a two-week diagnostic in your office: we measure your reply times, document errors and invoice volumes, and give you a written plan with numbers. The fee is credited to the build if you go ahead. Shall we look at dates?" Leave a printed one-page summary. |
 
 Fallbacks: if a scenario fails or is slow, say "while it finishes, let me show you one it did this morning" and open the seeded Q-1194 approval. Never debug in front of the client.

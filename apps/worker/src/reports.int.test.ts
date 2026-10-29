@@ -146,14 +146,14 @@ describe('weekly results (02 §2.12)', () => {
     expect(m).toMatchObject({
       label: 'Week 43 · 19 to 25 October',
       tasks: 85,
-      // 60 × 1 + 20 × 3 + 5 × 12 = 180 minutes.
-      hoursFreed: 3,
       errorsCaughtMinor: 215_000,
       perDay: [
         { date: '2026-10-19', tasks: 60 },
         { date: '2026-10-22', tasks: 25 },
       ],
     });
+    // No staff-time estimate (FEATURES-WOW §4).
+    expect(m).not.toHaveProperty('hoursFreed');
     expect((m.byCrew as Array<{ roleKey: string }>)[0]!.roleKey).toBe('operations_coordinator');
     const narrative = report!.narrative as { en: { headline: string }; ar: { headline: string } };
     expect(narrative.en.headline.length).toBeGreaterThan(10);
@@ -161,7 +161,9 @@ describe('weekly results (02 §2.12)', () => {
     // It reaches the owner once, with the link to the page (02 §3.5).
     expect(sent).toHaveLength(1);
     expect(sent[0]!.body).toContain('Week 43 · 19 to 25 October');
-    expect(sent[0]!.body).toContain('https://app.marsa.example/app/reports/2026-W43');
+    // The owner's report links to Results (FEATURES-WOW §4).
+    expect(sent[0]!.body).toContain('https://app.marsa.example/app/results?period=week');
+    expect(sent[0]!.body).not.toMatch(/staff time|hours? freed/i);
     // Yesterday's snapshot is kept (metrics.rollup).
     expect((await reportsRepo.snapshotOn(scope, '2026-10-25'))?.metrics).toMatchObject({ tasks: 0 });
   });

@@ -1,8 +1,6 @@
 import { TASK_ACTIONS } from '@marsa/core/rules';
 import { at, CANONICAL_ANCHOR, type AnchorOffset } from '@marsa/core/anchor';
 import { flagCategory, moneyAtStake } from '@marsa/core/invoices';
-import { hoursFreed } from '@marsa/core/reports';
-import { DEMO_TIME_SAVED } from './reports';
 import { agrees, invoiceChecks } from './invoice-checks';
 import { describe, expect, it } from 'vitest';
 import {
@@ -292,12 +290,11 @@ describe('the brief and the weekly report (09 §1.5 Owner brief, Reports)', () =
     );
   });
 
-  it('week 43: 3,412 crew tasks and the minutes table gives ~186 h', () => {
+  it('week 43: 3,412 crew tasks', () => {
     const w43 = (o: AnchorOffset) => wallClock(o).day >= -8 && wallClock(o).day <= -2;
     const byAction = new Map<string, number>();
     for (const task of data.tasks.filter((x) => w43(x.at) && isTask(x.action)))
       byAction.set(task.action, (byAction.get(task.action) ?? 0) + 1);
     expect([...byAction.values()].reduce((a, b) => a + b, 0)).toBe(3412);
-    expect(hoursFreed(byAction, DEMO_TIME_SAVED)).toBe(186);
   });
 });
