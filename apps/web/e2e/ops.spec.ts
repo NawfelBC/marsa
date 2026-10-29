@@ -215,23 +215,23 @@ test.describe('Operator console', () => {
     await operator(page, `/ops/ai-calls?tenant=${seeded.tenantId}`);
     const table = page.getByRole('table', { name: 'AI calls' });
     await expect(table.getByRole('row')).toHaveCount(3);
-    await expect(table).toContainText('gemini-3.5-flash-lite (fast)');
+    await expect(table).toContainText('gemini-3.5-flash-lite');
     await expect(table).toContainText('rate limited');
     await expect(page.getByText('Error rate')).toBeVisible();
-    await page.getByLabel('Error').selectOption('any');
-    await page.getByRole('button', { name: 'Filter' }).click();
+    await page.getByRole('button', { name: 'Error kind' }).click();
+    await page.getByRole('region', { name: 'Error kind filter' }).getByRole('link', { name: 'Any error' }).click();
     await expect(table.getByRole('row')).toHaveCount(2);
 
     await page.goto(`/ops/ai-calls/${seeded.geminiCallId}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('message.classify v1');
-    await expect(page.getByRole('region', { name: 'Prompt' })).toContainText(
+    await expect(page.getByRole('region', { name: 'Rendered prompt' })).toContainText(
       'You are the Operations Coordinator.',
     );
     await expect(page.getByRole('region', { name: 'Output' })).toContainText('quote_request');
     await expect(page.getByText('$0.000668')).toBeVisible();
     // Replay on the fake provider answers from the recording of this smoke input.
     await page.getByLabel('Provider').selectOption('fake');
-    await page.getByRole('button', { name: 'Replay' }).click();
+    await page.getByRole('button', { name: 'Run replay side by side' }).click();
     const comparison = page.getByRole('region', { name: 'Replay comparison' });
     await expect(comparison).toBeVisible();
     await expect(comparison.getByRole('row', { name: /classification/ })).toContainText('"quote_request"');
@@ -284,23 +284,22 @@ test.describe('Operator console', () => {
     await expect(timeline).toContainText('Owner created shipment E2E-OPS');
     await expect(timeline).toContainText('e2e ops failure');
     await expect(page.getByRole('button', { name: 'Copy as Markdown' })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Where the time went' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Where time was spent' })).toBeVisible();
     await noHorizontalScroll(page);
   });
 
   test('errors are grouped and can be triaged', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
     await operator(page, '/ops/errors');
-    const link = page.locator(`a[href="/ops/errors/${seeded.fingerprint}"]`);
+    // A group opens under the list (design/screens/OpsErrors); triage returns to the list.
+    const link = page.getByRole('table', { name: 'Error groups' }).locator(`a[href*="fp=${seeded.fingerprint}"]`);
     await link.click();
-    await expect(page.getByRole('region', { name: 'Occurrences' })).toContainText(
-      'apps/worker/src/jobs/x.ts',
-    );
-    await page.getByLabel('Status').selectOption('resolved');
-    await page.getByLabel('Note').fill('Fixed by the e2e');
-    await page.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByText('resolved', { exact: true })).toBeVisible();
-    await page.goto('/ops/errors');
+    const group = page.getByRole('region', { name: 'Selected error group' });
+    await expect(group.getByRole('region', { name: 'Occurrences' })).toBeVisible();
+    await expect(group).toContainText('apps/worker/src/jobs/x.ts');
+    await group.getByLabel('Note').fill('Fixed by the e2e');
+    await group.getByRole('button', { name: 'Mark resolved' }).click();
+    await expect(page).toHaveURL(/\/ops\/errors\?/);
     await expect(link).toHaveCount(0);
     await page.goto('/ops/errors?status=resolved');
     await expect(link).toBeVisible();
