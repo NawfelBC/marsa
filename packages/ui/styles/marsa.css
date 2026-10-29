@@ -39,15 +39,6 @@
   --on-accent: #1a0e08;
   --knob: #ffffff;
   color-scheme: dark;
-
-  /* TEMPORARY: the old kit's token names, for screens not yet moved (deleted with styles/legacy). */
-  --surface-2: var(--subtle);
-  --surface-3: var(--hover);
-  --faint: var(--muted);
-  --accent-line: #5e3523;
-  --r-lg: 8px;
-  --r-md: 8px;
-  --r-sm: 6px;
 }
 :root[data-theme='light'],
 .theme-light {
@@ -83,13 +74,22 @@
   --on-accent: #1a0e08;
   --knob: #ffffff;
   color-scheme: light;
-  /* TEMPORARY: the old kit's accent border (deleted with styles/legacy). */
-  --accent-line: #f3c4ad;
 }
 
 /* ---------- base ---------- */
 html {
   background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+/* A plain <button> (a chart bar, a quick reply) takes the page's type, not the browser's 13.3 px Arial. */
+button {
+  font: inherit;
+  appearance: none;
 }
 body {
   margin: 0;
@@ -121,11 +121,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 /* :where() keeps these at element weight, so any class (a button link, a tab) sets its own colour. */
-:where(.app) *,
-:where(.app) *::before,
-:where(.app) *::after {
-  box-sizing: border-box;
-}
 :where(.app) a,
 :where(.app) a:hover {
   color: inherit;
@@ -150,6 +145,10 @@ body {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* A phrase that must not break across lines ("all-in", "· due 30 Nov"). */
+.nobreak {
   white-space: nowrap;
 }
 mark {
@@ -1036,9 +1035,14 @@ pre.code {
     opacity: 0.55;
   }
 }
+/* Reduced motion: nothing slides, fades or spins anywhere, and a skeleton holds still. */
 @media (prefers-reduced-motion: reduce) {
-  .skel {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -5392,7 +5396,7 @@ ul.plain-list {
   gap: 10px;
   max-width: 720px;
   font-size: 14px;
-  line-height: 1.6;
+  line-height: 1.7;
   color: var(--text-2);
 }
 .rp-narrative p {
@@ -7336,9 +7340,6 @@ a.nt-row:hover {
 .tnd-gaps {
   font-weight: 550;
   color: var(--text);
-}
-.tnd-nowrap {
-  white-space: nowrap;
 }
 .tnd-drop-wrap {
   padding: 24px 28px 40px;

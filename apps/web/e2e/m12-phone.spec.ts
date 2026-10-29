@@ -73,7 +73,7 @@ test('every screen fits a 360 px phone', async ({ page }, info) => {
         const r = el.getBoundingClientRect();
         if (r.width === 0 || r.height === 0) continue;
         if (r.right <= w + 1 && r.left >= -1) continue;
-        if (el.closest('.m-sr')) continue;
+        if (el.closest('.sr-only')) continue;
         // Inside a horizontal scroller is fine.
         let p = el.parentElement;
         let scroller = false;
