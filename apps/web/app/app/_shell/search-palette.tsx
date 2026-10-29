@@ -1,6 +1,6 @@
 'use client';
 
-import { Kbd, PaletteDialog } from '@marsa/ui';
+import { Kbd, PaletteDialog, StatusDot } from '@marsa/ui';
 import {
   Bell,
   Box,
@@ -25,7 +25,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import {
-  Fragment,
   useEffect,
   useId,
   useMemo,
@@ -35,8 +34,10 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { matchRanges, queryWords } from '../search/_lib/highlight';
+import { queryWords } from '../search/_lib/highlight';
+import { Highlight } from '../search/_lib/highlight-text';
 import { GROUP_LABEL, type SearchGroup, type SearchItem } from '../search/_lib/items';
+import { readRecent, remember } from '../search/_lib/recent';
 
 // Global search (02 §2.3, design/screens/SearchPalette): the sidebar's Search button is a link to
 // /app/search (works without JavaScript); with JavaScript, it and Ctrl K / ⌘K open the palette. Before
@@ -66,6 +67,7 @@ interface Row {
   title: string;
   detail?: string;
   meta?: string;
+  status?: SearchItem['status'];
   keys?: string[];
   href: string | null;
   /** A record row from a query that is no longer the one typed: Enter goes to the results page instead. */
@@ -112,63 +114,11 @@ const PAGE_ICON: Record<string, LucideIcon> = {
 };
 const GROUPS: SearchGroup[] = ['shipments', 'quotes', 'invoices', 'organizations', 'messages'];
 
-const RECENT_MAX = 5;
-
-/** Recents are kept per person and company, so a shared browser or "View as" never shows another's. */
-const recentKey = (scope: string) => `marsa.search.recent:${scope}`;
-
-/** What this person opened from the palette lately; per browser, and only a convenience. */
-function readRecent(scope: string): SearchItem[] {
-  try {
-    const raw = window.localStorage.getItem(recentKey(scope));
-    const list: unknown = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(list)) return [];
-    return list
-      .filter(
-        (i): i is SearchItem =>
-          typeof i === 'object' &&
-          i !== null &&
-          typeof (i as SearchItem).title === 'string' &&
-          typeof (i as SearchItem).href === 'string' &&
-          // Only the app's own pages: a stored value is never trusted to be a safe address.
-          (i as SearchItem).href!.startsWith('/app/') &&
-          GROUPS.includes((i as SearchItem).group),
-      )
-      .slice(0, RECENT_MAX);
-  } catch {
-    return [];
-  }
-}
-
-function remember(scope: string, item: SearchItem) {
-  try {
-    const rest = readRecent(scope).filter((i) => i.href !== item.href);
-    window.localStorage.setItem(recentKey(scope), JSON.stringify([item, ...rest].slice(0, RECENT_MAX)));
-  } catch {
-    // Private windows and blocked storage simply have no recents.
-  }
-}
-
 /** Every typed word appears in the screen's name or keywords. */
 function matchesLink(link: PaletteLink, text: string) {
   const hay = `${link.label} ${link.keywords ?? ''}`.toLowerCase();
   const words = queryWords(text);
   return words.length > 0 && words.every((w) => hay.includes(w));
-}
-
-/** The typed words marked in a row, so the eye finds why it matched. */
-function Highlight({ text, query }: { text: string; query: string }) {
-  const ranges = matchRanges(text, query);
-  if (ranges.length === 0) return <>{text}</>;
-  const parts: ReactNode[] = [];
-  let at = 0;
-  for (const [start, end] of ranges) {
-    if (start > at) parts.push(<Fragment key={`t${at}`}>{text.slice(at, start)}</Fragment>);
-    parts.push(<mark key={`m${start}`}>{text.slice(start, end)}</mark>);
-    at = end;
-  }
-  if (at < text.length) parts.push(<Fragment key={`t${at}`}>{text.slice(at)}</Fragment>);
-  return <>{parts}</>;
 }
 
 const noSubscription = () => () => {};
@@ -356,6 +306,7 @@ function SearchPalette({
               icon: GROUP_ICON[i.group],
               title: i.title,
               detail: i.detail,
+              status: i.status,
               href: i.href,
               stale,
               recent: i,
@@ -496,6 +447,13 @@ function SearchPalette({
                       <Highlight text={r.title} query={r.key === 'all' ? '' : text} />
                     </span>
                   )}
+                  {r.status ? (
+                    r.status.dot ? (
+                      <StatusDot tone={r.status.tone}>{r.status.label}</StatusDot>
+                    ) : (
+                      <span className="meta">{r.status.label}</span>
+                    )
+                  ) : null}
                   {r.meta ? <span className="meta">{r.meta}</span> : null}
                   {r.keys ? (
                     <span style={{ display: 'inline-flex', gap: 4 }} aria-hidden="true">

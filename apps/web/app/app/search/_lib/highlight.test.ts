@@ -16,6 +16,9 @@ describe('matchRanges', () => {
     ['Rate sheets', '', []],
     ['Q-1194', 'q-11', ['Q-11']],
     ['Al Majid · Al Ain', 'al', ['Al', 'Al']],
+    ['Jebel Ali → Mombasa · Al Noor Trading', 'al noor', ['Al Noor']],
+    ['Ningbo pre-alert for Al Noor', 'al noor', ['Al Noor']],
+    ['Jebel Ali → Mombasa', 'al noor', ['Al']],
   ])('%s for %s', (text, query, expected) => {
     expect(marked(text, query)).toEqual(expected);
   });

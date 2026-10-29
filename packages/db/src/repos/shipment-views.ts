@@ -404,6 +404,21 @@ export interface ShipmentKpis {
   needAttention: { total: number; missingDocuments: number; mismatches: number };
 }
 
+/** The status of a few shipments by id, as the Shipments list words it (search results). */
+export async function statesOf(
+  scope: TenantDb,
+  ids: string[],
+  options: { now: Date; timeZone: string },
+): Promise<Map<string, ShipmentState>> {
+  if (ids.length === 0) return new Map();
+  const bases = await baseRows(scope, inArray(shipments.id, ids));
+  const f = await facts(
+    scope,
+    bases.map((b) => b.id),
+  );
+  return new Map(bases.map((b) => [b.id, toRow(b, f, options.now, options.timeZone).state]));
+}
+
 /** Shipments still moving: the count beside Shipments in the app's sidebar. */
 export async function activeCount(scope: TenantDb): Promise<number> {
   const [row] = await unwrap(scope)

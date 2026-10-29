@@ -402,18 +402,36 @@ test.describe('Global search (M12)', () => {
     await expect.poll(scrollTop).toBeGreaterThan(0);
   });
 
-  test('the search page groups results and works from the phone', async ({ page }) => {
+  test('the search page groups results and works from the phone', async ({ page }, info) => {
+    const phone = info.project.name === 'mobile';
     await signedIn(page, DEMO.faisal, '/app');
     await page.goto('/app/search?q=INV-20931');
     const m = main(page);
-    await expect(m.getByRole('region', { name: 'Supplier invoices' })).toContainText('INV-20931');
+    const invoices = m.getByRole('region', { name: 'Supplier invoices' });
+    await expect(invoices).toContainText('INV-20931');
+    // Each record says where it stands, in its own list's words.
+    await expect(invoices).toContainText(/Needs review|Passed every check|Posted|In the batch to post/);
+    await page.goto('/app/search?q=KCS-10342');
+    await expect(m.getByRole('region', { name: 'Shipments' }).getByRole('link').first()).toContainText(
+      /Mismatch|missing|On track|Weight|Waiting|approval/i,
+    );
     await page.goto('/app/search');
-    const field = m.getByRole('searchbox', { name: 'Search' });
+    // On the phone the field is the top bar (PhoneSearch), with Cancel back home.
+    const form = page.getByRole('search', { name: 'Search records' }).filter({ visible: true });
+    const field = form.getByRole('searchbox', { name: 'Search' });
+    await expect(field).toBeFocused();
+    if (phone) await expect(page.getByRole('link', { name: 'Cancel' })).toHaveAttribute('href', '/app');
     await field.fill('Q-1194');
     await field.press('Enter');
     await expect(m.getByRole('region', { name: 'Quotes' })).toContainText('Q-1194');
+    await expect(m.locator('mark').first()).toHaveText('Q-1194');
     await noSideScroll(page);
     await axe(page);
+    // What was opened from the page comes back before the next search.
+    await m.getByRole('region', { name: 'Quotes' }).getByRole('link').first().click();
+    await page.waitForURL(/\/app\/quotes\/[^/]+$/);
+    await page.goto('/app/search');
+    await expect(m.getByRole('region', { name: phone ? 'Recent' : 'Recently opened' })).toContainText('Q-1194');
   });
 });
 
