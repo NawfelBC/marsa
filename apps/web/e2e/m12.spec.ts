@@ -632,12 +632,19 @@ test.describe('Outlook add-in (M12)', () => {
     await openPane(page, mid);
     await expect(page.getByText('Quote request')).toBeVisible();
     await expect(page.getByText('Pricing Officer · drafted in 41 s')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1, name: 'Air freight, Dubai → Frankfurt' })).toBeVisible();
-    await expect(page.getByText(/^This email · .+ · \d\d:\d\d$|^This email · .+ · \w{3} \d{1,2} \w{3}$/)).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Air freight, Dubai → Frankfurt' }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/^This email · .+ · \d\d:\d\d$|^This email · .+ · \w{3} \d{1,2} \w{3}$/),
+    ).toBeVisible();
     await expect(page.getByText('Q-1194', { exact: true })).toBeVisible();
     await expect(page.getByText('AED 5,816', { exact: true })).toBeVisible();
     await expect(page.getByText('Recommended · Margin 714 · 14%')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Edit in Marsa' })).toHaveAttribute('href', /^\/app\/approvals\//);
+    await expect(page.getByRole('link', { name: 'Edit in Marsa' })).toHaveAttribute(
+      'href',
+      /^\/app\/approvals\//,
+    );
     await expect(page.getByRole('button', { name: /Switch to (light|dark) mode/ })).toBeVisible();
     await expect(page.getByText('Thu 29 Oct')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Approve & send' })).toBeVisible();
@@ -701,20 +708,20 @@ test.describe('Landing page (M12)', () => {
         name: 'Send quotes in minutes. Catch costly mistakes before they happen.',
       }),
     ).toBeVisible();
-    for (const id of ['crew', 'how', 'packages', 'trust', 'visit'])
+    for (const id of ['crew', 'how', 'packages', 'security', 'visit'])
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     await expect(page.locator('#about')).toHaveCount(0);
     await expect(page.getByText('Data stored in the UAE')).toBeVisible();
-    await expect(page.locator('#trust')).toContainText('Your data is stored in the UAE.');
+    await expect(page.locator('#security')).toContainText('Your data is stored in the UAE.');
     await expect(page.getByText('Hosted in the UAE')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Book a visit on WhatsApp' })).toHaveAttribute(
+    await expect(page.getByRole('link', { name: 'Book a 20-minute visit on WhatsApp' })).toHaveAttribute(
       'href',
       /^https:\/\/wa\.me\/971558077451\?text=/,
     );
     await expect(page.getByRole('link', { name: /^contact@/ })).toHaveAttribute('href', /^mailto:contact@/);
     if (info.project.name === 'mobile') {
       // The phone's menu opens and its links go to the sections.
-      await page.locator('details.l-menu > summary').click();
+      await page.locator('details.site-menu > summary').click();
       const menu = page.getByRole('navigation', { name: 'Menu' });
       await expect(menu.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
       await menu.getByRole('link', { name: 'Packages' }).click();
@@ -726,10 +733,72 @@ test.describe('Landing page (M12)', () => {
         '/login',
       );
       await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Security' }).click();
-      await expect(page).toHaveURL(/#trust$/);
+      await expect(page).toHaveURL(/#security$/);
     }
     await noSideScroll(page);
     await axe(page);
+  });
+});
+
+test.describe('Landing page: clips, theme, menu and widths (R6)', () => {
+  test('the clip tabs switch the clip by click and with the arrow keys', async ({ page }) => {
+    await page.goto('/');
+    const tabs = page.getByRole('tablist', { name: 'Clips' });
+    const clip = page.getByRole('tabpanel').locator('video');
+    await expect(clip).toHaveAttribute('src', '/site/clip-quote.mp4');
+    await expect(clip).toHaveAttribute('controls', '');
+    await tabs.getByRole('tab', { name: /^Document checks/ }).click();
+    await expect(tabs.getByRole('tab', { name: /^Document checks/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(clip).toHaveAttribute('src', '/site/clip-check.mp4');
+    await page.keyboard.press('ArrowRight');
+    await expect(tabs.getByRole('tab', { name: /^Supplier invoices/ })).toBeFocused();
+    await expect(clip).toHaveAttribute('src', '/site/clip-invoice.mp4');
+    await page.keyboard.press('ArrowRight');
+    await expect(clip).toHaveAttribute('src', '/site/clip-quote.mp4');
+    // One tab in the tab order.
+    await expect(tabs.locator('[tabindex="0"]')).toHaveCount(1);
+  });
+
+  test('the landing opens light and its switch turns it dark, kept on the next visit', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.locator('header').getByRole('button', { name: 'Switch to dark mode' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.goto('/privacy');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('the phone menu closes on a tap outside it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'the menu is the phone header');
+    await page.goto('/');
+    const menu = page.locator('details.site-menu');
+    await menu.locator('summary').click();
+    await expect(page.getByRole('navigation', { name: 'Menu' })).toBeVisible();
+    // The left gutter, below the header: the dropdown sits on the right.
+    await page.mouse.click(8, 600);
+    await expect(page.getByRole('navigation', { name: 'Menu' })).toBeHidden();
+    await menu.locator('summary').click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('navigation', { name: 'Menu' })).toBeHidden();
+    await expect(menu.locator('summary')).toBeFocused();
+  });
+
+  test('nothing overflows and the header keeps one row from 360 to 1280', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'widths are set here');
+    for (const width of [360, 768, 900, 901, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ['/', '/terms']) {
+        await page.goto(path);
+        await noSideScroll(page);
+        // The links stay on one line (below 901 px they are in the menu).
+        const nav = page.locator('header.site-head').getByRole('navigation', { name: 'Main' });
+        if (width > 900) expect((await nav.boundingBox())?.height, `${path} at ${width}`).toBeLessThan(30);
+        else await expect(nav).toBeHidden();
+      }
+    }
   });
 });
 

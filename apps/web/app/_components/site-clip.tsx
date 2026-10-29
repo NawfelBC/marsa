@@ -13,11 +13,8 @@ export function SiteClip({ name, label }: { name: string; label: string }) {
     const video = ref.current;
     if (!video) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (motion.matches) {
-      // The poster stays; the player's controls let the visitor start it.
-      video.controls = true;
-      return;
-    }
+    // The poster stays; the player's controls let the visitor start it.
+    if (motion.matches) return;
     const seen = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) void video.play().catch(() => undefined);
@@ -36,7 +33,9 @@ export function SiteClip({ name, label }: { name: string; label: string }) {
       poster={`/site/${name}.webp`}
       aria-label={label}
       width={1920}
-      height={1200}
+      height={1080}
+      // Always with controls: a looping clip must be pausable (WCAG 2.2.2).
+      controls
       muted
       loop
       playsInline

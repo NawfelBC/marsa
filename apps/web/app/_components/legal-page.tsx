@@ -1,10 +1,10 @@
-import { Logo } from '@marsa/ui';
 import type { ReactNode } from 'react';
 import { plexArabic } from '../fonts-arabic';
 import { SiteFooter } from './site-footer';
+import { SiteHeader } from './site-header';
 
 // The frame of the marketing site's text pages (privacy, terms, B94): the landing page's header and
-// footer around one readable column.
+// footer around one readable column (design/IMPLEMENTATION.md §3).
 export function LegalPage({
   title,
   lastUpdated,
@@ -22,21 +22,12 @@ export function LegalPage({
     timeZone: 'UTC',
   });
   return (
-    <div className={`l-page ${plexArabic.variable}`}>
-      <header className="l-sec l-header">
-        <a className="m-brand" href="/">
-          <Logo size={20} bilingual className="en-on-phone" />
-        </a>
-        <div className="l-header-actions">
-          <a className="m-btn m-btn--ghost" href="/">
-            Home
-          </a>
-        </div>
-      </header>
-      <main className="l-main" id="main">
-        <article className="l-sec l-legal">
-          <h1 className="l-h2">{title}</h1>
-          <p className="l-legal-date">
+    <div className={`site ${plexArabic.variable}`}>
+      <SiteHeader onLanding={false} />
+      <main id="main">
+        <article className="site-wrap site-legal">
+          <h1 className="site-h2">{title}</h1>
+          <p className="site-legal-date">
             Last updated <time dateTime={lastUpdated}>{date}</time>
           </p>
           {children}

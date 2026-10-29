@@ -18,7 +18,7 @@ const noSideScroll = async (page: Page) =>
 
 test('the landing header stays pinned and its links land below it', async ({ page, isMobile }) => {
   await page.goto('/');
-  const header = page.locator('header.l-header');
+  const header = page.locator('header.site-head');
   await scrollDown(page);
   await pinnedAtTop(header);
   await noSideScroll(page);

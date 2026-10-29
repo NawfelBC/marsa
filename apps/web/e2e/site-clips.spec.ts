@@ -192,8 +192,8 @@ async function open(page: Page, width: number, height: number, path: string) {
 }
 
 test('clip: a quote from Home to sent', async ({ page }) => {
-  await signInAt(page, 1440, 900);
-  await open(page, 1440, 900, '/app');
+  await signInAt(page, 1440, 810);
+  await open(page, 1440, 810, '/app');
   const main = page.locator('main:visible');
   const rec = await record(page, 'clip-quote');
   await pause(page, 1200);
@@ -205,7 +205,7 @@ test('clip: a quote from Home to sent', async ({ page }) => {
   await pause(page, 900);
   await glide(page, main.locator('mark').first());
   await pause(page, 900);
-  await glide(page, main.getByText('Price breakdown').first());
+  await glide(page, main.getByRole('region', { name: 'Price breakdown' }).first());
   await pause(page, 1100);
   await press(page, main.getByRole('button', { name: 'Approve & send' }).first());
   const dialog = page.getByRole('dialog', { name: 'Approve & send?' });
@@ -218,10 +218,11 @@ test('clip: a quote from Home to sent', async ({ page }) => {
 });
 
 test('clip: a B/L mismatch to a correction request', async ({ page }) => {
-  await signInAt(page, 1120, 700);
+  // 1440 wide: at 1120 the check's table scrolls and its Result column is cut off.
+  await signInAt(page, 1440, 810);
   await page.goto('/app/shipments/KCS-10342');
   const href = await page.locator('main:visible a[href^="/app/checks/"]').first().getAttribute('href');
-  await open(page, 1120, 700, href ?? '/app/shipments/KCS-10342');
+  await open(page, 1440, 810, href ?? '/app/shipments/KCS-10342');
   const main = page.locator('main:visible');
   const rec = await record(page, 'clip-check');
   await pause(page, 1000);
@@ -244,14 +245,16 @@ test('clip: a B/L mismatch to a correction request', async ({ page }) => {
 });
 
 test('clip: an invoice that overcharges to a correction email', async ({ page }) => {
-  await signInAt(page, 1120, 700);
-  await open(page, 1120, 700, '/app/invoices');
+  await signInAt(page, 1120, 630);
+  await open(page, 1120, 630, '/app/invoices');
   const main = page.locator('main:visible');
   const rec = await record(page, 'clip-invoice');
   await pause(page, 1000);
   await press(page, main.getByText('INV-20931').first());
   const detail = main;
-  await expect(detail.getByRole('heading', { level: 1, name: 'Total is AED 2,150 above its lines' })).toBeVisible();
+  await expect(
+    detail.getByRole('heading', { level: 1, name: 'Total is AED 2,150 above its lines' }),
+  ).toBeVisible();
   await pause(page, 900);
   await glide(page, detail.getByText(/2,150/).first());
   await pause(page, 1300);
