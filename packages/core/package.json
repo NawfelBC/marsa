@@ -59,7 +59,8 @@
     "./memory": "./src/memory.ts",
     "./locodes": "./src/locodes.ts",
     "./live": "./src/live.ts",
-    "./step-labels": "./src/step-labels.ts"
+    "./step-labels": "./src/step-labels.ts",
+    "./tracking": "./src/tracking/index.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
