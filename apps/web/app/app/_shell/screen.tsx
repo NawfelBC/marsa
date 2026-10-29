@@ -90,6 +90,8 @@ export interface MobileScreen {
   actionBar?: ReactNode;
   /** A 14 px rhythm for lists that open with filters. */
   dense?: boolean;
+  /** The body's own class (Home's 12 px rhythm). */
+  bodyClassName?: string;
   /** Replaces the title bar (PhoneSearch: the search field and Cancel). */
   topBar?: ReactNode;
 }
@@ -327,7 +329,7 @@ export async function AppScreen(
       <MobileOnly>
         <MobileShell>
           {mobileTop}
-          <MobileBody detail={detail} dense={fullMobile.dense}>
+          <MobileBody detail={detail} dense={fullMobile.dense} className={fullMobile.bodyClassName}>
             {fullMobile.body}
             {/* Fixed to the bottom, but inside the main landmark so its decision is part of the page. */}
             {fullMobile.actionBar ? <StickyActionBar>{fullMobile.actionBar}</StickyActionBar> : null}

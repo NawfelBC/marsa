@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test, type Page } from '@playwright/test';
+import pixelmatch from 'pixelmatch';
+import { PNG } from 'pngjs';
+import { DEMO, signedIn } from './helpers';
+
+// Home's glance panel against the design's reference renders (design/reference/Main and PhoneHome, drawn
+// at the final animation frame by `pnpm design:render`), pixel by pixel at 1440 and 390 in both themes.
+// The app is shot with reduced motion, so its counters and captions sit at their final values too.
+//
+// What may still differ is data the design drew by hand: where each badge sits on its route line (the app
+// places it from the real dates), the split of today's catches between the chips, "Left Sun 25"
+// (the seeded departure) and "Weight mismatch on B/L". LIMIT leaves room for those and nothing more.
+
+const REFERENCE = fileURLToPath(new URL('../../../design/reference/', import.meta.url));
+const LIMIT: Record<string, number> = { desktop: 1.5, mobile: 2 };
+
+async function region(page: Page, phone: boolean) {
+  const main = page.locator('main:visible');
+  const top = await main.getByRole('region', { name: 'Today at a glance' }).boundingBox();
+  const last = phone ? await main.getByRole('region', { name: 'Need you today' }).boundingBox() : top;
+  if (!top || !last) throw new Error('glance panel not found');
+  return { x: top.x, y: top.y, width: top.width, height: last.y + last.height - top.y };
+}
+
+function crop(png: PNG, r: { x: number; y: number; width: number; height: number }, scale: number) {
+  const x = Math.round(r.x * scale);
+  const y = Math.round(r.y * scale);
+  const width = Math.min(Math.round(r.width * scale), png.width - x);
+  const height = Math.min(Math.round(r.height * scale), png.height - y);
+  const out = new PNG({ width, height });
+  PNG.bitblt(png, out, x, y, width, height, 0, 0);
+  return out;
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`the glance panel matches the design, ${theme}`, async ({ page, baseURL }, info) => {
+    const phone = info.project.name === 'mobile';
+    const scale = phone ? 2 : 1;
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.context().addCookies([{ name: 'marsa-theme', value: theme, url: baseURL! }]);
+    await signedIn(page, DEMO.faisal, '/app');
+    await page.evaluate(() => document.fonts.ready.then(() => window.scrollTo(0, 0)));
+    const shot = PNG.sync.read(
+      await page.screenshot({ fullPage: true, animations: 'disabled', caret: 'hide' }),
+    );
+    const reference = PNG.sync.read(
+      readFileSync(join(REFERENCE, `${phone ? 'PhoneHome' : 'Main'}.${theme}.png`)),
+    );
+    const r = await region(page, phone);
+    const a = crop(shot, r, scale);
+    // The panel is compared where it best lines up (within 24 px): the phone's shared top bar is 12 px taller than PhoneHome's.
+    let best = { percent: 100, dy: 0, diff: new PNG({ width: 1, height: 1 }) };
+    for (let dy = -24; dy <= 24; dy += 1) {
+      const b = crop(reference, { ...r, y: r.y + dy }, scale);
+      const width = Math.min(a.width, b.width);
+      const height = Math.min(a.height, b.height);
+      const diff = new PNG({ width, height });
+      const whole = { x: 0, y: 0, width, height };
+      const differing = pixelmatch(crop(a, whole, 1).data, crop(b, whole, 1).data, diff.data, width, height, {
+        threshold: 0.1,
+      });
+      const percent = (100 * differing) / (width * height);
+      if (percent < best.percent) best = { percent, dy, diff };
+    }
+    const { percent, dy } = best;
+    await info.attach(`diff-${theme}.png`, { body: PNG.sync.write(best.diff), contentType: 'image/png' });
+    console.log(`glance ${info.project.name} ${theme}: ${percent.toFixed(2)}% differ at ${dy} px`);
+    expect(percent).toBeLessThan(LIMIT[info.project.name]!);
+  });
+}

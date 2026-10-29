@@ -55,13 +55,16 @@ export function MobileBody({
   children,
   detail = false,
   dense = false,
+  className,
 }: {
   children: ReactNode;
   detail?: boolean;
   /** Lists that start with filters: 14 px rhythm (PhoneApprovals). */
   dense?: boolean;
+  /** A screen's own rhythm (PhoneHome's 12 px). */
+  className?: string;
 }) {
-  return <main className={cx('mob-body', detail && 'detail', dense && 'dense')}>{children}</main>;
+  return <main className={cx('mob-body', detail && 'detail', dense && 'dense', className)}>{children}</main>;
 }
 
 export interface TabBarItem {
