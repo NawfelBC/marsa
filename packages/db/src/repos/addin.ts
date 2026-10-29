@@ -20,6 +20,7 @@ export async function messageByInternetId(scope: TenantDb, internetMessageId: st
       fromName: messages.fromName,
       fromAddress: messages.fromAddress,
       receivedAt: messages.receivedAt,
+      bodyText: messages.bodyText,
       classification: messages.classification,
       status: messages.status,
       shipmentId: messages.shipmentId,

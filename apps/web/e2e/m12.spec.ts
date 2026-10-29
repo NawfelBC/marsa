@@ -632,13 +632,27 @@ test.describe('Outlook add-in (M12)', () => {
     await openPane(page, mid);
     await expect(page.getByText('Quote request')).toBeVisible();
     await expect(page.getByText('Pricing Officer · drafted in 41 s')).toBeVisible();
-    await expect(page.getByText('Air · DXB → FRA')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Air freight, Dubai → Frankfurt' })).toBeVisible();
+    await expect(page.getByText(/^This email · .+ · \d\d:\d\d$|^This email · .+ · \w{3} \d{1,2} \w{3}$/)).toBeVisible();
+    await expect(page.getByText('Q-1194', { exact: true })).toBeVisible();
     await expect(page.getByText('AED 5,816', { exact: true })).toBeVisible();
-    await expect(page.getByText('margin AED 714 · 14%')).toBeVisible();
+    await expect(page.getByText('Recommended · Margin 714 · 14%')).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Edit in Marsa' })).toHaveAttribute('href', /^\/app\/approvals\//);
+    await expect(page.getByRole('button', { name: /Switch to (light|dark) mode/ })).toBeVisible();
     await expect(page.getByText('Thu 29 Oct')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Approve & send' })).toBeVisible();
     await noSideScroll(page);
     await axe(page);
+
+    // Outlook on the web keeps no cookie in the pane's frame: the theme switch is remembered locally.
+    const before = await page.evaluate(() => document.documentElement.dataset.theme);
+    await page.getByRole('button', { name: /Switch to (light|dark) mode/ }).click();
+    await page.context().clearCookies({ name: 'marsa-theme' });
+    await openPane(page, mid);
+    await expect(page.getByText('Q-1194', { exact: true })).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.dataset.theme))
+      .toBe(before === 'dark' ? 'light' : 'dark');
   });
 
   test('insert into reply, escalate, an unknown email and a signed-out pane', async ({ page }) => {
