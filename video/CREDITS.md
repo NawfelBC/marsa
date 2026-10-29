@@ -3,7 +3,7 @@
 ## Software
 
 - [Remotion](https://www.remotion.dev) 4.0.539: free licence (individuals and companies with up to 3 employees; see `docs/DECISIONS.md` B98).
-- Manrope (SIL Open Font License 1.1), via [@fontsource/manrope](https://fontsource.org/fonts/manrope).
+- Geist (SIL Open Font License 1.1), the variable file the app self-hosts (`apps/web/app/fonts/`).
 
 ## Music
 

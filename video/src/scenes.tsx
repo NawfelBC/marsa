@@ -110,8 +110,8 @@ export function Title() {
         <Rise from={12}>
           <div
             style={{
-              fontFamily: 'Manrope',
-              fontWeight: 700,
+              fontFamily: 'Geist',
+              fontWeight: 600,
               fontSize: portrait ? 64 : 58,
               letterSpacing: '-0.025em',
               color: 'var(--text-2)',
@@ -140,7 +140,7 @@ export function Inbox() {
   const frame = useCurrentFrame();
   const target = landscape
     ? union(box(s, 'decisions'), box(s, 'activity'))
-    : union(box(s, 'd0'), box(s, 'd3'));
+    : union(...rows.map((k) => box(s, k)));
   // Rows arrive one after another, each a piece of the real screenshot over an empty card.
   const order = landscape ? ['d0', 'a0', 'd1', 'a1', 'd2', 'a2', 'd3', 'a3', 'd4', 'a4', 'a5'] : rows;
   const inner = (
@@ -191,11 +191,12 @@ export function Pricing() {
         { at: 0, target: request, pad: 40 },
         { at: 78, target: box(s, 'header'), pad: 40 },
         { at: 128, target: box(s, 'breakdown'), pad: 24, anchorY: 0.4 },
-        { at: 186, target: box(s, 'reply'), pad: 30, anchorY: 0.42 },
+        // The options switch heads the price (the reply below it would not fit beside it).
+        { at: 186, target: union(box(s, 'options'), box(s, 'breakdown')), pad: 24 },
       ]
     : [
         { at: 0, target: request, pad: 16 },
-        { at: 78, target: union(box(s, 'header'), head(box(s, 'request'), 1)), pad: 12, anchorY: 0.3 },
+        { at: 78, target: union(box(s, 'header'), box(s, 'breakdown')), pad: 12 },
         { at: 186, target: box(s, 'options'), pad: 20 },
       ];
   return (
@@ -340,11 +341,14 @@ const MONTAGE: Item[] = [
     target: (s) => messages(box(s, 'phone'), 190),
     phone: true,
   },
-  // On the phone, down to its Approve & bill button, which then sits clear of the caption.
+  // On the phone, the decision above its Approve & bill bar, which then sits clear of the caption.
   {
     role: 'Cost Controller',
     shot: 'cost',
-    target: (s, l) => (l ? box(s, 'header') : top(s, box(s, 'approve').y + box(s, 'approve').h + 16)),
+    target: (s, l) => {
+      const approve = box(s, 'approve');
+      return l ? box(s, 'header') : union(approve, { ...approve, y: approve.y - 420 });
+    },
   },
   {
     role: 'Credit Controller',
@@ -354,7 +358,7 @@ const MONTAGE: Item[] = [
   {
     role: 'Tender Analyst',
     shot: 'tender',
-    target: (s, l) => (l ? union(box(s, 'title'), box(s, 'priced')) : top(s, 640)),
+    target: (s, l) => (l ? union(box(s, 'title'), box(s, 'priced')) : top(s, 520)),
   },
   { role: 'Knowledge Officer', shot: 'ask', target: (s) => top(s, 700) },
 ];
@@ -520,8 +524,8 @@ export function End() {
         <Rise from={12}>
           <div
             style={{
-              fontFamily: 'Manrope',
-              fontWeight: 700,
+              fontFamily: 'Geist',
+              fontWeight: 600,
               fontSize: portrait ? 72 : 66,
               letterSpacing: '-0.025em',
               color: 'var(--text)',
@@ -537,15 +541,15 @@ export function End() {
               flexDirection: portrait ? 'column' : 'row',
               gap: portrait ? 22 : 36,
               alignItems: 'center',
-              fontFamily: 'Manrope',
+              fontFamily: 'Geist',
               fontWeight: 600,
               fontSize: portrait ? 48 : 40,
               color: 'var(--text-2)',
             }}
           >
             <span style={{ color: 'var(--accent-text)' }}>usemarsa.com</span>
-            {portrait ? null : <span style={{ color: 'var(--faint)' }}>·</span>}
-            <span className="m-num">+971 55 807 7451</span>
+            {portrait ? null : <span style={{ color: 'var(--muted)' }}>·</span>}
+            <span className="num">+971 55 807 7451</span>
           </div>
         </Rise>
       </div>
