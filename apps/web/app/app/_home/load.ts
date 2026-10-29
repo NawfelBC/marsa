@@ -6,6 +6,7 @@ import { localDay, periodSoFar, untilReal, type PeriodKind } from '@marsa/core/m
 import { needsAttention } from '@marsa/core/shipments';
 import { addDays, localDateString, zonedTime } from '@marsa/core/time';
 import { liveRepo, metrics, shipmentViewsRepo, tenantsRepo, trackingRepo } from '@marsa/db';
+import { freeTimeEnds } from '@marsa/core/tracking';
 import { clock } from '@/lib/server';
 import type { ShellData } from '../_shell/data';
 
@@ -144,8 +145,12 @@ export async function loadHome(shell: ShellData, period: PeriodKind) {
       .map((r) => ({
         key: `ft-${r.id}`,
         tone: r.freeTime!.tone === 'crit' ? ('crit' as const) : ('warn' as const),
-        text: `${r.ref} free time ends`,
-        when: r.freeTime!.label,
+        text: `${r.freeTime!.container ?? r.ref} free time ends`,
+        container: r.freeTime!.container ?? null,
+        when:
+          r.freeTime!.daysLeft !== undefined && r.freeTime!.daysLeft !== null
+            ? freeTimeEnds(r.freeTime!.daysLeft)
+            : r.freeTime!.label,
         href: `/app/shipments/${r.ref}`,
         urgent: true,
         at: 0,

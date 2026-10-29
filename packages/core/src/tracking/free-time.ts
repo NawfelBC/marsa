@@ -195,18 +195,30 @@ export function mostPressing(clocks: Clock[], warnWithinDays: number): Clock | n
 export interface FreeTimeChip {
   label: string;
   tone: 'warn' | 'crit' | 'muted';
+  /** The container the chip is about, and its days left (null when unknown). */
+  container?: string;
+  daysLeft?: number | null;
+}
+
+/** "in 2 days", "tomorrow", "today", "3 days over": when a container's free time ends. */
+export function freeTimeEnds(daysLeft: number): string {
+  if (daysLeft > 1) return `in ${daysLeft} days`;
+  if (daysLeft === 1) return 'tomorrow';
+  if (daysLeft === 0) return 'today';
+  return `${-daysLeft} ${daysLeft === -1 ? 'day' : 'days'} over`;
 }
 
 /** "2 days free" (orange), "Last free day" and "3 days over" (red), "Free time unknown". */
 export function freeTimeChip(c: Clock | null): FreeTimeChip | null {
   if (!c) return null;
-  if (c.status === 'unknown') return { label: 'Free time unknown', tone: 'muted' };
+  const about = { container: c.container, daysLeft: c.daysLeft };
+  if (c.status === 'unknown') return { label: 'Free time unknown', tone: 'muted', ...about };
   if (c.daysLeft === null) return null;
-  if (c.daysLeft > 1) return { label: `${c.daysLeft} days free`, tone: 'warn' };
-  if (c.daysLeft === 1) return { label: '1 day free', tone: 'warn' };
-  if (c.daysLeft === 0) return { label: 'Last free day', tone: 'crit' };
+  if (c.daysLeft > 1) return { label: `${c.daysLeft} days free`, tone: 'warn', ...about };
+  if (c.daysLeft === 1) return { label: '1 day free', tone: 'warn', ...about };
+  if (c.daysLeft === 0) return { label: 'Last free day', tone: 'crit', ...about };
   const over = -c.daysLeft;
-  return { label: `${over} ${over === 1 ? 'day' : 'days'} over`, tone: 'crit' };
+  return { label: `${over} ${over === 1 ? 'day' : 'days'} over`, tone: 'crit', ...about };
 }
 
 /** "Last free day Thu 29 Oct · 2 days left · 5 days from the arrival notice · AED 450 a day". */

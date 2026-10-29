@@ -1052,3 +1052,11 @@ Format: date · decision · reason · how to reverse.
   eval case, and a mark in the wrong place is worse than "location not found". Boxes are stored with the
   document (`documents.field_locations`, keyed by evidence quote). Golden set: 5 scans with truth from the text
   layer, IoU ≥ 0.5 (5/5 on Gemini). To reverse: drop the call in `locate-fields.ts`; text-layer boxes remain.
+- **B180 (2026-10-29, free time: when it "needs attention").** Two or more free days left is shown (the chip on
+  Shipments, the Free time row, Home's "Coming up": "MSKU… free time ends in 2 days") but does not count in
+  "needs attention"; one day left does (it needs someone today), and the last free day or later ranks with a
+  blocker. The design's Home shows exactly that (4 need attention, a container's free time ending in 2 days under
+  Coming up). The demo seeds it on KCS-10232 (three Maersk containers discharged at Jebel Ali, 6 free days and
+  AED 350 a day from the arrival notice, the 3-day heads-up already sent) and "free time unknown" on KCS-10340;
+  departures on KCS-10233/10237/10238/10241 (10237 transhipped at Salalah), each milestone quoting a seeded
+  carrier email. To reverse: the `ending` urgency in `packages/core/src/shipments.ts`.

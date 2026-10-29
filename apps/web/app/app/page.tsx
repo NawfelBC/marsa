@@ -348,7 +348,17 @@ export default async function HomePage({
                   <span className={`st c-${c.tone}`}>
                     <i />
                   </span>
-                  <span className={c.key.startsWith('ft-') ? `hm-${c.tone}-text` : undefined}>{c.text}</span>
+                  {'container' in c && c.container ? (
+                    // The design's "MSKU4821930 free time ends": the container set in mono.
+                    <span>
+                      <span className="mono">{c.container}</span>{' '}
+                      <span className={`hm-${c.tone}-text`}>free time ends</span>
+                    </span>
+                  ) : (
+                    <span className={c.key.startsWith('ft-') ? `hm-${c.tone}-text` : undefined}>
+                      {c.text}
+                    </span>
+                  )}
                   <span className={c.key.startsWith('ft-') ? `meta hm-${c.tone}-text` : 'meta'}>
                     {c.when}
                   </span>

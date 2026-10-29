@@ -184,10 +184,18 @@ describe('shipmentState (09 §1.5 page 1)', () => {
     expect(noField.short).toBe('Mismatch');
   });
 
-  it('free time (FEATURES-WOW §6): a warning needs attention, the last free day is as urgent as a blocker', () => {
+  it('free time (FEATURES-WOW §6, B180): two days left is coming up, one day needs attention, the last free day is as urgent as a blocker', () => {
     const two = shipmentState({ ...base, freeTime: { daysLeft: 2, container: 'MSCU6612083' } }, TZ);
-    expect(two).toMatchObject({ label: '2 days free', tone: 'warn', urgency: 4, short: 'Free time' });
-    expect(needsAttention(two)).toBe(true);
+    expect(two).toMatchObject({ label: '2 days free', tone: 'warn', urgency: 5, short: 'Free time' });
+    expect(needsAttention(two)).toBe(false);
+    const one = shipmentState({ ...base, freeTime: { daysLeft: 1, container: 'MSCU6612083' } }, TZ);
+    expect(one).toMatchObject({ label: '1 day free', urgency: 4 });
+    expect(needsAttention(one)).toBe(true);
+    // A flagged shipment keeps its attention; the free-time chip does not hide it.
+    expect(
+      shipmentState({ ...base, statusFlag: 'attention', freeTime: { daysLeft: 3, container: 'X' } }, TZ)
+        .urgency,
+    ).toBe(4);
     expect(shipmentState({ ...base, freeTime: { daysLeft: 0, container: 'X' } }, TZ)).toMatchObject({
       label: 'Last free day',
       tone: 'crit',

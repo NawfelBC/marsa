@@ -7,6 +7,7 @@ import { sourceFromExtraction, sourceFromShipment } from '@marsa/core/crosscheck
 import { normalizeOrganizationName } from '@marsa/core/names';
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
+import { dedupKey, milestoneTitle } from '@marsa/core/tracking';
 import { newTraceId } from '@marsa/core/trace';
 import {
   agrees,
@@ -277,6 +278,83 @@ export async function insertDataset(
     })),
   );
   await insertMany(eventRows, (chunk) => tx.insert(s.shipmentEvents).values(chunk));
+
+  // ---- transport milestones read from carrier emails, and free-time alerts already sent (FEATURES-WOW §6) ----
+  const tracked = data.shipments.filter((sh) => sh.milestones?.length);
+  const milestoneRows = tracked.flatMap((sh) =>
+    sh.milestones!.map((m) => {
+      const shipmentId = shipments[sh.ref]!;
+      const fact = {
+        kind: m.kind,
+        classifier: m.classifier,
+        at: t(m.at),
+        dateOnly: false,
+        locationCode: m.location[0],
+        locationName: m.location[1],
+        containerNumber: m.container ?? null,
+      };
+      return {
+        tenantId,
+        shipmentId,
+        containerNumber: fact.containerNumber,
+        kind: fact.kind,
+        classifier: fact.classifier,
+        eventAt: fact.at,
+        locationCode: fact.locationCode,
+        locationName: fact.locationName,
+        vessel: m.vessel ?? null,
+        voyage: m.voyage ?? null,
+        flight: m.flight ?? null,
+        source: m.source,
+        messageId: m.message ? (messageIds.get(sh)?.get(m.message) ?? null) : null,
+        evidence: { quote: m.quote },
+        receivedAt: t(m.received),
+        dedupKey: dedupKey(shipmentId, fact),
+      };
+    }),
+  );
+  await insertMany(milestoneRows, (chunk) => tx.insert(s.transportEvents).values(chunk));
+  // One timeline line per email, as the crew writes it when it reads one.
+  const timelineRows = tracked.flatMap((sh) => {
+    const byMessage = new Map<string, NonNullable<SeedShipment['milestones']>>();
+    for (const m of sh.milestones!)
+      byMessage.set(m.message ?? '', [...(byMessage.get(m.message ?? '') ?? []), m]);
+    return [...byMessage.entries()].map(([key, ms]) => ({
+      tenantId,
+      shipmentId: shipments[sh.ref]!,
+      kind: 'transport_milestone' as const,
+      title: [
+        ...new Set(
+          ms.map((m) =>
+            milestoneTitle({
+              kind: m.kind,
+              classifier: m.classifier,
+              locationName: m.location[1],
+              locationCode: m.location[0],
+            }),
+          ),
+        ),
+      ].join(' · '),
+      body: `From the carrier's email: “${ms[0]!.quote}”`,
+      actorType: 'crew' as const,
+      actorRoleKey: 'operations_coordinator' as const,
+      messageId: key ? (messageIds.get(sh)?.get(key) ?? null) : null,
+      occurredAt: new Date(Math.max(...ms.map((m) => t(m.received).getTime()))),
+    }));
+  });
+  await insertMany(timelineRows, (chunk) => tx.insert(s.shipmentEvents).values(chunk));
+  const alertRows = data.shipments.flatMap((sh) =>
+    (sh.freeTimeAlerts ?? []).map((a) => ({
+      tenantId,
+      shipmentId: shipments[sh.ref]!,
+      containerNumber: a.container,
+      clock: a.clock,
+      threshold: a.threshold,
+      approvalId: null,
+      createdAt: t(a.at),
+    })),
+  );
+  await insertMany(alertRows, (chunk) => tx.insert(s.freeTimeAlerts).values(chunk));
   const financialRows = data.shipments
     .filter((sh) => sh.financials)
     .map((sh) => {
