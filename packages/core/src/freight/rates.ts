@@ -106,7 +106,8 @@ export interface FreightCharge {
   basis: string;
 }
 
-const UNIT_TEXT: Record<RateUnit, string> = {
+/** A rate's unit in words ("kg", "× 40′ HC"). */
+export const UNIT_TEXT: Record<RateUnit, string> = {
   per_kg: 'kg',
   per_cbm: 'cbm',
   per_wm: 'W/M',

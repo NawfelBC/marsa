@@ -3,7 +3,7 @@ import { outboundMessages, parsePayload, type MessageDraft } from '@marsa/core/a
 import { canDecide } from '@marsa/core/approvals';
 import { signAs } from '@marsa/core/drafts';
 import { CREW } from '@marsa/core/crew';
-import type { ClientRole, Department } from '@marsa/core/enums';
+import type { ClientRole, Department, RateUnit } from '@marsa/core/enums';
 import {
   approvalContextRepo,
   approvalsRepo,
@@ -19,7 +19,7 @@ import {
 } from '@marsa/db';
 import { quoteTraces, type QuoteTraceInput } from '@marsa/core/evidence-trace';
 import { formatMoney } from '@marsa/core/format';
-import type { QuoteOption } from '@marsa/core/freight';
+import { UNIT_TEXT, type QuoteOption } from '@marsa/core/freight';
 import { elapsedSeconds } from '@marsa/core/live';
 import { shellData } from '../../_shell/data';
 
@@ -261,7 +261,6 @@ export async function quoteTrace(
   const marginCheck = checks.find((c) => c.kind === 'margin_floor');
   const floor = marginCheck ? /(\d+(?:\.\d+)?)% floor/.exec(marginCheck.message)?.[1] : undefined;
   const recommended = options.find((o) => o.recommended) ?? options[0];
-  const unitWord: Record<string, string> = { kg: 'kg', cbm: 'cbm', wm: 'W/M', container: 'container' };
   return quoteTraces({
     currency: quote.currency,
     request: quote.request ? { fromName: quote.request.fromName, bodyText: quote.request.bodyText } : null,
@@ -286,7 +285,7 @@ export async function quoteTrace(
         id: r.id,
         lane: `${r.originCode.slice(2)} → ${r.destinationCode.slice(2)} · ${r.routing ?? 'direct'}`,
         price: first
-          ? `${formatMoney(first.priceMinor, r.currency, { decimals: 'always' })} / ${unitWord[r.unit] ?? r.unit}`
+          ? `${formatMoney(first.priceMinor, r.currency, { decimals: 'always' })} / ${UNIT_TEXT[r.unit as RateUnit] ?? r.unit}`
           : '—',
         validTo: r.validTo,
         sheet: r.sheetName,

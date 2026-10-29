@@ -17,6 +17,7 @@ import {
 import { approvalHistory } from './approval-history';
 import { backgroundShipments } from './background';
 import { addTracking } from './tracking';
+import { demoTraces } from './traces';
 import { addBackgroundEmails } from './emails';
 import { customerInvoices, memoryItems, quietCheckins, quietHistory, whatsappChats } from './customers';
 import { invoiceHistory } from './invoice-history';
@@ -408,5 +409,6 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     checkins: quietCheckins(withHistory, receivables),
     customerInvoices: receivables,
     memory: memoryItems(),
+    traces: demoTraces(),
   };
 }
