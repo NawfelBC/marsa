@@ -99,8 +99,8 @@ export default async function ShipmentActivityPage({
           </header>
           <nav className="tabs" aria-label="Shipment sections">
             <a href={base}>Overview</a>
-            <a href={`${base}#documents`}>Documents</a>
-            <a href={`${base}#emails`}>Emails</a>
+            <a href={`${base}?tab=documents`}>Documents</a>
+            <a href={`${base}?tab=emails`}>Emails</a>
             <a href={`${base}/activity`} className="on" aria-current="page">
               Activity
             </a>
