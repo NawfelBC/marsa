@@ -146,6 +146,7 @@ describe('invoice view (02 §2.8)', () => {
       title: "Waiting time at port wasn't billed to the customer",
       question: 'Bill the AED 600 waiting time at port?',
       fact: 'AED 600 of waiting time at port is a real cost on this shipment.',
+      unbilled: 'AED 600 of waiting time at port was never billed',
       customerName: 'Al Noor Trading',
     });
     expect(unbilledHint(lines, checks.slice(0, 4), 'AED', null)).toBeNull();

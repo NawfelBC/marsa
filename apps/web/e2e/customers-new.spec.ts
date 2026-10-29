@@ -31,8 +31,8 @@ test('the owner adds a customer with its payment terms; a second one with the sa
 }, info) => {
   const c = await company();
   await signedIn(page, c.owner, '/app/customers', password);
-  if (info.project.name === 'mobile') await page.getByRole('link', { name: 'New customer' }).click();
-  else await main(page).getByRole('link', { name: 'New customer' }).click();
+  if (info.project.name === 'mobile') await page.getByRole('link', { name: 'Add customer' }).click();
+  else await main(page).getByRole('link', { name: 'Add customer' }).click();
   await page.waitForURL('**/app/customers/new');
   const m = main(page);
   await m.getByLabel('Name').fill('Al Noor Trading LLC');
@@ -45,8 +45,8 @@ test('the owner adds a customer with its payment terms; a second one with the sa
   await m.getByRole('button', { name: 'Add the customer' }).click();
   await page.waitForURL(/\/app\/customers\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Al Noor Trading');
-  await expect(main(page).getByLabel('Payment terms (days)')).toHaveValue('45');
-  await expect(main(page).getByLabel('Emails')).toHaveValue(
+  await expect(main(page).getByRole('definition').filter({ hasText: '45 days' })).toBeVisible();
+  await expect(main(page).getByRole('region', { name: 'Contacts' })).toContainText(
     'accounts@alnoor-trading.ae, ops@alnoor-trading.ae',
   );
 
@@ -59,7 +59,7 @@ test('the owner adds a customer with its payment terms; a second one with the sa
 test('operations staff see no way to add a customer', async ({ page }) => {
   const c = await company();
   await signedIn(page, c.staff, '/app/customers', password);
-  await expect(page.getByRole('link', { name: 'New customer' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Add customer' })).toHaveCount(0);
   const response = await page.goto('/app/customers/new');
   expect(response?.status()).toBe(404);
 });

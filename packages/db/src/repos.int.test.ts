@@ -474,9 +474,22 @@ describe('list figures counted per row', () => {
     await quote(1, 'sent');
     await quote(2, 'draft');
     await quote(3, 'won');
-    const rows = await customersRepo.listCustomers(t.scope, '2026-10-27');
+    const rows = await customersRepo.listCustomers(t.scope, {
+      today: '2026-10-27',
+      yearStart: new Date('2026-01-01T00:00:00Z'),
+    });
     const of = (id: string) => rows.find((r) => r.id === id)!;
-    expect(of(busy.id)).toMatchObject({ activeShipments: 2, openQuotes: 2 });
+    expect(of(busy.id)).toMatchObject({
+      activeShipments: 2,
+      openQuotes: 2,
+      quotesThisYear: 3,
+      wonThisYear: 1,
+      marginRules: 0,
+      followupDrafted: false,
+    });
+    // The draft is noted before the sent quote (it waits on the team).
+    expect(of(busy.id).quoteInProgress?.status).toBe('draft');
+    expect(of(quiet.id)).toMatchObject({ quotesThisYear: 0, quoteInProgress: null });
     expect(of(busy.id).lastShipmentAt).not.toBeNull();
     expect(of(quiet.id)).toMatchObject({ activeShipments: 0, openQuotes: 0, lastShipmentAt: null });
   });

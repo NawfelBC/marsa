@@ -194,10 +194,13 @@ const MODES = [
 export function NewQuoteForm({
   requestKey,
   customers,
+  customerId,
   actingAs,
 }: {
   requestKey: string;
   customers: Array<{ id: string; name: string }>;
+  /** Chosen already when the form opens from a customer's page. */
+  customerId?: string | undefined;
   actingAs: string | null;
 }) {
   const [state, action, pending] = useActionState(newQuoteAction, { error: null } as NewQuoteState);
@@ -214,6 +217,7 @@ export function NewQuoteForm({
                 name="customerId"
                 required
                 placeholder="Choose…"
+                defaultValue={customerId}
                 options={customers.map((c) => ({ value: c.id, label: c.name }))}
               />
             </Label>

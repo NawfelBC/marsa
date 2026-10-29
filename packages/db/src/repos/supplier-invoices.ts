@@ -799,6 +799,31 @@ export async function supplierQuery(scope: TenantDb, invoiceId: string) {
   };
 }
 
+/**
+ * The customer's supplier invoices not yet posted, newest first: the customer page looks in them for a cost
+ * never billed to the customer (design/screens/CustomerDetail suggestion).
+ */
+export async function unpostedOnCustomer(scope: TenantDb, customerId: string, limit = 3): Promise<string[]> {
+  const rows = await unwrap(scope)
+    .select({ id: supplierInvoices.id })
+    .from(supplierInvoices)
+    .innerJoin(
+      shipments,
+      and(eq(shipments.id, supplierInvoices.shipmentId), eq(shipments.tenantId, supplierInvoices.tenantId)),
+    )
+    .where(
+      tenantWhere(
+        scope,
+        supplierInvoices.tenantId,
+        eq(shipments.customerId, customerId),
+        inArray(supplierInvoices.status, ['flagged', 'ready_to_post', 'pending_approval']),
+      ),
+    )
+    .orderBy(desc(sql`coalesce(${supplierInvoices.receivedAt}, ${supplierInvoices.createdAt})`))
+    .limit(limit);
+  return rows.map((r) => r.id);
+}
+
 /** The Cost Controller's pending decision to bill a shipment's unbilled cost of this charge code (D31). */
 export async function pendingBilling(
   scope: TenantDb,

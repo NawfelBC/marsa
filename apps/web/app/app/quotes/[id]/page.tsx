@@ -157,10 +157,10 @@ export default async function QuotePage({
   const badgeTone: Tone = state.tone;
   const header = (
     <header className="stack" style={{ gap: 10 }}>
-      <div className="qd-head">
+      <div className="detail-head">
         <div className="stack" style={{ gap: 6, minWidth: 0 }}>
           <div className="cluster" style={{ gap: 10 }}>
-            <h1 className="h1 qd-title">{title}</h1>
+            <h1 className="h1 detail-title">{title}</h1>
             <Badge tone={badgeTone}>{state.detail ?? state.label}</Badge>
           </div>
           <div className="qd-meta">
@@ -584,8 +584,8 @@ export default async function QuotePage({
           ) : null}
           {nextStep}
           {facts}
-          <div className="qd-cols">
-            <div className="qd-main">
+          <div className="detail-cols">
+            <div className="detail-main">
               {optionsSection}
               {ratesSection}
               {conversation}
@@ -597,7 +597,7 @@ export default async function QuotePage({
                 variant="desktop"
               />
             </div>
-            <aside className="qd-aside" aria-label="About this quote">
+            <aside className="detail-aside" aria-label="About this quote">
               {aside}
             </aside>
           </div>
