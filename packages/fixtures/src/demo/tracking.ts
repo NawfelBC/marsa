@@ -177,6 +177,36 @@ export function addTracking(
     at: plus(unknown.ata!, 6 * 60 + 25),
   }));
 
+  // KCS-10342's container gated in at Jebel Ali yesterday for Friday's sailing: Home's card reads "Loading".
+  const kcs10342 = shipments.find((s) => s.ref === 'KCS-10342');
+  const box = kcs10342?.containers[0]?.number;
+  if (!kcs10342 || !box) throw new Error('demo tracking: KCS-10342 and its container are needed');
+  const gateIn = when(-1, '16:10');
+  const gateLine = `${box}  GATE IN (FULL)  JEBEL ALI, AE  ${stamp(gateIn)}`;
+  kcs10342.messages.push(
+    carrierEmail(
+      kcs10342,
+      'track_KCS-10342_gate_in',
+      `Gate-in notice ${kcs10342.bookingNo ?? kcs10342.ref}`,
+      plus(gateIn, 35),
+      `Booking ${kcs10342.bookingNo ?? kcs10342.ref} status update:\n\n${gateLine}\n\nThis is an automated message.`,
+    ),
+  );
+  kcs10342.milestones = [
+    ...(kcs10342.milestones ?? []),
+    {
+      kind: 'gate_in',
+      classifier: 'actual',
+      at: gateIn,
+      location: place('AEJEA', 'Jebel Ali'),
+      container: box,
+      source: 'carrier_email',
+      message: 'track_KCS-10342_gate_in',
+      quote: gateLine,
+      received: plus(gateIn, 35),
+    },
+  ];
+
   // Departures reported by email on the first sea and air shipments still under way.
   const atSea = [
     ...pool

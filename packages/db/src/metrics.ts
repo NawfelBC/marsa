@@ -176,6 +176,8 @@ export async function approvedWithoutEdits(
 export interface QuoteRequestStats {
   /** Requests received in the period (from an email or WhatsApp). */
   requests: number;
+  /** Requests whose first reply was sent in the period (Home's "quote requests answered today"). */
+  answered: number;
   /** Median first reply of quotes sent in the period, in seconds. */
   medianFirstReplySeconds: number | null;
   /** Requests of the period answered within 30 minutes. */
@@ -206,6 +208,7 @@ export async function quoteRequestStats(scope: TenantDb, period: Period): Promis
     );
   return {
     requests: counts?.requests ?? 0,
+    answered: sent.length,
     medianFirstReplySeconds: median(sent.map((r) => r.seconds!)),
     answeredWithin30: Number(counts?.fast ?? 0),
   };
@@ -731,7 +734,7 @@ export async function moneyCatches(scope: TenantDb, period: Period): Promise<Cat
       amountMinor: Number(r.amount),
       at: r.at,
       href: `/app/invoices/${r.id}`,
-      caption: `Accounts Payable Officer flagged ${r.number ?? 'an invoice'} · ${ISSUE_WORDS[r.kind] ?? 'an overcharge'}`,
+      caption: `Accounts Payable Officer flagged ${r.number ?? 'an invoice'} · ${r.supplier ?? ISSUE_WORDS[r.kind] ?? 'an overcharge'}`,
     })),
     ...unbilled
       .filter((r) => r.amount !== null && r.amount > 0)

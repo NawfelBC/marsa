@@ -119,6 +119,19 @@ export function needYouText(split: NeedYou): string {
   return parts.length > 0 ? parts.join(' · ') : 'Nothing needs you';
 }
 
+/**
+ * The issue on an attention card: the shipment's own words, and for an approval the decision it waits
+ * for ("Quote Q-1194 waiting for your approval").
+ */
+export function attentionIssue(
+  state: Pick<ShipmentState, 'urgency' | 'needs'>,
+  approval: { quoteNumber: string | null } | null = null,
+): string {
+  if (state.urgency !== 3) return state.needs;
+  if (approval?.quoteNumber) return `Quote ${approval.quoteNumber} waiting for your approval`;
+  return state.needs.replace(/ awaiting approval$/, ' waiting for your approval');
+}
+
 export interface Catch {
   kind: CatchKind;
   /** In the tenant's base currency, minor units, as code computed it. */
@@ -126,7 +139,7 @@ export interface Catch {
   at: Date;
   /** Where the catch is: the invoice or the shipment. */
   href: string;
-  /** "flagged INV-20931 · total doesn't match lines" (code's words). */
+  /** "Accounts Payable Officer flagged INV-20931 · Gulf Line Haulage" (code's words). */
   caption: string;
   /** For the Results list: what was caught, from whom, and where it stands now. */
   title?: string;

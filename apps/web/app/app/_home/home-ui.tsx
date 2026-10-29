@@ -3,216 +3,90 @@
 import { CREW, type CrewRoleKey } from '@marsa/core/crew';
 import { formatMoney } from '@marsa/core/format';
 import { isStalled, laneProgress } from '@marsa/core/live';
-import { Button, CountUp, cx } from '@marsa/ui';
+import { CountUp, cx } from '@marsa/ui';
 import { useEffect, useState } from 'react';
-import type { CrewCard, HomeShipmentDot } from './load';
+import type { CrewCard } from './load';
 import { useHomeLive } from './home-live';
 
-// Home's live pieces (FEATURES-WOW §7, design/screens/Main): the shipment dots with their card, the money
-// tile, the crew cards and "Just finished". Each reads the paced state from HomeLive.
+// Home's live pieces (FEATURES-WOW §7, design/screens/Main): money protected with its chips and caption,
+// the crew cards and "Just finished". Each reads the paced state from HomeLive.
 
-const TONE_VAR = {
-  crit: 'var(--crit)',
-  warn: 'var(--warn)',
-  info: 'var(--info)',
-  accent: 'var(--info)',
-} as const;
+const CHIPS = [
+  { kind: 'overcharge', label: 'Overcharges caught', color: 'var(--accent)' },
+  { kind: 'unbilled', label: 'Not billed to customers', color: 'var(--info)' },
+  { kind: 'free_time', label: 'Free-time fees avoided', color: 'var(--ok)' },
+] as const;
 
-/** One dot per active shipment; the ones needing attention are lit, pulse and open their card. */
-export function ShipmentDots({
-  dots,
-  attention,
-  phone = false,
-}: {
-  dots: HomeShipmentDot[];
-  attention: number;
-  phone?: boolean;
-}) {
-  const problems = dots.filter((d) => d.tone);
-  const [sel, setSel] = useState(0);
-  const chosen = problems[sel] ?? null;
+const CREW_TITLES = Object.values(CREW).map((c) => c.title);
+
+/** Money protected today: counts up when a catch arrives (paced, never with another change). */
+export function MoneyFigure({ currency }: { currency: string }) {
+  const { money } = useHomeLive();
   return (
     <>
-      <div
-        className={phone ? 'hm-pdots' : 'hm-dots'}
-        role="group"
-        aria-label={`${dots.length} active shipments, ${attention} need attention`}
-      >
-        {dots.map((d) => {
-          const i = problems.indexOf(d);
-          return d.tone ? (
-            <button
-              key={d.id}
-              type="button"
-              className={cx('hm-dt', d.tone, chosen?.id === d.id && 'sel')}
-              aria-label={`${d.ref}: ${d.issue}`}
-              aria-pressed={chosen?.id === d.id}
-              title={`${d.ref} · ${d.issue}`}
-              onClick={() => setSel(i)}
-              onMouseEnter={() => setSel(i)}
-            />
-          ) : (
-            <span key={d.id} className={cx('hm-dt', d.arriving && 'a')} aria-hidden="true" />
-          );
-        })}
-      </div>
-      {phone ? (
-        problems.length > 0 ? (
-          <>
-            <div className="hm-pchips" role="group" aria-label="Shipments that need attention">
-              {problems.map((p, i) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={cx('hm-pchip', i === sel && 'on')}
-                  aria-pressed={i === sel}
-                  onClick={() => setSel(i)}
-                >
-                  <i style={{ background: TONE_VAR[p.tone!] }} />
-                  {p.ref.replace(/^[A-Z]+-/, '')}
-                </button>
-              ))}
-            </div>
-            {chosen ? (
-              <p className="hm-piss">
-                <a href={`/app/shipments/${chosen.ref}`}>
-                  <b className={`hm-iss-${chosen.tone}`}>{chosen.issue}</b>
-                </a>{' '}
-                · {chosen.route}
-              </p>
-            ) : null}
-          </>
-        ) : null
-      ) : (
-        <>
-          <div className="hm-dlegend">
-            <span>
-              <i style={{ background: 'var(--warn)' }} />
-              Needs attention
-            </span>
-            <span>
-              <i style={{ background: 'var(--dot-2)' }} />
-              Arriving this week
-            </span>
-            <span>
-              <i style={{ background: 'var(--dot)' }} />
-              On track
-            </span>
-            {problems.length > 0 ? (
-              <span style={{ marginLeft: 'auto' }} className="num">
-                {sel + 1} of {problems.length}
-              </span>
-            ) : null}
-          </div>
-          {chosen ? (
-            <div className="hm-scard" aria-live="polite">
-              <span className="hm-sdot" style={{ background: TONE_VAR[chosen.tone!] }} />
-              <span className="hm-s1">
-                <b>{chosen.ref}</b>
-                <span style={{ fontSize: 13, color: 'var(--text-2)' }}>{chosen.route}</span>
-              </span>
-              <span className="hm-s3">
-                <Button size="sm" href={`/app/shipments/${chosen.ref}`}>
-                  Open shipment
-                </Button>
-              </span>
-              <span className="hm-s2">
-                <span className={`hm-iss-${chosen.tone}`}>{chosen.issue}</span> · {chosen.who}
-              </span>
-            </div>
-          ) : null}
-        </>
-      )}
+      <small className="hm-cur">{currency}</small>
+      <CountUp
+        value={money.today}
+        format={{
+          kind: 'custom',
+          format: (n) => formatMoney(Math.round(n), currency).replace(`${currency} `, ''),
+        }}
+      />
     </>
   );
 }
 
-const BREAKDOWN = [
-  { kind: 'overcharge', label: 'Overcharges caught on supplier invoices', color: 'var(--accent)' },
-  { kind: 'unbilled', label: 'Charges found that weren’t billed to customers', color: 'var(--info)' },
-] as const;
-
-/** Money protected: today counts up as a catch arrives, with one caption at a time. */
-export function MoneyTile({
-  currency,
-  daily,
-  freeTimeWarnings,
-  firstDayLabel,
-  phone = false,
-}: {
-  currency: string;
-  daily: number[];
-  freeTimeWarnings: number;
-  firstDayLabel: string;
-  phone?: boolean;
-}) {
+export function MoneyMonth({ currency }: { currency: string }) {
   const { money } = useHomeLive();
-  const amount = (minor: number) => formatMoney(minor, currency).replace(`${currency} `, '');
-  const max = Math.max(...daily.slice(0, -1), money.today, 1);
-  const bmax = Math.max(money.byKind.overcharge, money.byKind.unbilled, 1);
-  const caption = money.caption;
+  return <>{formatMoney(money.month, currency)} this month</>;
+}
+
+/** What today's figure is the sum of, by kind. */
+export function MoneyChips({ currency }: { currency: string }) {
+  const { money } = useHomeLive();
   return (
-    <>
-      <div className={phone ? 'hm-pbig' : 'hm-tbig'}>
-        <span className="hm-cur">{currency}</span>
-        <CountUp value={money.today} format={{ kind: 'custom', format: (n) => amount(Math.round(n)) }} />
-      </div>
-      <p className={phone ? 'psub meta' : 'hm-tsub'}>
-        {formatMoney(money.month, currency)} this month
-        {money.today === 0 ? ' · nothing caught yet today' : ''}
+    <div className="hm-mchips" role="group" aria-label="Money protected today by kind">
+      {CHIPS.map((c) => (
+        <span key={c.kind} className="hm-mchip">
+          <i style={{ background: c.color }} />
+          {c.label}
+          <b>{formatMoney(money.byKind[c.kind], currency)}</b>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** One caption for the latest catch, linked to its invoice or shipment; it changes with the figure. */
+export function MoneyCaption({ currency, phone = false }: { currency: string; phone?: boolean }) {
+  const { money } = useHomeLive();
+  const caption = money.caption;
+  if (!caption)
+    return phone ? null : (
+      <p className="hm-mcap quiet" style={{ margin: 0 }}>
+        Nothing caught yet today
       </p>
-      {caption ? (
-        <a key={caption.key} href={caption.href} className={cx(phone ? 'hm-pcap' : 'hm-mcap', 'fade-up')}>
-          <b>+{formatMoney(caption.amountMinor, currency)}</b>
-          <span>{caption.text}</span>
-        </a>
-      ) : null}
-      {phone ? null : (
-        <>
-          <div className="hm-spark" aria-hidden="true">
-            {daily.map((v, i) => {
-              const value = i === daily.length - 1 ? money.today : v;
-              return (
-                <i
-                  key={i}
-                  className={cx(i === daily.length - 1 && 'now', value === 0 && 'zero')}
-                  style={{ transform: `scaleY(${Math.max(value / max, 0.05)})` }}
-                />
-              );
-            })}
-          </div>
-          <div className="hm-sparkl">
-            <span>{firstDayLabel}</span>
-            <span>Today</span>
-          </div>
-          <div className="hm-brk">
-            {BREAKDOWN.map((b) => (
-              <div key={b.kind} className="hm-br">
-                <span>{b.label}</span>
-                <b>{formatMoney(money.byKind[b.kind], currency)}</b>
-                <span className="hm-bb">
-                  <span
-                    style={{ background: b.color, transform: `scaleX(${money.byKind[b.kind] / bmax})` }}
-                  />
-                </span>
-              </div>
-            ))}
-            <div className="hm-br mut">
-              <span>
-                Free-time fees avoided
-                {freeTimeWarnings > 0
-                  ? ` · ${freeTimeWarnings} ${freeTimeWarnings === 1 ? 'warning' : 'warnings'} out`
-                  : ''}
-              </span>
-              <b>{formatMoney(money.byKind.free_time, currency)}</b>
-              <span className="hm-bb">
-                <span style={{ transform: 'scaleX(0)' }} />
-              </span>
-            </div>
-          </div>
-        </>
-      )}
-    </>
+    );
+  const who = CREW_TITLES.find((t) => caption.text.startsWith(`${t} `));
+  return (
+    <a
+      key={caption.key}
+      href={caption.href}
+      className={cx(phone ? 'hm-pcap' : 'hm-mcap', caption.key !== 'first' && 'fade-up')}
+      aria-live="polite"
+    >
+      <b>+{formatMoney(caption.amountMinor, currency)}</b>
+      <span>
+        {who ? (
+          <>
+            <strong>{who}</strong>
+            {caption.text.slice(who.length)}
+          </>
+        ) : (
+          caption.text
+        )}
+      </span>
+    </a>
   );
 }
 
