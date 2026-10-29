@@ -567,10 +567,60 @@ reviewer subagent on the diff, and a note here.
   - Checks: lint, typecheck (all packages), web unit (376), build, e2e site / pinned-bars / m12 landing at both
     widths (22 passed). Full e2e runs in R7.
 
-**R6 is closed.** **Next step (resume here):** R7 QA: delete `packages/ui/styles/legacy/` (including the now
-unused `.l-*` landing rules and `html:has(.l-header)`), `src/legacy/` and the TEMPORARY token aliases, grep for
-`m-`, `mm-`, `legacy`, `harbour`, `v2`, then every check (full e2e at both widths, demo:check in UTC), a
-reviewer, and a final visual pass.
+**R6 is closed.**
+
+- [x] **R7 QA.**
+  1. Delete `packages/ui/styles/legacy/`, `src/legacy/` (+ its tests and the package exports) and the
+     TEMPORARY token aliases. Only `m-nowrap` (lib/text.tsx) and `m-sr` (an e2e filter) still name old
+     classes. Guard: screenshot every route (desktop dark, phone light; app, ops, signed-out) before and after
+     with a throwaway pixel-diff script, and move any global base rule the pages still lean on (box-sizing,
+     button font, reduced motion, text-size-adjust) into `marsa.css`.
+  2. Leftovers outside the app: the system email template (Manrope, Harbour colours, round orange button),
+     the demo video (`video/`: Manrope, `m-chip`/`m-num` overlays, capture selectors on old classes),
+     docs naming the old look (01 §principles "Harbour", 11 M0 fonts).
+  3. Grep for `m-`, `mm-`, `legacy`, `harbour`, `v2`, `Manrope`, `JetBrains`.
+  4. Every check (lint, typecheck, unit, integration, build, full e2e at both widths, `TZ=UTC pnpm
+     demo:check`), a reviewer subagent on the R7 diff, a final visual pass, notes here.
+  - [x] Old kit deleted (`5389d85`): `styles/legacy/`, `src/legacy/` (64 of the old 98 ui tests were its own),
+    the package exports, the TEMPORARY aliases. Visual guard: 120 routes (every app, ops and signed-out page,
+    plus each list's first detail page and every crew member) screenshotted at 1440 dark and 390 light with
+    and without the old CSS, pixel-diffed against a second baseline run to know the noise (audit logs, ops
+    overview, errors, requests, the error page's trace code, the landing clip's spinner). Real differences,
+    all handled: plain `<button>`s fell back to the browser's 13.3 px Arial (the WhatsApp kiosk's quick
+    replies) → `button { font: inherit }` in the kit's base, with global box-sizing, text-size-adjust and
+    reduced motion (the old kit's globals); the old `.rp-narrative p` gave the report narrative its 1.7 line
+    height → now the kit's; the old `.dc-lines` stacked the document check's source lines in a column → they
+    now run on with " / " as the design quotes them (the page compared with DocumentCheck at 2.3–2.5%, as in
+    R3). Classes defined by both kits were checked one by one (`only-*`, `rp-*`, `dc-lines`, `is-*`).
+    `m-nowrap` and `tnd-nowrap` became the kit's `.nobreak`.
+  - [x] The kit's colour test had failed since R6 (the landing's `.site` tokens and its masks' `#000`); it now
+    exempts exactly those (ui tests were not in R6's run).
+  - [x] System email in the new look (light colours, one dark button, 8 px panel, Geist with system
+    fallbacks); 01 and 11 no longer describe the old look.
+  - [x] Reviewer on `b938af0..HEAD` + the video. Fixed: the Reports info button's 44 px tap area on a phone
+    (an old-kit rule), the colour test's exemptions narrowed, the video chips' dot (`badge-dot`), the clip
+    recorder's cursor ring in the new accent (the R6 clips keep the old ring colour, #F26B3A vs #F2753F: not
+    re-recorded). Checked and fine: no reference to a deleted class, token, keyframes or the legacy package
+    anywhere (apps, packages, video, scripts, e2e, inline styles); every route's root is `.app` or `.site`.
+  - [x] Checks after the deletion: lint, typecheck, unit, integration, build green; full e2e 298 passed, 0
+    failed (158 one-width skips); `TZ=UTC pnpm demo:check` 7/7.
+  - [x] Demo video (`video/`, `2adc210`): Geist from the app's own font file, `data-theme="dark"` (the kit's
+    tokens sit under `:root[data-theme]`), kit classes (`badge b-accent` + `badge-dot`, `num`), no font
+    packages. The capture's finders use the kit's sections/panels/groups and rows, a missed container fails
+    instead of shrinking to one line of text, per-width specs where the phone folds content, the approval's
+    confirmation dialog (the "approved" shot had shown the undecided approval), and the Growth/Full control.
+    Scenes reframed: phone Home frames its three rows, the 16:9 options ring with the price, the phone's
+    header with the price card, the Cost Controller's bar clear of the caption, the tender's phone frame.
+    Screens re-captured from `34728b4`; both formats rendered (16:9 19.1 MB, 9:16 15.0 MB, in `video/out/`,
+    not tracked); stills checked twice by a subagent. Left as is: in some 9:16 frames the role badge sits
+    over the page below the subject (a sticky action bar or a reply's subtitle), as the lower third always did.
+  - [x] Final grep (`m-`/`mm-` classes, `legacy`, `harbour`, `Manrope`, `JetBrains`, `v2`): nothing left
+    outside the decisions log and this file (`v2` remains only as prompt/seed versions, the service worker's
+    cache name and an Azure action version, none of them design).
+
+**R7 is closed. The redesign (R0–R7) is complete on `redesign-v2`.** Next step (resume here): Nawfel reviews
+the branch and decides when to merge it into `main` and deploy (ask before deploying). Share the new demo video
+from `video/out/` (the previous render showed the old design).
 
 Working notes (redesign):
 - The kit's phone icon button is `.ib`: page prefixes avoid `ib-` (the Inbox uses `inb-`, Notifications `nt-`).
