@@ -8,7 +8,6 @@ export interface SimBrief {
   id: string;
   sentAt: Date;
   text: string;
-  flaggedMinor: number;
 }
 
 export interface SimLine {
@@ -22,7 +21,7 @@ export interface SimLine {
 export interface BriefCard {
   greeting: string;
   period: string;
-  figures: Array<{ text: string; warn: boolean }>;
+  figures: string[];
   decisionsTitle: string | null;
   decisions: string[];
   quiet: string | null;
@@ -34,7 +33,7 @@ export type SimItem =
   | { kind: 'message'; key: string; time: string; mine: boolean; text: string };
 
 /** The brief's rendered text back into its parts (renderBrief's fixed lines, D25). */
-export function briefCard(text: string, flaggedMinor: number): BriefCard {
+export function briefCard(text: string): BriefCard {
   const lines = text.split('\n');
   const decisionsAt = lines.indexOf('Needs a decision today');
   const quietLine = lines.find((l) => l === 'Nothing needs your decision today.') ?? null;
@@ -42,10 +41,7 @@ export function briefCard(text: string, flaggedMinor: number): BriefCard {
   return {
     greeting: lines[0] ?? '',
     period: lines[1] ?? '',
-    figures: lines.slice(2, figuresEnd).map((l) => ({
-      text: l,
-      warn: flaggedMinor > 0 && l.includes(' flagged on '),
-    })),
+    figures: lines.slice(2, figuresEnd),
     decisionsTitle: decisionsAt >= 0 ? lines[decisionsAt]! : null,
     decisions: decisionsAt >= 0 ? lines.slice(decisionsAt + 1) : [],
     quiet: quietLine,
@@ -81,7 +77,7 @@ export function conversation(briefs: SimBrief[], lines: SimLine[], timeZone: str
             kind: 'brief',
             key: `brief:${item.b.id}`,
             time,
-            card: briefCard(item.b.text, item.b.flaggedMinor),
+            card: briefCard(item.b.text),
           }
         : {
             kind: 'message',

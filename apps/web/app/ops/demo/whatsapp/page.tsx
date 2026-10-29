@@ -1,6 +1,6 @@
 import { forTenant, opsRepo, systemContext } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
-import { Card, EmptyState, PageHead } from '@marsa/ui/legacy';
+import { EmptyState, PageHeader } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { AutoRefresh } from '@/app/_components/auto-refresh';
 import { db } from '@/lib/server';
@@ -24,10 +24,10 @@ export default async function WhatsAppSimulatorPage({ searchParams }: { searchPa
   if (!listed) {
     return (
       <>
-        <PageHead eyebrow="Demo" title="WhatsApp simulator" />
-        <Card>
+        <PageHeader eyebrow="Demo" title="WhatsApp simulator" />
+        <div className="panel">
           <EmptyState title="No demo tenant">Run the seed to create the demo tenant.</EmptyState>
-        </Card>
+        </div>
       </>
     );
   }
@@ -38,16 +38,16 @@ export default async function WhatsAppSimulatorPage({ searchParams }: { searchPa
   return (
     <>
       <AutoRefresh seconds={3} />
-      <PageHead
+      <PageHeader
         eyebrow={`Demo · ${tenant.name}`}
         title="WhatsApp simulator"
         sub="The demo tenant's WhatsApp number. Type as a contact: the message arrives as real WhatsApp would."
         actions={
-          <>
+          <div className="wa-tools">
             <KioskLink tenantId={listed.id} />
             <RevokeKioskLinks tenantId={listed.id} />
             <SendBriefNow tenantId={listed.id} />
-          </>
+          </div>
         }
       />
       <SimulatorView

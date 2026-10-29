@@ -1,10 +1,11 @@
-import { LogoMark } from '@marsa/ui/legacy';
+import { LogoMark } from '@marsa/ui';
 import type { Contact } from '../_lib/load';
 import type { SimItem } from '../_lib/view';
 import { Composer, type InboundAction } from '../forms';
 
-// The simulator's phone and contact list (Owner brief mockup), shared by /ops/demo/whatsapp and the
-// kiosk link: each passes the action its typing goes through and the fields that authorise it.
+// The simulator's phone and contact list (design/screens/OwnerBrief: a generic chat, no WhatsApp branding),
+// shared by /ops/demo/whatsapp and the kiosk link: each passes the action its typing goes through and the
+// fields that authorise it.
 
 export function SimulatorView({
   tenantName,
@@ -34,21 +35,21 @@ export function SimulatorView({
             aria-current={c === contact ? 'page' : undefined}
           >
             <span className="wa-contact-name">{c.name}</span>
-            <span className="wa-contact-sub">{c.owner ? `Morning brief · ${c.number}` : c.number}</span>
+            <span className="wa-contact-sub num">{c.owner ? `Morning brief · ${c.number}` : c.number}</span>
           </a>
         ))}
-        {contacts.length === 0 ? <span className="m-meta">No one has a WhatsApp number yet.</span> : null}
+        {contacts.length === 0 ? <span className="meta">No one has a WhatsApp number yet.</span> : null}
       </nav>
       {contact ? (
         <section className="wa-phone" aria-label={`Conversation with ${contact.name}`}>
           <header className="wa-head">
-            <LogoMark />
-            <div className="wa-head-text">
-              <span className="wa-head-title">
-                {contact.owner ? 'Marsa · Chief of Staff' : 'Marsa · Customer Service'}
+            <LogoMark size={36} round />
+            <span className="wa-head-text">
+              <span className="wa-head-title">Marsa · {tenantName}</span>
+              <span className="wa-head-sub">
+                Business account · {contact.owner ? 'Chief of Staff' : 'Customer Service'}
               </span>
-              <span className="wa-head-sub">Business account · {tenantName}</span>
-            </div>
+            </span>
           </header>
           {/* Reversed column: the conversation opens at its latest message, like a phone. */}
           <div className="wa-body" role="log" aria-label="Messages">
@@ -77,7 +78,7 @@ function Item({ item }: { item: SimItem }) {
     return (
       <div className={item.mine ? 'wa-bubble is-mine' : 'wa-bubble'}>
         <span className="wa-text">{item.text}</span>
-        <span className="wa-time">{item.time}</span>
+        <span className="wa-time num">{item.time}</span>
       </div>
     );
   }
@@ -89,8 +90,8 @@ function Item({ item }: { item: SimItem }) {
         <div className="wa-brief-block">
           <span className="wa-brief-title">{c.period}</span>
           {c.figures.map((f, i) => (
-            <span key={i} className={f.warn ? 'is-warn' : undefined}>
-              {f.text}
+            <span key={i} className="num">
+              {f}
             </span>
           ))}
         </div>
@@ -106,7 +107,7 @@ function Item({ item }: { item: SimItem }) {
             <span>{c.quiet}</span>
           </div>
         ) : null}
-        <span className="wa-time">{item.time}</span>
+        <span className="wa-time num">{item.time}</span>
       </div>
       <div className="wa-buttons">
         <a href="/app">Open Mission Control</a>

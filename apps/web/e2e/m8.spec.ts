@@ -159,7 +159,8 @@ test.describe('WhatsApp simulator (09 §3.8)', () => {
     await signedIn(page, DEMO.operator, '/ops/demo/whatsapp');
     await expect(page.getByRole('navigation', { name: 'Conversations' })).toContainText('Mr. Khalid');
     const phone = page.getByRole('region', { name: 'Conversation with Mr. Khalid' });
-    await expect(phone).toContainText('Marsa · Chief of Staff');
+    await expect(phone.getByRole('banner')).toContainText('Marsa · Kanzara Cargo Services');
+    await expect(phone.getByRole('banner')).toContainText('Business account · Chief of Staff');
     const log = phone.getByRole('log', { name: 'Messages' });
     const brief = log.locator('.wa-brief').last();
     await expect(brief).toContainText('Good morning, Mr. Khalid');

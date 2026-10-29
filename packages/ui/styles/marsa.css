@@ -8011,3 +8011,309 @@ a.nt-row:hover {
   margin: 0;
   color: var(--muted);
 }
+
+/* ---------- WhatsApp simulator (design/screens/OwnerBrief: a generic chat, no WhatsApp branding) ---------- */
+.wa-tools,
+.wa-tool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.wa-tool .lnk {
+  font-size: 12px;
+}
+.wa-tool .err {
+  font-size: 12px;
+  color: var(--crit);
+}
+.wa-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px;
+}
+.wa-contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 1 260px;
+  min-width: 0;
+}
+/* Beside the phone the contact list scrolls on its own, as tall as the phone (B145). */
+@media (min-width: 768px) {
+  .wa-contacts {
+    max-height: min(844px, calc(100vh - 160px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+  }
+}
+.wa-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.wa-contact:hover {
+  background: var(--subtle);
+}
+.wa-contact.is-on {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+.wa-contact-name {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.wa-contact-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.wa-phone {
+  width: 390px;
+  max-width: 100%;
+  height: 844px;
+  max-height: calc(100vh - 160px);
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--bg);
+  font-size: 15px;
+}
+.wa-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 60px;
+  padding: 0 12px 0 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.wa-head-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  margin-left: 4px;
+}
+.wa-head-title {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wa-head-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+.wa-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 12px;
+}
+.wa-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wa-day {
+  align-self: center;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--hover);
+  font-size: 12px;
+  color: var(--muted);
+}
+.wa-bubble {
+  align-self: flex-start;
+  max-width: 86%;
+  display: flex;
+  flex-direction: column;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px 14px 14px 14px;
+  background: var(--surface);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.wa-bubble.is-mine {
+  align-self: flex-end;
+  max-width: 80%;
+  border-color: transparent;
+  border-radius: 14px 4px 14px 14px;
+  background: var(--accent-tint);
+}
+.wa-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.wa-time {
+  display: block;
+  margin-top: 2px;
+  text-align: right;
+  font-size: 11px;
+  color: var(--muted);
+}
+.wa-brief {
+  gap: 6px;
+}
+.wa-brief-greeting,
+.wa-brief-title {
+  font-weight: 600;
+}
+.wa-brief-block {
+  display: flex;
+  flex-direction: column;
+}
+.wa-buttons {
+  display: flex;
+  gap: 6px;
+  max-width: 86%;
+}
+.wa-buttons a {
+  flex: 1;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.wa-buttons a:hover {
+  background: var(--subtle);
+}
+.wa-composer {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 18px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.wa-input {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: var(--hover);
+}
+.wa-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--text);
+}
+.wa-input input::placeholder {
+  color: var(--muted);
+}
+.wa-input:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.wa-send {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  cursor: pointer;
+}
+.wa-send.is-muted {
+  background: var(--hover);
+  color: var(--text);
+}
+.wa-send:disabled {
+  opacity: 0.6;
+}
+.wa-error {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--crit);
+}
+/* The simulator full screen from a kiosk link (09 §3.8): the phone handed to the owner. */
+.wa-kiosk {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+}
+.wa-kiosk .wa-layout {
+  justify-content: center;
+}
+.wa-kiosk .wa-phone {
+  max-height: calc(100dvh - 32px);
+}
+.wa-kiosk-gone {
+  display: grid;
+  place-items: center;
+}
+.wa-kiosk-gone .panel {
+  width: 100%;
+  max-width: 420px;
+}
+@media (max-width: 767px) {
+  .wa-contacts {
+    flex: 1 1 100%;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .wa-contact {
+    flex: 0 0 auto;
+  }
+  .wa-phone {
+    width: 100%;
+    border-radius: 20px;
+  }
+  .wa-kiosk {
+    padding: 8px 0 0;
+  }
+  .wa-kiosk .wa-layout {
+    gap: 8px;
+  }
+  .wa-kiosk .wa-contacts {
+    padding: 0 8px;
+  }
+  .wa-kiosk .wa-phone {
+    height: calc(100dvh - 72px);
+    min-height: 0;
+    max-height: none;
+    border-radius: 0;
+    border-width: 1px 0 0;
+  }
+  .wa-kiosk .wa-composer {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+}

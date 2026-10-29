@@ -15,12 +15,12 @@ const BRIEF = [
 ].join('\n');
 
 describe('the simulator conversation (09 §3.8)', () => {
-  it('reads the brief back into the card of the mockup, the flagged line in amber', () => {
-    const card = briefCard(BRIEF, 312_000);
+  it('reads the brief back into the card of the mockup', () => {
+    const card = briefCard(BRIEF);
     expect(card.greeting).toBe('Good morning, Mr. Khalid');
     expect(card.period).toBe('Yesterday');
     expect(card.figures).toHaveLength(5);
-    expect(card.figures[4]).toEqual({ text: '· AED 3,120 flagged on 2 supplier invoices', warn: true });
+    expect(card.figures[4]).toBe('· AED 3,120 flagged on 2 supplier invoices');
     expect(card.decisions).toEqual([
       '1. Al Majid quote, AED 5,816',
       '2. KCS-10318 invoice still missing, ship arrives Thursday',
@@ -28,18 +28,17 @@ describe('the simulator conversation (09 §3.8)', () => {
     expect(card.quiet).toBeNull();
   });
 
-  it('a quiet brief has no decisions and nothing flagged in amber when nothing was flagged', () => {
+  it('a quiet brief has no decisions', () => {
     const quiet = [...BRIEF.split('\n').slice(0, 7), 'Nothing needs your decision today.'].join('\n');
-    const card = briefCard(quiet.replace('AED 3,120 flagged on 2', 'AED 0 flagged on 0'), 0);
+    const card = briefCard(quiet);
     expect(card.decisionsTitle).toBeNull();
     expect(card.quiet).toBe('Nothing needs your decision today.');
-    expect(card.figures.some((f) => f.warn)).toBe(false);
   });
 
   it('orders briefs and messages under day chips; the brief appears once', () => {
     const at = (iso: string) => new Date(iso);
     const items = conversation(
-      [{ id: 'b1', sentAt: at('2026-10-27T03:30:00Z'), text: BRIEF, flaggedMinor: 0 }],
+      [{ id: 'b1', sentAt: at('2026-10-27T03:30:00Z'), text: BRIEF }],
       [
         {
           id: 'm2',

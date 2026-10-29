@@ -62,9 +62,6 @@ export async function loadSimulator(scope: TenantDb, picked: string | null) {
           id: b.id,
           sentAt: b.sentAt!,
           text: b.textRendered,
-          flaggedMinor: Number(
-            (b.content.figures as { flaggedMinor?: number } | undefined)?.flaggedMinor ?? 0,
-          ),
         })),
       lines,
       tenant.timezone,
