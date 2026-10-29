@@ -4,6 +4,7 @@ import { isoWeek, localDateString } from '@marsa/core/time';
 import { Avatar, Cell } from '@marsa/ui';
 import {
   Building2,
+  Activity,
   ChartColumn,
   ChevronRight,
   CircleHelp,
@@ -11,10 +12,12 @@ import {
   Inbox,
   LayoutGrid,
   LogOut,
+  Map as MapIcon,
   MessageCircle,
   MessageCircleQuestion,
   SlidersHorizontal,
   Tag,
+  TrendingUp,
   type LucideIcon,
 } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -67,6 +70,8 @@ export default async function MorePage() {
       </section>
 
       <nav className="group" aria-label="More pages">
+        <Cell href="/app/live" icon={icon(Activity)} label="Live" />
+        <Cell href="/app/map" icon={icon(MapIcon)} label="Map" />
         {has('pricing_officer') ? (
           <Cell
             href="/app/quotes"
@@ -89,6 +94,7 @@ export default async function MorePage() {
           }
         />
         <Cell href="/app/reports" icon={icon(ChartColumn)} label="Reports" value={`Week ${week}`} />
+        <Cell href="/app/results" icon={icon(TrendingUp)} label="Results" />
         <Cell href="/app/inbox" icon={icon(Inbox)} label="Inbox" />
         <Cell href="/app/customers" icon={icon(Building2)} label="Customers" />
         {has('knowledge_officer') ? (
