@@ -12,7 +12,7 @@ test('run a suite on recordings and open the run', async ({ page }) => {
   await signedIn(page, DEMO.operator, '/ops/evals');
   const form = main(page).getByRole('region', { name: 'Run a suite' });
   await form.getByLabel('Suite').selectOption('tender.normalize_locations');
-  await form.getByLabel('Provider').selectOption('fake');
+  await form.getByLabel('Recordings').check();
   await form.getByRole('button', { name: 'Run suite' }).click();
   await expect(form.getByRole('status')).toContainText('Started');
   const runs = main(page).getByRole('table', { name: 'Eval runs' });

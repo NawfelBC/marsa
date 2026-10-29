@@ -1,46 +1,56 @@
 'use client';
 
-import { Button, Chip, Label, Select } from '@marsa/ui/legacy';
+import { Button, Label, Select } from '@marsa/ui';
 import { useActionState } from 'react';
 import { runEvalAction, type EvalFormState } from './actions';
 
 const initial: EvalFormState = { error: null };
 
 /** "Run suite": a golden set on recordings (free) or live (costs money, needs the key on the worker). */
-export function RunSuiteForm({ suites }: { suites: string[] }) {
+export function RunSuiteForm({ suites, suite }: { suites: string[]; suite: string | null }) {
   const [state, action, pending] = useActionState(runEvalAction, initial);
   return (
-    <form action={action} className="m-cluster" style={{ gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+    <form action={action} className="ops-form">
       <Label label="Suite">
         <Select
           name="suite"
-          defaultValue={suites[0] ?? 'all'}
+          defaultValue={suite ?? suites[0] ?? 'all'}
           options={[{ value: 'all', label: 'All suites' }, ...suites.map((s) => ({ value: s, label: s }))]}
         />
       </Label>
-      <Label label="Provider">
-        <Select
-          name="provider"
-          defaultValue="fake"
-          options={[
-            { value: 'fake', label: 'Recordings (free)' },
-            { value: 'gemini', label: 'Live Gemini (costs money)' },
-          ]}
-        />
-      </Label>
-      <Button type="submit" variant="primary" loading={pending}>
+      <fieldset className="ops-inline-field">
+        <legend className="meta">Provider</legend>
+        <div className="seg">
+          {(
+            [
+              ['fake', 'Recordings'],
+              ['gemini', 'Live Gemini'],
+            ] as const
+          ).map(([value, label]) => (
+            <label key={value}>
+              <input type="radio" name="provider" value={value} defaultChecked={value === 'fake'} />
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <Button type="submit" variant="primary" loading={pending} block>
         Run suite
       </Button>
       {state.done ? (
-        <Chip tone="ok" role="status">
+        <span className="ok-note" role="status">
           {state.done}
-        </Chip>
+        </span>
       ) : null}
       {state.error ? (
-        <span className="m-field-error" role="alert">
+        <span className="err" role="alert">
           {state.error}
         </span>
       ) : null}
+      <span className="meta">
+        Enqueues <span className="mono">eval.run</span>, the same path as{' '}
+        <span className="mono">pnpm eval</span>. Live runs cost real money.
+      </span>
     </form>
   );
 }
