@@ -1111,3 +1111,10 @@ Format: date · decision · reason · how to reverse.
     would change week 43's recorded report), today's split between the chips (AED 3,120 overcharges, AED 0
     unbilled: INV-3307 is an overcharge, B178), "Weight mismatch on B/L" (the shared mismatch wording).
     KCS-10342 gained a real gate-in carrier email (Mon 16:10) so its card reads "Loading".
+  - *After the independent review:* a shipment not reported as departed stays at the start of its line even
+    when its ETD has passed ("Was due to leave 17 Oct"); a past ETA without an arrival reads "Was due Mon 26";
+    a stop is shown only until a later departure; an arrival is dated only by an ATA or a destination report,
+    never the ETA. Kept as designed: the badge's soft pulse (both design files draw it; reduced motion stops
+    it) and "All n →" beside four cards (the phone design shows "All 4"). The owner's order stays tied to the
+    owner role (as built in §7's first pass), and "waiting on you" counts the shipment's open approvals as the
+    Needs attention tab does, whoever may decide them.

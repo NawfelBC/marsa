@@ -460,7 +460,7 @@ async function checkFile(
         amountMinor: caught,
         currency: base,
         // The design's caption names the supplier ("flagged INV-20931 · Gulf Line Haulage"), as Home's list does.
-        caption: `Accounts Payable Officer flagged ${invoiceNumber ?? 'an invoice'} · ${supplier?.name ?? name ?? (ISSUE_TITLES[firstFail.kind] ?? firstFail.message).toLowerCase()}`,
+        caption: `Accounts Payable Officer flagged ${invoiceNumber ?? 'an invoice'} · ${supplier?.name ?? (ISSUE_TITLES[firstFail.kind] ?? firstFail.message).toLowerCase()}`,
         href: `/app/invoices/${invoiceId}`,
       },
       deps.log,

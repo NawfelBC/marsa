@@ -7,44 +7,41 @@ import type { AttentionCard } from './load';
 
 export function AttentionCards({ cards, phone = false }: { cards: AttentionCard[]; phone?: boolean }) {
   return (
-    <div className={phone ? 'hm-pcards' : 'hm-bcards'} role="list">
+    <ul className={phone ? 'hm-pcards' : 'hm-bcards'}>
       {cards.map((c) => (
-        <a
-          key={c.id}
-          href={`/app/shipments/${c.ref}`}
-          className={cx('hm-bcard', `hm-t-${c.tone}`)}
-          role="listitem"
-          aria-label={`${c.ref}, ${c.origin} to ${c.destination}: ${c.issue}`}
-        >
-          <span className="hm-bc1">
-            <span className="hm-bref">
-              <i />
-              {c.ref}
+        <li key={c.id}>
+          <a href={`/app/shipments/${c.ref}`} className={cx('hm-bcard', `hm-t-${c.tone}`)}>
+            <span className="hm-bc1">
+              <span className="hm-bref">
+                <i />
+                {c.ref}
+              </span>
+              <span className="hm-bmode">{c.mode}</span>
             </span>
-            <span className="hm-bmode">{c.mode}</span>
-          </span>
-          <span className="hm-broute">
-            {c.origin} <span className="arr">→</span> {c.destination}
-          </span>
-          <span className={cx('hm-rt', !c.route.booked && 'dashed')} title={c.route.title}>
-            <span className="hm-rfill" style={{ transform: `scaleX(${c.route.progress})` }} />
-            <span className="hm-rend" />
-            <span className="hm-rend" />
-            <span className="hm-rglyph" style={{ left: `${Math.round(c.route.progress * 100)}%` }}>
-              <ModeGlyph glyph={c.route.glyph} />
+            <span className="hm-broute">
+              {c.origin} <span className="arr">→</span> {c.destination}
             </span>
-          </span>
-          <span className="hm-rlab">
-            <span>{c.route.from}</span>
-            <span>{c.route.to}</span>
-          </span>
-          <span className="hm-biss">{c.issue}</span>
-          <span className="hm-bwho">
-            <span>{c.who}</span>
-            <span className="hm-bopen">Open →</span>
-          </span>
-        </a>
+            <span className={cx('hm-rt', !c.route.booked && 'dashed')} title={c.route.title}>
+              <span className="sr-only">{c.route.title}</span>
+              <span className="hm-rfill" style={{ transform: `scaleX(${c.route.progress})` }} />
+              <span className="hm-rend a" />
+              <span className="hm-rend b" />
+              <span className="hm-rglyph" style={{ left: `${Math.round(c.route.progress * 100)}%` }}>
+                <ModeGlyph glyph={c.route.glyph} />
+              </span>
+            </span>
+            <span className="hm-rlab">
+              <span>{c.route.from}</span>
+              <span>{c.route.to}</span>
+            </span>
+            <span className="hm-biss">{c.issue}</span>
+            <span className="hm-bwho">
+              <span>{c.who}</span>
+              <span className="hm-bopen">Open →</span>
+            </span>
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

@@ -11112,8 +11112,11 @@ a.hm-gn:hover .hm-gl {
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-.hm-gfoot .hm-mcap {
+.hm-gfoot .hm-capwrap {
   flex: 1;
+  min-width: 0;
+}
+.hm-gfoot .hm-mcap {
   margin: 0;
   min-height: 0;
   align-items: center;
@@ -11138,6 +11141,17 @@ a.hm-gn:hover .hm-gl {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-bcards > li,
+.hm-pcards > li {
+  display: flex;
+  min-width: 0;
+}
+.hm-bcards .hm-bcard {
+  flex: 1;
 }
 .hm-bcard {
   display: flex;
@@ -11223,6 +11237,12 @@ a.hm-gn:hover .hm-gl {
   background: var(--subtle);
   border: 1.5px solid var(--line-2);
 }
+.hm-rend.a {
+  left: -4px;
+}
+.hm-rend.b {
+  right: -4px;
+}
 .hm-rglyph {
   position: absolute;
   top: -12px;
@@ -11265,6 +11285,11 @@ a.hm-gn:hover .hm-gl {
   font-size: 11.5px;
   color: var(--muted);
   white-space: nowrap;
+}
+.hm-rlab > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .hm-biss {
   font-size: 13px;
@@ -11613,9 +11638,13 @@ a.hm-cm:hover {
   font-size: 12.5px;
   overflow: visible;
 }
+.hm-g3.owner {
+  grid-template-columns: 1.25fr 1fr 1fr;
+}
 .hm-pcards {
   display: flex;
   gap: 10px;
+  list-style: none;
   overflow-x: auto;
   margin: 0 -16px 0 0;
   padding: 2px 16px 6px 0;
@@ -11625,8 +11654,12 @@ a.hm-cm:hover {
 .hm-pcards::-webkit-scrollbar {
   display: none;
 }
-.hm-pcards .hm-bcard {
+.hm-pcards > li {
   flex: 0 0 264px;
+  scroll-snap-align: start;
+}
+.hm-pcards .hm-bcard {
+  flex: 1;
   scroll-snap-align: start;
   background: var(--surface);
 }

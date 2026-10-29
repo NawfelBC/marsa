@@ -604,8 +604,11 @@ export async function earlierSameLane(
   return row ?? null;
 }
 
-/** Quote numbers by id ("Q-1194"), for wording that names the quote. */
-export async function quoteNumbers(scope: TenantDb, ids: string[]): Promise<Map<string, string>> {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Quote numbers by id ("Q-1194"), for wording that names the quote; ids that are not uuids are skipped. */
+export async function quoteNumbers(scope: TenantDb, candidates: string[]): Promise<Map<string, string>> {
+  const ids = candidates.filter((id) => UUID.test(id));
   if (ids.length === 0) return new Map();
   const rows = await unwrap(scope)
     .select({ id: quotes.id, number: quotes.number })

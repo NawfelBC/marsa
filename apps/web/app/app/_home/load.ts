@@ -215,7 +215,11 @@ async function attentionCards(
   const placeOf = new Map(places.map((p) => [p.id, p]));
   return rows.map((r) => {
     const p = placeOf.get(r.id);
-    const quote = pending.find((a) => a.kind === 'send_quote' && a.shipmentId === r.id);
+    // Named only when the quote is the approval the shipment's state is about (a chase may come first).
+    const quote =
+      r.state.urgency === 3 && r.state.short === 'Quote'
+        ? pending.find((a) => a.kind === 'send_quote' && a.shipmentId === r.id)
+        : undefined;
     const quoteId = quote ? String((quote.payload as { quoteId?: unknown }).quoteId ?? '') : '';
     return {
       id: r.id,

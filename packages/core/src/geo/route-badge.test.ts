@@ -160,12 +160,52 @@ describe('route badge: where the shipment is on its line, and the words either s
     expect(b).toMatchObject({ to: 'Arrived Mon 26', progress: 1, estimated: false });
   });
 
-  it('ETD passed with no departure reported: the schedule estimate, clamped, says so', () => {
+  it('ETD passed with no departure reported: still at the start, the date said as planned', () => {
     const b = routeBadge({ ...base, stage: 'booked', etd: at('2026-10-17'), eta: at('2026-10-27', '08:00') });
-    expect(b.progress).toBe(1);
-    expect(b.from).toBe('Booked');
-    expect(b.to).toBe('Arrives Tue 27');
+    expect(b).toMatchObject({ progress: 0, estimated: false, from: 'Booked', to: 'Was due to leave 17 Oct' });
+  });
+
+  it('in transit with no departure time: the schedule estimate, clamped, says so', () => {
+    const b = routeBadge({ ...base, etd: at('2026-10-17'), eta: at('2026-11-06') });
+    expect(b.progress).toBeCloseTo((now.getTime() - at('2026-10-17').getTime()) / (20 * 86_400_000), 2);
+    expect(b).toMatchObject({ estimated: true, from: 'Under way', to: 'Arrives 6 Nov' });
     expect(b.title).toBe('Estimated from the schedule · no departure reported');
+  });
+
+  it('an ETA gone by with no arrival reported reads "Was due", never "Arrives"', () => {
+    const atd = at('2026-10-10');
+    const b = routeBadge({ ...base, atd, etd: atd, eta: at('2026-10-26') });
+    expect(b).toMatchObject({ to: 'Was due Mon 26', progress: 1 });
+  });
+
+  it('a stop it has left again is not where it is: departed Salalah after the transhipment', () => {
+    const atd = at('2026-10-12');
+    const b = routeBadge({
+      ...base,
+      etd: atd,
+      eta: at('2026-11-02'),
+      milestones: [
+        milestone('departed', atd, ['CNNGB', 'Ningbo']),
+        milestone('transhipped', at('2026-10-18'), ['OMSLL', 'Salalah']),
+        milestone('departed', at('2026-10-20'), ['OMSLL', 'Salalah']),
+      ],
+    });
+    expect(b).toMatchObject({ from: 'Sailed 12 Oct', to: 'Arrives Mon 2' });
+  });
+
+  it('a stage that says arrived is the end of the line, even with no arrival time', () => {
+    const b = routeBadge({ ...base, stage: 'delivered', atd: at('2026-10-10'), eta: at('2026-10-20') });
+    expect(b).toMatchObject({ progress: 1, to: 'Arrived', estimated: false });
+    expect(
+      routeBadge({
+        ...base,
+        stage: 'customs',
+        mode: 'road',
+        atd: at('2026-10-26'),
+        eta: at('2026-10-28'),
+        currentLocation: 'Batha border',
+      }).to,
+    ).toBe('At Batha border');
   });
 
   it('progress is always between 0 and 1 and departed with no ETA sits at the start', () => {
