@@ -321,14 +321,17 @@ export async function flagForDelay(scope: TenantDb, shipmentId: string, now: Dat
     );
 }
 
-/** Ports, dates and vessel of shipments (the map places each one between its two ports). */
+/** Ports, dates and stage of shipments (the map places each one between its two ports; Home draws its line). */
 export async function mapShipments(scope: TenantDb, ids: string[]) {
   if (ids.length === 0) return [];
   return unwrap(scope)
     .select({
       id: shipments.id,
+      stage: shipments.stage,
       originCode: shipments.originCode,
       destinationCode: shipments.destinationCode,
+      currentLocation: shipments.currentLocation,
+      readyAt: shipments.readyAt,
       etd: shipments.etd,
       eta: shipments.eta,
       atd: shipments.atd,

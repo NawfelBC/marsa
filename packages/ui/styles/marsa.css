@@ -10933,21 +10933,6 @@ a.ops-ob:hover {
   height: 36px;
   font-size: 13.5px;
 }
-.hm-tiles {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 16px;
-}
-.hm-tile {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 20px 22px;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
 .hm-thead {
   display: flex;
   align-items: center;
@@ -10974,69 +10959,6 @@ a.ops-ob:hover {
   font-size: 11.5px;
   font-weight: 500;
 }
-.hm-tbig {
-  font-size: 80px;
-  line-height: 0.95;
-  font-weight: 600;
-  letter-spacing: -0.055em;
-  font-variant-numeric: tabular-nums;
-  margin: 14px 0 0 -3px;
-  white-space: nowrap;
-}
-.hm-tbig small {
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--muted);
-  margin-left: 10px;
-}
-.hm-tbig .hm-cur {
-  font-size: 28px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--muted);
-  margin-right: 10px;
-}
-.hm-tsub {
-  margin: 10px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--text-2);
-}
-.hm-tsub a {
-  color: var(--accent-text);
-  font-weight: 500;
-}
-.hm-dots {
-  display: grid;
-  grid-template-columns: repeat(29, minmax(0, 1fr));
-  gap: 7px;
-  margin-top: 22px;
-}
-.hm-dt {
-  display: block;
-  aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  background: var(--dot);
-  position: relative;
-  padding: 0;
-  border: 0;
-}
-.hm-dt.a {
-  background: var(--dot-2);
-}
-button.hm-dt {
-  cursor: pointer;
-  transform: scale(1.15);
-}
-button.hm-dt::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: inherit;
-  animation: mk-dotring 2.4s ease-out infinite;
-}
 @keyframes mk-dotring {
   0% {
     transform: scale(1);
@@ -11046,95 +10968,6 @@ button.hm-dt::after {
     transform: scale(2.8);
     opacity: 0;
   }
-}
-.hm-dt.crit {
-  background: var(--crit);
-}
-.hm-dt.warn {
-  background: var(--warn);
-}
-.hm-dt.info,
-.hm-dt.accent {
-  background: var(--info);
-}
-.hm-dt.sel {
-  outline: 2px solid var(--text);
-  outline-offset: 3px;
-}
-.hm-dlegend {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 14px;
-  font-size: 12px;
-  color: var(--muted);
-}
-.hm-dlegend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.hm-dlegend i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-}
-.hm-scard {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px 14px;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--subtle);
-}
-.hm-sdot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-.hm-s1 {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-}
-.hm-s1 b {
-  font-family: var(--mono, 'Geist Mono', ui-monospace, monospace);
-  font-size: 13px;
-  font-weight: 600;
-}
-.hm-s2 {
-  grid-column: 2 / 3;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-.hm-s3 {
-  grid-row: 1 / 3;
-  grid-column: 3 / 4;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
-.hm-iss-crit {
-  color: var(--crit);
-  font-weight: 500;
-}
-.hm-iss-warn {
-  color: var(--warn);
-  font-weight: 500;
-}
-.hm-iss-info,
-.hm-iss-accent {
-  color: var(--info);
-  font-weight: 500;
 }
 .hm-mcap {
   display: flex;
@@ -11171,72 +11004,302 @@ button.hm-dt::after {
 .hm-mcap.quiet {
   color: var(--muted);
 }
-.hm-spark {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 40px;
-  margin-top: 14px;
-}
-.hm-spark i {
-  flex: 1;
-  height: 100%;
-  background: var(--dot-2);
-  border-radius: 2px 2px 0 0;
-  transform-origin: bottom;
-}
-.hm-spark i.zero {
-  opacity: 0.5;
-}
-.hm-spark i.now {
-  background: var(--accent);
-  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.hm-sparkl {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 5px;
-  font-size: 11px;
-  color: var(--muted);
-}
-.hm-brk {
+/* Today at a glance (FEATURES-WOW §7): three headline numbers, the money chips and caption, then one
+   card per shipment that needs attention with its route line. */
+.hm-glance {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 22px 20px;
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  min-width: 0;
 }
-.hm-br {
+.hm-gnums {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 12px;
-  font-size: 12.5px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 14px;
+}
+.hm-gn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 24px;
+  min-width: 0;
+  color: inherit;
+}
+.hm-gn:first-child {
+  padding-left: 0;
+}
+.hm-gn + .hm-gn {
+  border-left: 1px solid var(--line);
+}
+.hm-gl {
+  font-size: 13px;
+  font-weight: 500;
   color: var(--text-2);
 }
-.hm-br b {
-  font-family: var(--mono, 'Geist Mono', ui-monospace, monospace);
-  font-size: 12.5px;
+.hm-gn b {
+  font-size: 52px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-left: -2px;
+}
+.hm-gn b small {
+  font-size: 20px;
   font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+  margin-left: 8px;
+}
+.hm-gn b small.hm-cur {
+  margin: 0 8px 0 0;
+}
+.hm-gs {
+  font-size: 13px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-gn.need b {
+  color: var(--accent-text);
+}
+.hm-gn.money b {
+  color: var(--ok);
+}
+a.hm-gn:hover .hm-gl {
   color: var(--text);
 }
-.hm-br.mut,
-.hm-br.mut b {
+.hm-gfoot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.hm-mchips {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.hm-mchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.hm-mchip i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+.hm-mchip b {
+  font-weight: 550;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.hm-gfoot .hm-mcap {
+  flex: 1;
+  margin: 0;
+  min-height: 0;
+  align-items: center;
+}
+.hm-gfoot .hm-mcap b {
+  margin-top: 0;
+}
+.hm-gfoot .hm-mcap span {
+  -webkit-line-clamp: 1;
+}
+.hm-bhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.hm-bcards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.hm-bcard {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--subtle);
+  min-width: 0;
+  color: inherit;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.hm-bcard:hover {
+  border-color: var(--line-2);
+  transform: translateY(-1px);
+}
+.hm-bc1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hm-bref {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono, 'Geist Mono', ui-monospace, monospace);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.hm-bref i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--tone);
+}
+.hm-bmode {
+  font-size: 11.5px;
   color: var(--muted);
 }
-.hm-bb {
-  grid-column: 1 / -1;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--hover);
+.hm-broute {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
-.hm-bb span {
-  display: block;
-  height: 100%;
+.hm-broute .arr {
+  color: var(--muted);
+  font-weight: 400;
+}
+.hm-rt {
+  position: relative;
+  height: 2px;
+  margin: 12px 6px 0;
+  background: var(--line-2);
   border-radius: 2px;
-  transform-origin: left;
-  transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hm-rt.dashed {
+  background: repeating-linear-gradient(90deg, var(--line-2) 0 5px, transparent 5px 9px);
+}
+/* The travelled part grows with scaleX, so a change never moves the layout. */
+.hm-rfill {
+  position: absolute;
+  inset: 0;
+  background: var(--tone);
+  border-radius: 2px;
+  opacity: 0.85;
+  transform-origin: left center;
+}
+.hm-rend {
+  position: absolute;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--subtle);
+  border: 1.5px solid var(--line-2);
+}
+.hm-rglyph {
+  position: absolute;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  color: var(--tone);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 4px var(--subtle);
+}
+.hm-rglyph::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border: 1px solid var(--tone);
+  animation: mk-gpulse 3.2s ease-out infinite;
+}
+@keyframes mk-gpulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.hm-rlab {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.hm-biss {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--tone);
+  min-height: 35px;
+}
+.hm-bwho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.hm-bwho > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hm-bopen {
+  color: var(--accent-text);
+  font-weight: 500;
+}
+.hm-t-crit {
+  --tone: var(--crit);
+}
+.hm-t-warn {
+  --tone: var(--warn);
+}
+.hm-t-info {
+  --tone: var(--info);
 }
 .hm-mini {
   display: grid;
@@ -11487,15 +11550,15 @@ a.hm-cm:hover {
   color: var(--crit);
 }
 @media (max-width: 1180px) {
-  .hm-crew {
+  .hm-crew,
+  .hm-bcards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .hm-tbig {
-    font-size: 64px;
+  .hm-gfoot {
+    flex-wrap: wrap;
   }
 }
 @media (max-width: 980px) {
-  .hm-tiles,
   .hm-lower {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -11518,69 +11581,55 @@ a.hm-cm:hover {
   color: var(--accent-text);
   font-weight: 500;
 }
-.hm-pbig {
-  font-size: 46px;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
-  margin: 6px 0 2px -2px;
-  white-space: nowrap;
-}
-.hm-pbig small {
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  color: var(--muted);
-  margin-left: 8px;
-}
-.hm-pbig .hm-cur {
-  font-size: 20px;
-  font-weight: 500;
-  color: var(--muted);
-  margin-right: 7px;
-}
-.hm-pdots {
+/* The glance card's three numbers in one row, and the attention cards as a swipe row. */
+.hm-g3 {
   display: grid;
-  grid-template-columns: repeat(24, minmax(0, 1fr));
-  gap: 5px;
-  margin: 12px 0 2px;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  margin: 10px 0 4px;
 }
-.hm-pchips {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  margin-top: 10px;
+.hm-g3 .hm-gn {
+  gap: 3px;
+  padding: 0 12px;
 }
-.hm-pchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 26px;
-  padding: 0 8px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--subtle);
-  font-family: var(--mono, 'Geist Mono', ui-monospace, monospace);
-  font-size: 11.5px;
-  color: var(--text-2);
-  white-space: nowrap;
-  cursor: pointer;
+.hm-g3 .hm-gn:first-child {
+  padding-left: 0;
 }
-.hm-pchip i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
+.hm-g3 .hm-gn b {
+  font-size: 34px;
+  letter-spacing: -0.045em;
+  margin-left: 0;
 }
-.hm-pchip.on {
-  border-color: var(--text-2);
-  color: var(--text);
+.hm-g3 .hm-gn b small.hm-cur {
+  font-size: 13px;
+  letter-spacing: 0;
+  margin: 0 4px 0 0;
 }
-.hm-piss {
-  margin: 8px 0 0;
+.hm-g3 .hm-gs {
   font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--text-2);
+  overflow: visible;
+}
+.hm-pcards {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  margin: 0 -16px 0 0;
+  padding: 2px 16px 6px 0;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.hm-pcards::-webkit-scrollbar {
+  display: none;
+}
+.hm-pcards .hm-bcard {
+  flex: 0 0 264px;
+  scroll-snap-align: start;
+  background: var(--surface);
+}
+.hm-pcards .hm-rend {
+  background: var(--surface);
+}
+.hm-pcards .hm-rglyph {
+  box-shadow: 0 0 0 4px var(--surface);
 }
 .hm-pcap {
   display: flex;

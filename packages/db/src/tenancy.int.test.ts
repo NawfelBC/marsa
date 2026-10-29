@@ -4437,6 +4437,7 @@ const CASES: Record<string, Record<string, Case>> = {
         }),
       ).toEqual({
         requests: 0,
+        answered: 0,
         medianFirstReplySeconds: null,
         answeredWithin30: 0,
       }),

@@ -16,15 +16,25 @@ import {
 } from './_components/decisions';
 import { KeyShortcut } from './_components/key-shortcut';
 import { HomeLive } from './_home/home-live';
-import { CrewCards, CrewMeta, JustFinished, MoneyTile, ShipmentDots, TasksToday } from './_home/home-ui';
+import { AttentionCards } from './_home/attention';
+import {
+  CrewCards,
+  CrewMeta,
+  JustFinished,
+  MoneyCaption,
+  MoneyChips,
+  MoneyFigure,
+  MoneyMonth,
+  TasksToday,
+} from './_home/home-ui';
 import { loadHome } from './_home/load';
 import { shellData } from './_shell/data';
 import { AppScreen } from './_shell/screen';
 
 export const metadata: Metadata = { title: 'Home' };
 
-// Home, the control room (FEATURES-WOW §7, design/screens/Main, PhoneHome): how many decisions wait, how
-// many shipments are fine and which few are not, the money protected today, then the crew right now.
+// Home, the control room (FEATURES-WOW §7, design/screens/Main, PhoneHome): how many decisions wait, today at
+// a glance (shipments on track, the ones that need you, money protected), then the crew right now.
 // Everything is read from the data on the server; the live stream applies what happens next, paced.
 
 const PERIOD_WORD: Record<PeriodKind, string> = { today: 'today', week: 'this week', month: 'this month' };
@@ -44,7 +54,7 @@ export default async function HomePage({
     metrics.crewNeedingAttention(scope, now, crewOfJob),
     inboxRepo.needsReviewCount(scope),
   ]);
-  const { decisions, track, money, stats, cards } = home;
+  const { decisions, track, needYou, attention, money, stats, cards } = home;
   const firstName = user.name.split(' ')[0];
   const dayWords = new Intl.DateTimeFormat('en-GB', {
     weekday: 'long',
@@ -56,12 +66,6 @@ export default async function HomePage({
     .replace(/^(\w+) /, '$1, ');
   const working = cards.some((c) => c.task?.status === 'working');
   const nothingYet = track.active === 0 && pending.length === 0 && home.tasksToday === 0;
-  const firstDay = new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  }).format(new Date(`${money.daily[0]!.date}T12:00:00Z`));
-
   const notices = (
     <>
       {troubled.length > 0 ? (
@@ -151,42 +155,70 @@ export default async function HomePage({
     </section>
   );
 
-  const trackTile = (
-    <section className="hm-tile fade-up" aria-label="Shipments on track">
+  // The three headline numbers; the owner sees money protected first (§7 role-based order).
+  const numbers = (phone: boolean) => {
+    const onTrackNumber = (
+      <div key="track" className="hm-gn">
+        {phone ? null : <span className="hm-gl">Shipments on track</span>}
+        <b>
+          {track.onTrack.toLocaleString('en-US')}
+          {phone ? null : <small>of {track.active.toLocaleString('en-US')}</small>}
+        </b>
+        <span className="hm-gs">
+          {phone
+            ? `of ${track.active.toLocaleString('en-US')} on track`
+            : `${track.arriving.toLocaleString('en-US')} arriving this week`}
+        </span>
+      </div>
+    );
+    const needNumber = (
+      <a key="need" href="/app/shipments?attention=1" className="hm-gn need">
+        {phone ? null : <span className="hm-gl">Need you today</span>}
+        <b>
+          {needYou.total.toLocaleString('en-US')}
+          {phone ? null : <small>{needYou.total === 1 ? 'shipment' : 'shipments'}</small>}
+        </b>
+        <span className="hm-gs">{phone ? 'need you' : needYou.text}</span>
+      </a>
+    );
+    const moneyNumber = (
+      <a key="money" href="/app/results" className="hm-gn money">
+        {phone ? null : <span className="hm-gl">Money protected today</span>}
+        <b>
+          <MoneyFigure currency={home.currency} />
+        </b>
+        <span className="hm-gs">{phone ? 'protected today' : <MoneyMonth currency={home.currency} />}</span>
+      </a>
+    );
+    return home.ownerLayout
+      ? [moneyNumber, onTrackNumber, needNumber]
+      : [onTrackNumber, needNumber, moneyNumber];
+  };
+
+  const glance = (
+    <section className="hm-glance fade-up" aria-label="Today at a glance">
       <div className="hm-thead">
-        <span className="hm-tlbl">Shipments on track</span>
+        <span className="hm-tlbl">Today at a glance</span>
         <a href="/app/map" className="lnk">
           Open map
         </a>
       </div>
-      <div className="hm-tbig">
-        {track.onTrack.toLocaleString('en-US')}
-        <small>of {track.active.toLocaleString('en-US')}</small>
+      <div className="hm-gnums">{numbers(false)}</div>
+      <div className="hm-gfoot">
+        <MoneyChips currency={home.currency} />
+        <MoneyCaption currency={home.currency} />
       </div>
-      <p className="hm-tsub">
-        <a href="/app/shipments?attention=1">{track.attention} need attention</a> · {track.arriving} arriving
-        this week
-      </p>
-      <ShipmentDots dots={track.dots} attention={track.attention} />
-    </section>
-  );
-
-  const moneyTile = (
-    <section className="hm-tile fade-up" aria-label="Money protected">
-      <div className="hm-thead">
-        <span className="hm-tlbl">
-          Money protected<span className="hm-tag">today</span>
-        </span>
-        <a href="/app/results" className="lnk">
-          Results
-        </a>
-      </div>
-      <MoneyTile
-        currency={home.currency}
-        daily={money.daily.map((d) => d.amountMinor)}
-        freeTimeWarnings={home.freeTimeWarnings}
-        firstDayLabel={firstDay}
-      />
+      {attention.length > 0 ? (
+        <>
+          <div className="hm-bhead">
+            <span>Shipments that need you</span>
+            <a href="/app/shipments?attention=1" className="lnk">
+              All {needYou.total} →
+            </a>
+          </div>
+          <AttentionCards cards={attention} />
+        </>
+      ) : null}
     </section>
   );
 
@@ -194,8 +226,8 @@ export default async function HomePage({
   const mini = (
     <div className="hm-mini fade-up" aria-label={`Figures ${periodWord}`} role="group">
       <div>
-        <b>{stats.requests.toLocaleString('en-US')}</b>
-        <span>quote requests {periodWord}</span>
+        <b>{stats.answered.toLocaleString('en-US')}</b>
+        <span>quote requests answered {periodWord}</span>
       </div>
       <div>
         <b>{stats.medianReplySeconds !== null ? formatDuration(stats.medianReplySeconds) : '—'}</b>
@@ -279,22 +311,7 @@ export default async function HomePage({
         {notices}
         {nothingYet ? connectMailbox : null}
         {decisionBar}
-        <div
-          className="hm-tiles"
-          style={home.ownerLayout ? { gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, 1fr)' } : undefined}
-        >
-          {home.ownerLayout ? (
-            <>
-              {moneyTile}
-              {trackTile}
-            </>
-          ) : (
-            <>
-              {trackTile}
-              {moneyTile}
-            </>
-          )}
-        </div>
+        {glance}
         {mini}
       </section>
       <section className="hm-sec" aria-label="Your crew right now">
@@ -413,37 +430,25 @@ export default async function HomePage({
           Review {pending.length} {pending.length === 1 ? 'decision' : 'decisions'}
         </a>
       ) : null}
-      {(home.ownerLayout ? ['money', 'track'] : ['track', 'money']).map((which) =>
-        which === 'track' ? (
-          <section key="track" className="hm-pcard" aria-label="Shipments on track">
-            <div className="hm-thead">
-              <span className="hm-tlbl">Shipments on track</span>
-              <a href="/app/map">Map</a>
-            </div>
-            <div className="hm-pbig">
-              {track.onTrack}
-              <small>of {track.active}</small>
-            </div>
-            <ShipmentDots dots={track.dots} attention={track.attention} phone />
-          </section>
-        ) : (
-          <section key="money" className="hm-pcard" aria-label="Money protected">
-            <div className="hm-thead">
-              <span className="hm-tlbl">
-                Money protected<span className="hm-tag">today</span>
-              </span>
-              <a href="/app/results">Results</a>
-            </div>
-            <MoneyTile
-              currency={home.currency}
-              daily={money.daily.map((d) => d.amountMinor)}
-              freeTimeWarnings={home.freeTimeWarnings}
-              firstDayLabel={firstDay}
-              phone
-            />
-          </section>
-        ),
-      )}
+      <section className="hm-pcard" aria-label="Today at a glance">
+        <div className="hm-thead">
+          <span className="hm-tlbl">Today at a glance</span>
+          <a href="/app/map">Map</a>
+        </div>
+        <div className="hm-g3">{numbers(true)}</div>
+        <MoneyCaption currency={home.currency} phone />
+      </section>
+      {attention.length > 0 ? (
+        <section className="stack" style={{ gap: 8 }} aria-label="Need you today">
+          <div className="cluster" style={{ justifyContent: 'space-between' }}>
+            <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Need you today</h2>
+            <a href="/app/shipments?attention=1" className="lnk">
+              All {needYou.total}
+            </a>
+          </div>
+          <AttentionCards cards={attention} phone />
+        </section>
+      ) : null}
       <section className="stack" style={{ gap: 8 }} aria-label="Your crew right now">
         <div className="cluster" style={{ justifyContent: 'space-between' }}>
           <h2 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>Your crew right now</h2>

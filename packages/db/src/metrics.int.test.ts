@@ -50,6 +50,7 @@ describe('metrics (02 §2.4)', () => {
     });
     expect(await metrics.quoteRequestStats(t.scope, day)).toEqual({
       requests: 0,
+      answered: 0,
       medianFirstReplySeconds: null,
       answeredWithin30: 0,
     });
@@ -122,6 +123,7 @@ describe('metrics (02 §2.4)', () => {
     await quote(5, at('2026-10-27', '08:40'), 60);
     expect(await metrics.quoteRequestStats(t.scope, day)).toEqual({
       requests: 4,
+      answered: 3,
       medianFirstReplySeconds: 1200,
       answeredWithin30: 2,
     });

@@ -1,11 +1,20 @@
 import 'server-only';
 import { CREW, CREW_ROLE_KEYS, SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
-import { decisionSplit, moneyProtected, onTrack } from '@marsa/core/home';
+import { routeBadge, type RouteBadge } from '@marsa/core/geo';
+import {
+  attentionIssue,
+  attentionTone,
+  decisionSplit,
+  moneyProtected,
+  needYou,
+  needYouText,
+  onTrack,
+} from '@marsa/core/home';
 import type { LaneTask } from '@marsa/core/live';
 import { localDay, periodSoFar, untilReal, type PeriodKind } from '@marsa/core/metrics';
-import { needsAttention } from '@marsa/core/shipments';
-import { addDays, localDateString, zonedTime } from '@marsa/core/time';
-import { liveRepo, metrics, shipmentViewsRepo, tenantsRepo, trackingRepo } from '@marsa/db';
+import { modeLabel, needsAttention } from '@marsa/core/shipments';
+import { localDateString, zonedTime } from '@marsa/core/time';
+import { liveRepo, metrics, quotesRepo, shipmentViewsRepo, tenantsRepo, trackingRepo } from '@marsa/db';
 import { freeTimeEnds } from '@marsa/core/tracking';
 import { clock } from '@/lib/server';
 import type { ShellData } from '../_shell/data';
@@ -13,15 +22,17 @@ import type { ShellData } from '../_shell/data';
 // Everything Home shows (FEATURES-WOW §7), read once on the server; the live stream then applies what
 // happened after `afterEventId`. Every figure here is a count or a sum of rows; nothing is estimated.
 
-export interface HomeShipmentDot {
+/** A shipment that needs attention, as its Home card draws it (FEATURES-WOW §7). */
+export interface AttentionCard {
   id: string;
   ref: string;
-  /** Lit in its status colour when it needs attention; `arriving` dots are a shade darker. */
-  tone: 'crit' | 'warn' | 'info' | 'accent' | null;
-  arriving: boolean;
-  route: string;
+  mode: string;
+  origin: string;
+  destination: string;
+  tone: 'crit' | 'warn' | 'info';
   issue: string;
   who: string;
+  route: RouteBadge;
 }
 
 export interface CrewCard {
@@ -44,19 +55,13 @@ export async function loadHome(shell: ShellData, period: PeriodKind) {
   const outputPeriod = untilReal(periodSoFar(period, now, tz, rules.general.workdayStart), realNow);
   // D11: only "tasks since 07:00" starts at the workday; "today" figures count from local midnight.
   const statsPeriod = period === 'today' ? day : outputPeriod;
-  const today = localDateString(now, tz);
-  // The sparkline's 30 days, and the whole calendar month for "this month" (31-day months reach further).
-  const firstOfMonth = `${today.slice(0, 7)}-01`;
-  const since30 = zonedTime(
-    addDays(today, -29) < firstOfMonth ? addDays(today, -29) : firstOfMonth,
-    '00:00',
-    tz,
-  );
+  // "This month" is the calendar month to date.
+  const monthStart = zonedTime(`${localDateString(now, tz).slice(0, 7)}-01`, '00:00', tz);
   const [
     rows,
     counts,
     catches,
-    alerts,
+    attentionPage,
     quotes,
     edits,
     checked,
@@ -67,8 +72,9 @@ export async function loadHome(shell: ShellData, period: PeriodKind) {
   ] = await Promise.all([
     shipmentViewsRepo.allRows(scope, { now, timeZone: tz }),
     shipmentViewsRepo.viewCounts(scope, { now, timeZone: tz }),
-    metrics.moneyCatches(scope, { start: since30, end: realNow }),
-    trackingRepo.alertsBetween(scope, day),
+    metrics.moneyCatches(scope, { start: monthStart, end: realNow }),
+    // The Needs attention tab's own list and order: Home's cards are its first four.
+    shipmentViewsRepo.listRows(scope, { filter: { attention: true }, pageSize: 4, now, timeZone: tz }),
     metrics.quoteRequestStats(scope, statsPeriod),
     metrics.approvedWithoutEdits(scope, statsPeriod),
     metrics.checkedStats(scope, statsPeriod),
@@ -82,33 +88,8 @@ export async function loadHome(shell: ShellData, period: PeriodKind) {
   ]);
 
   const track = onTrack(rows.map((r) => ({ needsAttention: needsAttention(r.state) })));
-  const week = new Set(
-    (
-      await shipmentViewsRepo.listRows(scope, {
-        filter: { week: 'arriving' },
-        page: 1,
-        pageSize: 1000,
-        now,
-        timeZone: tz,
-      })
-    ).rows.map((r) => r.id),
-  );
-  // Ordered by reference: problem dots fall where they fall, not clustered at the start.
-  const dots: HomeShipmentDot[] = [...rows]
-    .sort((a, b) => a.ref.localeCompare(b.ref))
-    .map((r) => ({
-      id: r.id,
-      ref: r.ref,
-      tone: needsAttention(r.state)
-        ? r.state.tone === 'ok' || r.state.tone === 'muted'
-          ? 'warn'
-          : r.state.tone
-        : null,
-      arriving: week.has(r.id),
-      route: [r.originName, r.destinationName].filter(Boolean).join(' → '),
-      issue: r.keyDate.phrase ? `${r.state.needs} · ${r.keyDate.phrase.toLowerCase()}` : r.state.needs,
-      who: CREW[r.state.handledBy].title,
-    }));
+  const split = needYou(rows.map((r) => r.state));
+  const attention = await attentionCards(scope, attentionPage.rows, pending, now, tz);
 
   const hired = crewRows
     .filter((c) => c.enabled && c.mode !== 'off')
@@ -191,11 +172,12 @@ export async function loadHome(shell: ShellData, period: PeriodKind) {
   return {
     canSendAllChases,
     decisions: decisionSplit(pending, now),
-    track: { ...track, arriving: counts.arriving, dots },
-    money: moneyProtected(catches, now, tz),
-    freeTimeWarnings: alerts.filter((a) => a.threshold >= 0).length,
+    track: { ...track, arriving: counts.arriving },
+    needYou: { ...split, text: needYouText(split) },
+    attention,
+    money: moneyProtected(catches, now, tz, 1),
     stats: {
-      requests: quotes.requests,
+      answered: quotes.answered,
       medianReplySeconds: quotes.medianFirstReplySeconds,
       approvedWithoutEditsPercent: edits.percent,
       documentsChecked: checked.documents + checked.invoices,
@@ -211,3 +193,55 @@ export async function loadHome(shell: ShellData, period: PeriodKind) {
 }
 
 export type HomeData = Awaited<ReturnType<typeof loadHome>>;
+
+/** The attention cards: the tab's first rows with their route line and the decision each waits for. */
+async function attentionCards(
+  scope: ShellData['scope'],
+  rows: shipmentViewsRepo.ShipmentRow[],
+  pending: ShellData['pending'],
+  now: Date,
+  tz: string,
+): Promise<AttentionCard[]> {
+  const ids = rows.map((r) => r.id);
+  const quoteIds = pending
+    .filter((p) => p.kind === 'send_quote' && p.shipmentId && ids.includes(p.shipmentId))
+    .map((p) => String((p.payload as { quoteId?: unknown }).quoteId ?? ''))
+    .filter(Boolean);
+  const [places, milestones, numbers] = await Promise.all([
+    trackingRepo.mapShipments(scope, ids),
+    trackingRepo.milestonesFor(scope, ids),
+    quotesRepo.quoteNumbers(scope, quoteIds),
+  ]);
+  const placeOf = new Map(places.map((p) => [p.id, p]));
+  return rows.map((r) => {
+    const p = placeOf.get(r.id);
+    const quote = pending.find((a) => a.kind === 'send_quote' && a.shipmentId === r.id);
+    const quoteId = quote ? String((quote.payload as { quoteId?: unknown }).quoteId ?? '') : '';
+    return {
+      id: r.id,
+      ref: r.ref,
+      mode: modeLabel(r.mode, r.containers, r.packageType, 'compact'),
+      origin: r.originName ?? '—',
+      destination: r.destinationName ?? '—',
+      tone: attentionTone(r.state),
+      issue: attentionIssue(r.state, quote ? { quoteNumber: numbers.get(quoteId) ?? null } : null),
+      who: CREW[r.state.handledBy].title,
+      route: routeBadge({
+        mode: r.mode,
+        stage: r.stage,
+        milestones: milestones.get(r.id) ?? [],
+        readyAt: p?.readyAt ?? null,
+        etd: p?.etd ?? null,
+        eta: p?.eta ?? null,
+        atd: p?.atd ?? null,
+        ata: p?.ata ?? null,
+        originName: r.originName,
+        destinationName: r.destinationName,
+        destinationCode: p?.destinationCode ?? null,
+        currentLocation: p?.currentLocation ?? null,
+        now,
+        timeZone: tz,
+      }),
+    };
+  });
+}

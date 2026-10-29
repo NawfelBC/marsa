@@ -459,7 +459,8 @@ async function checkFile(
         kind: 'overcharge',
         amountMinor: caught,
         currency: base,
-        caption: `Accounts Payable Officer flagged ${invoiceNumber ?? 'an invoice'} · ${(ISSUE_TITLES[firstFail.kind] ?? firstFail.message).toLowerCase()}`,
+        // The design's caption names the supplier ("flagged INV-20931 · Gulf Line Haulage"), as Home's list does.
+        caption: `Accounts Payable Officer flagged ${invoiceNumber ?? 'an invoice'} · ${supplier?.name ?? name ?? (ISSUE_TITLES[firstFail.kind] ?? firstFail.message).toLowerCase()}`,
         href: `/app/invoices/${invoiceId}`,
       },
       deps.log,

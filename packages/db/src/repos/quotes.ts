@@ -603,3 +603,13 @@ export async function earlierSameLane(
     .limit(1);
   return row ?? null;
 }
+
+/** Quote numbers by id ("Q-1194"), for wording that names the quote. */
+export async function quoteNumbers(scope: TenantDb, ids: string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const rows = await unwrap(scope)
+    .select({ id: quotes.id, number: quotes.number })
+    .from(quotes)
+    .where(tenantWhere(scope, quotes.tenantId, inArray(quotes.id, ids)));
+  return new Map(rows.map((r) => [r.id, r.number]));
+}
