@@ -61,10 +61,13 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/quotes/actions.ts#reviewCheckinAction': app(),
   'app/app/quotes/actions.ts#dismissCheckinAction': app(),
   'app/app/reports/actions.ts#sendReportAction': app('hasAtLeast'),
+  // Results to the owner's WhatsApp through internalNotify; a manager or the owner only (FEATURES-WOW §4).
+  'app/app/results/actions.ts#sendResultsToOwnerAction': app('hasAtLeast'),
   'app/app/reports/actions.ts#writeReportAction': app('hasAtLeast'),
   // Settings sections go through `saveSection`, which applies `canEditSettings` per section.
   'app/app/settings/approvals/actions.ts#saveApprovalsAction': app('saveSection'),
   'app/app/settings/brief/actions.ts#saveBriefAction': app('saveSection'),
+  'app/app/settings/tracking/actions.ts#saveTrackingAction': app('saveSection'),
   // Composes today's brief for the person asking only.
   'app/app/settings/brief/actions.ts#sendTestBriefAction': app(),
   // A person's own profile: the action only ever updates the signed-in user.
@@ -185,6 +188,8 @@ export const ROUTES: Record<string, Guard> = {
   'app/api/connect/microsoft/start/route.ts#GET': app('canManageTeam'),
   'app/api/connect/microsoft/callback/route.ts#GET': app('canManageTeam'),
   'app/api/files/[id]/route.ts#GET': app(),
+  // The crew's live events (FEATURES-WOW §0.2): the signed-in user's tenant only, never an operator's.
+  'app/api/live/route.ts#GET': app(),
   'app/api/webhooks/graph/route.ts#POST': { guard: 'webhook', why: 'Microsoft Graph: clientState checked.' },
   'app/api/webhooks/whatsapp/route.ts#GET': {
     guard: 'webhook',
@@ -195,6 +200,7 @@ export const ROUTES: Record<string, Guard> = {
     why: 'Meta signature (X-Hub-Signature-256) checked.',
   },
   'app/app/reports/[period]/pdf/route.ts#GET': app(),
+  'app/app/results/pdf/route.ts#GET': app(),
   'app/app/search/results/route.ts#GET': app(),
   'app/app/settings/rate-sheets/[id]/errors/route.ts#GET': app(),
   'app/app/settings/audit/export/route.ts#POST': app("user.role !== 'manager'"),

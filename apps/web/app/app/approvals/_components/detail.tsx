@@ -151,6 +151,72 @@ export function ApprovalDetail({
     ) : null;
   const next = detail.next ?? null;
 
+  // FEATURES-WOW §8 (design/screens/Approvals): the recorded steps, then what approving does — each line
+  // from the stored trace or the draft itself, so it never promises what the code does not do.
+  const hms = (iso: string) =>
+    new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hourCycle: 'h23',
+      timeZone: tz,
+    }).format(new Date(iso));
+  const made =
+    detail.replaySteps.length > 0 && detail.replaySeconds !== null ? (
+      <section className="ap-flow" aria-label="How this draft was made">
+        <div className="ap-flow-h">
+          <b>
+            How this draft was made · <span className="num">{elapsedLabel(detail.replaySeconds)}</span>
+          </b>
+          <a href={`/app/approvals/${approval.id}/replay`} className="lnk">
+            Watch the replay
+          </a>
+        </div>
+        <ol className="ap-steps" style={{ ['--n' as string]: detail.replaySteps.length }}>
+          {detail.replaySteps.map((st, i) => (
+            <li key={i}>
+              <i aria-hidden="true" />
+              <span className="mono">{hms(st.at)}</span>
+              <span>{st.label}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ) : null;
+  const to =
+    detail.message?.channel === 'email'
+      ? (detail.message.to[0]?.name ?? detail.message.to[0]?.email ?? null)
+      : (detail.message?.to ?? null);
+  const optionCount = Array.isArray(quote?.options) ? quote.options.length : 0;
+  const whenApproved =
+    isQuote && detail.message && to && approval.status === 'pending' ? (
+      <section className="ap-flow" aria-label="When you approve">
+        <div className="ap-flow-h">
+          <b>When you approve</b>
+          <span>Nothing is sent before that</span>
+        </div>
+        <ol className="ap-next">
+          <li>
+            <b>1</b>
+            <span>
+              The reply goes to {to}
+              {detail.fromAddress ? ` from ${detail.fromAddress}` : ''}
+              {optionCount > 1 ? `, with ${optionCount === 2 ? 'both' : `all ${optionCount}`} options` : ''}.
+            </span>
+          </li>
+          <li>
+            <b>2</b>
+            <span>
+              {quote?.number ?? 'The quote'} moves to Sent.
+              {detail.followUpDays
+                ? ` If there's no reply in ${detail.followUpDays} working ${detail.followUpDays === 1 ? 'day' : 'days'}, the Sales Coordinator drafts a follow-up for your approval.`
+                : ''}
+            </span>
+          </li>
+        </ol>
+      </section>
+    ) : null;
+
   return (
     <>
       {sending ? <AutoRefresh seconds={3} /> : null}
@@ -236,11 +302,14 @@ export function ApprovalDetail({
           </>
         }
         draftInMain={segments !== null}
-        facts={isQuote ? <QuoteFields detail={detail} /> : null}
+        // The evidence board carries the request's numbers on desktop (design: no facts strip with it).
+        facts={isQuote && !(segments && variant === 'desktop') ? <QuoteFields detail={detail} /> : null}
         main={
           isQuote ? (
             <>
               {board('desktop')}
+              {made}
+              {whenApproved}
               <PriceBreakdown detail={detail} timeZone={tz} />
             </>
           ) : (

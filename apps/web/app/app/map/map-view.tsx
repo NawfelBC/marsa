@@ -107,6 +107,10 @@ export function ShipmentMap({
                 )}
               />
             ))}
+        {/* The selected shipment's direction of travel (design: .flow); still under reduced motion. */}
+        {sel && (!data.lanes || lane) ? (
+          <path d={sel.arc} className={cx('mp-flow', `s-${sel.tone}`)} aria-hidden="true" />
+        ) : null}
         {data.ports.map((p) =>
           p.hub ? (
             <g key={p.code}>
@@ -119,9 +123,12 @@ export function ShipmentMap({
           ) : (
             <g key={p.code}>
               <circle cx={p.x} cy={p.y} r={2.4} className="mp-port" />
-              <text x={p.x + 8} y={p.y + 4} className="mp-plab">
-                {p.name}
-              </text>
+              {/* Only the selected shipment's ports are named: every label at once piles up in the Gulf. */}
+              {sel?.portCodes.includes(p.code) ? (
+                <text x={p.x + 8} y={p.y + 4} className="mp-plab">
+                  {p.name}
+                </text>
+              ) : null}
             </g>
           ),
         )}

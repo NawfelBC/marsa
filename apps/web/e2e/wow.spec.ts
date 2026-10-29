@@ -122,7 +122,7 @@ test.describe('Replay', () => {
       await m.getByRole('link', { name: 'Replay' }).click();
       await page.waitForURL(`**/app/approvals/${id}/replay`);
     } else await page.goto(`/app/approvals/${id}/replay`);
-    await expect(m.getByRole('heading', { level: 1, name: 'How the crew made this draft' })).toBeVisible();
+    await expect(m.getByRole('heading', { level: 1, name: 'How the crew built quote Q-1194' })).toBeVisible();
     await expect(m.getByText('09:41:20 → 09:42:01')).toBeVisible();
     // Reduced motion shows the finished frame.
     await expect(m.getByRole('status')).toContainText('Draft ready · 41 s');

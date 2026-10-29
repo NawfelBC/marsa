@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, useToast } from '@marsa/ui';
+import { MessageCircle } from 'lucide-react';
 import { useTransition } from 'react';
 import { sendResultsToOwnerAction } from './actions';
 
@@ -18,6 +19,7 @@ export function SendToOwner({ kind, name }: { kind: string; name: string }) {
         })
       }
     >
+      <MessageCircle size={15} strokeWidth={1.8} aria-hidden />
       {pending ? 'Sending…' : `Send this to ${name}`}
     </Button>
   );

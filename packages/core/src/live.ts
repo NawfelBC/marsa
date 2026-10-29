@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { CREW_ROLE_KEYS, type CrewRoleKey } from './crew';
+import { addDays, localDateString, weekdayOf, zonedTime } from './time';
 
 // The crew's live events and step traces (FEATURES-WOW §0): one vocabulary for the SSE stream, the
 // Live page, Home's crew cards and the replay. Every label is built by code from validated data; the
@@ -280,4 +281,52 @@ export function bucketCounts(times: Date[], end: Date, bucketMinutes: number, bu
     out[i] = (out[i] ?? 0) + 1;
   }
   return out;
+}
+
+const DAY_NAME: Record<string, string> = {
+  sun: 'Sunday',
+  mon: 'Monday',
+  tue: 'Tuesday',
+  wed: 'Wednesday',
+  thu: 'Thursday',
+  fri: 'Friday',
+  sat: 'Saturday',
+};
+
+/**
+ * The Chief of Staff's lane words (Live §1): what it last sent and when the next brief is due, from the
+ * brief settings and the last brief actually sent. "Morning brief sent to Mr. Khalid at 07:30 · weekly
+ * report on Mondays" and "next brief 07:30 tomorrow".
+ */
+export function briefScheduleWords(input: {
+  brief: { enabled: boolean; time: string; days: string[]; weeklyReportDay: string };
+  lastSent: { at: Date; to: string } | null;
+  now: Date;
+  timeZone: string;
+}): { line: string; next: string | null } {
+  const { brief, now, timeZone } = input;
+  const today = localDateString(now, timeZone);
+  const hm = (d: Date) =>
+    new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+      timeZone,
+    }).format(d);
+  const sentToday = input.lastSent && localDateString(input.lastSent.at, timeZone) === today;
+  const first = sentToday
+    ? `Morning brief sent to ${input.lastSent!.to} at ${hm(input.lastSent!.at)}`
+    : brief.enabled
+      ? `Morning brief at ${brief.time}`
+      : 'Morning brief off';
+  const line = `${first} · weekly report on ${DAY_NAME[brief.weeklyReportDay] ?? brief.weeklyReportDay}s`;
+  if (!brief.enabled || brief.days.length === 0) return { line, next: null };
+  for (let i = 0; i < 8; i++) {
+    const date = addDays(today, i);
+    if (!brief.days.includes(weekdayOf(date))) continue;
+    if (zonedTime(date, brief.time, timeZone).getTime() <= now.getTime()) continue;
+    const when = i === 0 ? 'today' : i === 1 ? 'tomorrow' : (DAY_NAME[weekdayOf(date)] ?? date);
+    return { line, next: `next brief ${brief.time} ${when}` };
+  }
+  return { line, next: null };
 }
