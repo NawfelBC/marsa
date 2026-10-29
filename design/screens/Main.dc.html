@@ -70,6 +70,154 @@ a:hover{color:inherit}
 .meta{font-size:12.5px;color:var(--muted)}
 .st.c-warn,.st.c-ok,.st.c-info,.st.c-muted,.st.c-accent{color:var(--text-2)}
 .st.c-warn i{background:var(--warn)}.st.c-ok i{background:var(--ok)}.st.c-info i{background:var(--info)}.st.c-muted i{background:var(--muted)}.st.c-accent i{background:var(--accent)}
+.live-dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--ok);position:relative;flex:none}
+.live-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ok);opacity:0;animation:livering 2s ease-out infinite}
+@keyframes livering{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.4);opacity:0}}
+@media (prefers-reduced-motion: reduce){.live-dot::after{animation:none}}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+
+.light{--accent-ring:rgba(238,106,53,.45);--done-tint:rgba(22,121,74,.08)}
+.dark{--accent-ring:rgba(242,117,63,.5);--done-tint:rgba(95,211,154,.08)}
+.live{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.8);opacity:0}}
+.livetag{display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 10px;border-radius:4px;background:var(--ok-tint);color:var(--ok);font-size:12px;font-weight:600;letter-spacing:.02em}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes capA{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes capB{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes slideA{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes slideB{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes draw{from{stroke-dasharray:0 600}}
+.fu{animation:fadeup .6s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}
+.hero{position:relative;padding:26px 36px 30px;border-bottom:1px solid var(--line)}
+.lbl{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--text-2)}
+.lbl em{font-style:normal;color:var(--muted);font-weight:400}
+.big{font-size:104px;line-height:.92;font-weight:600;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin:14px 0 0 -5px;white-space:nowrap}
+.big small{font-size:46px;letter-spacing:-.03em;font-weight:500;color:var(--text-2);margin:0 18px 0 6px}
+.big small:last-child{margin-right:0}
+.sub{margin:16px 0 0;font-size:16.5px;line-height:1.5;color:var(--text-2);max-width:640px}
+.sub strong{color:var(--text);font-weight:600}
+.cap{display:flex;align-items:center;gap:10px;height:30px;margin-top:12px;font-size:13px;color:var(--text-2)}
+.cap b{font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:500;color:var(--ok);background:var(--ok-tint);padding:2px 7px;border-radius:4px}
+.cap strong{font-weight:550;color:var(--text)}
+.cap.ka{animation:capA .7s cubic-bezier(.2,.7,.2,1) both}.cap.kb{animation:capB .7s cubic-bezier(.2,.7,.2,1) both}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px}
+.mini>div{padding:0 18px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.mini>div:first-child{padding-left:0;border-left:0}
+.mini b{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mini>div>span{font-size:12.5px;line-height:1.4;color:var(--muted)}
+.mini a{font-size:12.5px;color:var(--accent-text);font-weight:500}
+.rseg{fill:none;stroke-width:16;animation:draw 1.5s cubic-bezier(.2,.7,.2,1) both}
+.r-q{stroke:var(--accent)}.r-d{stroke:var(--info)}.r-i{stroke:var(--muted)}
+.leg{display:grid;grid-template-columns:10px 1fr auto;gap:8px 10px;align-items:center;font-size:13px;color:var(--text-2)}
+.leg i{width:8px;height:8px;border-radius:2px}
+.l-q{background:var(--accent)}.l-d{background:var(--info)}.l-i{background:var(--muted)}
+.crew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cm{position:relative;display:flex;flex-direction:column;gap:9px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-width:0;transition:background .6s ease,border-color .6s ease,box-shadow .6s ease}
+a.cm:hover{border-color:var(--line-2)}
+.cm.need{box-shadow:0 0 0 1px var(--accent-ring) inset;border-color:transparent}
+.cm.done{background:var(--done-tint);border-color:var(--ok)}
+.cm .top{display:flex;align-items:center;gap:10px;min-width:0}
+.av{width:28px;height:28px;border-radius:50%;background:var(--hover);color:var(--text-2);font-size:11px;font-weight:600;letter-spacing:.02em;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cm.need .av,.cm.work .av{background:var(--accent-tint);color:var(--accent-text)}
+.cm .nm{flex:1;min-width:0;font-size:13px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 7px;border-radius:4px;font-size:11.5px;font-weight:500;white-space:nowrap;flex:none}
+.chip i{width:6px;height:6px;border-radius:50%;background:currentColor;position:relative}
+.ch-need{background:var(--accent-tint);color:var(--accent-text)}
+.ch-work{background:var(--ok-tint);color:var(--ok)}
+.ch-work i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:ring 1.8s ease-out infinite}
+.ch-idle{background:var(--hover);color:var(--muted)}
+.ch-done{background:var(--ok-tint);color:var(--ok)}
+.cm .ln{font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.cm.idle .ln{color:var(--muted)}
+.cm .foot{display:flex;align-items:center;gap:10px;height:20px}
+.cm .foot>.meta{margin-left:auto}
+.pbar{flex:1;height:3px;border-radius:2px;background:var(--hover);overflow:hidden}
+.pbar span{display:block;height:100%;background:var(--ok);border-radius:2px;transition:width 1s linear}
+.cm .foot .meta{font-size:11.5px;white-space:nowrap}
+.qrow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.qrow:last-child{border-bottom:0}
+.qrow:hover{background:var(--subtle)}
+.jf{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--text-2)}
+.jf:last-child{border-bottom:0}
+.jf .t{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:var(--muted);width:38px;flex:none;padding-top:1px}
+.jf strong{font-weight:550;color:var(--text)}
+.jf .m{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--ok);flex:none;padding-top:1px}
+.jf.na{animation:slideA .6s cubic-bezier(.2,.7,.2,1) both;background:var(--done-tint)}
+.jf.nb{animation:slideB .6s cubic-bezier(.2,.7,.2,1) both;background:var(--done-tint)}
+.jf{transition:background 1.2s ease}
+@media (prefers-reduced-motion: reduce){.app *,.app *::before,.app *::after{animation:none!important;transition:none!important}}
+
+.light{--dot:#DEDCD6;--dot-2:#B9B7B0;--dbar-line:rgba(238,106,53,.28)}
+.dark{--dot:#2B2D32;--dot-2:#4C4F57;--dbar-line:rgba(242,117,63,.3)}
+.dbar{display:flex;align-items:center;gap:18px;margin-top:20px;padding:10px 10px 10px 16px;border:1px solid var(--dbar-line);border-radius:10px;background:var(--accent-tint)}
+.dbar .dn{font-size:26px;font-weight:600;letter-spacing:-.04em;line-height:1;color:var(--accent-text);font-variant-numeric:tabular-nums}
+.dbar .dt1{display:flex;flex-direction:column;gap:1px;min-width:0}
+.dbar .dt1 b{font-size:14px;font-weight:600}
+.dbar .dt1 span{font-size:12.5px;color:var(--text-2)}
+.dseg{display:flex;gap:3px;width:120px;height:6px}
+.dseg i{display:block;height:100%;border-radius:2px}
+.k-q{background:var(--accent)}.k-d{background:var(--info)}.k-v{background:var(--muted)}
+.dleg{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.dleg span{display:inline-flex;align-items:center;gap:6px}
+.dleg i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.tiles{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px 20px;display:flex;flex-direction:column;min-width:0}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:22px}
+.tlbl{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--text-2)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:4px;background:var(--hover);color:var(--muted);font-size:11.5px;font-weight:500}
+.tbig{font-size:80px;line-height:.95;font-weight:600;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin:14px 0 0 -3px;white-space:nowrap}
+.tbig small{font-size:28px;font-weight:500;letter-spacing:-.02em;color:var(--muted);margin-left:10px}
+.tbig .cur{font-size:28px;font-weight:500;letter-spacing:-.01em;color:var(--muted);margin-right:10px}
+.tsub{margin:10px 0 0;font-size:14px;line-height:1.45;color:var(--text-2)}
+.tsub a{color:var(--accent-text);font-weight:500}
+.dots{display:grid;grid-template-columns:repeat(29,minmax(0,1fr));gap:7px;margin-top:22px}
+.dt{display:block;aspect-ratio:1/1;border-radius:50%;background:var(--dot);position:relative}
+.dt.a{background:var(--dot-2)}
+.dt.p{cursor:pointer;transform:scale(1.15)}
+.dt.p::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:ring 2.4s ease-out infinite}
+.dt.crit{background:var(--crit)}.dt.warn{background:var(--warn)}.dt.info{background:var(--info)}
+.dt.sel{outline:2px solid var(--text);outline-offset:3px}
+.dlegend{display:flex;align-items:center;gap:16px;margin-top:14px;font-size:12px;color:var(--muted)}
+.dlegend span{display:inline-flex;align-items:center;gap:6px}
+.dlegend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.scard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--subtle)}
+.scard.ka{animation:capA .5s cubic-bezier(.2,.7,.2,1) both}.scard.kb{animation:capB .5s cubic-bezier(.2,.7,.2,1) both}
+.scard .sdot{width:10px;height:10px;border-radius:50%}
+.scard .s1{display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap;overflow:hidden}
+.scard .s1 b{font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;font-weight:600}
+.scard .s2{grid-column:2/3;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.scard .s3{grid-row:1/3;grid-column:3/4;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.iss-crit{color:var(--crit);font-weight:500}.iss-warn{color:var(--warn);font-weight:500}.iss-info{color:var(--info);font-weight:500}
+.mcap{display:flex;align-items:flex-start;gap:8px;min-height:38px;margin-top:10px;font-size:12.5px;line-height:1.45;color:var(--text-2);min-width:0}
+.mcap b{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:500;color:var(--ok);background:var(--ok-tint);padding:2px 7px;border-radius:4px;flex:none}
+.mcap span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mcap b{margin-top:-1px}
+.mcap strong{font-weight:550;color:var(--text)}
+.mcap.ka{animation:capA .7s cubic-bezier(.2,.7,.2,1) both}.mcap.kb{animation:capB .7s cubic-bezier(.2,.7,.2,1) both}
+.mcap.quiet{color:var(--muted)}
+.brk{display:flex;flex-direction:column;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.br{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:12.5px;color:var(--text-2)}
+.br b{font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:500;color:var(--text)}
+.br.mut,.br.mut b{color:var(--muted)}
+.bb{grid-column:1/-1;height:3px;border-radius:2px;background:var(--hover);overflow:hidden}
+.bb span{display:block;height:100%;border-radius:2px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.spark{display:flex;align-items:flex-end;gap:3px;height:40px;margin-top:14px}
+.spark i{flex:1;background:var(--dot-2);border-radius:2px 2px 0 0;min-height:2px}
+.spark i.now{background:var(--accent);transition:height .8s cubic-bezier(.2,.7,.2,1)}
+.sparkl{display:flex;justify-content:space-between;margin-top:5px;font-size:11px;color:var(--muted)}
+.mini2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:20px}
+.mini2>div{padding:0 18px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
+.mini2>div:first-child{padding-left:0;border-left:0}
+.mini2 b{font-size:17px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mini2 span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </helmet>
 <div class="{{themeClass}}" style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
@@ -93,6 +241,7 @@ a:hover{color:inherit}
     <div class="grp">Work</div>
     <nav class="nav" aria-label="Work">
       <a href="Shipments.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg>Shipments<span class="count-m num">142</span></a>
+      <a href="ShipMap.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 5.9 9 3 3 5.8v15l6-2.9 5.1 2.9L21 18.2v-15z"></path><path d="M9 3v15M15 6v15"></path></svg>Map</a>
       <a href="Quotes.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Quotes</a>
       <a href="Invoices.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>Invoices</a>
       <a href="Customers.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>Customers</a>
@@ -101,7 +250,9 @@ a:hover{color:inherit}
   <div>
     <div class="grp">Your crew</div>
     <nav class="nav" aria-label="Crew">
+      <a href="CrewLive.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>Live<span class="live-dot" aria-label="crew working"></span></a>
       <a href="Crew.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>Crew<span class="count-m">8 working</span></a>
+      <a href="Results.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></svg>Results</a>
       <a href="Reports.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M8 17v-5M13 17V8M18 17v-3"></path></svg>Reports</a>
     </nav>
   </div>
@@ -118,161 +269,317 @@ a:hover{color:inherit}
   </div>
 </aside>
 
-<main style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 32px 40px 48px; display: flex; flex-direction: column; gap: 28px">
+<main class="pg" style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
 
-  <header style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
-    <div style="display: flex; flex-direction: column; gap: 6px">
-      <span class="meta">Tuesday, 27 October</span>
-      <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">Good morning, Faisal</h1>
-      <p style="margin: 0; font-size: 14px; color: var(--text-2)">Your crew handled <strong class="num" style="font-weight: 600">571 tasks</strong> since 07:00. <strong style="font-weight: 600">7 need your decision.</strong></p>
+  <section class="hero">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <span class="livetag"><span class="live"></span>LIVE · crew on shift</span>
+        <span class="meta">Tuesday, 27 October · Good morning, Faisal</span>
+      </div>
+      <div class="seg" role="tablist" aria-label="Period"><a href="#" class="on">Today</a><a href="#">Week</a><a href="#">Month</a></div>
     </div>
-    <a href="Approvals.dc.html" class="btn btn-primary" style="height: 36px; padding: 0 14px; font-size: 13.5px">Start reviewing<span class="kbd" style="background: transparent; color: inherit; border-color: rgba(255,255,255,.28)">R</span></a>
-  </header>
 
-  <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
+    <div class="dbar fu">
+      <span class="dn">7</span>
+      <div class="dt1"><b>decisions waiting for you</b><span>oldest waiting 1 h</span></div>
+      <div style="display: flex; flex-direction: column; gap: 7px; margin-left: 18px">
+        <div class="dseg" aria-hidden="true"><i class="k-q" style="flex: 3"></i><i class="k-d" style="flex: 2"></i><i class="k-v" style="flex: 2"></i></div>
+        <div class="dleg"><span><i class="k-q"></i>3 quotes</span><span><i class="k-d"></i>2 documents</span><span><i class="k-v"></i>2 invoices</span></div>
+      </div>
+      <a href="Approvals.dc.html" class="btn btn-primary" style="margin-left: auto; height: 36px; font-size: 13.5px">Start reviewing<span class="kbd" style="background: transparent; color: inherit; border-color: rgba(127,127,127,.4)">R</span></a>
+    </div>
 
-    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
-
-      <section style="display: flex; flex-direction: column; gap: 12px">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-          <div style="display: flex; align-items: baseline; gap: 8px"><h2 class="h2">Waiting for you</h2><span class="meta num">7</span></div>
-          <a href="Approvals.dc.html" class="lnk">All approvals</a>
+    <div class="tiles">
+      <div class="tile fu d1">
+        <div class="thead"><span class="tlbl">Shipments on track</span><a href="ShipMap.dc.html" class="lnk">Open map</a></div>
+        <div class="tbig">138<small>of 142</small></div>
+        <p class="tsub"><a href="Shipments.dc.html">4 need attention</a> · 38 arriving this week</p>
+        <div class="dots" role="img" aria-label="142 active shipments, 4 need attention"><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="{{p0}}" onClick="{{pick0}}" title="{{pt0}}"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt a"></span><span class="dt"></span><span class="dt a"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt a"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="{{p1}}" onClick="{{pick1}}" title="{{pt1}}"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="{{p2}}" onClick="{{pick2}}" title="{{pt2}}"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt a"></span><span class="dt a"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt a"></span><span class="dt a"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt a"></span><span class="{{p3}}" onClick="{{pick3}}" title="{{pt3}}"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt a"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span><span class="dt"></span></div>
+        <div class="dlegend"><span><i style="background: var(--warn)"></i>Needs attention</span><span><i style="background: var(--dot-2)"></i>Arriving this week</span><span><i style="background: var(--dot)"></i>On track</span><span style="margin-left: auto" class="num">{{selIdx}} of 4</span></div>
+        <div class="{{sCls}}">
+          <span class="sdot" style="background: var(--{{sTone}})"></span>
+          <span class="s1"><b>{{sRef}}</b><span style="font-size: 13px; color: var(--text-2)">{{sRoute}}</span></span>
+          <span class="s3"><a href="ShipmentDetail.dc.html" class="btn btn-secondary btn-sm">Open shipment</a></span>
+          <span class="s2"><span class="{{sIssCls}}">{{sIssue}}</span> · {{sWho}}</span>
         </div>
-        <div class="panel">
-          <div class="row">
+      </div>
+
+      <div class="tile fu d2">
+        <div class="thead"><span class="tlbl">Money protected<span class="tag">today</span></span><a href="Results.dc.html" class="lnk">Results</a></div>
+        <div class="tbig"><span class="cur">AED</span>{{money}}</div>
+        <p class="tsub">AED {{month}} this month</p>
+        <div class="{{mCls}}"><b>{{mAmt}}</b><span><strong>{{mWho}}</strong> {{mWhat}}</span></div>
+        <div class="spark" aria-hidden="true"><i style="height: 11%"></i><i style="height: 8%"></i><i style="height: 6%; opacity: .5"></i><i style="height: 6%; opacity: .5"></i><i style="height: 20%"></i><i style="height: 14%"></i><i style="height: 26%"></i><i style="height: 7%"></i><i style="height: 18%"></i><i style="height: 6%; opacity: .5"></i><i style="height: 6%; opacity: .5"></i><i style="height: 33%"></i><i style="height: 10%"></i><i style="height: 22%"></i><i style="height: 12%"></i><i style="height: 16%"></i><i style="height: 6%; opacity: .5"></i><i style="height: 6%; opacity: .5"></i><i style="height: 14%"></i><i style="height: 38%"></i><i style="height: 8%"></i><i style="height: 19%"></i><i style="height: 23%"></i><i style="height: 6%; opacity: .5"></i><i style="height: 6%; opacity: .5"></i><i style="height: 32%"></i><i class="now" style="height: {{todayH}}%"></i></div>
+        <div class="sparkl"><span>1 Oct</span><span>Today</span></div>
+        <div class="brk">
+          <div class="br"><span>Overcharges caught on supplier invoices</span><b>AED {{oAmt}}</b><span class="bb"><span style="width: {{oW}}%; background: var(--accent)"></span></span></div>
+          <div class="br"><span>Charges found that weren't billed to customers</span><b>AED {{uAmt}}</b><span class="bb"><span style="width: {{uW}}%; background: var(--info)"></span></span></div>
+          <div class="br mut"><span>Free-time fees avoided · 1 warning out</span><b>AED 0</b><span class="bb"><span style="width: 0%"></span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mini2 fu d3">
+      <div><b>23</b><span>quote requests answered today</span></div>
+      <div><b>12 min</b><span>median first reply to quotes</span></div>
+      <div><b>86%</b><span>drafts approved without edits</span></div>
+      <div><b>227</b><span>documents checked</span></div>
+    </div>
+  </section>
+
+  <section style="padding: 26px 36px 4px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <div style="display: flex; align-items: baseline; gap: 10px"><h2 class="h2">Your crew right now</h2><span class="meta">{{crewMeta}}</span></div>
+      <a href="CrewLive.dc.html" class="lnk">Watch live</a>
+    </div>
+    <div class="crew">
+      <sc-for list="{{crew}}" as="m" hint-placeholder-count="8">
+        <a href="{{m.href}}" class="{{m.cls}}">
+          <span class="top"><span class="av">{{m.ini}}</span><span class="nm">{{m.name}}</span></span>
+          <span class="ln">{{m.line}}</span>
+          <span class="foot"><span class="{{m.chipCls}}"><i></i>{{m.chip}}</span><sc-if value="{{m.working}}"><span class="pbar"><span style="width: {{m.pct}}%"></span></span></sc-if><span class="meta">{{m.foot}}</span></span>
+        </a>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="padding: 26px 36px 36px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 28px; align-items: start">
+    <section style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+        <div style="display: flex; align-items: baseline; gap: 8px"><h2 class="h2">Waiting for you</h2><span class="meta num">7</span></div>
+        <a href="Approvals.dc.html" class="lnk">All approvals</a>
+      </div>
+      <div class="panel">
+          <div class="qrow">
             <span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg></span>
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
-              <span style="font-size: 14px; font-weight: 550">Quote ready: Air DXB → FRA</span>
-              <span class="meta">Al Majid Trading · best <span class="num">AED 5,816</span> · Pricing Officer</span>
+              <span style="font-size: 13.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Quote ready: Air DXB → FRA</span>
+              <span class="meta" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Al Majid Trading · best <span class="num">AED 5,816</span> · Pricing Officer</span>
             </div>
-            <span class="meta num" style="width: 52px; text-align: right">4 min</span>
-            <a href="Approvals.dc.html" class="btn btn-secondary btn-sm" style="width: 148px">Review quote</a>
+            <span class="meta num" style="width: 44px; text-align: right; flex: none">4 min</span>
+            <a href="Approvals.dc.html" class="btn btn-secondary btn-sm" style="width: 140px; flex: none">Review quote</a>
           </div>
-          <div class="row">
+          <div class="qrow">
             <span class="ico warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M12 12v3M12 18h.01"></path></svg></span>
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
-              <span style="font-size: 14px; font-weight: 550">Weight mismatch on draft B/L</span>
-              <span class="meta"><span class="mono">MSKU4821930</span> · <span class="num">18,400 vs 18,040 kg</span> · Documentation Officer</span>
+              <span style="font-size: 13.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Weight mismatch on draft B/L</span>
+              <span class="meta" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span class="mono">MSKU4821930</span> · <span class="num">18,400 vs 18,040 kg</span> · Documentation Officer</span>
             </div>
-            <span class="meta num" style="width: 52px; text-align: right">12 min</span>
-            <a href="DocumentCheck.dc.html" class="btn btn-secondary btn-sm" style="width: 148px">Compare documents</a>
+            <span class="meta num" style="width: 44px; text-align: right; flex: none">12 min</span>
+            <a href="DocumentCheck.dc.html" class="btn btn-secondary btn-sm" style="width: 140px; flex: none">Compare documents</a>
           </div>
-          <div class="row">
+          <div class="qrow">
             <span class="ico warn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg></span>
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
-              <span style="font-size: 14px; font-weight: 550">Invoice total doesn't match lines</span>
-              <span class="meta">Gulf Line Haulage · <span class="num">AED 2,150</span> too high · Accounts Payable Officer</span>
+              <span style="font-size: 13.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Invoice total doesn't match lines</span>
+              <span class="meta" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Gulf Line Haulage · <span class="num">AED 2,150</span> too high · Accounts Payable Officer</span>
             </div>
-            <span class="meta num" style="width: 52px; text-align: right">25 min</span>
-            <a href="InvoiceDetail.dc.html" class="btn btn-secondary btn-sm" style="width: 148px">Check invoice</a>
+            <span class="meta num" style="width: 44px; text-align: right; flex: none">25 min</span>
+            <a href="InvoiceDetail.dc.html" class="btn btn-secondary btn-sm" style="width: 140px; flex: none">Check invoice</a>
           </div>
-          <div class="row">
+          <div class="qrow">
             <span class="ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg></span>
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
-              <span style="font-size: 14px; font-weight: 550">Chase: commercial invoice missing</span>
-              <span class="meta">KCS-10318 · arrives 29 Oct · Shipment Controller</span>
+              <span style="font-size: 13.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Chase: commercial invoice missing</span>
+              <span class="meta" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">KCS-10318 · arrives 29 Oct · Shipment Controller</span>
             </div>
-            <span class="meta num" style="width: 52px; text-align: right">31 min</span>
-            <a href="ShipmentDetail.dc.html" class="btn btn-secondary btn-sm" style="width: 148px">Review chase</a>
+            <span class="meta num" style="width: 44px; text-align: right; flex: none">31 min</span>
+            <a href="ShipmentDetail.dc.html" class="btn btn-secondary btn-sm" style="width: 140px; flex: none">Review chase</a>
           </div>
-          <div class="row">
-            <span class="ico crit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg></span>
-            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
-              <span style="font-size: 14px; font-weight: 550">VAT check: tax number missing</span>
-              <span class="meta">Desert Logistics · INV-5521 · Accounts Payable Officer</span>
-            </div>
-            <span class="meta num" style="width: 52px; text-align: right">1 h</span>
-            <a href="InvoiceDetail.dc.html" class="btn btn-secondary btn-sm" style="width: 148px">Check invoice</a>
-          </div>
-          <a href="Approvals.dc.html" style="display: flex; align-items: center; justify-content: center; height: 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted)">2 more · quote draft for Horizon Foods, follow-up for Bluewave Textiles</a>
-        </div>
-      </section>
+        <a href="Approvals.dc.html" style="display: flex; align-items: center; justify-content: center; height: 38px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted)">3 more · VAT check for Desert Logistics, quote for Horizon Foods, follow-up for Bluewave Textiles</a>
+      </div>
+    </section>
 
-      <section style="display: flex; flex-direction: column; gap: 12px">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-          <div style="display: flex; align-items: baseline; gap: 8px"><h2 class="h2">Shipments needing attention</h2><span class="meta num">4</span></div>
-          <a href="Shipments.dc.html" class="lnk">All shipments</a>
-        </div>
-        <div class="panel" style="overflow-x: auto">
-          <table class="tbl">
-            <thead><tr><th style="padding-left: 16px">Shipment</th><th>Route</th><th>Key date</th><th>Needs</th><th>Handled by</th></tr></thead>
-            <tbody>
-              <tr><td class="strong num" style="padding-left: 16px"><a href="ShipmentDetail.dc.html">KCS-10318</a></td><td>Ningbo → Jebel Ali <span class="c-muted">· Sea FCL</span></td><td class="num">Arrives 29 Oct</td><td><span class="st c-crit"><i></i>Commercial invoice missing</span></td><td>Shipment Controller</td></tr>
-              <tr><td class="strong num" style="padding-left: 16px">KCS-10342</td><td>Jebel Ali → Mundra <span class="c-muted">· Sea FCL</span></td><td class="num">Sails 30 Oct</td><td><span class="st c-warn"><i></i>Weight mismatch on B/L</span></td><td>Documentation Officer</td></tr>
-              <tr><td class="strong num" style="padding-left: 16px">KCS-10377</td><td>Dubai → Frankfurt <span class="c-muted">· Air</span></td><td class="num">Ready 29 Oct</td><td><span class="st c-info"><i></i>Quote awaiting approval</span></td><td>Pricing Officer</td></tr>
-              <tr><td class="strong num" style="padding-left: 16px">KCS-10291</td><td>Jebel Ali → Riyadh <span class="c-muted">· Road</span></td><td>At Batha border</td><td><span class="st c-warn"><i></i>Customs papers requested</span></td><td>Shipment Controller</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-
-    <div style="flex: 1 1 300px; max-width: 360px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
-
-      <section style="display: flex; flex-direction: column; gap: 12px">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-          <h2 class="h2">Today</h2>
-          <div class="seg"><a href="#" class="on">Today</a><a href="#">Week</a><a href="#">Month</a></div>
-        </div>
-        <div class="panel">
-          <div style="padding: 16px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line)">
-            <span class="meta">Tasks handled since 07:00</span>
-            <div style="display: flex; align-items: baseline; gap: 10px"><span class="num" style="font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1">571</span><span class="num c-ok" style="font-size: 12.5px; font-weight: 500">+12% vs last Tuesday</span></div>
-            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
-              <div style="display: flex; justify-content: space-between; font-size: 12.5px"><span style="color: var(--text-2)">Drafts approved without edits</span><span class="num" style="font-weight: 550">86%</span></div>
-              <div style="height: 4px; border-radius: 2px; background: var(--hover)"><div style="width: 86%; height: 4px; border-radius: 2px; background: var(--accent)"></div></div>
-            </div>
-          </div>
-          <div style="padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; border-bottom: 1px solid var(--line)">
-            <span style="font-size: 13.5px; color: var(--text-2)">Quote requests</span>
-            <span class="num" style="font-size: 15px; font-weight: 600; text-align: right">23</span>
-            <span class="meta">Median first reply 12 min · 17 within 30 min</span>
-            <span></span>
-          </div>
-          <div style="padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px">
-            <span style="font-size: 13.5px; color: var(--text-2)">Checked</span>
-            <span class="num" style="font-size: 15px; font-weight: 600; text-align: right">227</span>
-            <span class="meta">186 documents · 41 invoices</span>
-            <span></span>
-            <div style="grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 8px"><span class="badge b-warn num">4 mismatches</span><span class="badge b-warn num">AED 3,120 flagged</span></div>
-          </div>
-        </div>
-      </section>
-
-      <section style="display: flex; flex-direction: column; gap: 12px">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-          <h2 class="h2">Crew activity</h2>
-          <a href="Crew.dc.html" class="lnk">Crew</a>
-        </div>
-        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
-          <li style="display: grid; grid-template-columns: 44px 1fr; gap: 10px"><span class="meta num">09:42</span><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13.5px">Pricing Officer drafted Q-1194</span><span class="meta">Air DXB → FRA</span></div></li>
-          <li style="display: grid; grid-template-columns: 44px 1fr; gap: 10px"><span class="meta num">09:40</span><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13.5px">Operations Coordinator linked 14 emails</span><span class="meta">6 shipments updated</span></div></li>
-          <li style="display: grid; grid-template-columns: 44px 1fr; gap: 10px"><span class="meta num">09:30</span><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13.5px">Documentation Officer flagged a weight mismatch</span><span class="meta">KCS-10342</span></div></li>
-          <li style="display: grid; grid-template-columns: 44px 1fr; gap: 10px"><span class="meta num">09:18</span><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13.5px">Accounts Payable Officer posted 9 invoices</span><span class="meta">Approved by Reema</span></div></li>
-          <li style="display: grid; grid-template-columns: 44px 1fr; gap: 10px"><span class="meta num">08:55</span><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13.5px">Procurement Officer requested 4 partner rates</span><span class="meta">Nairobi door delivery</span></div></li>
-          <li style="display: grid; grid-template-columns: 44px 1fr; gap: 10px"><span class="meta num">07:30</span><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 13.5px">Chief of Staff sent the morning brief</span><span class="meta">WhatsApp to owner</span></div></li>
-        </ol>
-      </section>
-    </div>
+    <section style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+        <h2 class="h2">Just finished</h2>
+        <span class="meta num">{{tasksToday}} tasks today</span>
+      </div>
+      <div class="panel" style="overflow: hidden">
+        <sc-for list="{{done}}" as="d" hint-placeholder-count="5">
+          <div class="{{d.cls}}"><span class="t">{{d.t}}</span><span style="flex: 1; min-width: 0"><strong>{{d.who}}</strong> {{d.what}}</span><span class="m">{{d.m}}</span></div>
+        </sc-for>
+      </div>
+      <h2 class="h2" style="margin-top: 8px">Coming up</h2>
+      <div class="panel">
+        <div class="qrow"><span class="st c-crit"><i></i></span><span style="flex: 1; font-size: 13px">KCS-10318 arrives Jebel Ali</span><span class="meta">Thu 29</span></div>
+        <div class="qrow"><span class="st c-warn"><i></i></span><span style="flex: 1; font-size: 13px"><span class="mono">MSKU4821930</span> <span style="color: var(--warn)">free time ends</span></span><span class="meta" style="color: var(--warn)">in 2 days</span></div>
+        <div class="qrow"><span class="st c-info"><i></i></span><span style="flex: 1; font-size: 13px">KCS-10342 sails to Mundra</span><span class="meta">Fri 30</span></div>
+      </div>
+    </section>
   </div>
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;dark&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1040}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;dark&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:1580}}">
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { dark: null };
+    this.state = { dark: null, tick: 0, sel: null };
+  }
+  componentDidMount() {
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) this.timer = setInterval(() => this.setState((s) => ({ tick: ((s && s.tick) || 0) + 1 })), 250);
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
   }
   renderVals() {
     const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
-    return {
+    const base = {
       themeClass: 'app ' + (dark ? 'dark' : 'light'),
       isDark: dark,
       isLight: !dark,
       themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
       toggleTheme: () => this.setState({ dark: !dark })
     };
+    const TICK = 250, FIRST = 20, EVERY = 28, FLASH = 6;
+    const BASE_MIN = 1870;
+    const members = [
+      { k: 'PO', name: 'Pricing Officer', need: 2, line: 'Q-1194 for Al Majid Trading · and 1 more quote', href: 'Approvals.dc.html' },
+      { k: 'DO', name: 'Documentation Officer', need: 1, line: 'Weight mismatch on the KCS-10342 draft B/L', href: 'Approvals.dc.html' },
+      { k: 'AP', name: 'Accounts Payable Officer', need: 2, line: 'INV-20931 is AED 2,150 above its lines · and 1 more', href: 'Approvals.dc.html' },
+      { k: 'SC', name: 'Shipment Controller', need: 1, line: 'Chase for the KCS-10318 commercial invoice', href: 'Approvals.dc.html' },
+      { k: 'SA', name: 'Sales Coordinator', need: 1, line: 'Follow-up to Bluewave Textiles · Q-1182', href: 'Approvals.dc.html' },
+      { k: 'OC', name: 'Operations Coordinator', need: 0, task: 'Linking 6 new emails to shipments', start: -8, mins: 2, href: 'CrewLive.dc.html' },
+      { k: 'CS', name: 'Customer Service Officer', need: 0, task: "Answering Reema's question on KCS-10301", start: -4, mins: 1, href: 'CrewLive.dc.html' },
+      { k: 'PR', name: 'Procurement Officer', need: 0, task: null, last: 'Requested 4 partner rates for Nairobi door', lastAt: '08:55', href: 'CrewLive.dc.html' }
+    ];
+    const names = {}; members.forEach((m) => { names[m.k] = m.name; });
+    const events = [
+      { k: 'DO', m: 6, what: 'checked the packing list for KCS-10336' },
+      { k: 'OC', m: 3, what: 'linked 6 emails to 4 shipments', next: 'Reading the arrival notice for KCS-10301' },
+      { k: 'CS', m: 4, what: "answered Reema's question on KCS-10301's ETA", next: null },
+      { k: 'AP', m: 5, what: 'matched INV-5530 to its quote · no differences' },
+      { k: 'PR', m: 4, what: "logged partner 3's rate for Nairobi door", next: 'Waiting on the last partner rate · Nairobi door' },
+      { k: 'OC', m: 2, what: "updated KCS-10301's ETA from the arrival notice", next: 'Reading a new email from Horizon Foods' },
+      { k: 'CS', m: 3, what: 'found the B/L copy Zenith Electronics asked about', next: 'Matching a WhatsApp question to KCS-10310' }
+    ];
+    const tick = (this.state && this.state.tick) || 0;
+    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nEv = reduce || tick < FIRST ? 0 : Math.floor((tick - FIRST) / EVERY) + 1;
+    const evAt = (i) => FIRST + i * EVERY;
+    const clock = (i) => { const t = 9 * 60 + 45 + i; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+    let total = BASE_MIN, shown = BASE_MIN;
+    for (let i = 0; i < nEv; i++) {
+      const e = events[i % events.length];
+      if (i < nEv - 1) { total += e.m; shown = total; }
+      else {
+        const p = Math.min(1, (tick - evAt(i)) / 5);
+        const eased = 1 - Math.pow(1 - p, 3);
+        shown = total + Math.round(e.m * eased);
+        total += e.m;
+      }
+    }
+    const hh = Math.floor(shown / 60), mm = shown % 60;
+    // crew state
+    const state = {};
+    members.forEach((m) => { state[m.k] = { task: m.task, start: m.start || 0, mins: m.mins || 0, last: m.last, lastAt: m.lastAt, flash: -999, flashWhat: '' }; });
+    for (let i = 0; i < nEv; i++) {
+      const e = events[i % events.length], s = state[e.k];
+      s.flash = evAt(i); s.flashWhat = e.what;
+      if (Object.prototype.hasOwnProperty.call(e, 'next')) {
+        if (e.next) { s.task = e.next; s.start = evAt(i) + FLASH; s.mins = 0; }
+        else { s.task = null; s.last = e.what.charAt(0).toUpperCase() + e.what.slice(1); s.lastAt = clock(i); }
+      }
+    }
+    let nWorking = 0, nNeed = 0;
+    const crew = members.map((m) => {
+      const s = state[m.k];
+      const flashing = tick - s.flash < FLASH && tick >= s.flash;
+      let cls, chipCls, chip, line, foot = '', working = false, pct = 0;
+      if (flashing) {
+        cls = 'cm done'; chipCls = 'chip ch-done'; chip = 'Done'; line = s.flashWhat.charAt(0).toUpperCase() + s.flashWhat.slice(1); foot = 'just now';
+      } else if (m.need) {
+        cls = 'cm need'; chipCls = 'chip ch-need'; chip = 'Needs you' + (m.need > 1 ? ' · ' + m.need : ''); line = m.line; foot = 'Review';
+      } else if (s.task) {
+        cls = 'cm work'; chipCls = 'chip ch-work'; chip = 'Working'; line = s.task; working = true;
+        const el = Math.max(0, tick - s.start);
+        pct = Math.round(Math.min(92, 18 + el * 2.4));
+        foot = 'for ' + (s.mins + 1 + Math.floor(el / 240)) + ' min';
+      } else {
+        cls = 'cm idle'; chipCls = 'chip ch-idle'; chip = 'Idle'; line = 'Last: ' + s.last; foot = 'since ' + s.lastAt;
+      }
+      if (m.need) nNeed++;
+      if (s.task && !m.need) nWorking++;
+      return { ini: m.k, name: m.name, cls: cls, chipCls: chipCls, chip: chip, line: line, foot: foot, working: working, pct: pct, href: m.href };
+    });
+    // just finished
+    const seed = [
+      { t: '09:42', who: 'Pricing Officer', what: 'drafted Q-1194 · Air DXB → FRA', m: '+15 min' },
+      { t: '09:40', who: 'Operations Coordinator', what: 'linked 14 emails · 6 shipments updated', m: '+21 min' },
+      { t: '09:30', who: 'Documentation Officer', what: 'flagged a weight mismatch · KCS-10342', m: '+8 min' },
+      { t: '09:21', who: 'Accounts Payable Officer', what: 'flagged INV-20931 · AED 2,150 above its lines', m: '+6 min' },
+      { t: '09:15', who: 'Shipment Controller', what: 'drafted a chase · KCS-10318', m: '+5 min' }
+    ];
+    const recent = [];
+    for (let i = nEv - 1; i >= 0 && recent.length < 5; i--) {
+      const e = events[i % events.length];
+      recent.push({ t: clock(i), who: names[e.k], what: e.what, m: '+' + e.m + ' min' });
+    }
+    const done = recent.concat(seed).slice(0, 5).map((d, i) => {
+      const fresh = i === 0 && nEv > 0 && tick - evAt(nEv - 1) < 8;
+      return Object.assign({}, d, { cls: 'jf' + (fresh ? (nEv % 2 ? ' na' : ' nb') : '') });
+    });
+    const cap = nEv > 0
+      ? { min: '+' + events[(nEv - 1) % events.length].m + ' min', who: names[events[(nEv - 1) % events.length].k], what: events[(nEv - 1) % events.length].what, cls: 'cap ' + (nEv % 2 ? 'ka' : 'kb') }
+      : { min: '+15 min', who: 'Pricing Officer', what: 'drafted Q-1194 for Al Majid Trading · 09:42', cls: 'cap' };
+    // ---- money protected (offset from crew events so two things never change together) ----
+    const MFIRST = 34, MEVERY = 56;
+    const mev = [
+      { a: 410, c: 'u', who: 'Accounts Payable Officer', what: 'found an unbilled storage charge on KCS-10301' },
+      { a: 260, c: 'o', who: 'Accounts Payable Officer', what: 'caught a duplicate handling fee on INV-5534' },
+      { a: 180, c: 'u', who: 'Accounts Payable Officer', what: 'found truck waiting time not billed on KCS-10291' },
+      { a: 340, c: 'o', who: 'Accounts Payable Officer', what: 'caught a fuel surcharge above the agreed rate on INV-5537' }
+    ];
+    const nM = reduce || tick < MFIRST ? 0 : Math.min(mev.length, Math.floor((tick - MFIRST) / MEVERY) + 1);
+    let oAmt = 2150, uAmt = 970, mShown = 0, mAdded = 0;
+    for (let i = 0; i < nM; i++) {
+      const e = mev[i % mev.length];
+      if (e.c === 'o') oAmt += e.a; else uAmt += e.a;
+      if (i < nM - 1) mAdded += e.a;
+      else {
+        const p = Math.min(1, (tick - (MFIRST + i * MEVERY)) / 6);
+        mAdded += Math.round(e.a * (1 - Math.pow(1 - p, 3)));
+      }
+    }
+    const todayTotal = 3120 + mAdded;
+    const fmt = (n) => n.toLocaleString('en-US');
+    const lastM = nM > 0 ? mev[(nM - 1) % mev.length] : null;
+    const mcap = lastM
+      ? { cls: 'mcap ' + (nM % 2 ? 'ka' : 'kb'), amt: '+AED ' + lastM.a, who: lastM.who, what: lastM.what }
+      : { cls: 'mcap', amt: '+AED 2,150', who: 'Accounts Payable Officer', what: 'flagged INV-20931 · Gulf Line Haulage · 09:21' };
+    const bmax = Math.max(oAmt, uAmt, 1);
+    // ---- shipments needing attention ----
+    const probs = [
+      { ref: 'KCS-10318', route: 'Ningbo → Jebel Ali · Sea FCL', tone: 'crit', issue: 'Commercial invoice missing · arrives Thu 29 Oct', who: 'Shipment Controller · chase drafted' },
+      { ref: 'KCS-10342', route: 'Jebel Ali → Mundra · Sea FCL', tone: 'warn', issue: 'Weight mismatch on the draft B/L · sails Fri 30 Oct', who: 'Documentation Officer' },
+      { ref: 'KCS-10377', route: 'Dubai → Frankfurt · Air', tone: 'info', issue: 'Quote Q-1194 waiting for your approval · ready Thu 29 Oct', who: 'Pricing Officer' },
+      { ref: 'KCS-10291', route: 'Jebel Ali → Riyadh · Road', tone: 'warn', issue: 'Customs papers requested · at Batha border', who: 'Shipment Controller' }
+    ];
+    const pinned = this.state && typeof this.state.sel === 'number' ? this.state.sel : null;
+    const sel = pinned !== null ? pinned : (reduce ? 0 : Math.floor(tick / 16) % 4);
+    const sp = probs[sel];
+    const pv = {};
+    probs.forEach((p, i) => {
+      pv['p' + i] = 'dt p ' + p.tone + (i === sel ? ' sel' : '');
+      pv['pick' + i] = () => this.setState({ sel: i });
+      pv['pt' + i] = p.ref + ' · ' + p.issue;
+    });
+    return Object.assign(base, pv, {
+      hh: String(hh),
+      mm: String(mm).padStart(2, '0'),
+      money: fmt(todayTotal), month: fmt(18640 + mAdded), todayH: String(Math.min(100, Math.round(todayTotal / 3800 * 100))),
+      mCls: mcap.cls, mAmt: mcap.amt, mWho: mcap.who, mWhat: mcap.what,
+      oAmt: fmt(oAmt), uAmt: fmt(uAmt), oW: String(Math.round(oAmt / bmax * 100)), uW: String(Math.round(uAmt / bmax * 100)),
+      sCls: 'scard ' + (sel % 2 ? 'ka' : 'kb'), sRef: sp.ref, sRoute: sp.route, sTone: sp.tone, sIssCls: 'iss-' + sp.tone, sIssue: sp.issue, sWho: sp.who, selIdx: String(sel + 1),
+      nWorking: nWorking,
+      crewMeta: nNeed + ' need you · ' + nWorking + ' working',
+      crew: crew,
+      done: done,
+      tasksToday: String(571 + nEv)
+    });
   }
 }
 </script>
