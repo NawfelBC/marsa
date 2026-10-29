@@ -42,7 +42,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
-  reporter: process.env.CI ? [['github'], ['list']] : [['list']],
+  reporter: process.env.CI ? [['github'], ['list']] : [['dot']],
   timeout: RECORD ? 30 * 60_000 : 10 * 60_000,
   use: {
     baseURL: `http://localhost:${PORT}`,

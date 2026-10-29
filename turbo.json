@@ -4,21 +4,26 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
+      "outputLogs": "errors-only"
     },
     "typecheck": {
       "dependsOn": ["^typecheck"],
-      "outputs": []
+      "outputs": [],
+      "outputLogs": "errors-only"
     },
     "lint": {
-      "outputs": []
+      "outputs": [],
+      "outputLogs": "errors-only"
     },
     "test": {
-      "outputs": ["coverage/**"]
+      "outputs": ["coverage/**"],
+      "outputLogs": "errors-only"
     },
     "test:integration": {
       "cache": false,
-      "outputs": []
+      "outputs": [],
+      "outputLogs": "errors-only"
     },
     "dev": {
       "cache": false,
@@ -26,7 +31,8 @@
     },
     "@marsa/ui#test": {
       "outputs": ["coverage/**"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/design/css/**"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/design/css/**"],
+      "outputLogs": "errors-only"
     }
   }
 }
