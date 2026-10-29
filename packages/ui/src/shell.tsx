@@ -19,7 +19,7 @@ export function LogoMark({ size = 24 }: { size?: number }) {
   return (
     <span
       className="logo"
-      style={{ width: size, height: size, borderRadius: size >= 26 ? 7 : 6 }}
+      style={{ width: size, height: size, borderRadius: size >= 40 ? 10 : size >= 26 ? 7 : 6 }}
       aria-hidden="true"
     >
       <svg

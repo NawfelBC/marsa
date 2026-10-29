@@ -1,8 +1,8 @@
 import { asSystem, authRepo } from '@marsa/db';
-import { Button } from '@marsa/ui/legacy';
+import { Button } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { clock, db } from '@/lib/server';
-import { AuthCard, AuthNotice } from '../../../_components/auth-card';
+import { AuthFrame, AuthNotice } from '../../../_components/auth-frame';
 import { SetPasswordForm } from '../../password-forms';
 
 export const metadata: Metadata = { title: 'Choose a new password', referrer: 'no-referrer' };
@@ -13,7 +13,7 @@ export default async function ResetPage({ params }: { params: Promise<{ token: s
   const inspected = await authRepo.inspectUserToken(asSystem(db()), 'password_reset', token, clock.now());
   if (!inspected.ok) {
     return (
-      <AuthCard title="This link no longer works">
+      <AuthFrame title="This link no longer works" after={<a href="/login" className="lnk">Back to sign in</a>}>
         <AuthNotice tone="crit">
           {inspected.problem === 'expired'
             ? 'The reset link expired.'
@@ -23,15 +23,15 @@ export default async function ResetPage({ params }: { params: Promise<{ token: s
         <Button href="/login/forgot" variant="primary" size="lg" block>
           Send a new link
         </Button>
-      </AuthCard>
+      </AuthFrame>
     );
   }
   return (
-    <AuthCard
+    <AuthFrame
       title="Choose a new password"
       sub={`For ${inspected.user.email}. Signing in again is needed on every device.`}
     >
       <SetPasswordForm token={token} mode="reset" />
-    </AuthCard>
+    </AuthFrame>
   );
 }
