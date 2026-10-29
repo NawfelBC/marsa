@@ -244,9 +244,12 @@ describe('shipment views on the demo', () => {
     expect(track.attention).toBe(tab.total);
     expect(track.active).toBe(counts.active);
     expect(split.total).toBe(tab.total);
-    expect(rows.filter((r) => needsAttention(r.state)).map((r) => r.ref).sort()).toEqual(
-      tab.rows.map((r) => r.ref).sort(),
-    );
+    expect(
+      rows
+        .filter((r) => needsAttention(r.state))
+        .map((r) => r.ref)
+        .sort(),
+    ).toEqual(tab.rows.map((r) => r.ref).sort());
     // The demo's canonical state (09 §Home): 138 of 142, the four shipments, 1 urgent · 2 to check · 1 waiting.
     expect(track).toEqual({ active: 142, onTrack: 138, attention: 4 });
     expect(tab.rows.map((r) => r.ref).sort()).toEqual(['KCS-10291', 'KCS-10318', 'KCS-10342', 'KCS-10377']);
