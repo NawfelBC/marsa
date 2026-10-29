@@ -1,0 +1,55 @@
+{
+  "docType": "packing_list",
+  "fields": [
+    {
+      "key": "0",
+      "quote": "REF: GSW-PL-2210",
+      "page": 1
+    },
+    {
+      "key": "1",
+      "quote": "EXPORTER: GULF STEEL WORKS LLC",
+      "page": 1
+    },
+    {
+      "key": "2",
+      "quote": "BUYER: MUNDRA PIPE TRADERS PVT LTD",
+      "page": 1
+    },
+    {
+      "key": "3",
+      "quote": "GSW/MUN/01-42",
+      "page": 1
+    },
+    {
+      "key": "4",
+      "quote": "NET WEIGHT: 17,860 KGS",
+      "page": 1
+    },
+    {
+      "key": "5",
+      "quote": "GROSS WEIGHT: 18,040 KGS",
+      "page": 1
+    },
+    {
+      "key": "6",
+      "quote": "CONTAINER: MSKU4821930",
+      "page": 1
+    },
+    {
+      "key": "7",
+      "quote": "SEAL: 0094412",
+      "page": 1
+    },
+    {
+      "key": "8",
+      "quote": "PORT OF LOADING: JEBEL ALI, UNITED ARAB EMIRATES",
+      "page": 1
+    },
+    {
+      "key": "9",
+      "quote": "PORT OF DISCHARGE: MUNDRA, INDIA",
+      "page": 1
+    }
+  ]
+}

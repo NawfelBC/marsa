@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DirectoryFixtureStore, ProviderSet, promptRegistry, SpendCache, type AiRuntime } from '@marsa/ai';
+import { evidenceQuotes } from '@marsa/core/xray';
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { newTraceId } from '@marsa/core/trace';
 import {
@@ -191,6 +192,19 @@ describe('KCS-10342 from the generated PDFs (M6 gate)', () => {
     expect(docs.every((d) => (d.overallConfidence ?? 0) >= 0.85)).toBe(true);
     const shipment = await shipmentsRepo.getShipment(scope, shipmentId);
     expect(shipment?.mblNo).toBe('MEDU7724519');
+    // X-ray (FEATURES-WOW §3): every quote is located from the text layer, on the document's own pages.
+    for (const d of docs) {
+      const quotes = evidenceQuotes(d.extracted);
+      const boxes = Object.values(d.fieldLocations);
+      expect(boxes.length).toBeGreaterThanOrEqual(Math.ceil(quotes.length * 0.8));
+      for (const b of boxes) {
+        expect(b.source).toBe('text_layer');
+        expect(b.page).toBeGreaterThanOrEqual(d.pageStart ?? 1);
+        expect(b.page).toBeLessThanOrEqual(d.pageEnd ?? 99);
+        expect(b.box[2]).toBeGreaterThan(b.box[0]);
+        expect(b.box[3]).toBeGreaterThan(b.box[1]);
+      }
+    }
   });
 
   it('finds exactly one mismatch: the gross weight, digits swapped on the B/L, and 11 matches', async () => {

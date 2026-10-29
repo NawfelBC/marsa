@@ -1,3 +1,4 @@
+import type { FieldLocations } from '@marsa/core/xray';
 import type { FieldResult } from '@marsa/core/crosscheck';
 import { mergeCheck } from '@marsa/core/crosscheck-merge';
 import { WAITING_FOR_AI_DOCUMENT } from '@marsa/core/copy';
@@ -180,6 +181,14 @@ export async function saveExtraction(
       failureReason: null,
       ...(input.isDraft === undefined ? {} : { isDraft: input.isDraft }),
     })
+    .where(tenantWhere(scope, documents.tenantId, eq(documents.id, id)));
+}
+
+/** Where the evidence quotes sit on their pages (FEATURES-WOW §3 X-ray); replaces what was stored. */
+export async function saveFieldLocations(scope: TenantDb, id: string, locations: FieldLocations) {
+  await unwrap(scope)
+    .update(documents)
+    .set({ fieldLocations: locations })
     .where(tenantWhere(scope, documents.tenantId, eq(documents.id, id)));
 }
 

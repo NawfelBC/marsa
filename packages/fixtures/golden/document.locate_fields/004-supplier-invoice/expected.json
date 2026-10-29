@@ -1,0 +1,60 @@
+{
+  "fields": {
+    "fields.0.box": {
+      "value": [66, 40, 78, 181],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.1.box": {
+      "value": [56, 40, 67, 313],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.2.box": {
+      "value": [23, 40, 45, 212],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.3.box": {
+      "value": [24, 830, 36, 960],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.4.box": {
+      "value": [57, 877, 68, 960],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.5.box": {
+      "value": [170, 49, 182, 218],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.6.box": {
+      "value": [170, 552, 182, 604],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.7.box": {
+      "value": [170, 679, 182, 730],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.8.box": {
+      "value": [191, 49, 203, 162],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.9.box": {
+      "value": [191, 563, 203, 604],
+      "scorer": "box",
+      "critical": true
+    },
+    "rotatedPages": {
+      "value": [],
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["scan", "supplier_invoice"]
+}

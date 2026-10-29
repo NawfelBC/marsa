@@ -115,3 +115,19 @@ describe('mapping', () => {
     expect(scoreField('items', { value: {}, scorer: 'mapping' }, null).passed).toBe(true);
   });
 });
+
+describe('box scorer', () => {
+  it('passes at IoU ≥ 0.5 on the 0–1000 grid, scores the IoU, and null expects no box', () => {
+    const exact = scoreField('f', { value: [100, 100, 200, 300], scorer: 'box' }, [100, 100, 200, 300]);
+    expect(exact).toMatchObject({ passed: true, score: 1 });
+    const shifted = scoreField('f', { value: [100, 100, 200, 300], scorer: 'box' }, [100, 150, 200, 350]);
+    expect(shifted.passed).toBe(true);
+    expect(shifted.score).toBeCloseTo(0.6, 2);
+    expect(scoreField('f', { value: [100, 100, 200, 300], scorer: 'box' }, [400, 400, 500, 500]).passed).toBe(
+      false,
+    );
+    expect(scoreField('f', { value: [100, 100, 200, 300], scorer: 'box' }, null).passed).toBe(false);
+    expect(scoreField('f', { value: null, scorer: 'box' }, null).passed).toBe(true);
+    expect(scoreField('f', { value: null, scorer: 'box' }, [1, 1, 2, 2]).passed).toBe(false);
+  });
+});

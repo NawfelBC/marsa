@@ -302,3 +302,30 @@ export const CorrectionDraft = z.object({
   body: z.string(),
   notes: z.string().nullable(),
 });
+
+// ---------- document.locate_fields ----------
+
+/** Where fields sit on a scanned page (FEATURES-WOW §3 X-ray): the PDF has no text layer to read it from. */
+export const LocateFieldsInput = z.object({
+  docType: DocType,
+  /** The phrases to find, each as the extraction quoted it. */
+  fields: z
+    .array(z.object({ key: z.string(), quote: z.string(), page: z.number().int().min(1).nullable() }))
+    .min(1)
+    .max(40),
+});
+export type LocateFieldsInput = z.infer<typeof LocateFieldsInput>;
+
+export const FieldLocationsAnswer = z.object({
+  /** Pages whose text does not read upright (sideways or upside down): boxes there are not trusted. */
+  rotatedPages: z.array(z.number().int().min(1)),
+  fields: z.array(
+    z.object({
+      key: z.string(),
+      page: z.number().int().min(1).nullable(),
+      /** [ymin, xmin, ymax, xmax] on a 0–1000 grid of the page; null when the phrase is not visible. */
+      box: z.array(z.number()).nullable(),
+      confidence: z.number().min(0).max(1),
+    }),
+  ),
+});

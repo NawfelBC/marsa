@@ -1,3 +1,4 @@
+import type { FieldLocations } from '@marsa/core/xray';
 import {
   CHECK_KINDS,
   CHECK_RESOLUTIONS,
@@ -59,6 +60,8 @@ export const documents = pgTable(
     pageStart: integer(),
     pageEnd: integer(),
     status: text().$type<DocumentStatus>().notNull().default('received'),
+    /** Where each evidence quote sits on its page (FEATURES-WOW §3 X-ray), keyed by the quote. */
+    fieldLocations: jsonb().$type<FieldLocations>().notNull().default({}),
     extracted: jsonb().$type<Record<string, unknown>>(),
     extractionSchemaVersion: integer(),
     overallConfidence: real(),

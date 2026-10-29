@@ -1,0 +1,60 @@
+{
+  "docType": "bill_of_lading",
+  "fields": [
+    {
+      "key": "0",
+      "quote": "B/L NUMBER: MEDU7724519",
+      "page": 1
+    },
+    {
+      "key": "1",
+      "quote": "MSC Mediterranean Shipping Company",
+      "page": 1
+    },
+    {
+      "key": "2",
+      "quote": "SHIPPER: GULF STEEL WORKS LLC, Plot S30219, JAFZA South, Dubai",
+      "page": 1
+    },
+    {
+      "key": "3",
+      "quote": "CONSIGNEE: MUNDRA PIPE TRADERS PVT LTD, Survey 141, Mundra, Kutch, Gujarat",
+      "page": 1
+    },
+    {
+      "key": "4",
+      "quote": "NOTIFY PARTY: MUNDRA PIPE TRADERS PVT LTD",
+      "page": 1
+    },
+    {
+      "key": "5",
+      "quote": "VESSEL/VOYAGE: MSC TESSA / 446E",
+      "page": 1
+    },
+    {
+      "key": "6",
+      "quote": "PORT OF LOADING: JEBEL ALI, UNITED ARAB EMIRATES",
+      "page": 1
+    },
+    {
+      "key": "7",
+      "quote": "PORT OF DISCHARGE: MUNDRA, INDIA",
+      "page": 1
+    },
+    {
+      "key": "8",
+      "quote": "CONTAINER: MSKU4821930 SEAL 0094412 (40GP) 42 BUNDLES 18,400.000 KGS",
+      "page": 1
+    },
+    {
+      "key": "9",
+      "quote": "GROSS WEIGHT: 18,400.000 KGS",
+      "page": 1
+    },
+    {
+      "key": "10",
+      "quote": "FREIGHT PREPAID AS ARRANGED IN SINGAPORE",
+      "page": 1
+    }
+  ]
+}

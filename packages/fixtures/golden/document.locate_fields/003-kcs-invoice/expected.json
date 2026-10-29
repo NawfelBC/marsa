@@ -1,0 +1,60 @@
+{
+  "fields": {
+    "fields.0.box": {
+      "value": [72, 49, 83, 144],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.1.box": {
+      "value": [72, 293, 83, 360],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.2.box": {
+      "value": [113, 48, 124, 183],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.3.box": {
+      "value": [182, 309, 194, 419],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.4.box": {
+      "value": [182, 486, 194, 668],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.5.box": {
+      "value": [182, 764, 194, 845],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.6.box": {
+      "value": [227, 49, 239, 231],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.7.box": {
+      "value": [227, 370, 239, 417],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.8.box": {
+      "value": [227, 534, 239, 599],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.9.box": {
+      "value": [227, 694, 239, 735],
+      "scorer": "box",
+      "critical": true
+    },
+    "rotatedPages": {
+      "value": [],
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["scan", "commercial_invoice"]
+}

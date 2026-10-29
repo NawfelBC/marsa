@@ -17,6 +17,7 @@ import { documentsRepo, inboxRepo, shipmentsRepo, tenantsRepo, writeAudit, type 
 import { preprocessFile, type FileStorage, type Notifier, type PreparedFile } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { proposeApproval } from '../shared/propose';
+import { locateFields } from './locate-fields';
 import { AiUnavailable } from '../operations-coordinator/process-message';
 
 // The Documentation Officer reads one file (02 §3.2 steps 1–6): preprocessing, the same file sent twice,
@@ -245,6 +246,16 @@ export async function extractFile(
       organizationId: found.organizationId,
       expectedRefs: shipment ? [shipment.ref, ...shipment.refsNormalized].slice(0, 20) : [],
     });
+    const read = await documentsRepo.getDocument(scope, doc.id);
+    if (read?.extracted && stored)
+      await locateFields(deps, {
+        doc: read,
+        pre,
+        bytes: stored.bytes,
+        llmFile,
+        ctx,
+        organizationId: found.organizationId,
+      });
   }
 
   // Steps 5–6: the shipment, from the email's link or from the references the documents carry.

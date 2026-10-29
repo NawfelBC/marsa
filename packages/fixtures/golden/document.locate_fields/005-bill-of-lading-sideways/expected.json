@@ -1,0 +1,60 @@
+{
+  "fields": {
+    "fields.0.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.1.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.2.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.3.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.4.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.5.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.6.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.7.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.8.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.9.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    },
+    "rotatedPages": {
+      "value": [1],
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["sideways", "bill_of_lading"]
+}

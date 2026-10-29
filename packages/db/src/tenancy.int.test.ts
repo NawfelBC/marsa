@@ -1255,6 +1255,19 @@ const CASES: Record<string, Record<string, Case>> = {
       await repos.documentsRepo.markFailed(b.scope, id, 'x');
       expect((await repos.documentsRepo.getDocument(a.scope, id))?.status).toBe('received');
     },
+    saveFieldLocations: async () => {
+      const id = await aDocument();
+      const box = {
+        page: 1,
+        box: [0.1, 0.1, 0.2, 0.2] as [number, number, number, number],
+        source: 'text_layer' as const,
+        confidence: 1,
+      };
+      await repos.documentsRepo.saveFieldLocations(b.scope, id, { x: box });
+      expect((await repos.documentsRepo.getDocument(a.scope, id))?.fieldLocations).toEqual({});
+      await repos.documentsRepo.saveFieldLocations(a.scope, id, { x: box });
+      expect((await repos.documentsRepo.getDocument(a.scope, id))?.fieldLocations).toEqual({ x: box });
+    },
     getDocument: async () => {
       const id = await aDocument();
       expect(await repos.documentsRepo.getDocument(b.scope, id)).toBeNull();
@@ -4614,6 +4627,8 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(
         (await repos.liveRepo.latestTasks(a.scope, ['pricing_officer'])).get('pricing_officer')?.title,
       ).not.toBe('B task');
+      // Not left running: anyWorking's case expects B idle.
+      await repos.liveRepo.finishTask(b.scope, id, { status: 'failed', summary: 'done' });
     },
     addStep: async () => {
       const id = await liveTaskOfA();

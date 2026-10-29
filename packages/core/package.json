@@ -64,7 +64,8 @@
     "./geo": "./src/geo/index.ts",
     "./home": "./src/home.ts",
     "./results": "./src/results.ts",
-    "./evidence-trace": "./src/evidence-trace.ts"
+    "./evidence-trace": "./src/evidence-trace.ts",
+    "./xray": "./src/xray.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
