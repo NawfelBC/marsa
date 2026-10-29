@@ -6,7 +6,14 @@ import { Button, EmptyState, Kbd, Notice, Panel, Segmented } from '@marsa/ui';
 import { Inbox, LayoutGrid, Plug } from 'lucide-react';
 import type { Metadata } from 'next';
 import { ageLabel } from '@marsa/core/metrics';
-import { approvalHref, decisionMeta, DecisionRow } from './_components/decisions';
+import {
+  approvalHref,
+  ChaseGroupRow,
+  chaseGroupText,
+  decisionMeta,
+  DecisionRow,
+  groupChases,
+} from './_components/decisions';
 import { KeyShortcut } from './_components/key-shortcut';
 import { HomeLive } from './_home/home-live';
 import { CrewCards, CrewMeta, JustFinished, MoneyTile, ShipmentDots, TasksToday } from './_home/home-ui';
@@ -205,8 +212,14 @@ export default async function HomePage({
     </div>
   );
 
-  const waiting = pending.slice(0, 4);
-  const more = pending.length - waiting.length;
+  // Two or more chases read as one entry (B108), so four entries can stand for more approvals.
+  const entries = groupChases(pending);
+  const waiting = entries.slice(0, 4);
+  const shown = waiting.reduce((n, e) => n + ('chases' in e ? e.chases.length : 1), 0);
+  const more = pending.length - shown;
+  const rest = entries
+    .slice(4, 6)
+    .map((e) => ('chases' in e ? `${e.chases.length} chases` : e.approval.title));
   const withLive = (children: React.ReactNode) => (
     <HomeLive
       afterEventId={home.afterEventId}
@@ -313,16 +326,21 @@ export default async function HomePage({
             </Panel>
           ) : (
             <div className="panel">
-              {waiting.map((a) => (
-                <DecisionRow key={a.id} approval={a} now={now} />
-              ))}
+              {waiting.map((e) =>
+                'chases' in e ? (
+                  <ChaseGroupRow
+                    key="chases"
+                    chases={e.chases}
+                    now={now}
+                    canSendAll={home.canSendAllChases}
+                  />
+                ) : (
+                  <DecisionRow key={e.approval.id} approval={e.approval} now={now} />
+                ),
+              )}
               {more > 0 ? (
                 <a href="/app/approvals" className="hm-more meta">
-                  {more} more ·{' '}
-                  {pending
-                    .slice(4, 6)
-                    .map((a) => a.title)
-                    .join(', ')}
+                  {more} more · {rest.join(', ')}
                 </a>
               ) : null}
             </div>
@@ -448,15 +466,30 @@ export default async function HomePage({
           </p>
         ) : (
           <div className="group">
-            {pending.slice(0, 3).map((a) => (
-              <a key={a.id} href={approvalHref(a)} className="hm-pitem">
-                <span className="tx">
-                  <span className="nm">{a.title}</span>
-                  <span className="meta">{decisionMeta(a)}</span>
-                </span>
-                <span className="meta num">{ageLabel(a.createdAt, now)}</span>
-              </a>
-            ))}
+            {entries.slice(0, 3).map((e) => {
+              if ('chases' in e) {
+                const g = chaseGroupText(e.chases);
+                return (
+                  <a key="chases" href="/app/approvals" className="hm-pitem">
+                    <span className="tx">
+                      <span className="nm">{g.title}</span>
+                      <span className="meta">{g.meta}</span>
+                    </span>
+                    <span className="meta num">{ageLabel(g.newest.createdAt, now)}</span>
+                  </a>
+                );
+              }
+              const a = e.approval;
+              return (
+                <a key={a.id} href={approvalHref(a)} className="hm-pitem">
+                  <span className="tx">
+                    <span className="nm">{a.title}</span>
+                    <span className="meta">{decisionMeta(a)}</span>
+                  </span>
+                  <span className="meta num">{ageLabel(a.createdAt, now)}</span>
+                </a>
+              );
+            })}
           </div>
         )}
       </section>

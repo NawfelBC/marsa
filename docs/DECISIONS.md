@@ -1024,8 +1024,8 @@ Format: date · decision · reason · how to reverse.
   freed (estimated)" with its tooltip (page, phone, PDF), the owner's WhatsApp report line, the seeded minutes
   table and the narratives' hours sentence. The Reports KPI takes the design's "median first reply to quote
   requests" instead. A `timeSaved` key stored in a tenant's settings before is dropped when the settings are read
-  (`RETIRED_KEYS` in `parseRules`), so old data never fails validation. The weekly WhatsApp report links to
-  `/app/results?period=week`. The `report.write_narrative` golden set lost its hours input and was re-recorded on
+  (`RETIRED_KEYS` in `parseRules`), so old data never fails validation. The weekly WhatsApp report keeps linking to
+  its own report page (Results shows the period so far, not the past week the report is about). The `report.write_narrative` golden set lost its hours input and was re-recorded on
   Gemini (15/15). To reverse: revert the commit (the narratives would need re-recording again).
 - **B176 (2026-10-29, design v2 lives in `design/`).** The v2 screens replaced the old ones in `design/screens` (no
   `v2` names, per the no-versioned-design rule); `Foundations`, `OutlookPanel`, `OwnerBrief` and `States` were
