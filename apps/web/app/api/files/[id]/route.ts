@@ -1,4 +1,5 @@
 import { filesRepo, tenantsRepo } from '@marsa/db';
+import { committedFixture } from '@marsa/fixtures/committed-file';
 import type { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { tracedRoute, withRequestContext } from '@/lib/request-context';
@@ -27,9 +28,11 @@ function handle(_request: NextRequest, { params }: { params: Promise<{ id: strin
       // Demo documents have no original file: serve the sample placeholder for their type.
       const tenant = await tenantsRepo.getTenant(scope);
       if (!tenant.isDemo) return notFound();
+      // Some demo documents are committed fixture PDFs (the X-ray shows their real pages).
+      const fixture = await committedFixture(file.storageKey);
       const kind = (file.docType ?? 'document').replace(/_/g, ' ');
       object = {
-        bytes: samplePdf(`Sample ${kind}`, file.filename),
+        bytes: fixture ?? samplePdf(`Sample ${kind}`, file.filename),
         contentType: 'application/pdf',
       };
     }

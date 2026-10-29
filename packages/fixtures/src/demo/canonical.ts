@@ -1,4 +1,4 @@
-import { KCS_10342_EXTRACTIONS } from '../documents/kcs-extractions';
+import { KCS_10342_DOCUMENTS, KCS_10342_EXTRACTIONS } from '../documents/kcs-extractions';
 import type { AnchorOffset } from '@marsa/core/anchor';
 import { ALL_DEMO_ORGANIZATIONS } from './organizations';
 import { doc, requirements } from './requirements';
@@ -264,6 +264,7 @@ export function canonicalShipments(): SeedShipment[] {
           status: 'verified',
           document: doc('commercial_invoice', when(-3, '10:15'), {
             extraction: KCS_10342_EXTRACTIONS.commercialInvoice,
+            file: KCS_10342_DOCUMENTS.commercialInvoice,
             message: 'kcs10342_ci_pl',
           }),
         },
@@ -271,6 +272,7 @@ export function canonicalShipments(): SeedShipment[] {
           status: 'verified',
           document: doc('packing_list', when(-3, '10:16'), {
             extraction: KCS_10342_EXTRACTIONS.packingList,
+            file: KCS_10342_DOCUMENTS.packingList,
             message: 'kcs10342_ci_pl',
           }),
         },
@@ -285,6 +287,7 @@ export function canonicalShipments(): SeedShipment[] {
             verified: false,
             isDraft: true,
             extraction: KCS_10342_EXTRACTIONS.draftBl,
+            file: KCS_10342_DOCUMENTS.draftBl,
             message: 'kcs10342_draft_bl',
           }),
         },

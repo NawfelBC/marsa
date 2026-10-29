@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evidenceQuotes, fromModelBox, iou, rotateBox } from './xray';
+import { evidenceQuotes, fromModelBox, iou, mismatchText, rotateBox, swappedDigits } from './xray';
 
 describe('field boxes', () => {
   it('IoU: same box 1, disjoint 0, half overlap 1/3', () => {
@@ -47,5 +47,21 @@ describe('evidenceQuotes', () => {
   it('is empty for nothing extracted', () => {
     expect(evidenceQuotes(null)).toEqual([]);
     expect(evidenceQuotes({})).toEqual([]);
+  });
+});
+
+describe('mismatch words', () => {
+  it('names the two swapped digits, smallest first, and nothing for other differences', () => {
+    expect(swappedDigits('18,400 kg', '18,040 kg')).toEqual(['0', '4']);
+    expect(swappedDigits('7306.30', '7360.30')).toEqual(['0', '6']);
+    expect(swappedDigits('18,400', '18,401')).toBeNull();
+    expect(swappedDigits('18,400', '1,840')).toBeNull();
+    expect(swappedDigits('12,345', '21,354')).toBeNull();
+  });
+
+  it('drops a unit both readings share, keeps it otherwise', () => {
+    expect(mismatchText('18,400 kg', '18,040 kg')).toBe('18,400 ≠ 18,040');
+    expect(mismatchText('42 bundles', '40 pallets')).toBe('42 bundles ≠ 40 pallets');
+    expect(mismatchText('Mundra', 'Nhava Sheva')).toBe('Mundra ≠ Nhava Sheva');
   });
 });

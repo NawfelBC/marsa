@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,9 +8,11 @@ import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
 import { locateInPdf } from '../src/files/locate';
 
-// The document.locate_fields golden set (FEATURES-WOW §3): committed text PDFs turned into image-only
+// Field locations of the committed demo documents, and the document.locate_fields golden set
+// (FEATURES-WOW §3): committed text PDFs turned into image-only
 // scans, so the model has only the picture, while the truth comes from the original's text layer (exact
-// and independent of any model). Run: pnpm --filter @marsa/integrations locate:golden. Needs pdftoppm.
+// and independent of any model). Run: pnpm --filter @marsa/integrations locate:golden [--force]. Needs
+// pdftoppm; existing golden cases are kept unless --force (then re-record the suite).
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '../../fixtures');
 const OUT = join(FIXTURES, 'golden', 'document.locate_fields');
@@ -98,7 +100,31 @@ const toGrid = (b: FieldBox['box']) => [b[1], b[0], b[3], b[2]].map((v) => Math.
 
 const json = (v: unknown) => `${JSON.stringify(v, null, 2)}\n`;
 
+/** The committed demo documents' field locations, as the Documentation Officer stores them (the seed reads these). */
+const COMMITTED_LOCATIONS = [
+  ['kcs-10342/draft-bill-of-lading.pdf', 'kcs-10342/draft-bill-of-lading.extraction.json'],
+  ['kcs-10342/packing-list.pdf', 'kcs-10342/packing-list.extraction.json'],
+  ['kcs-10342/commercial-invoice.pdf', 'kcs-10342/commercial-invoice.extraction.json'],
+  [
+    'kcs-10342/draft-bill-of-lading-corrected.pdf',
+    'kcs-10342/draft-bill-of-lading-corrected.extraction.json',
+  ],
+] as const;
+
 async function main() {
+  for (const [pdf, extraction] of COMMITTED_LOCATIONS) {
+    const quotes = evidenceQuotes(JSON.parse(readFileSync(join(FIXTURES, 'committed', extraction), 'utf8')));
+    const { boxes } = await locateInPdf(
+      new Uint8Array(readFileSync(join(FIXTURES, 'committed', pdf))),
+      quotes.map((q) => ({ key: q.quote, text: q.quote, page: q.page })),
+    );
+    // Rounded to 4 places: stable diffs, still well under a pixel on any screen.
+    const round = (v: number) => Math.round(v * 10_000) / 10_000;
+    const locations = Object.fromEntries([...boxes].map(([k, b]) => [k, { ...b, box: b.box.map(round) }]));
+    writeFileSync(join(FIXTURES, 'committed', pdf.replace('.pdf', '.locations.json')), json(locations));
+    console.log(`${pdf}: ${boxes.size} of ${quotes.length} quotes located`);
+  }
+
   for (const c of CASES) {
     const source = readFileSync(join(FIXTURES, 'committed', c.pdf));
     const extraction = JSON.parse(readFileSync(join(FIXTURES, 'committed', c.extraction), 'utf8')) as unknown;
@@ -123,6 +149,8 @@ async function main() {
       ...(c.absent ? [{ key: String(located.length), quote: c.absent, page: 1 }] : []),
     ];
     const dir = join(OUT, c.id);
+    // A scan's bytes change on every render (PDF dates), and recordings are keyed by them: keep a case.
+    if (existsSync(join(dir, 'expected.json')) && !process.argv.includes('--force')) continue;
     mkdirSync(join(dir, 'files'), { recursive: true });
     writeFileSync(join(dir, 'files', 'document.pdf'), await scan(new Uint8Array(source), c.mode));
     writeFileSync(join(dir, 'input.json'), json({ docType: c.docType, fields }));

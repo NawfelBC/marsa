@@ -198,7 +198,10 @@ export async function insertDataset(
       .insert(s.files)
       .values(
         chunk.map(({ sh, d }) => {
-          const key = `demo/${tenantId}/${sh.ref}/${++fileSeq}-${d.filename}`;
+          // A committed fixture PDF is served from the repository (the files route); others get a sample page.
+          const key = d.file
+            ? `fixture/${tenantId}/${d.file}`
+            : `demo/${tenantId}/${sh.ref}/${++fileSeq}-${d.filename}`;
           return {
             tenantId,
             storageKey: key,
@@ -229,6 +232,7 @@ export async function insertDataset(
           pageEnd: 1,
           status: d.status,
           extracted: d.extraction ?? d.fields ?? {},
+          fieldLocations: d.locations ?? {},
           extractionSchemaVersion: 1,
           overallConfidence: 0.95,
           extractedAt: opt(d.extracted),

@@ -1,0 +1,98 @@
+{
+  "B/L NUMBER: MEDU7724519": {
+    "page": 1,
+    "box": [0.0403, 0.1179, 0.2152, 0.1296],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "DRAFT": {
+    "page": 1,
+    "box": [0.2812, 0.024, 0.3521, 0.044],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "MSC Mediterranean Shipping Company": {
+    "page": 1,
+    "box": [0.0403, 0.0467, 0.2739, 0.0584],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "SHIPPER: GULF STEEL WORKS LLC, Plot S30219, JAFZA South, Dubai": {
+    "page": 1,
+    "box": [0.0403, 0.0698, 0.4739, 0.0815],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "CONSIGNEE: MUNDRA PIPE TRADERS PVT LTD, Survey 141, Mundra, Kutch, Gujarat": {
+    "page": 1,
+    "box": [0.0403, 0.0859, 0.5595, 0.0975],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "NOTIFY PARTY: MUNDRA PIPE TRADERS PVT LTD": {
+    "page": 1,
+    "box": [0.0403, 0.1019, 0.3561, 0.1136],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "VESSEL/VOYAGE: MSC TESSA / 446E": {
+    "page": 1,
+    "box": [0.2335, 0.1179, 0.4607, 0.1296],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "PORT OF LOADING: JEBEL ALI, UNITED ARAB EMIRATES": {
+    "page": 1,
+    "box": [0.0403, 0.133, 0.3969, 0.1447],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "PORT OF DISCHARGE: MUNDRA, INDIA": {
+    "page": 1,
+    "box": [0.4192, 0.133, 0.6569, 0.1447],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "CONTAINER: MSKU4821930 SEAL 0094412 (40GP) 42 BUNDLES 18,400.000 KGS": {
+    "page": 1,
+    "box": [0.0403, 0.149, 0.5383, 0.1607],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "GROSS WEIGHT: 18,400.000 KGS": {
+    "page": 1,
+    "box": [0.0403, 0.1811, 0.2482, 0.1928],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "MEASUREMENT: 38.500 CBM": {
+    "page": 1,
+    "box": [0.2705, 0.1811, 0.4413, 0.1928],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "42 BUNDLES WELDED STEEL PIPES": {
+    "page": 1,
+    "box": [0.0403, 0.1651, 0.254, 0.1767],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "HS 7306.30": {
+    "page": 1,
+    "box": [0.2761, 0.1651, 0.3497, 0.1767],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "FREIGHT PREPAID": {
+    "page": 1,
+    "box": [0.0403, 0.1971, 0.1468, 0.2088],
+    "source": "text_layer",
+    "confidence": 1
+  },
+  "ORIGINALS: 3": {
+    "page": 1,
+    "box": [0.4804, 0.1971, 0.5656, 0.2088],
+    "source": "text_layer",
+    "confidence": 1
+  }
+}
