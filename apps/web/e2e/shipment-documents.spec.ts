@@ -179,3 +179,35 @@ test('a stored file may be framed by Marsa itself only', async ({ request }) => 
   const page = await request.get('/login');
   expect(page.headers()['content-security-policy']).toContain("frame-src 'self'");
 });
+
+test('tabs: Documents and Emails each show their own section, and the tab reads as current', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'desktop', 'the phone layout has no tabs; it shows every section');
+  const c = await company();
+  await signedIn(page, c.email, '/app/shipments/SD-1001', password);
+  const tabs = main(page).getByRole('navigation', { name: 'Shipment sections' });
+  const documents = main(page).getByRole('region', { name: 'Documents' });
+  const emails = main(page).getByRole('region', { name: 'Linked emails' });
+  await expect(documents).toBeVisible();
+  await expect(emails).toBeVisible();
+
+  await tabs.getByRole('link', { name: /Documents/ }).click();
+  await expect(page).toHaveURL(/\?tab=documents$/);
+  await expect(tabs.getByRole('link', { name: /Documents/ })).toHaveAttribute('aria-current', 'page');
+  await expect(tabs.getByRole('link', { name: 'Overview' })).not.toHaveAttribute('aria-current', 'page');
+  await expect(documents).toBeVisible();
+  await expect(emails).toHaveCount(0);
+
+  await tabs.getByRole('link', { name: /Emails/ }).click();
+  await expect(page).toHaveURL(/\?tab=emails$/);
+  await expect(tabs.getByRole('link', { name: /Emails/ })).toHaveAttribute('aria-current', 'page');
+  await expect(emails.getByRole('heading', { name: 'Emails' })).toBeVisible();
+  await expect(documents).toHaveCount(0);
+
+  // An unknown tab falls back to the overview.
+  await page.goto('/app/shipments/SD-1001?tab=nope');
+  await expect(tabs.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
+  await expect(documents).toBeVisible();
+  await expect(emails).toBeVisible();
+});

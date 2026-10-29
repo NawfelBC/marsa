@@ -568,8 +568,15 @@ export async function customerOptions(scope: TenantDb) {
     .orderBy(asc(organizations.name));
 }
 
-/** Everything the shipment page shows, or null when the ref is not one of this tenant's shipments. */
-export async function detail(scope: TenantDb, ref: string, options: { now: Date; timeZone: string }) {
+/**
+ * Everything the shipment page shows, or null when the ref is not one of this tenant's shipments.
+ * `emailLimit` caps the linked emails listed (the overview shows the latest 3, the Emails tab more).
+ */
+export async function detail(
+  scope: TenantDb,
+  ref: string,
+  options: { now: Date; timeZone: string; emailLimit?: number },
+) {
   const database = unwrap(scope);
   const [shipment] = await database
     .select()
@@ -650,7 +657,7 @@ export async function detail(scope: TenantDb, ref: string, options: { now: Date;
           ),
         )
         .orderBy(desc(messages.receivedAt))
-        .limit(3),
+        .limit(options.emailLimit ?? 3),
       database
         .select({
           id: approvals.id,

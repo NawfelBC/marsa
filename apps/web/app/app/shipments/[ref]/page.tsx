@@ -76,6 +76,8 @@ const LINE_STATUS: Record<RequirementLine['state'], { tone: 'ok' | 'crit' | 'wai
   waived: { tone: 'wait', icon: <Minus size={12} strokeWidth={2.4} aria-hidden="true" /> },
 };
 
+const tabState = (on: boolean) => (on ? { className: 'on', 'aria-current': 'page' as const } : {});
+
 const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 const DOC_NAMES: Record<string, string> = {
@@ -87,11 +89,27 @@ const DOC_NAMES: Record<string, string> = {
 const stepMeta = (s: JourneyStep) =>
   s.detail ? <span className={s.blocked ? 'c-crit' : undefined}>{s.detail}</span> : undefined;
 
-export default async function ShipmentPage({ params }: { params: Promise<{ ref: string }> }) {
+/** The desktop tabs: Overview shows everything, Documents and Emails only their own section. */
+const TABS = ['overview', 'documents', 'emails'] as const;
+type Tab = (typeof TABS)[number];
+const parseTab = (value: unknown): Tab => TABS.find((t) => t === value) ?? 'overview';
+
+export default async function ShipmentPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ ref: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const ref = decodeURIComponent((await params).ref);
+  const tab = parseTab((await searchParams).tab);
   const { scope, tenant, rules, user, now } = await shellData();
   const tz = tenant.timezone;
-  const detail = await shipmentViewsRepo.detail(scope, ref, { now, timeZone: tz });
+  const detail = await shipmentViewsRepo.detail(scope, ref, {
+    now,
+    timeZone: tz,
+    emailLimit: tab === 'emails' ? 100 : 3,
+  });
   if (!detail) notFound();
   const [connections, checkRows, moneyReview] = await Promise.all([
     tenantsRepo.listConnections(scope),
@@ -455,64 +473,67 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
         }))}
       />
       <nav className="tabs" aria-label="Shipment sections">
-        <a href={`/app/shipments/${docRef}`} className="on" aria-current="page">
+        <a href={`/app/shipments/${docRef}`} {...tabState(tab === 'overview')}>
           Overview
         </a>
-        <a href="#documents">
+        <a href={`/app/shipments/${docRef}?tab=documents`} {...tabState(tab === 'documents')}>
           Documents{' '}
           <span className="num">
             {row.documents.received} / {required}
           </span>
         </a>
-        <a href="#emails">
+        <a href={`/app/shipments/${docRef}?tab=emails`} {...tabState(tab === 'emails')}>
           Emails <span className="num">{emails.count}</span>
         </a>
-        {moneyBlock ? <a href="#money">Money</a> : null}
         <a href={`/app/shipments/${docRef}/activity`}>Activity</a>
       </nav>
       <div className="sd-cols">
         <div className="sd-main">
-          <section className="sec" id="documents" aria-label="Documents">
-            <div className="sec-head">
-              <div>
-                <h2 className="h2">Documents</h2>
-                <span className="meta num">
-                  {row.documents.received} of {required} received
-                </span>
+          {tab !== 'emails' ? (
+            <section className="sec" id="documents" aria-label="Documents">
+              <div className="sec-head">
+                <div>
+                  <h2 className="h2">Documents</h2>
+                  <span className="meta num">
+                    {row.documents.received} of {required} received
+                  </span>
+                </div>
+                <span className="meta">Checked by Documentation Officer</span>
               </div>
-              <span className="meta">Checked by Documentation Officer</span>
-            </div>
-            {crossCheckLine}
-            {requirements.length === 0 && otherRows.length === 0 ? (
-              <div className="panel">
-                <EmptyState title="No documents yet">
-                  Documents appear here as the emails bring them.
-                </EmptyState>
+              {crossCheckLine}
+              {requirements.length === 0 && otherRows.length === 0 ? (
+                <div className="panel">
+                  <EmptyState title="No documents yet">
+                    Documents appear here as the emails bring them.
+                  </EmptyState>
+                </div>
+              ) : (
+                <div className="panel">
+                  {docRows.map((d) => docRow(d))}
+                  {otherRows}
+                </div>
+              )}
+            </section>
+          ) : null}
+          {tab !== 'documents' ? (
+            <section className="sec" id="emails" aria-label="Linked emails">
+              <div className="sec-head">
+                <div>
+                  <h2 className="h2">{tab === 'emails' ? 'Emails' : 'Latest emails'}</h2>
+                  <span className="meta num">{emails.count} linked</span>
+                </div>
               </div>
-            ) : (
-              <div className="panel">
-                {docRows.map((d) => docRow(d))}
-                {otherRows}
-              </div>
-            )}
-          </section>
-          <section className="sec" id="emails" aria-label="Linked emails">
-            <div className="sec-head">
-              <div>
-                <h2 className="h2">Latest emails</h2>
-                <span className="meta num">{emails.count} linked</span>
-              </div>
-            </div>
-            {emailRows.length === 0 ? (
-              <div className="panel">
-                <EmptyState title="No emails yet">
-                  The Operations Coordinator links them as they arrive.
-                </EmptyState>
-              </div>
-            ) : (
-              <div className="panel">{emailRows}</div>
-            )}
-          </section>
+              {emailRows.length === 0 ? (
+                <div className="panel">
+                  <EmptyState title="No emails yet">
+                    The Operations Coordinator links them as they arrive.
+                  </EmptyState>
+                </div>
+              ) : (
+                <div className="panel">{emailRows}</div>
+              )}
+            </section>
+          ) : null}
         </div>
         <aside className="sd-aside" aria-label="Parties, money and activity">
           {partiesList.length > 0 ? (
@@ -529,7 +550,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
           ) : null}
           <FreeTimeRows clocks={detail.clocks} />
           <MilestoneTimeline milestones={detail.milestones} now={now} tz={tz} />
-          {moneyBlock ? <div id="money">{moneyBlock}</div> : null}
+          {moneyBlock}
           <Section
             title="Activity"
             className="sd-rail"
