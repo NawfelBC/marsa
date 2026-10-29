@@ -248,7 +248,7 @@ export async function loadDetail(queue: Queue, id: string) {
 
 export type Detail = NonNullable<Awaited<ReturnType<typeof loadDetail>>>;
 
-async function quoteTrace(
+export async function quoteTrace(
   scope: TenantDb,
   quote: NonNullable<Awaited<ReturnType<typeof quotesRepo.getQuoteDetail>>>,
   checks: Awaited<ReturnType<typeof quotesRepo.checksFor>>,
