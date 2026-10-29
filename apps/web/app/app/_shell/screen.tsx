@@ -113,14 +113,13 @@ export async function AppScreen(
       },
 ) {
   const { active, mobile } = props;
-  const [{ user, tenant, rules, pending, unread, activeShipments, crew }, theme] = await Promise.all([
-    shellData(),
-    requestTheme(),
-  ]);
+  const [{ user, tenant, rules, pending, unread, activeShipments, invoicesToReview, crew }, theme] =
+    await Promise.all([shellData(), requestTheme()]);
   const pendingCount = pending.length;
   const entries = navEntries(tenant.package);
   const notes: Partial<Record<NavKey, string>> = {
     shipments: activeShipments > 0 ? activeShipments.toLocaleString('en-US') : undefined,
+    invoices: invoicesToReview > 0 ? invoicesToReview.toLocaleString('en-US') : undefined,
     crew: crew.working > 0 ? `${crew.working} working` : undefined,
   };
   const item = (e: NavEntry): NavItem => {
@@ -170,7 +169,9 @@ export async function AppScreen(
           ? `${pendingCount} waiting`
           : e.key === 'shipments' && activeShipments > 0
             ? `${activeShipments.toLocaleString('en-US')} active`
-            : undefined,
+            : e.key === 'invoices' && invoicesToReview > 0
+              ? `${invoicesToReview.toLocaleString('en-US')} to review`
+              : undefined,
     })),
     { label: 'Notifications', href: '/app/notifications', keywords: 'alerts bell' },
     { label: 'Pricing rules', href: '/app/settings/pricing', keywords: 'settings margin markup rates' },
@@ -319,12 +320,10 @@ export async function AppScreen(
           {mobileTop}
           <MobileBody detail={detail} dense={fullMobile.dense}>
             {fullMobile.body}
+            {/* Fixed to the bottom, but inside the main landmark so its decision is part of the page. */}
+            {fullMobile.actionBar ? <StickyActionBar>{fullMobile.actionBar}</StickyActionBar> : null}
           </MobileBody>
-          {fullMobile.actionBar ? (
-            <StickyActionBar>{fullMobile.actionBar}</StickyActionBar>
-          ) : detail ? null : (
-            <TabBar items={tabs} />
-          )}
+          {fullMobile.actionBar || detail ? null : <TabBar items={tabs} />}
         </MobileShell>
       </MobileOnly>
     </>
