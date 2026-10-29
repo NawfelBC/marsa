@@ -1,6 +1,7 @@
 'use client';
 
-import { Label, Textarea } from '@marsa/ui/legacy';
+import { Textarea } from '@marsa/ui';
+import { FieldRow, SettingsSection } from '../_components/rows';
 import { SectionForm } from '../_components/section-form';
 import { saveCoordinatorAction } from './actions';
 
@@ -23,11 +24,12 @@ export function CoordinatorForm({
       label="Operations Coordinator settings"
     >
       {({ v, err }) => (
-        <div className="st-fields">
-          <Label
+        <SettingsSection title="Operations Coordinator" meta="How it sorts your mailboxes.">
+          <FieldRow
             label="Senders it ignores"
             help="One per line: an address, or @domain for a whole company"
             error={err('ignoreSenders')}
+            wide
           >
             <Textarea
               name="ignoreSenders"
@@ -35,11 +37,12 @@ export function CoordinatorForm({
               defaultValue={v('ignoreSenders', ignoreSenders.join('\n'))}
               disabled={!canEdit}
             />
-          </Label>
-          <Label
+          </FieldRow>
+          <FieldRow
             label="Free-mail domains"
             help="Addresses here never identify a company on their own (gmail.com, outlook.com…)"
             error={err('freeMailDomains')}
+            wide
           >
             <Textarea
               name="freeMailDomains"
@@ -47,8 +50,8 @@ export function CoordinatorForm({
               defaultValue={v('freeMailDomains', freeMailDomains.join('\n'))}
               disabled={!canEdit}
             />
-          </Label>
-        </div>
+          </FieldRow>
+        </SettingsSection>
       )}
     </SectionForm>
   );

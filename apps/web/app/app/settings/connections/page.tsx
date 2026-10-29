@@ -1,12 +1,13 @@
 import { agoLabel } from '@marsa/core/metrics';
 import { canManageTeam } from '@marsa/core/roles';
 import { mailSyncRepo, tenantsRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, DataTable, IconTile, ListRow, Stack } from '@marsa/ui/legacy';
-import { BookOpen, Forward, Mail, MessageCircle, Truck } from 'lucide-react';
+import { Button, DataTable, IconTile, ListRow, Notice, StatusDot } from '@marsa/ui';
+import { BookOpen, CircleCheck, Forward, Mail, MessageCircle, TriangleAlert, Truck } from 'lucide-react';
 import type { Metadata } from 'next';
 import { businessNow, env } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
+import { SettingsSection } from '../_components/rows';
 import { AddMailboxForm, MailboxToggle } from './forms';
 
 export const metadata: Metadata = { title: 'Connections' };
@@ -46,19 +47,9 @@ const NOTICES: Record<string, { tone: 'ok' | 'crit' | 'warn'; text: string }> = 
 };
 
 function statusChip(status: string | undefined) {
-  if (status === 'connected')
-    return (
-      <Chip tone="ok" dot>
-        Connected
-      </Chip>
-    );
-  if (status === 'error')
-    return (
-      <Chip tone="crit" dot>
-        Needs reconnect
-      </Chip>
-    );
-  return <Chip tone="muted">Not connected</Chip>;
+  if (status === 'connected') return <StatusDot tone="ok">Connected</StatusDot>;
+  if (status === 'error') return <StatusDot tone="crit">Needs reconnect</StatusDot>;
+  return <StatusDot tone="muted">Not connected</StatusDot>;
 }
 
 /** "+971 4 ··· 2210": the country code and area kept, the middle hidden (mockup). */
@@ -111,58 +102,61 @@ export default async function ConnectionsPage({
   const connectLabel = microsoft?.kind === 'outlook' ? 'Reconnect Microsoft 365' : 'Connect Microsoft 365';
 
   const cards = (
-    // 300px: beside the settings nav, four 240px cards crowded each name against its status chip.
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 10 }}>
+    <div className="panel">
       <ListRow
         tile={
           <IconTile>
-            <Mail size={17} strokeWidth={1.8} aria-hidden="true" />
+            <Mail size={16} strokeWidth={1.8} aria-hidden="true" />
           </IconTile>
         }
         title="Microsoft 365"
-        desc={localParts.length ? `${naturalList(localParts)} mailboxes` : 'No mailbox yet'}
+        meta={localParts.length ? `${naturalList(localParts)} mailboxes` : 'No mailbox yet'}
         actions={statusChip(microsoft?.status)}
       />
       {forwardingAddress ? (
         <ListRow
           tile={
             <IconTile>
-              <Forward size={17} strokeWidth={1.8} aria-hidden="true" />
+              <Forward size={16} strokeWidth={1.8} aria-hidden="true" />
             </IconTile>
           }
           title="Email forwarding"
-          desc={<a href="/app/settings/email">{forwardingAddress}</a>}
+          meta={
+            <a href="/app/settings/email" className="lnk">
+              {forwardingAddress}
+            </a>
+          }
           actions={statusChip(forwarding?.status)}
         />
       ) : null}
       <ListRow
         tile={
           <IconTile>
-            <MessageCircle size={17} strokeWidth={1.8} aria-hidden="true" />
+            <MessageCircle size={16} strokeWidth={1.8} aria-hidden="true" />
           </IconTile>
         }
         title="WhatsApp Business"
-        desc={maskPhone(whatsapp?.config.phoneNumber) ?? 'Your Marsa operator connects your business number'}
+        meta={maskPhone(whatsapp?.config.phoneNumber) ?? 'Your Marsa operator connects your business number'}
         actions={statusChip(whatsapp?.status)}
       />
       <ListRow
         tile={
           <IconTile>
-            <BookOpen size={17} strokeWidth={1.8} aria-hidden="true" />
+            <BookOpen size={16} strokeWidth={1.8} aria-hidden="true" />
           </IconTile>
         }
         title="Zoho Books"
-        desc={typeof zoho?.config.purpose === 'string' ? zoho.config.purpose : 'posting approved invoices'}
+        meta={typeof zoho?.config.purpose === 'string' ? zoho.config.purpose : 'posting approved invoices'}
         actions={statusChip(zoho?.status)}
       />
       <ListRow
         tile={
           <IconTile>
-            <Truck size={17} strokeWidth={1.8} aria-hidden="true" />
+            <Truck size={16} strokeWidth={1.8} aria-hidden="true" />
           </IconTile>
         }
         title="CargoWise"
-        desc={typeof tms?.config.note === 'string' ? tms.config.note : 'needs the eAdaptor module'}
+        meta={typeof tms?.config.note === 'string' ? tms.config.note : 'needs the eAdaptor module'}
         actions={
           tms?.status === 'connected' ? (
             statusChip('connected')
@@ -177,81 +171,82 @@ export default async function ConnectionsPage({
   );
 
   return (
-    <SettingsFrame
-      section="connections"
-      title="Connections"
-      sub="Your mailboxes, WhatsApp Business, accounting and TMS. Marsa reads what you connect here and sends nothing without your approval."
-    >
+    <SettingsFrame section="connections">
       {notice ? (
-        <p role="status">
-          <Chip tone={notice.tone} dot>
-            {notice.text}
-          </Chip>
-        </p>
+        <Notice
+          className="set-notice"
+          tone={notice.tone}
+          title={notice.text}
+          icon={
+            notice.tone === 'ok' ? (
+              <CircleCheck size={16} strokeWidth={1.8} aria-hidden="true" />
+            ) : (
+              <TriangleAlert size={16} strokeWidth={1.8} aria-hidden="true" />
+            )
+          }
+        />
       ) : null}
-      <Card as="section" aria-label="Connections">
-        <Stack gap={14}>
-          <CardHeader title="Connections" />
-          {cards}
-        </Stack>
-      </Card>
-      <Card as="section" aria-label="Mailboxes">
-        <Stack gap={14}>
-          <CardHeader
-            title="Mailboxes"
-            subtitle={
-              isDemo
-                ? 'Demo mailboxes: scenarios deliver their emails here.'
-                : 'The Operations Coordinator reads these every 2 minutes, and at once when Microsoft notifies it.'
-            }
-            action={
-              // A forwarding pilot on a server without Microsoft 365 has nothing to press here.
-              owner && !isDemo && (msConfigured || !forwardingAddress) ? (
-                <Button
-                  href={msConfigured ? '/api/connect/microsoft/start' : undefined}
-                  variant={microsoft ? 'secondary' : 'primary'}
-                  disabled={!msConfigured}
-                  disabledReason="Microsoft 365 is not set up on this server yet."
-                >
-                  {connectLabel}
-                </Button>
-              ) : null
-            }
-          />
-          {microsoft?.status === 'error' && microsoft.lastError ? (
-            <p className="m-field-error" role="alert">
-              {microsoft.lastError}. Nothing is lost: reading resumes where it stopped once reconnected.
-            </p>
-          ) : null}
-          {mailboxes.length > 0 ? (
+      <SettingsSection
+        title="Connections"
+        meta="Your mailboxes, WhatsApp Business, accounting and TMS. Marsa reads what you connect here and sends nothing without your approval."
+      >
+        {cards}
+      </SettingsSection>
+      <SettingsSection
+        title="Mailboxes"
+        meta={
+          isDemo
+            ? 'Demo mailboxes: scenarios deliver their emails here.'
+            : 'The Operations Coordinator reads these every 2 minutes, and at once when Microsoft notifies it.'
+        }
+        action={
+          // A forwarding pilot on a server without Microsoft 365 has nothing to press here.
+          owner && !isDemo && (msConfigured || !forwardingAddress) ? (
+            <Button
+              href={msConfigured ? '/api/connect/microsoft/start' : undefined}
+              variant={microsoft ? 'secondary' : 'primary'}
+              size="sm"
+              disabled={!msConfigured}
+              disabledReason="Microsoft 365 is not set up on this server yet."
+            >
+              {connectLabel}
+            </Button>
+          ) : null
+        }
+      >
+        {microsoft?.status === 'error' && microsoft.lastError ? (
+          <p className="err" role="alert">
+            {microsoft.lastError}. Nothing is lost: reading resumes where it stopped once reconnected.
+          </p>
+        ) : null}
+        {mailboxes.length > 0 ? (
+          <div className="panel">
             <DataTable
               caption="Mailboxes"
-              className="st-rows"
+              density="compact"
               rows={mailboxes}
               rowKey={(m) => m.id}
               columns={[
-                { key: 'address', header: 'Mailbox', mono: true, render: (m) => m.address },
+                { key: 'address', header: 'Mailbox', mono: true, strong: true, render: (m) => m.address },
                 { key: 'purpose', header: 'For', render: (m) => PURPOSE_LABELS[m.purpose] ?? m.purpose },
                 {
                   key: 'status',
                   header: 'Status',
                   render: (m) =>
                     !m.isActive ? (
-                      <Chip tone="muted">Paused</Chip>
+                      <StatusDot tone="muted">Paused</StatusDot>
                     ) : m.lastError ? (
-                      <Chip tone="crit" dot title={m.lastError}>
-                        Problem
-                      </Chip>
+                      <span title={m.lastError}>
+                        <StatusDot tone="crit">Problem</StatusDot>
+                      </span>
                     ) : (
-                      <Chip tone="ok" dot>
-                        Reading
-                      </Chip>
+                      <StatusDot tone="ok">Reading</StatusDot>
                     ),
                 },
                 {
                   key: 'checked',
                   header: 'Last checked',
-                  label: 'Checked',
+                  muted: true,
                   render: (m) => {
                     const at = m.lastSyncAt ?? (isDemo ? microsoft?.lastSyncAt : null);
                     return at ? agoLabel(at, now) : '—';
@@ -261,7 +256,7 @@ export default async function ConnectionsPage({
                   ? [
                       {
                         key: 'actions',
-                        header: <span className="m-sr">Actions</span>,
+                        header: <span className="sr-only">Actions</span>,
                         align: 'right' as const,
                         render: (m: (typeof mailboxes)[number]) => (
                           <MailboxToggle id={m.id} active={m.isActive} address={m.address} />
@@ -271,23 +266,27 @@ export default async function ConnectionsPage({
                   : []),
               ]}
             />
-          ) : (
-            <p className="m-desc">
-              {microsoft ? (
-                'Add the shared mailboxes the crew should read, like quotes@ and accounts@.'
-              ) : forwardingAddress ? (
-                <>
-                  Your email reaches the crew when your team forwards it to {forwardingAddress}. Who may
-                  forward is in <a href="/app/settings/email">Settings › Email</a>.
-                </>
-              ) : (
-                'Connect Microsoft 365 to let the Operations Coordinator sort your email.'
-              )}
-            </p>
-          )}
-          {owner && microsoft?.kind === 'outlook' ? <AddMailboxForm /> : null}
-        </Stack>
-      </Card>
+          </div>
+        ) : (
+          <p className="meta">
+            {microsoft ? (
+              'Add the shared mailboxes the crew should read, like quotes@ and accounts@.'
+            ) : forwardingAddress ? (
+              <>
+                Your email reaches the crew when your team forwards it to {forwardingAddress}. Who may forward
+                is in{' '}
+                <a href="/app/settings/email" className="lnk">
+                  Settings › Email
+                </a>
+                .
+              </>
+            ) : (
+              'Connect Microsoft 365 to let the Operations Coordinator sort your email.'
+            )}
+          </p>
+        )}
+        {owner && microsoft?.kind === 'outlook' ? <AddMailboxForm /> : null}
+      </SettingsSection>
     </SettingsFrame>
   );
 }

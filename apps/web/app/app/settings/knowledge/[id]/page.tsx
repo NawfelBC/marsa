@@ -2,11 +2,12 @@ import { formatNumber } from '@marsa/core/format';
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import { knowledgeRepo, tenantsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, EmptyState, Field, FieldGrid } from '@marsa/ui/legacy';
+import { StatusDot } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../../_components/frame';
+import { SettingsSection, ValueRow } from '../../_components/rows';
 import { KIND, STATUS } from '../_lib/view';
 import { SourceActions } from '../forms';
 
@@ -41,7 +42,6 @@ export default async function KnowledgeSourcePage({ params }: { params: Promise<
       section="knowledge"
       parent={{ href: LIST, label: 'Knowledge' }}
       title={source.title}
-      sub={[kind, customer].filter(Boolean).join(' · ')}
       actions={
         canEdit ? (
           <SourceActions
@@ -53,71 +53,67 @@ export default async function KnowledgeSourcePage({ params }: { params: Promise<
         ) : null
       }
     >
-      <Card as="section" aria-label="About this source" className="m-stack" style={{ gap: 12 }}>
-        <CardHeader title="About this source" />
-        <FieldGrid>
-          <Field label="Status" value={<Chip tone={status.tone}>{status.text}</Chip>} />
-          <Field label="Kind" value={kind} />
-          <Field label="Customer" value={customer ?? '—'} />
-          <Field
-            label="From"
-            value={filename ? <a href={`/api/files/${source.fileId}`}>{filename}</a> : 'Typed text'}
-          />
-          <Field label="Parts" value={formatNumber(source.chunkCount)} />
-          <Field label="Added" value={when(source.createdAt)} />
-          <Field label="Updated" value={when(source.updatedAt)} />
-        </FieldGrid>
-      </Card>
-      <Card
-        as="section"
-        aria-label="What the Knowledge Officer reads"
-        className="m-stack"
-        style={{ gap: 12 }}
+      <SettingsSection title={source.title} meta={[kind, customer].filter(Boolean).join(' · ')}>
+        <ValueRow label="Status">
+          <StatusDot tone={status.tone}>{status.text}</StatusDot>
+        </ValueRow>
+        <ValueRow label="Kind">{kind}</ValueRow>
+        <ValueRow label="Customer">{customer ?? '—'}</ValueRow>
+        <ValueRow label="From">
+          {filename ? (
+            <a href={`/api/files/${source.fileId}`} className="lnk">
+              {filename}
+            </a>
+          ) : (
+            'Typed text'
+          )}
+        </ValueRow>
+        <ValueRow label="Parts">
+          <span className="num">{formatNumber(source.chunkCount)}</span>
+        </ValueRow>
+        <ValueRow label="Added">{when(source.createdAt)}</ValueRow>
+        <ValueRow label="Updated">{when(source.updatedAt)}</ValueRow>
+      </SettingsSection>
+      <SettingsSection
+        title="What the Knowledge Officer reads"
+        meta={
+          source.chunkCount > chunks.length && chunks.length > 0
+            ? `The first ${formatNumber(chunks.length)} of ${formatNumber(source.chunkCount)} parts`
+            : 'Each part is searched on its own and cited by number in answers'
+        }
       >
-        <CardHeader
-          title="What the Knowledge Officer reads"
-          subtitle={
-            source.chunkCount > chunks.length && chunks.length > 0
-              ? `The first ${formatNumber(chunks.length)} of ${formatNumber(source.chunkCount)} parts`
-              : 'Each part is searched on its own and cited by number in answers'
-          }
-        />
         {source.status === 'processing' ? (
-          <p className="m-meta" role="status">
+          <p className="meta" role="status">
             {chunks.length > 0
               ? 'It is being read again. These are the parts from the last reading.'
               : 'It is being read. The parts show here once it is done.'}
           </p>
         ) : null}
         {source.status === 'failed' ? (
-          <p className="m-field-error" role="alert">
+          <p className="err" role="alert">
             The Knowledge Officer could not read this source, so answers do not use it. Check that the file
             has text (or is a clear scan) and read it again.
           </p>
         ) : null}
         {chunks.length === 0 ? (
           source.textContent && source.status !== 'processing' ? (
-            <article className="m-inset qp-card" aria-label="Text as added">
-              <p className="qp-line" style={{ margin: 0, whiteSpace: 'pre-wrap' }} dir="auto">
-                {source.textContent}
-              </p>
+            <article className="set-part" aria-label="Text as added">
+              <p dir="auto">{source.textContent}</p>
             </article>
           ) : source.status === 'ready' ? (
-            <EmptyState>No parts.</EmptyState>
+            <p className="meta">No parts.</p>
           ) : null
         ) : (
-          <ol className="m-stack" style={{ gap: 8, listStyle: 'none', padding: 0, margin: 0 }}>
+          <ol className="set-parts">
             {chunks.map((c) => (
-              <li key={c.id} className="m-inset qp-card" aria-label={`Part ${c.ordinal + 1}`}>
-                <span className="m-meta">Part {formatNumber(c.ordinal + 1)}</span>
-                <p className="qp-line" style={{ margin: 0, whiteSpace: 'pre-wrap' }} dir="auto">
-                  {c.content}
-                </p>
+              <li key={c.id} className="set-part" aria-label={`Part ${c.ordinal + 1}`}>
+                <span className="meta">Part {formatNumber(c.ordinal + 1)}</span>
+                <p dir="auto">{c.content}</p>
               </li>
             ))}
           </ol>
         )}
-      </Card>
+      </SettingsSection>
     </SettingsFrame>
   );
 }

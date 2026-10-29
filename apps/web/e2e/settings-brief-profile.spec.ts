@@ -21,14 +21,20 @@ async function owner() {
   }
 }
 
-test('the owner sets the brief: time, days and languages; the change is kept', async ({ page }) => {
+test('the owner sets the brief: time, days and languages; the change is kept', async ({ page }, info) => {
   await signedIn(page, await owner(), '/app/settings/brief', password);
-  const form = main(page).getByRole('region', { name: 'Brief schedule' });
+  const form = main(page).getByRole('region', { name: 'When and to whom' });
+  // Save sits in the page header (design/screens/Settings) and waits for a change; on a phone the bar
+  // only appears once there is something to save.
+  const save = main(page).getByRole('button', { name: 'Save changes' });
+  if (info.project.name === 'mobile') await expect(save).toBeHidden();
+  else await expect(save).toBeDisabled();
   await form.getByLabel('Time').fill('06:45');
   await form.getByRole('checkbox', { name: 'Sat', exact: true }).check();
   await form.getByRole('checkbox', { name: 'Arabic', exact: true }).check();
-  await form.getByRole('button', { name: 'Save' }).click();
+  await save.click();
   await expect(main(page).getByText('Saved. The next brief follows it.')).toBeVisible();
+  await expect(save).toBeDisabled();
   await page.reload();
   await expect(main(page).getByLabel('Time')).toHaveValue('06:45');
   await expect(main(page).getByRole('checkbox', { name: 'Sat', exact: true })).toBeChecked();
@@ -47,13 +53,19 @@ test('the owner sets the brief: time, days and languages; the change is kept', a
 test('your profile: name, salutation and WhatsApp number', async ({ page }) => {
   await signedIn(page, await owner(), '/app/settings/profile', password);
   const form = main(page).getByRole('form', { name: 'Your profile' });
+  const save = main(page).getByRole('button', { name: 'Save changes' });
   await form.getByLabel('How the crew addresses you').fill('Mr. Khalid');
   await form.getByLabel('WhatsApp number').fill('+971 50 123 4567');
-  await form.getByRole('button', { name: 'Save' }).click();
-  await expect(form.getByRole('status')).toHaveText('Saved.');
+  await save.click();
+  await expect(main(page).getByRole('status')).toHaveText('Saved.');
   await page.reload();
   await expect(main(page).getByLabel('WhatsApp number')).toHaveValue('+971501234567');
   await form.getByLabel('WhatsApp number').fill('12');
-  await form.getByRole('button', { name: 'Save' }).click();
+  await save.click();
   await expect(form.getByText('An international number like +971501234567.')).toBeVisible();
+  // A refused save keeps what was typed; Discard brings back the saved value.
+  await expect(form.getByLabel('WhatsApp number')).toHaveValue('12');
+  await main(page).getByRole('button', { name: 'Discard' }).click();
+  await expect(form.getByLabel('WhatsApp number')).toHaveValue('+971501234567');
+  await expect(form.getByText('An international number like +971501234567.')).toHaveCount(0);
 });

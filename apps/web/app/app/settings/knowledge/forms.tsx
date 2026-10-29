@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton, FileDrop, Input, Label, Select, Textarea } from '@marsa/ui/legacy';
+import { Button, ConfirmButton, FileDrop, Input, Label, Select, Textarea } from '@marsa/ui';
 import { useActionState, useState } from 'react';
 import { addSourceAction, deleteSourceAction, rereadSourceAction, type KnowledgeState } from './actions';
 
@@ -16,12 +16,12 @@ const KINDS = [
 function Outcome({ state }: { state: KnowledgeState }) {
   if (state.error)
     return (
-      <span className="m-field-error" role="alert">
+      <span className="err" role="alert">
         {state.error}
       </span>
     );
   return state.done ? (
-    <span className="m-meta" role="status">
+    <span className="meta" role="status">
       {state.done}
     </span>
   ) : null;
@@ -45,10 +45,10 @@ export function AddSourceForm({
         if (file) fd.set('file', file);
         action(fd);
       }}
-      className="m-stack"
-      style={{ gap: 12 }}
+      className="set-inset"
+      aria-label="Add a source"
     >
-      <div className="st-fields">
+      <div className="set-inset-fields">
         <Label label="Title">
           <Input name="title" required maxLength={160} placeholder="Delivery order release at Jebel Ali" />
         </Label>
@@ -79,21 +79,21 @@ export function AddSourceForm({
         }}
         onReject={setRejected}
       />
-      <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
+      <div className="set-row-actions">
         {actingAs ? (
-          <label className="m-cluster" style={{ gap: 6, fontSize: 12.5 }}>
+          <label className="set-as">
             <input type="checkbox" name="operatorConfirmed" value="true" required />
             As {actingAs}
           </label>
         ) : null}
         {rejected ? (
-          <span className="m-field-error" role="alert">
+          <span className="err" role="alert">
             {rejected}
           </span>
         ) : (
           <Outcome state={state} />
         )}
-        <Button type="submit" variant="primary" loading={pending}>
+        <Button type="submit" variant="secondary" loading={pending}>
           Add source
         </Button>
       </div>
@@ -118,7 +118,7 @@ export function SourceActions({
   return (
     // One line, like Edit / Delete in Local charges: in a squeezed table the cluster otherwise
     // wraps to its narrowest, stacking the two buttons.
-    <div className="m-cluster" style={{ gap: 6, justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
+    <div className="set-row-actions">
       <form action={rereadRun}>
         <input type="hidden" name="sourceId" value={sourceId} />
         {actingAs ? <input type="hidden" name="operatorConfirmed" value="true" /> : null}

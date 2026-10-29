@@ -1,7 +1,8 @@
 'use client';
 
-import { Button, Input, Label, Select, Switch } from '@marsa/ui/legacy';
+import { Button, Checkbox, Input, Select, Switch } from '@marsa/ui';
 import { useActionState } from 'react';
+import { FieldRow, SettingsSection, SwitchRow } from '../_components/rows';
 import { SectionForm } from '../_components/section-form';
 import type { SectionState } from '../_components/section-state';
 import { saveBriefAction, sendTestBriefAction } from './actions';
@@ -27,6 +28,40 @@ const DAY: Record<string, string> = {
   sun: 'Sun',
 };
 
+/** A row of checkboxes with its explanation on the left (the Settings design's field row). */
+function Checks({
+  legend,
+  help,
+  error,
+  children,
+}: {
+  legend: string;
+  help?: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <fieldset className="fr wide set-limit">
+      <legend className="sr-only">
+        {legend}
+        {help ? `. ${help}` : ''}
+      </legend>
+      <div className="fr-text" aria-hidden="true">
+        <b>{legend}</b>
+        {help ? <span>{help}</span> : null}
+      </div>
+      <div className="fr-control">
+        <div className="set-checks">{children}</div>
+        {error ? (
+          <span className="err" role="alert">
+            {error}
+          </span>
+        ) : null}
+      </div>
+    </fieldset>
+  );
+}
+
 export function BriefForm({
   values,
   team,
@@ -41,86 +76,83 @@ export function BriefForm({
   return (
     <SectionForm action={saveBriefAction} canEdit={canEdit} actingAs={actingAs} label="Owner’s brief">
       {({ v, on, err }) => (
-        <>
-          <Switch
-            name="enabled"
-            label="Send the morning brief"
-            defaultChecked={on('enabled', values.enabled)}
-            disabled={!canEdit}
-          />
-          <div className="st-fields">
-            <Label label="Time" error={err('time')}>
-              <Input type="time" name="time" defaultValue={v('time', values.time)} disabled={!canEdit} />
-            </Label>
-            <Label label="Channel">
-              <Select
-                name="channel"
-                defaultValue={v('channel', values.channel)}
-                disabled={!canEdit}
-                options={[
-                  { value: 'whatsapp', label: 'WhatsApp' },
-                  { value: 'email', label: 'Email' },
-                ]}
-              />
-            </Label>
-            <Label label="Weekly report day">
-              <Select
-                name="weeklyReportDay"
-                defaultValue={v('weeklyReportDay', values.weeklyReportDay)}
-                disabled={!canEdit}
-                options={WEEKDAYS.map((d) => ({ value: d, label: DAY[d]! }))}
-              />
-            </Label>
-          </div>
-          <fieldset className="st-checks">
-            <legend className="m-label">Days</legend>
+        <SettingsSection
+          title="When and to whom"
+          meta="Yesterday’s business and the decisions waiting, every morning. The Chief of Staff writes it; the numbers come from your data."
+        >
+          <SwitchRow label="Send the morning brief" help="Off: nobody gets it until it is switched on again">
+            <Switch
+              name="enabled"
+              label="Send the morning brief"
+              defaultChecked={on('enabled', values.enabled)}
+              disabled={!canEdit}
+            />
+          </SwitchRow>
+          <FieldRow label="Time" help="In your company’s time zone" error={err('time')}>
+            <Input type="time" name="time" defaultValue={v('time', values.time)} disabled={!canEdit} />
+          </FieldRow>
+          <FieldRow label="Channel" help="Where the brief arrives">
+            <Select
+              name="channel"
+              defaultValue={v('channel', values.channel)}
+              disabled={!canEdit}
+              options={[
+                { value: 'whatsapp', label: 'WhatsApp' },
+                { value: 'email', label: 'Email' },
+              ]}
+            />
+          </FieldRow>
+          <Checks legend="Days" error={err('days')}>
             {WEEKDAYS.map((d) => (
-              <label key={d} className="m-cluster" style={{ gap: 6 }}>
-                <input
-                  type="checkbox"
-                  name={`day.${d}`}
-                  defaultChecked={on(`day.${d}`, values.days.includes(d))}
-                  disabled={!canEdit}
-                />
-                {DAY[d]}
-              </label>
+              <Checkbox
+                key={d}
+                label={DAY[d]}
+                name={`day.${d}`}
+                defaultChecked={on(`day.${d}`, values.days.includes(d))}
+                disabled={!canEdit}
+              />
             ))}
-            {err('days') ? <span className="m-field-error">{err('days')}</span> : null}
-          </fieldset>
-          <fieldset className="st-checks">
-            <legend className="m-label">Who gets it (up to five; the owners when nobody is ticked)</legend>
+          </Checks>
+          <Checks
+            legend="Who gets it"
+            help="Up to five; the owners when nobody is ticked"
+            error={err('recipients')}
+          >
             {team.map((u) => (
-              <label key={u.id} className="m-cluster" style={{ gap: 6 }}>
-                <input
-                  type="checkbox"
-                  name={`recipient.${u.id}`}
-                  defaultChecked={on(`recipient.${u.id}`, values.recipients.includes(u.id))}
-                  disabled={!canEdit}
-                />
-                {u.name}
-                {u.reachable ? null : <span className="m-meta"> · no WhatsApp number yet</span>}
-              </label>
+              <Checkbox
+                key={u.id}
+                label={
+                  <>
+                    {u.name}
+                    {u.reachable ? null : <span className="meta"> · no WhatsApp number yet</span>}
+                  </>
+                }
+                name={`recipient.${u.id}`}
+                defaultChecked={on(`recipient.${u.id}`, values.recipients.includes(u.id))}
+                disabled={!canEdit}
+              />
             ))}
-            {err('recipients') ? <span className="m-field-error">{err('recipients')}</span> : null}
-          </fieldset>
-          <fieldset className="st-checks">
-            <legend className="m-label">Weekly report languages</legend>
+          </Checks>
+          <FieldRow label="Weekly report day" help="The Chief of Staff writes the week’s report that morning">
+            <Select
+              name="weeklyReportDay"
+              defaultValue={v('weeklyReportDay', values.weeklyReportDay)}
+              disabled={!canEdit}
+              options={WEEKDAYS.map((d) => ({ value: d, label: DAY[d]! }))}
+            />
+          </FieldRow>
+          <Checks legend="Weekly report languages" error={err('weeklyReportLanguages')}>
             {(['en', 'ar'] as const).map((l) => (
-              <label key={l} className="m-cluster" style={{ gap: 6 }}>
-                <input
-                  type="checkbox"
-                  name={`lang.${l}`}
-                  defaultChecked={on(`lang.${l}`, values.weeklyReportLanguages.includes(l))}
-                  disabled={!canEdit}
-                />
-                {l === 'en' ? 'English' : 'Arabic'}
-              </label>
+              <Checkbox
+                key={l}
+                label={l === 'en' ? 'English' : 'Arabic'}
+                name={`lang.${l}`}
+                defaultChecked={on(`lang.${l}`, values.weeklyReportLanguages.includes(l))}
+                disabled={!canEdit}
+              />
             ))}
-            {err('weeklyReportLanguages') ? (
-              <span className="m-field-error">{err('weeklyReportLanguages')}</span>
-            ) : null}
-          </fieldset>
-        </>
+          </Checks>
+        </SettingsSection>
       )}
     </SectionForm>
   );
@@ -132,19 +164,19 @@ export function SendTestBrief() {
     error: null,
   });
   return (
-    <form action={action} className="m-cluster" style={{ gap: 10 }}>
-      <Button type="submit" variant="secondary" loading={pending}>
-        Send me a test
-      </Button>
+    <form action={action} className="set-row-actions set-test">
       {state.error ? (
-        <span className="m-field-error" role="alert">
+        <span className="err" role="alert">
           {state.error}
         </span>
       ) : state.done ? (
-        <span className="m-meta" role="status">
+        <span className="meta" role="status">
           {state.done}
         </span>
       ) : null}
+      <Button type="submit" variant="secondary" size="sm" loading={pending}>
+        Send me a test
+      </Button>
     </form>
   );
 }

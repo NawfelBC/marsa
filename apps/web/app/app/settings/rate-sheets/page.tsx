@@ -1,11 +1,12 @@
 import { canEditSettings } from '@marsa/core/roles';
 import { localDateString, addDays } from '@marsa/core/time';
 import { filesRepo, organizationsRepo, pricingRepo, tenantsRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, EmptyState, ConfirmButton } from '@marsa/ui/legacy';
+import { Button, ConfirmButton, StatusDot } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
+import { SettingsSection } from '../_components/rows';
 import { deleteTemplateAction, expireRateSheetAction } from './actions';
 import { ImportWizard } from './forms';
 
@@ -36,31 +37,36 @@ export default async function RateSheetsPage({
   const live = (s: (typeof sheets)[number]) => s.status === 'active' && !(s.validTo && s.validTo < today);
   const replacing = canEdit ? sheets.find((s) => s.id === sp.replace && live(s)) : undefined;
   const status = (s: (typeof sheets)[number]) => {
-    if (s.status === 'expired' || (s.validTo && s.validTo < today)) return <Chip tone="muted">Expired</Chip>;
-    if (s.status === 'importing') return <Chip tone="info">Importing</Chip>;
-    if (s.status === 'failed') return <Chip tone="crit">Failed</Chip>;
-    if (s.validTo && s.validTo <= addDays(today, 7)) return <Chip tone="warn">Renew soon</Chip>;
-    return <Chip tone="ok">Current</Chip>;
+    if (s.status === 'expired' || (s.validTo && s.validTo < today))
+      return <StatusDot tone="muted">Expired</StatusDot>;
+    if (s.status === 'importing') return <StatusDot tone="info">Importing</StatusDot>;
+    if (s.status === 'failed') return <StatusDot tone="crit">Failed</StatusDot>;
+    if (s.validTo && s.validTo <= addDays(today, 7)) return <StatusDot tone="warn">Renew soon</StatusDot>;
+    return <StatusDot tone="ok">Current</StatusDot>;
   };
   return (
     <SettingsFrame
       section="rate-sheets"
-      title="Rate sheets"
-      sub="The prices the Pricing Officer quotes from. A new sheet for a carrier and mode replaces the older one from its first day."
+      actions={
+        canEdit ? (
+          <Button href="/app/settings/rate-sheets#import" size="sm">
+            Import a rate sheet
+          </Button>
+        ) : null
+      }
     >
-      <Card as="section" aria-label="Rate sheets">
-        <CardHeader
-          title="Rate sheets"
-          subtitle={`${sheets.filter((s) => s.status === 'active').length} active`}
-        />
+      <SettingsSection
+        title="Rate sheets"
+        meta={`${sheets.filter((s) => s.status === 'active').length} active. The prices the Pricing Officer quotes from. A new sheet for a carrier and mode replaces the older one from its first day.`}
+      >
         {sheets.length === 0 ? (
-          <EmptyState title="No rate sheets yet">
-            Import your carriers’ sheets so quotes are priced from them.
-          </EmptyState>
+          <p className="meta">
+            No rate sheets yet. Import your carriers’ sheets so quotes are priced from them.
+          </p>
         ) : (
-          <div className="m-tablewrap" tabIndex={0}>
-            <table className="m-table st-rows">
-              <caption className="m-sr">Rate sheets</caption>
+          <div className="panel tbl-wrap" tabIndex={0} role="group" aria-label="Rate sheets list">
+            <table className="tbl">
+              <caption className="sr-only">Rate sheets</caption>
               <thead>
                 <tr>
                   <th scope="col">Sheet</th>
@@ -70,7 +76,7 @@ export default async function RateSheetsPage({
                   <th scope="col">Status</th>
                   {canEdit ? (
                     <th scope="col">
-                      <span className="m-sr">Actions</span>
+                      <span className="sr-only">Actions</span>
                     </th>
                   ) : null}
                 </tr>
@@ -78,15 +84,15 @@ export default async function RateSheetsPage({
               <tbody>
                 {sheets.map((s) => (
                   <tr key={s.id}>
-                    <td>
-                      <span className="m-stack" style={{ gap: 2 }}>
+                    <td className="strong">
+                      <span className="set-code">
                         <span>{s.name}</span>
-                        <span className="m-meta">
+                        <span className="meta">
                           {s.carrierName ?? 'Several carriers'}
                           {s.importErrors.length ? (
                             <>
                               {' · '}
-                              <a href={`/app/settings/rate-sheets/${s.id}/errors`} download>
+                              <a href={`/app/settings/rate-sheets/${s.id}/errors`} download className="lnk">
                                 {s.importErrors.length} rows not imported
                               </a>
                             </>
@@ -95,9 +101,7 @@ export default async function RateSheetsPage({
                       </span>
                     </td>
                     <td>{MODE[s.mode] ?? s.mode}</td>
-                    <td className="m-num" data-label="Routes">
-                      {s.routeCount}
-                    </td>
+                    <td className="num">{s.routeCount}</td>
                     <td>
                       {s.validTo
                         ? `${s.validFrom ? day(s.validFrom) : ''} to ${day(s.validTo)}`
@@ -107,7 +111,7 @@ export default async function RateSheetsPage({
                     {canEdit ? (
                       <td>
                         {live(s) ? (
-                          <span className="m-cluster" style={{ gap: 6, justifyContent: 'flex-end' }}>
+                          <span className="set-row-actions">
                             <Button
                               href={`/app/settings/rate-sheets?replace=${s.id}#import`}
                               variant="ghost"
@@ -142,37 +146,36 @@ export default async function RateSheetsPage({
           </div>
         )}
         {canEdit ? null : (
-          <p className="m-meta" style={{ margin: 0 }}>
+          <p className="meta set-after">
             Only the owner or a sales manager can import, replace or stop a rate sheet.
           </p>
         )}
-      </Card>
+      </SettingsSection>
       {templates.length > 0 ? (
-        <Card as="section" aria-label="Saved column mappings">
-          <CardHeader
-            title="Saved column mappings"
-            subtitle="A sheet with the same columns is mapped like this next time."
-          />
-          <div className="m-tablewrap" tabIndex={0}>
-            <table className="m-table st-rows">
-              <caption className="m-sr">Saved column mappings</caption>
+        <SettingsSection
+          title="Saved column mappings"
+          meta="A sheet with the same columns is mapped like this next time."
+        >
+          <div className="panel tbl-wrap" tabIndex={0} role="group" aria-label="Saved column mappings list">
+            <table className="tbl">
+              <caption className="sr-only">Saved column mappings</caption>
               <thead>
                 <tr>
                   <th scope="col">Mapping</th>
                   <th scope="col">Carrier</th>
                   <th scope="col">Saved</th>
                   <th scope="col">
-                    <span className="m-sr">Actions</span>
+                    <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {templates.map((t) => (
                   <tr key={t.id}>
-                    <td>{t.name}</td>
+                    <td className="strong">{t.name}</td>
                     <td>{t.carrierName ?? 'Several carriers'}</td>
                     <td>{day(localDateString(t.createdAt, tenant.timezone))}</td>
-                    <td>
+                    <td className="r">
                       {canEdit ? (
                         <form action={deleteTemplateAction}>
                           <input type="hidden" name="id" value={t.id} />
@@ -196,29 +199,25 @@ export default async function RateSheetsPage({
               </tbody>
             </table>
           </div>
-        </Card>
+        </SettingsSection>
       ) : null}
       {canEdit ? (
-        <Card
-          as="section"
+        <SettingsSection
           id="import"
-          aria-label={replacing ? `Replace ${replacing.name}` : 'Import a rate sheet'}
+          title={replacing ? `Replace ${replacing.name}` : 'Import a rate sheet'}
+          meta={
+            replacing
+              ? 'Import the new version. The current sheet keeps quoting until the new one starts.'
+              : 'Each column is matched to a field; check it, then import. Rows that fail are listed with their row number.'
+          }
+          action={
+            replacing ? (
+              <Button href="/app/settings/rate-sheets" variant="ghost" size="sm">
+                Cancel
+              </Button>
+            ) : undefined
+          }
         >
-          <CardHeader
-            title={replacing ? `Replace ${replacing.name}` : 'Import a rate sheet'}
-            subtitle={
-              replacing
-                ? 'Import the new version. The current sheet keeps quoting until the new one starts.'
-                : 'Each column is matched to a field; check it, then import. Rows that fail are listed with their row number.'
-            }
-            action={
-              replacing ? (
-                <Button href="/app/settings/rate-sheets" variant="ghost" size="sm">
-                  Cancel
-                </Button>
-              ) : undefined
-            }
-          />
           {/* Keyed by the link, not the sheet: once imported, the replaced sheet is no longer active
               and the result must stay on screen. */}
           <ImportWizard
@@ -245,7 +244,7 @@ export default async function RateSheetsPage({
                 : null
             }
           />
-        </Card>
+        </SettingsSection>
       ) : null}
     </SettingsFrame>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, Input } from '@marsa/ui/legacy';
+import { Badge, Button, Input } from '@marsa/ui';
 import { useActionState } from 'react';
 import { saveMappingsAction, type MappingState } from './actions';
 
@@ -26,10 +26,10 @@ export function MappingForm({
     error: null,
   });
   return (
-    <form action={action} className="m-stack" style={{ gap: 12 }}>
-      <div className="m-tablewrap" tabIndex={0}>
-        <table className="m-table">
-          <caption className="m-sr">Charge codes and their accounts</caption>
+    <form action={action} className="set-form" aria-label="Account mapping">
+      <div className="panel tbl-wrap" tabIndex={0} role="group" aria-label="Charge codes">
+        <table className="tbl set-map">
+          <caption className="sr-only">Charge codes and their accounts</caption>
           <thead>
             <tr>
               <th scope="col">Charge code</th>
@@ -42,9 +42,9 @@ export function MappingForm({
             {rows.map((r) => (
               <tr key={r.code}>
                 <td>
-                  <span className="m-stack" style={{ gap: 2 }}>
-                    <span className="m-mono">{r.code}</span>
-                    <span className="m-meta">{r.name}</span>
+                  <span className="set-code">
+                    <span className="mono">{r.code}</span>
+                    <span className="meta">{r.name}</span>
                   </span>
                 </td>
                 <td>{r.vat}</td>
@@ -74,24 +74,26 @@ export function MappingForm({
         </table>
       </div>
       {canEdit ? (
-        <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
+        <div className="set-row-actions set-after">
           {actingAs ? (
-            <label className="m-cluster" style={{ gap: 8, fontSize: 13 }}>
+            <label className="set-as">
               <input type="checkbox" name="operatorConfirmed" value="true" required />I am changing this as{' '}
               {actingAs}
             </label>
           ) : null}
           {state.error ? (
-            <span className="m-field-error" role="alert">
+            <span className="err" role="alert">
               {state.error}
             </span>
           ) : state.saved !== undefined ? (
-            <Chip tone="ok" role="status">
-              Saved: {state.saved} code{state.saved === 1 ? '' : 's'} mapped
-            </Chip>
+            <span role="status">
+              <Badge tone="ok">
+                Saved: {state.saved} code{state.saved === 1 ? '' : 's'} mapped
+              </Badge>
+            </span>
           ) : null}
-          <Button type="submit" variant="primary" loading={pending}>
-            Save
+          <Button type="submit" variant="secondary" loading={pending}>
+            Save the accounts
           </Button>
         </div>
       ) : null}

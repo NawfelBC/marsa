@@ -597,8 +597,9 @@ test.describe('Knowledge Officer (M11)', () => {
     const m = main(page);
     await m.getByRole('link', { name: 'Batha border crossing checklist' }).click();
     await expect(page).toHaveURL(/\/app\/settings\/knowledge\/[0-9a-f-]{36}$/);
-    await expect(m.getByRole('heading', { level: 1 })).toHaveText('Batha border crossing checklist');
-    const about = m.getByRole('region', { name: 'About this source' });
+    // The page is in the Settings frame: its h1 is "Settings", the source's title heads its first section.
+    await expect(m.getByRole('heading', { level: 2, name: 'Batha border crossing checklist' })).toBeVisible();
+    const about = m.getByRole('region', { name: 'Batha border crossing checklist' });
     await expect(about).toContainText('Procedure');
     await expect(about).toContainText('Typed text');
     await expect(about).toContainText('Ready');

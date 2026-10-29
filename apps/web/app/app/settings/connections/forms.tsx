@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton, Grid, Input, Label, Select, useToast } from '@marsa/ui/legacy';
+import { Button, ConfirmButton, Input, Label, Select, useToast } from '@marsa/ui';
 import { useActionState, useEffect, useState } from 'react';
 import { addMailboxAction, setMailboxActiveAction, type MailboxFormState } from './actions';
 
@@ -30,8 +30,8 @@ export function AddMailboxForm() {
   useResultToast(state);
   const errors = state.fieldErrors ?? {};
   return (
-    <form key={formKey} action={action} className="m-stack" style={{ gap: 14 }} noValidate>
-      <Grid min={220} gap={14}>
+    <form key={formKey} action={action} className="set-inset" aria-label="Add a mailbox" noValidate>
+      <div className="set-inset-fields">
         <Label label="Mailbox address" error={errors.address}>
           <Input
             name="address"
@@ -44,9 +44,9 @@ export function AddMailboxForm() {
         <Label label="What it is for" error={errors.purpose} help="Helps the crew sort what arrives">
           <Select name="purpose" options={PURPOSES} defaultValue="operations" />
         </Label>
-      </Grid>
-      <div>
-        <Button type="submit" variant="primary" loading={pending}>
+      </div>
+      <div className="set-row-actions">
+        <Button type="submit" variant="secondary" loading={pending}>
           Add mailbox
         </Button>
       </div>

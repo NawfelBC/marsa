@@ -225,9 +225,18 @@ async function ownCompany() {
 test.describe('Settings (M12)', () => {
   test('every section is listed, on a phone too', async ({ page }) => {
     await signedIn(page, DEMO.khalid, '/app/settings');
-    const nav = main(page).getByRole('navigation', { name: 'Settings sections' });
-    for (const name of ['Setup', 'Approvals', 'Documents', 'Crew', 'Data and security'])
-      await expect(nav.getByRole('link', { name: new RegExp(`^${name}`) }).first()).toBeVisible();
+    // design/screens/PhoneSettings: the profile, Appearance, then the sections by group with their values.
+    const m = main(page);
+    await expect(m.getByRole('link', { name: /^Your profile/ })).toBeVisible();
+    await expect(m.getByRole('radiogroup', { name: 'Appearance' })).toBeVisible();
+    const company = m.getByRole('navigation', { name: 'Company' });
+    await expect(company.getByRole('link', { name: /^Connections/ })).toContainText('connected');
+    await expect(company.getByRole('link', { name: /^Onboarding/ })).toBeVisible();
+    const pricing = m.getByRole('navigation', { name: 'Pricing and approvals' });
+    await expect(pricing.getByRole('link', { name: /^Pricing rules/ })).toContainText('14% default margin');
+    await expect(pricing.getByRole('link', { name: /^Approval limits/ })).toBeVisible();
+    for (const name of ['Documents', 'Crew', 'Data and security', 'Audit log'])
+      await expect(m.getByRole('link', { name: new RegExp(`^${name}`) }).first()).toBeVisible();
     await noSideScroll(page);
     await axe(page);
   });
@@ -246,7 +255,7 @@ test.describe('Settings (M12)', () => {
     await axe(page);
     await page.goto('/app/settings/invoices');
     await expect(m).toContainText('Require supplier tax number (TRN) on UAE invoices');
-    await expect(m).toContainText('set by your operator');
+    await expect(m).toContainText('Set by your operator');
     await axe(page);
     await page.goto('/app/settings/documents');
     await expect(m.getByRole('table', { name: 'Documents each kind of shipment needs' })).toContainText(

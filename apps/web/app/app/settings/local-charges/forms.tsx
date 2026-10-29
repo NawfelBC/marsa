@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, Input, Label, Select, Switch } from '@marsa/ui/legacy';
+import { Badge, Button, Input, Label, Select, Switch } from '@marsa/ui';
 import { useActionState } from 'react';
 import { saveLocalChargeAction, type ChargeState } from './actions';
 
@@ -62,9 +62,9 @@ export function ChargeForm({
   });
   const err = (k: string) => state.fieldErrors?.[k];
   return (
-    <form action={action} className="m-stack" style={{ gap: 12 }}>
+    <form action={action} className="set-inset" aria-label={charge.id ? 'Change the charge' : 'Add a charge'}>
       {charge.id ? <input type="hidden" name="id" value={charge.id} /> : null}
-      <div className="st-fields">
+      <div className="set-inset-fields">
         <Label label="Location (UN/LOCODE)" error={err('locationCode')}>
           <Input
             name="locationCode"
@@ -114,28 +114,29 @@ export function ChargeForm({
           <Select name="vatCategory" defaultValue={charge.vatCategory} options={VAT} />
         </Label>
       </div>
-      <div className="m-cluster" style={{ gap: 10, justifyContent: 'space-between' }}>
-        <Switch name="active" label="Active" showLabel defaultChecked={charge.active} />
-        <span className="m-cluster" style={{ gap: 10 }}>
-          {actingAs ? (
-            <label className="m-cluster" style={{ gap: 6, fontSize: 12.5 }}>
-              <input type="checkbox" name="operatorConfirmed" value="true" required />
-              As {actingAs}
-            </label>
-          ) : null}
-          {state.error ? (
-            <span className="m-field-error" role="alert">
-              {state.error}
-            </span>
-          ) : state.done ? (
-            <Chip tone="ok" role="status">
-              {state.done}
-            </Chip>
-          ) : null}
-          <Button type="submit" variant="secondary" loading={pending}>
-            {submitLabel}
-          </Button>
-        </span>
+      <div className="set-row-actions">
+        <Switch name="active" label="Active" showLabel defaultChecked={charge.active} className="set-grow" />
+        {actingAs ? (
+          <label className="set-as">
+            <input type="checkbox" name="operatorConfirmed" value="true" required />
+            As {actingAs}
+          </label>
+        ) : null}
+        {state.error ? (
+          <span className="err" role="alert">
+            {state.error}
+          </span>
+        ) : state.done ? (
+          <span role="status">
+            <Badge tone="ok">{state.done}</Badge>
+          </span>
+        ) : null}
+        <Button href="/app/settings/local-charges" variant="ghost">
+          Close
+        </Button>
+        <Button type="submit" variant="secondary" loading={pending}>
+          {submitLabel}
+        </Button>
       </div>
     </form>
   );

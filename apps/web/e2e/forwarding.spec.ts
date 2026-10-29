@@ -110,7 +110,7 @@ test('a forwarding client sees its mail as connected on Connections and on the s
     await noSideScroll(page);
 
     await page.goto('/app/settings/setup');
-    const checklist = main(page).getByRole('region', { name: 'Onboarding checklist' });
+    const checklist = main(page).getByRole('list', { name: 'Onboarding steps' });
     await expect(checklist).toContainText('1 mail connection connected');
   } finally {
     await p.db.close();

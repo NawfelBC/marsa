@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, FileDrop, Input, Label, Select } from '@marsa/ui/legacy';
+import { Badge, Button, FileDrop, Input, Label, Select } from '@marsa/ui';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useActionState, useState } from 'react';
 import { importRateSheetAction, uploadRateSheetAction, type ImportState, type UploadState } from './actions';
@@ -82,7 +82,7 @@ function WizardSteps({
   const [rejected, setRejected] = useState<string | null>(null);
   const current = { ...(upload.mapping ?? {}), ...mapping };
   const confirm = actingAs ? (
-    <label className="m-cluster" style={{ gap: 6, fontSize: 12.5 }}>
+    <label className="set-as">
       <input type="checkbox" name="operatorConfirmed" value="true" required />
       As {actingAs}
     </label>
@@ -90,28 +90,26 @@ function WizardSteps({
 
   if (result.imported !== undefined) {
     return (
-      <div className="m-stack" style={{ gap: 12 }} role="status">
-        <Chip tone="ok">
-          {result.imported} rates imported on {result.lanes} lanes
-        </Chip>
+      <div className="stack" style={{ gap: 12 }} role="status">
+        <span>
+          <Badge tone="ok">
+            {result.imported} rates imported on {result.lanes} lanes
+          </Badge>
+        </span>
         {result.errors && result.errors.length > 0 ? (
-          <div className="m-stack" style={{ gap: 6 }}>
-            <span className="m-title" style={{ fontSize: 14 }}>
+          <div className="stack" style={{ gap: 6 }}>
+            <span className="set-strong">
               {result.errors.length} rows were not imported
               {result.sheetId ? (
                 <>
                   {' · '}
-                  <a
-                    href={`/app/settings/rate-sheets/${result.sheetId}/errors`}
-                    download
-                    style={{ fontSize: 13 }}
-                  >
+                  <a href={`/app/settings/rate-sheets/${result.sheetId}/errors`} download className="lnk">
                     Download the list
                   </a>
                 </>
               ) : null}
             </span>
-            <ul className="m-stack" style={{ gap: 2, margin: 0, paddingLeft: 18, fontSize: 13 }}>
+            <ul className="stack" style={{ gap: 2, margin: 0, paddingLeft: 18, fontSize: 13 }}>
               {result.errors.map((e) => (
                 <li key={`${e.row}-${e.message}`}>
                   Row {e.row}: {e.message}
@@ -135,7 +133,7 @@ function WizardSteps({
           if (chosen) fd.set('file', chosen);
           uploadAction(fd);
         }}
-        className="m-stack"
+        className="stack"
         style={{ gap: 12 }}
       >
         <FileDrop
@@ -150,18 +148,18 @@ function WizardSteps({
           onReject={setRejected}
         />
         {emailed.length > 0 ? (
-          <div className="m-stack" style={{ gap: 6 }}>
-            <span className="m-meta">Or use a sheet that came by email</span>
-            <ul className="m-stack" style={{ gap: 6, margin: 0, padding: 0, listStyle: 'none' }}>
+          <div className="stack" style={{ gap: 6 }}>
+            <span className="meta">Or use a sheet that came by email</span>
+            <ul className="stack" style={{ gap: 6, margin: 0, padding: 0, listStyle: 'none' }}>
               {emailed.map((f) => (
                 <li
                   key={f.fileId}
-                  className="m-cluster"
+                  className="cluster"
                   style={{ gap: 10, justifyContent: 'space-between', flexWrap: 'wrap' }}
                 >
-                  <span className="m-stack" style={{ gap: 2, minWidth: 0 }}>
+                  <span className="stack" style={{ gap: 2, minWidth: 0 }}>
                     <span style={{ overflowWrap: 'anywhere' }}>{f.filename}</span>
-                    <span className="m-meta">
+                    <span className="meta">
                       {f.from} · {f.received}
                     </span>
                   </span>
@@ -180,10 +178,10 @@ function WizardSteps({
             </ul>
           </div>
         ) : null}
-        <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
+        <div className="set-row-actions">
           {confirm}
           {(rejected ?? upload.error) ? (
-            <span className="m-field-error" role="alert">
+            <span className="err" role="alert">
               {rejected ?? upload.error}
             </span>
           ) : null}
@@ -203,7 +201,7 @@ function WizardSteps({
 
   return (
     // Its own form element: React resets the upload form after its action, which must not touch this one.
-    <form key="mapping" action={importAction} className="m-stack" style={{ gap: 14 }}>
+    <form key="mapping" action={importAction} className="stack" style={{ gap: 14 }}>
       <input type="hidden" name="fileId" value={upload.fileId} />
       <input type="hidden" name="sheetName" value={upload.sheetName} />
       {replacing ? <input type="hidden" name="replacesId" value={replacing.id} /> : null}
@@ -212,20 +210,20 @@ function WizardSteps({
         name="mapping"
         value={JSON.stringify(Object.fromEntries(Object.entries(current).map(([k, v]) => [k, v || null])))}
       />
-      <span className="m-meta">
+      <span className="meta">
         {upload.filename} · sheet “{upload.sheetName}”
         {upload.template
           ? ` · mapping from the saved template “${upload.template}”`
           : ' · check each column below'}
       </span>
-      <div className="m-tablewrap" tabIndex={0}>
-        <table className="m-table">
-          <caption className="m-sr">Columns and the first rows</caption>
+      <div className="panel tbl-wrap" tabIndex={0}>
+        <table className="tbl">
+          <caption className="sr-only">Columns and the first rows</caption>
           <thead>
             <tr>
               {upload.headers.map((h, i) => (
                 <th key={i} scope="col">
-                  <span className="m-stack" style={{ gap: 4 }}>
+                  <span className="stack" style={{ gap: 4 }}>
                     <span>{h || `Column ${i + 1}`}</span>
                     <Select
                       aria-label={`Column ${h || i + 1} is`}
@@ -242,7 +240,7 @@ function WizardSteps({
             {(upload.preview ?? []).map((row, r) => (
               <tr key={r}>
                 {upload.headers!.map((_h, i) => (
-                  <td key={i} className="m-num">
+                  <td key={i} className="num">
                     {row[i] ?? ''}
                   </td>
                 ))}
@@ -251,7 +249,7 @@ function WizardSteps({
           </tbody>
         </table>
       </div>
-      <div className="st-fields">
+      <div className="set-inset-fields">
         <Label label="Name">
           <Input
             name="name"
@@ -290,15 +288,15 @@ function WizardSteps({
           <Input type="date" name="validTo" required />
         </Label>
       </div>
-      <label className="m-cluster" style={{ gap: 8, fontSize: 13.5 }}>
+      <label className="check">
         <input type="checkbox" name="saveTemplate" defaultChecked />
         Remember this mapping for this carrier’s sheets
       </label>
-      {replacing ? <span className="m-meta">{replacing.name} stops when this sheet starts.</span> : null}
-      <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
+      {replacing ? <span className="meta">{replacing.name} stops when this sheet starts.</span> : null}
+      <div className="set-row-actions">
         {confirm}
         {result.error ? (
-          <span className="m-field-error" role="alert">
+          <span className="err" role="alert">
             {result.error}
           </span>
         ) : null}

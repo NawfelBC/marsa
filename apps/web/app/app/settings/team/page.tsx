@@ -1,15 +1,16 @@
 import { formatAmount, formatMoney } from '@marsa/core/format';
 import { canManageTeam, ROLE_LABELS } from '@marsa/core/roles';
 import { usersRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, DataTable, Stack } from '@marsa/ui/legacy';
+import { Button, DataTable, StatusDot } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
+import { SettingsSection } from '../_components/rows';
 import { resendInviteAction } from './actions';
 import { ActiveToggleButton, EditMemberButton, InviteForm } from './team-forms';
 
-export const metadata: Metadata = { title: 'Team and access' };
+export const metadata: Metadata = { title: 'Team' };
 
 const DEPARTMENT_LABELS: Record<string, string> = {
   operations: 'Operations',
@@ -24,37 +25,27 @@ export default async function TeamPage() {
   if (!canManageTeam(user)) notFound();
   const members = await usersRepo.listUsers(scope);
   return (
-    <SettingsFrame
-      section="team"
-      title="Team and access"
-      sub="Invite your staff, set their role and approval limits. Changes apply on their next click."
-    >
-      <Card>
-        <Stack gap={16}>
-          <CardHeader
-            title="Invite someone"
-            subtitle="They get an email with a link to choose a password. Links expire after 7 days."
-          />
-          <InviteForm />
-        </Stack>
-      </Card>
-      <Card>
-        <Stack gap={12}>
-          <CardHeader title={`${members.length} people`} />
+    <SettingsFrame section="team">
+      <SettingsSection
+        title={`${members.length} ${members.length === 1 ? 'person' : 'people'}`}
+        meta="Your staff, their role and approval limits. Changes apply on their next click."
+      >
+        <div className="panel">
           <DataTable
             caption="Team members"
-            className="st-rows"
+            density="compact"
             rows={members}
             rowKey={(m) => m.id}
             columns={[
               {
                 key: 'name',
                 header: 'Name',
+                strong: true,
                 render: (m) => (
-                  <Stack gap={2}>
+                  <span className="set-code">
                     <span>{m.name}</span>
-                    <span className="m-meta">{m.email}</span>
-                  </Stack>
+                    <span className="meta">{m.email}</span>
+                  </span>
                 ),
               },
               { key: 'role', header: 'Role', render: (m) => ROLE_LABELS[m.role] },
@@ -66,7 +57,6 @@ export default async function TeamPage() {
               {
                 key: 'limit',
                 header: 'Approval limit',
-                label: 'Limit',
                 render: (m) =>
                   m.approvalLimitMinor === null ? 'Role default' : formatMoney(m.approvalLimitMinor, 'AED'),
               },
@@ -75,15 +65,11 @@ export default async function TeamPage() {
                 header: 'Status',
                 render: (m) =>
                   !m.isActive ? (
-                    <Chip tone="muted">Deactivated</Chip>
+                    <StatusDot tone="muted">Deactivated</StatusDot>
                   ) : m.hasPassword ? (
-                    <Chip tone="ok" dot>
-                      Active
-                    </Chip>
+                    <StatusDot tone="ok">Active</StatusDot>
                   ) : (
-                    <Chip tone="accent" dot>
-                      Invited
-                    </Chip>
+                    <StatusDot tone="accent">Invited</StatusDot>
                   ),
               },
               {
@@ -91,7 +77,7 @@ export default async function TeamPage() {
                 header: '',
                 align: 'right',
                 render: (m) => (
-                  <span className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
+                  <span className="set-row-actions">
                     {m.isActive && !m.hasPassword ? (
                       <form action={resendInviteAction}>
                         <input type="hidden" name="userId" value={m.id} />
@@ -119,8 +105,14 @@ export default async function TeamPage() {
               },
             ]}
           />
-        </Stack>
-      </Card>
+        </div>
+      </SettingsSection>
+      <SettingsSection
+        title="Invite someone"
+        meta="They get an email with a link to choose a password. Links expire after 7 days."
+      >
+        <InviteForm />
+      </SettingsSection>
     </SettingsFrame>
   );
 }

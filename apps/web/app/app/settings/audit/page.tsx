@@ -1,10 +1,11 @@
 import { CREW, CREW_ROLE_KEYS, type CrewRoleKey } from '@marsa/core/crew';
 import { auditRepo, tenantsRepo, usersRepo } from '@marsa/db';
-import { Button, Card, CardHeader, EmptyState, Input, Label, Select } from '@marsa/ui/legacy';
+import { Button, Input, Label, Select } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
+import { SettingsSection } from '../_components/rows';
 import { auditFilter, auditQueryString, readAuditQuery } from './_lib/filter';
 
 export const metadata: Metadata = { title: 'Audit log' };
@@ -73,13 +74,27 @@ export default async function AuditPage({
   const filtered = Object.values(q).some(Boolean);
   return (
     <SettingsFrame
-      section="data"
-      title="Audit log"
-      sub="Everything that happened in Marsa, newest first. Entries cannot be changed."
+      section="audit"
+      actions={
+        <form method="post" action="/app/settings/audit/export">
+          {Object.entries(q).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
+          <Button type="submit" size="sm">
+            Export CSV
+          </Button>
+        </form>
+      }
     >
-      <Card as="section" aria-label="Filter the audit log">
-        <form method="get" action="/app/settings/audit" className="m-stack" style={{ gap: 12 }}>
-          <div className="st-fields">
+      <SettingsSection
+        title="Audit log"
+        meta={`Everything that happened in Marsa, newest first. Entries cannot be changed. ${tenant.name} · times in ${tenant.timezone}.`}
+      >
+        <form
+          method="get"
+          action="/app/settings/audit"
+          className="set-inset"
+          aria-label="Filter the audit log"
+        >
+          <div className="set-inset-fields">
             <Label label="From">
               <Input type="date" name="from" defaultValue={q.from} />
             </Label>
@@ -127,39 +142,30 @@ export default async function AuditPage({
               />
             </Label>
           </div>
-          <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
+          <div className="set-row-actions">
             {filtered ? (
-              <a className="m-btn m-btn--ghost" href="/app/settings/audit">
+              <Button href="/app/settings/audit" variant="ghost">
                 Clear
-              </a>
+              </Button>
             ) : null}
             <Button type="submit" variant="secondary">
               Show
             </Button>
           </div>
         </form>
-      </Card>
-      <Card as="section" aria-label="Audit log" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <CardHeader
-          title="Audit log"
-          subtitle={`${tenant.name} · times in ${tenant.timezone}`}
-          action={
-            <form method="post" action="/app/settings/audit/export">
-              {Object.entries(q).map(([k, v]) =>
-                v ? <input key={k} type="hidden" name={k} value={v} /> : null,
-              )}
-              <Button type="submit" variant="secondary" size="sm">
-                Export CSV
-              </Button>
-            </form>
-          }
-        />
         {shown.length === 0 ? (
-          <EmptyState>{filtered ? 'Nothing matches these filters.' : 'Nothing logged yet.'}</EmptyState>
+          <p className="meta set-after">
+            {filtered ? 'Nothing matches these filters.' : 'Nothing logged yet.'}
+          </p>
         ) : (
-          <div className="m-tablewrap" tabIndex={0}>
-            <table className="m-table st-rows">
-              <caption className="m-sr">Audit log entries</caption>
+          <div
+            className="panel tbl-wrap set-after"
+            tabIndex={0}
+            role="group"
+            aria-label="Audit log entries list"
+          >
+            <table className="tbl">
+              <caption className="sr-only">Audit log entries</caption>
               <thead>
                 <tr>
                   <th scope="col">When</th>
@@ -170,13 +176,9 @@ export default async function AuditPage({
               <tbody>
                 {shown.map((r) => (
                   <tr key={r.id}>
-                    <td className="m-num" style={{ whiteSpace: 'nowrap' }}>
-                      {time.format(r.createdAt)}
-                    </td>
-                    <td data-label="Who">{actor(r)}</td>
-                    <td data-label="What" className="st-wide">
-                      {r.summary}
-                    </td>
+                    <td className="num">{time.format(r.createdAt)}</td>
+                    <td>{actor(r)}</td>
+                    <td className="strong set-cell-wrap">{r.summary}</td>
                   </tr>
                 ))}
               </tbody>
@@ -186,12 +188,12 @@ export default async function AuditPage({
         {older ? (
           <a
             href={`/app/settings/audit${auditQueryString(q, { before: older.createdAt.toISOString(), beforeId: older.id })}`}
-            style={{ fontSize: 13, fontWeight: 700 }}
+            className="lnk set-after"
           >
             Older entries
           </a>
         ) : null}
-      </Card>
+      </SettingsSection>
     </SettingsFrame>
   );
 }

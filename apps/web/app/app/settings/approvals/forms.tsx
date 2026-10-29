@@ -1,10 +1,13 @@
 'use client';
 
-import { InputWithSuffix, Label, Select, Switch } from '@marsa/ui/legacy';
+import { NOTHING_LEAVES_STATEMENT, NOTHING_LEAVES_UNLESS_POLICY } from '@marsa/core/copy';
+import { InputWithSuffix, Label, Select, Switch } from '@marsa/ui';
+import { FieldRow, SettingsSection, SwitchRow } from '../_components/rows';
 import { SectionForm } from '../_components/section-form';
 import { saveApprovalsAction } from './actions';
 
-// The Approvals section as in the Settings mockup: the switches, then the limits per role.
+// Approval limits (design/screens/Settings' rows): what needs a person, sending without approval (locked
+// until the operator unlocks it, D7), then the limits per role and how long a decision waits.
 
 export interface ApprovalValues {
   currency: string;
@@ -27,19 +30,12 @@ export interface ApprovalValues {
 
 const LOCKED = 'Available after your go-live review with your operator';
 
-function Row({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
-  return (
-    <div className="m-row">
-      <div className="m-row-main">
-        <span className="m-title" style={{ fontSize: 14 }}>
-          {title}
-        </span>
-        <span className="m-desc">{desc}</span>
-      </div>
-      {children}
-    </div>
-  );
-}
+const WAITS = [
+  ['send_quote', 'A quote waits'],
+  ['send_chase', 'A chase waits'],
+  ['send_followup', 'A follow-up waits'],
+  ['default', 'Anything else waits'],
+] as const;
 
 export function ApprovalsForm({
   values,
@@ -59,29 +55,44 @@ export function ApprovalsForm({
     ? p.allowPolicyApprovals
       ? undefined
       : 'Allow policy approvals first'
-    : LOCKED;
+    : p.allowPolicyApprovals
+      ? 'Your Marsa operator changes this.'
+      : LOCKED;
+  // Clients read the policies' state; only the operator changes them (D7).
+  const lock = !p.allowPolicyApprovals ? 'Locked' : policyLocked ? 'Set by your operator' : undefined;
+  const policiesOn =
+    p.allowPolicyApprovals && (p.autoSendRoutineChases || p.autoPostCleanInvoices || p.autoReplyStatus);
   return (
     <SectionForm
       action={saveApprovalsAction}
       canEdit={canEdit}
       actingAs={actingAs}
       label="Approvals settings"
+      readOnly="Only the owner can change approval limits."
     >
       {({ v, on, err }) => (
         <>
-          <Row title="Every quote to a customer" desc="Recommended while your team gets used to the crew">
-            <Switch
-              label="Every quote to a customer"
-              checked
-              disabled
-              disabledReason="Always on in this version"
-            />
-          </Row>
-          <Row
-            title="Quotes below the minimum margin go to a manager"
-            desc={values.belowMinimumMarginRequires === 'owner' ? values.owners : values.managers}
+          <SettingsSection
+            title="What needs a person"
+            meta={policiesOn ? NOTHING_LEAVES_UNLESS_POLICY : NOTHING_LEAVES_STATEMENT}
           >
-            <Label label="Approved by" hideLabel error={err('belowMinimumMarginRequires')}>
+            <SwitchRow
+              label="Every quote to a customer"
+              help="Recommended while your team gets used to the crew"
+              lock="Always on"
+            >
+              <Switch
+                label="Every quote to a customer"
+                checked
+                disabled
+                disabledReason="Always on in this version"
+              />
+            </SwitchRow>
+            <FieldRow
+              label="Quotes below the minimum margin go to"
+              help={values.belowMinimumMarginRequires === 'owner' ? values.owners : values.managers}
+              error={err('belowMinimumMarginRequires')}
+            >
               <Select
                 name="belowMinimumMarginRequires"
                 defaultValue={v('belowMinimumMarginRequires', values.belowMinimumMarginRequires)}
@@ -91,133 +102,149 @@ export function ApprovalsForm({
                   { value: 'owner', label: 'The owner' },
                 ]}
               />
-            </Label>
-          </Row>
-          <Row
-            title="Approve several chases at once"
-            desc="Tick routine chases in the queue and approve them together; each is still recorded on its own"
-          >
-            <Switch
-              name="bulkChases"
+            </FieldRow>
+            <SwitchRow
               label="Approve several chases at once"
-              defaultChecked={on('bulkChases', values.bulkChases)}
-              disabled={!canEdit}
-            />
-          </Row>
-          {isOperator ? (
-            <Row title="Allow policy approvals" desc="Your operator's switch after the go-live review">
+              help="Tick routine chases in the queue and approve them together; each is still recorded on its own"
+            >
               <Switch
-                name="policies.allowPolicyApprovals"
-                label="Allow policy approvals"
-                defaultChecked={on('policies.allowPolicyApprovals', p.allowPolicyApprovals)}
+                name="bulkChases"
+                label="Approve several chases at once"
+                defaultChecked={on('bulkChases', values.bulkChases)}
+                disabled={!canEdit}
               />
-              {p.allowPolicyApprovals ? <input type="hidden" name="policies.editable" value="on" /> : null}
-            </Row>
-          ) : null}
-          <Row
-            title="Document chases to shippers and partners"
-            desc={
-              p.autoSendRoutineChases
-                ? 'First chases to people on file go out by policy'
-                : 'Turn off to let the Shipment Controller send routine chases itself'
-            }
-          >
-            <Switch
-              name="policies.chasesReviewed"
-              label="Document chases to shippers and partners"
-              defaultChecked={on('policies.chasesReviewed', !p.autoSendRoutineChases)}
-              disabled={policyLocked || !p.allowPolicyApprovals}
-              disabledReason={policyReason}
-            />
-          </Row>
-          <Row
-            title="Post invoices that pass every check without review"
-            desc={
-              p.autoPostCleanInvoices
-                ? 'On: a clean batch within the staff limit posts by policy'
-                : 'Off: accounts team approves each batch'
-            }
-          >
-            <Switch
-              name="policies.autoPostCleanInvoices"
-              label="Post invoices that pass every check without review"
-              defaultChecked={on('policies.autoPostCleanInvoices', p.autoPostCleanInvoices)}
-              disabled={policyLocked || !p.allowPolicyApprovals}
-              disabledReason={policyReason}
-            />
-          </Row>
-          <Row
-            title="WhatsApp status replies without review"
-            desc={
-              policyLocked
-                ? LOCKED
-                : 'Status answers to known contacts about their own shipment, in fixed wording'
-            }
-          >
-            <Switch
-              name="policies.concierge.autoReplyStatus"
-              label="WhatsApp status replies without review"
-              defaultChecked={on('policies.concierge.autoReplyStatus', p.autoReplyStatus)}
-              disabled={policyLocked || !p.allowPolicyApprovals}
-              disabledReason={policyReason}
-            />
-          </Row>
-          <Row
-            title="Instant WhatsApp prices on regular routes"
-            desc={policyLocked ? LOCKED : 'Not available in this version'}
-          >
-            <Switch
-              name="policies.concierge.instantPrices"
-              label="Instant WhatsApp prices on regular routes"
-              defaultChecked={on('policies.concierge.instantPrices', p.instantPrices)}
-              disabled
-              disabledReason={policyLocked ? LOCKED : 'Not available in this version'}
-            />
-          </Row>
+            </SwitchRow>
+          </SettingsSection>
 
-          <h3 className="m-h3" style={{ marginTop: 8 }}>
-            Approval limits
-          </h3>
-          <p className="m-desc" style={{ marginTop: -8 }}>
-            Up to the staff limit anyone in the team approves; up to the manager limit a manager; above it the
-            owner.
-          </p>
-          <div className="m-stack" style={{ gap: 10 }} role="group" aria-label="Approval limits per role">
-            {values.limits.map((l) => (
-              <fieldset key={l.kind} className="m-inset" style={{ padding: 14, border: 0, margin: 0 }}>
-                <legend
-                  className="m-title"
-                  style={{ fontSize: 14, float: 'left', width: '100%', marginBottom: 10 }}
-                >
-                  {l.label}
-                </legend>
-                <div className="st-fields" style={{ clear: 'both' }}>
-                  <Label label="Staff up to" error={err(`limits.${l.kind}.staffMaxMinor`)}>
-                    <InputWithSuffix
-                      name={`limits.${l.kind}.staffMaxMinor`}
-                      suffix={values.currency}
-                      inputMode="decimal"
-                      aria-label={`${l.label}: staff up to`}
-                      defaultValue={v(`limits.${l.kind}.staffMaxMinor`, l.staffMax)}
-                      disabled={!canEdit}
-                    />
-                  </Label>
-                  <Label label="Manager up to" error={err(`limits.${l.kind}.managerMaxMinor`)}>
-                    <InputWithSuffix
-                      name={`limits.${l.kind}.managerMaxMinor`}
-                      suffix={values.currency}
-                      inputMode="decimal"
-                      aria-label={`${l.label}: manager up to`}
-                      defaultValue={v(`limits.${l.kind}.managerMaxMinor`, l.managerMax)}
-                      disabled={!canEdit}
-                    />
-                  </Label>
-                </div>
-              </fieldset>
-            ))}
-          </div>
-          <div className="st-fields">
-            <Label label="Tender submissions approved by" error={err('limits.submit_tender.requiredRole')}>
+          <SettingsSection
+            title="Sending without approval"
+            locked={!p.allowPolicyApprovals}
+            meta={
+              p.allowPolicyApprovals
+                ? 'Unlocked by your operator after the go-live review. Each send is still recorded.'
+                : 'Locked. Available after your go-live review. Only your Marsa operator can unlock this.'
+            }
+          >
+            {isOperator ? (
+              <SwitchRow
+                label="Allow policy approvals"
+                help="Your operator’s switch after the go-live review"
+              >
+                <Switch
+                  name="policies.allowPolicyApprovals"
+                  label="Allow policy approvals"
+                  defaultChecked={on('policies.allowPolicyApprovals', p.allowPolicyApprovals)}
+                />
+                {p.allowPolicyApprovals ? <input type="hidden" name="policies.editable" value="on" /> : null}
+              </SwitchRow>
+            ) : null}
+            <SwitchRow
+              label="Document chases to shippers and partners need a person"
+              help={
+                p.autoSendRoutineChases
+                  ? 'Off: first chases to people on file go out by policy'
+                  : 'Turn off to let the Shipment Controller send routine chases itself'
+              }
+              lock={lock}
+            >
+              <Switch
+                name="policies.chasesReviewed"
+                label="Document chases to shippers and partners need a person"
+                defaultChecked={on('policies.chasesReviewed', !p.autoSendRoutineChases)}
+                disabled={policyLocked || !p.allowPolicyApprovals}
+                disabledReason={policyReason}
+              />
+            </SwitchRow>
+            <SwitchRow
+              label="Post invoices that pass every check without review"
+              help={
+                p.autoPostCleanInvoices
+                  ? 'On: a clean batch within the staff limit posts by policy'
+                  : 'Off: your accounts team approves each batch'
+              }
+              lock={lock}
+            >
+              <Switch
+                name="policies.autoPostCleanInvoices"
+                label="Post invoices that pass every check without review"
+                defaultChecked={on('policies.autoPostCleanInvoices', p.autoPostCleanInvoices)}
+                disabled={policyLocked || !p.allowPolicyApprovals}
+                disabledReason={policyReason}
+              />
+            </SwitchRow>
+            <SwitchRow
+              label="WhatsApp status replies without review"
+              help={
+                p.autoReplyStatus
+                  ? 'On: status answers to known contacts about their own shipment go out in fixed wording'
+                  : 'Off: staff approve every reply the Customer Service Officer drafts'
+              }
+              lock={lock}
+            >
+              <Switch
+                name="policies.concierge.autoReplyStatus"
+                label="WhatsApp status replies without review"
+                defaultChecked={on('policies.concierge.autoReplyStatus', p.autoReplyStatus)}
+                disabled={policyLocked || !p.allowPolicyApprovals}
+                disabledReason={policyReason}
+              />
+            </SwitchRow>
+            <SwitchRow
+              label="Instant WhatsApp prices on regular routes"
+              help="Not available in this version"
+              lock="Locked"
+            >
+              <Switch
+                name="policies.concierge.instantPrices"
+                label="Instant WhatsApp prices on regular routes"
+                defaultChecked={on('policies.concierge.instantPrices', p.instantPrices)}
+                disabled
+                disabledReason={policyLocked ? LOCKED : 'Not available in this version'}
+              />
+            </SwitchRow>
+          </SettingsSection>
+
+          <SettingsSection
+            title="Approval limits"
+            meta="Up to the staff limit anyone in the team approves; up to the manager limit a manager; above it the owner."
+          >
+            <div role="group" aria-label="Approval limits per role">
+              {values.limits.map((l) => (
+                <fieldset key={l.kind} className="fr wide set-limit">
+                  <legend className="sr-only">{l.label}</legend>
+                  <div className="fr-text" aria-hidden="true">
+                    <b>{l.label}</b>
+                  </div>
+                  <div className="set-pair">
+                    <Label label="Staff up to" error={err(`limits.${l.kind}.staffMaxMinor`)}>
+                      <InputWithSuffix
+                        name={`limits.${l.kind}.staffMaxMinor`}
+                        suffix={values.currency}
+                        inputMode="decimal"
+                        aria-label={`${l.label}: staff up to`}
+                        defaultValue={v(`limits.${l.kind}.staffMaxMinor`, l.staffMax)}
+                        disabled={!canEdit}
+                      />
+                    </Label>
+                    <Label label="Manager up to" error={err(`limits.${l.kind}.managerMaxMinor`)}>
+                      <InputWithSuffix
+                        name={`limits.${l.kind}.managerMaxMinor`}
+                        suffix={values.currency}
+                        inputMode="decimal"
+                        aria-label={`${l.label}: manager up to`}
+                        defaultValue={v(`limits.${l.kind}.managerMaxMinor`, l.managerMax)}
+                        disabled={!canEdit}
+                      />
+                    </Label>
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+            <FieldRow
+              label="Tender submissions approved by"
+              help="Before a tender response goes to the customer"
+              error={err('limits.submit_tender.requiredRole')}
+            >
               <Select
                 name="limits.submit_tender.requiredRole"
                 defaultValue={v('limits.submit_tender.requiredRole', values.submitTenderRole)}
@@ -228,16 +255,15 @@ export function ApprovalsForm({
                   { value: 'owner', label: 'The owner' },
                 ]}
               />
-            </Label>
-            {(
-              [
-                ['send_quote', 'A quote waits'],
-                ['send_chase', 'A chase waits'],
-                ['send_followup', 'A follow-up waits'],
-                ['default', 'Anything else waits'],
-              ] as const
-            ).map(([key, label]) => (
-              <Label key={key} label={label} error={err(`expiryHours.${key}`)}>
+            </FieldRow>
+          </SettingsSection>
+
+          <SettingsSection
+            title="How long a decision waits"
+            meta="After this, a decision nobody took expires and can no longer be approved. An expired quote is offered for re-pricing."
+          >
+            {WAITS.map(([key, label]) => (
+              <FieldRow key={key} label={label} error={err(`expiryHours.${key}`)}>
                 <InputWithSuffix
                   name={`expiryHours.${key}`}
                   suffix="hours"
@@ -245,9 +271,9 @@ export function ApprovalsForm({
                   defaultValue={v(`expiryHours.${key}`, values.expiryHours[key])}
                   disabled={!canEdit}
                 />
-              </Label>
+              </FieldRow>
             ))}
-          </div>
+          </SettingsSection>
         </>
       )}
     </SectionForm>

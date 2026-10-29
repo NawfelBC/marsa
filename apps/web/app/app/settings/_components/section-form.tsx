@@ -1,11 +1,12 @@
 'use client';
 
-import { Button, Chip, ConfirmButton } from '@marsa/ui/legacy';
 import { useActionState, type ReactNode } from 'react';
+import { useSaveTarget } from './save-bar';
 import type { SectionState } from './section-state';
 
 // A settings section's form: values shown again after a refusal, field errors, the operator's "As …"
-// confirmation and one Save per section. On a phone the save row sticks to the bottom while editing.
+// confirmation and one Save per section, in the page header (design/screens/Settings). On a phone the
+// header's Save sticks to the bottom.
 
 export interface SectionHelpers {
   /** The value to show: what was sent after a refusal, else the saved value. */
@@ -21,6 +22,7 @@ export function SectionForm({
   actingAs,
   label,
   confirm,
+  readOnly = 'Only the owner or the section’s manager can change these.',
   children,
 }: {
   action: (prev: SectionState, fd: FormData) => Promise<SectionState>;
@@ -30,59 +32,25 @@ export function SectionForm({
   label: string;
   /** Asks before saving, for sections whose save cannot be taken back (retention deletes data). */
   confirm?: { title: string; description: string };
+  /** What a person who cannot edit is told. */
+  readOnly?: string;
   children: (h: SectionHelpers) => ReactNode;
 }) {
   const [state, action, pending] = useActionState<SectionState, FormData>(serverAction, { error: null });
-  const sent = state.submitted;
+  const save = useSaveTarget({ state, pending, actingAs, canEdit, confirm });
+  const sent = save.sent;
   const helpers: SectionHelpers = {
     v: (key, saved) => sent?.[key] ?? String(saved),
     on: (key, saved) => (sent ? sent[key] === 'on' : saved),
-    err: (key) => state.fieldErrors?.[key],
+    err: (key) => save.state.fieldErrors?.[key],
   };
   return (
-    <form
-      key={sent ? JSON.stringify(sent) : 'saved'}
-      action={action}
-      aria-label={label}
-      className="m-stack"
-      style={{ gap: 16 }}
-    >
-      {children(helpers)}
-      {canEdit ? (
-        <div className="m-cluster st-save" style={{ gap: 10, justifyContent: 'flex-end' }}>
-          {actingAs ? (
-            <label className="m-cluster" style={{ gap: 6, fontSize: 12.5 }}>
-              <input type="checkbox" name="operatorConfirmed" value="true" required />
-              As {actingAs}
-            </label>
-          ) : null}
-          {state.error ? (
-            <span className="m-field-error" role="alert">
-              {state.error}
-            </span>
-          ) : state.done ? (
-            <Chip tone="ok" role="status">
-              {state.done}
-            </Chip>
-          ) : null}
-          <Button type="reset" variant="ghost">
-            Discard
-          </Button>
-          {confirm ? (
-            <ConfirmButton variant="primary" loading={pending} {...confirm}>
-              Save changes
-            </ConfirmButton>
-          ) : (
-            <Button type="submit" variant="primary" loading={pending}>
-              Save changes
-            </Button>
-          )}
-        </div>
-      ) : (
-        <p style={{ fontSize: 13, color: 'var(--muted)' }}>
-          Only the owner or the section&apos;s manager can change these.
-        </p>
-      )}
+    <form key={save.key} action={action} aria-label={label} className="set-form" {...save.formProps}>
+      {canEdit ? null : <p className="meta set-readonly">{readOnly}</p>}
+      {/* Fields wait while a save is under way, so nothing typed meanwhile is lost to the form's reset. */}
+      <fieldset className="set-fieldset" disabled={pending}>
+        {children(helpers)}
+      </fieldset>
     </form>
   );
 }

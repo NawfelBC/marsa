@@ -1,7 +1,7 @@
 'use client';
 
 import type { ClientRole, Department } from '@marsa/core/enums';
-import { Button, Dialog, Grid, Input, Label, Select, useToast } from '@marsa/ui/legacy';
+import { Button, Dialog, Input, Label, Select, useToast } from '@marsa/ui';
 import { useActionState, useEffect, useState } from 'react';
 import { inviteUserAction, setUserActiveAction, updateUserAction, type TeamFormState } from './actions';
 
@@ -36,8 +36,8 @@ export function InviteForm() {
   useResultToast(state);
   const errors = state.fieldErrors ?? {};
   return (
-    <form key={formKey} action={action} className="m-stack" style={{ gap: 14 }} noValidate>
-      <Grid min={200} gap={14}>
+    <form key={formKey} action={action} className="set-inset" aria-label="Invite someone" noValidate>
+      <div className="set-inset-fields">
         <Label label="Name" error={errors.name}>
           <Input name="name" autoComplete="off" required />
         </Label>
@@ -50,9 +50,9 @@ export function InviteForm() {
         <Label label="Department" error={errors.department}>
           <Select name="department" options={DEPARTMENT_OPTIONS} placeholder="None" defaultValue="" />
         </Label>
-      </Grid>
-      <div>
-        <Button type="submit" variant="primary" loading={pending}>
+      </div>
+      <div className="set-row-actions">
+        <Button type="submit" variant="secondary" loading={pending}>
           Send invite
         </Button>
       </div>
@@ -80,7 +80,7 @@ export function EditMemberButton({ member }: { member: EditableMember }) {
   const errors = state.fieldErrors ?? {};
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>
+      <Button size="sm" variant="ghost" onClick={() => setOpen(true)} aria-label={`Edit ${member.name}`}>
         Edit
       </Button>
       <Dialog
@@ -89,7 +89,7 @@ export function EditMemberButton({ member }: { member: EditableMember }) {
         title={`Edit ${member.name}`}
         description="Changing the role signs them out everywhere."
       >
-        <form action={action} className="m-stack" style={{ gap: 14 }} noValidate>
+        <form action={action} className="stack" style={{ gap: 14 }} noValidate>
           <input type="hidden" name="userId" value={member.id} />
           <Label label="Role" error={errors.role}>
             <Select name="role" options={ROLE_OPTIONS} defaultValue={member.role} />
@@ -121,7 +121,7 @@ export function EditMemberButton({ member }: { member: EditableMember }) {
               placeholder="+971501234567"
             />
           </Label>
-          <div className="m-dialog-actions">
+          <div className="dlg-actions">
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
@@ -166,7 +166,7 @@ export function ActiveToggleButton({
             : 'They can sign in again with their password.'
         }
         actions={
-          <form action={action} className="m-cluster" style={{ gap: 10 }}>
+          <form action={action} className="dlg-actions">
             <input type="hidden" name="userId" value={userId} />
             <input type="hidden" name="active" value={active ? 'false' : 'true'} />
             <Button variant="ghost" onClick={() => setOpen(false)}>

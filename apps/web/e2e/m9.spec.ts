@@ -186,7 +186,7 @@ test.describe('Settings › Pricing (M9)', () => {
 
     await page.goto('/app/settings/pricing');
     await expect(main(page).getByLabel('Default margin')).toHaveValue('14');
-    await expect(main(page).getByLabel('Minimum margin')).toHaveValue('10');
+    await expect(main(page).getByRole('textbox', { name: 'Minimum margin' })).toHaveValue('10');
     await expect(
       main(page)
         .getByRole('table', { name: 'Margin rules' })
@@ -372,21 +372,23 @@ test.describe('Settings › Pricing (M9)', () => {
     await page.reload();
     await expect(m.getByLabel('Default margin')).toHaveValue('15');
     // Out of range is refused with the field's message.
-    await m.getByLabel('Minimum margin').fill('-3');
+    await m.getByRole('textbox', { name: 'Minimum margin' }).fill('-3');
     await m.getByRole('button', { name: 'Save changes' }).click();
     await expect(m.getByRole('alert').filter({ hasText: 'Some values need a look' })).toBeVisible();
     await expect(m.getByRole('alert').filter({ hasText: 'must be 0 or more' })).toBeVisible();
-    await expect(m.getByLabel('Minimum margin')).toHaveValue('-3');
+    await expect(m.getByRole('textbox', { name: 'Minimum margin' })).toHaveValue('-3');
 
+    await m.getByRole('link', { name: 'Add a rule' }).click();
     await m.getByLabel('Applies to').selectOption('mode');
     await m.getByRole('combobox', { name: /^Mode/ }).selectOption('road');
     await m.getByRole('textbox', { name: /^Margin/ }).fill('18');
-    await m.getByRole('button', { name: 'Add a rule' }).click();
+    await m.getByRole('button', { name: 'Add the rule' }).click();
     await expect(
       m.getByRole('table', { name: 'Margin rules' }).getByRole('row', { name: /Road/ }),
     ).toContainText('18%');
 
     await page.goto('/app/settings/local-charges');
+    await m.getByRole('link', { name: 'Add a charge' }).click();
     await m.getByLabel('Location (UN/LOCODE)').fill('AEJEA');
     await m.getByLabel('Code', { exact: true }).fill('THC');
     await m.getByLabel('Name', { exact: true }).fill('Terminal handling');

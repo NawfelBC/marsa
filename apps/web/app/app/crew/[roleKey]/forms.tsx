@@ -165,6 +165,7 @@ export function ProposalActions({
   actingAs,
   canDecide,
   phone = false,
+  compact = false,
 }: {
   id: string;
   instruction: string;
@@ -172,6 +173,8 @@ export function ProposalActions({
   canDecide: boolean;
   /** 44 px buttons sharing the card's width (design/screens/PhoneCrewMember). */
   phone?: boolean;
+  /** Small buttons with "Make it a rule" as the secondary one (design/screens/Settings' learned rules). */
+  compact?: boolean;
 }) {
   const confirm = useRuleAction(confirmRuleAction);
   const ignore = useRuleAction(ignoreRuleAction);
@@ -185,7 +188,7 @@ export function ProposalActions({
           <ActingAs name={actingAs} />
           <ConfirmButton
             variant={phone ? 'secondary' : 'ghost'}
-            size={phone ? 'lg' : 'md'}
+            size={phone ? 'lg' : compact ? 'sm' : 'md'}
             loading={ignore.pending}
             title="Ignore this proposal?"
             description={`“${instruction}” will not become a rule.`}
@@ -198,8 +201,8 @@ export function ProposalActions({
           <ActingAs name={actingAs} />
           <Button
             type="submit"
-            variant="primary"
-            size={phone ? 'lg' : 'md'}
+            variant={compact ? 'secondary' : 'primary'}
+            size={phone ? 'lg' : compact ? 'sm' : 'md'}
             block={phone}
             loading={confirm.pending}
           >

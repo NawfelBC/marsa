@@ -1,21 +1,27 @@
+import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
 import { CREW_PROMPTS } from '@marsa/core/crew-modes';
 import { isRoleInPackage, type Package } from '@marsa/core/crew';
+import { weekdaysLabel } from '@marsa/core/metrics';
 import { pricingRepo, tenantsRepo, usersRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, Timeline } from '@marsa/ui/legacy';
+import { Avatar, Button } from '@marsa/ui';
+import { Check } from 'lucide-react';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
+import { shellData } from '../../_shell/data';
 import { SettingsFrame } from '../_components/frame';
 import { setupSteps } from './_lib/steps';
 
-export const metadata: Metadata = { title: 'Setup' };
+export const metadata: Metadata = { title: 'Onboarding' };
 
 const GOLDEN_WINDOW = 30 * 86_400_000;
 // A pilot on email forwarding (B102) has its mail in once the operator has set up its alias.
 const MAIL_KINDS: readonly string[] = ['outlook', 'gmail', 'demo_email', 'forwarding'];
 
 export default async function SetupPage() {
-  const { scope } = await requireAppUser('/app/settings/setup');
+  // Its own path first, so a signed-out visit returns here after signing in.
+  await requireAppUser('/app/settings/setup');
+  const { scope, rules } = await shellData();
   const now = await businessNow(scope);
   const [tenant, connections, sheets, margins, team, crew] = await Promise.all([
     tenantsRepo.getTenant(scope),
@@ -51,50 +57,95 @@ export default async function SetupPage() {
   });
   const next = steps.find((s) => !s.done);
   const done = steps.filter((s) => s.done).length;
+  const percent = Math.round((done / steps.length) * 100);
+  const operator = rules.operator.name;
+  const support = rules.operator.whatsappSupportNumber;
+  const initials = (operator ?? 'Marsa')
+    .split(/\s+/)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('')
+    .slice(0, 2);
   return (
-    <SettingsFrame
-      section="setup"
-      title="Setup"
-      sub="The steps to go live with your crew. Your operator works through them with you."
-    >
-      <Card as="section" aria-label="Onboarding checklist">
-        <CardHeader
-          title="Onboarding checklist"
-          subtitle={`${done} of ${steps.length} done`}
-          action={
-            done === steps.length ? (
-              <Chip tone="ok" dot>
-                Live
-              </Chip>
-            ) : undefined
-          }
-        />
-        <Timeline
-          label="Onboarding steps"
-          items={steps.map((s) => ({
-            id: s.id,
-            state: s.done ? 'done' : s === next ? 'now' : 'todo',
-            title: (
-              <span className="m-cluster" style={{ gap: 10, justifyContent: 'space-between', width: '100%' }}>
-                <span>{s.title}</span>
-                <Chip tone={s.done ? 'ok' : s === next ? 'accent' : 'muted'}>
-                  {s.done ? 'Done' : s === next ? 'Next' : 'To do'}
-                </Chip>
+    <SettingsFrame section="setup">
+      <div className="ob">
+        <div className="ob-main">
+          <section className="ob-head" aria-labelledby="ob-h">
+            <div className="ob-head-text">
+              <h2 id="ob-h">Getting started</h2>
+              <span>
+                {done} of {steps.length} steps done.{' '}
+                {next
+                  ? `Next: ${next.title.charAt(0).toLowerCase()}${next.title.slice(1)}.`
+                  : 'Your crew is live.'}
               </span>
-            ),
-            meta: (
-              <span className="m-cluster" style={{ gap: 10, justifyContent: 'space-between', width: '100%' }}>
-                <span>{s.detail}</span>
-                {s.done ? null : (
-                  <Button href={s.action.href} variant={s === next ? 'primary' : 'secondary'} size="sm">
+            </div>
+            <span className="num meta">{percent}%</span>
+            <div
+              className="ob-bar"
+              role="progressbar"
+              aria-label="Onboarding"
+              aria-valuemin={0}
+              aria-valuemax={steps.length}
+              aria-valuenow={done}
+              aria-valuetext={`${done} of ${steps.length} steps done`}
+            >
+              <i style={{ width: `${percent}%` }} />
+            </div>
+          </section>
+          <ol className="panel ob-steps" aria-label="Onboarding steps">
+            {steps.map((s, i) => {
+              const state = s.done ? 'done' : s === next ? 'now' : 'todo';
+              return (
+                <li key={s.id} className={state === 'now' ? 'step now' : 'step'}>
+                  <span className={`mk ${state} num`} aria-hidden="true">
+                    {s.done ? <Check size={12} strokeWidth={3} /> : i + 1}
+                  </span>
+                  <div className="step-main">
+                    <b>
+                      {s.title}
+                      <span className="sr-only">
+                        {state === 'done' ? ', done' : state === 'now' ? ', next' : ', to do'}
+                      </span>
+                    </b>
+                    <p>{s.detail}</p>
+                  </div>
+                  <Button
+                    href={s.action.href}
+                    size="sm"
+                    variant={state === 'done' ? 'ghost' : state === 'now' ? 'primary' : 'secondary'}
+                  >
                     {s.action.label}
                   </Button>
-                )}
-              </span>
-            ),
-          }))}
-        />
-      </Card>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <aside className="ob-aside" aria-label="Help with onboarding">
+          <section className="panel ob-operator">
+            <div className="ob-operator-who">
+              <Avatar initials={initials} />
+              <div>
+                <span className="ob-operator-name">{operator ?? 'Your operator'}</span>
+                <span className="meta">Your Marsa operator</span>
+              </div>
+            </div>
+            <p>
+              Helps with every step and reviews your crew’s quality on{' '}
+              {weekdaysLabel(rules.operator.qualityReviewDay)}.
+            </p>
+            {support ? (
+              <Button href={`https://wa.me/${support.replace(/\D/g, '')}`} size="sm">
+                Message {operator?.split(' ')[0] ?? 'your operator'}
+              </Button>
+            ) : null}
+          </section>
+          <section className="ob-data">
+            <h3>Your data</h3>
+            <p>{DATA_LOCATION_STATEMENT} Every action is logged.</p>
+          </section>
+        </aside>
+      </div>
     </SettingsFrame>
   );
 }
