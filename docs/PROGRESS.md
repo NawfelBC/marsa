@@ -231,8 +231,26 @@ reviewer subagent on the diff, and a note here.
     to the new kit. Checks: lint, typecheck, unit (web 315, ui 98), build, e2e m12 / m12-phone / screens /
     kit at both widths.
 
-**Next step (resume here):** R4 item 5, Reports (+`[period]`, OwnerBrief, PhoneReports; spec m8). The next
-full suite run is at the end of R4.
+  - [x] Reports (`/app/reports`, `/[period]`): Reports 0.85% desktop, PhoneReports 2.9% (both themes). Header
+    "Weekly results · written by your Chief of Staff", the period, "Compared with … during your diagnostic, 8
+    to 19 September."; Weekly/Monthly, Send to owner (secondary; it goes on the brief's channel, WhatsApp or
+    email, so the button no longer says WhatsApp: 02 §2.12 updated), Download PDF (primary). The figures
+    strip, Tasks per day (a month: no figures over 28–31 bars, a day label every five), By crew member with
+    "Others (n)" muted, the before-and-after table (words start with a capital, the change in ok/warn).
+    "Earlier reports" mixes weekly and monthly, newest period first (view `earlierReports`, unit-tested;
+    `listReports` now returns the kind and `createdAt`), with "written Monday 06:00": `createdAt` is when the
+    Chief of Staff composed it, and one written on demand is not sent, so it never says "sent". Phone: back to
+    More with no tab bar (as Quotes, Customers, Crew; replaces DECISIONS' old "tab bar with More lit"), the
+    period under the title, "Your crew handled 3,412 tasks" and two lines, bars with the busiest day in
+    accent, before and after as `before → now`, earlier reports, Download PDF in the top bar. Kept beyond the
+    design: the narrative in English/العربية (D30), the hours estimate's minutes tooltip, the Cost
+    Controller's recovered costs, the Credit Controller's "Not reminded automatically", and on the phone
+    "Send to owner" at the end. Dropped on the phone per design: By crew member (on desktop) and the change
+    column. The phone's share icon is Download PDF (no share sheet). Checks: lint, typecheck, unit (web 318,
+    ui 98), build, e2e m8 / m12 (reminders) / m12-phone / authz at both widths.
+
+**Next step (resume here):** R4 item 6, Inbox (+`[id]`, PhoneInbox), Notifications (+ phone); spec m5. The
+next full suite run is at the end of R4.
 
 Working notes (redesign):
 - After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build

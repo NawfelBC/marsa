@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { parsePeriod, periodSlug, rangeText, reportView, minutesTable } from './view';
+import {
+  earlierReports,
+  minutesTable,
+  parsePeriod,
+  periodSlug,
+  rangeText,
+  reportView,
+  sentenceCase,
+} from './view';
 
 describe('reports view (02 §2.12)', () => {
   it('reads periods from the URL (ISO weeks, months)', () => {
@@ -67,7 +75,57 @@ describe('reports view (02 §2.12)', () => {
       ['Pricing Officer', '94'],
       ['Others (3)', '206'],
     ]);
+    expect(v.crew.map((c) => c.muted)).toEqual([false, false, false, false, false, true]);
     expect(v.baselineText).toBe('8 to 19 September');
+  });
+});
+
+describe('earlierReports', () => {
+  // Composed at 06:00 Dubai on the report day, as the job and the seed do.
+  const at = (iso: string) => new Date(`${iso}T02:00:00Z`);
+  const reports = [
+    { periodKind: 'week' as const, periodStart: '2026-10-19', periodEnd: '2026-10-25', createdAt: at('2026-10-26') },
+    { periodKind: 'week' as const, periodStart: '2026-10-12', periodEnd: '2026-10-18', createdAt: at('2026-10-19') },
+    { periodKind: 'week' as const, periodStart: '2026-09-28', periodEnd: '2026-10-04', createdAt: at('2026-10-05') },
+    { periodKind: 'month' as const, periodStart: '2026-09-01', periodEnd: '2026-09-30', createdAt: at('2026-10-01') },
+    { periodKind: 'month' as const, periodStart: '2025-12-01', periodEnd: '2025-12-31', createdAt: at('2026-01-01') },
+  ];
+
+  it('mixes weekly and monthly, newest period first, without the one on screen', () => {
+    const list = earlierReports(reports, { periodKind: 'week', periodStart: '2026-10-19' }, 'Asia/Dubai');
+    expect(list.map((r) => [r.title, r.meta])).toEqual([
+      ['Week 42 · 12 to 18 October', 'Weekly · written Monday 06:00'],
+      ['Week 40 · 28 September to 4 October', 'Weekly · written Monday 06:00'],
+      ['September', 'Monthly · written 1 October'],
+      ['December 2025', 'Monthly · written 1 January'],
+    ]);
+    expect(list.map((r) => r.href)).toEqual([
+      '/app/reports/2026-W42',
+      '/app/reports/2026-W40',
+      '/app/reports/2026-09',
+      '/app/reports/2025-12',
+    ]);
+    expect(list.map((r) => [r.short, r.shortMeta])).toEqual([
+      ['Week 42', '12 to 18 Oct'],
+      ['Week 40', '28 Sep to 4 Oct'],
+      ['September', 'Monthly'],
+      ['December 2025', 'Monthly'],
+    ]);
+  });
+
+  it('keeps the week when a month is on screen, and stops at the limit', () => {
+    const list = earlierReports(reports, { periodKind: 'month', periodStart: '2026-09-01' }, 'Asia/Dubai', 2);
+    expect(list.map((r) => r.short)).toEqual(['Week 43', 'Week 42']);
+    expect(earlierReports([], { periodKind: 'week', periodStart: '2026-10-19' }, 'Asia/Dubai')).toEqual([]);
+  });
+
+  it('starts the table words with a capital', () => {
+    expect(['not measured', 'spot checks', '14× faster', '+36 points'].map(sentenceCase)).toEqual([
+      'Not measured',
+      'Spot checks',
+      '14× faster',
+      '+36 points',
+    ]);
   });
 });
 

@@ -1,15 +1,16 @@
 import { CREW, type CrewRoleKey } from '@marsa/core/crew';
 import { formatMoney, formatNumber } from '@marsa/core/format';
-import type { BeforeAfterRow } from '@marsa/core/reports';
+import { periodSlug, type BeforeAfterRow } from '@marsa/core/reports';
 import { TASK_ACTIONS, type TaskAction } from '@marsa/core/rules';
-import { addDays, weekdayOf } from '@marsa/core/time';
+import { addDays, isoWeek, localParts, weekdayOf } from '@marsa/core/time';
 
 // What the Reports page shows (02 §2.12) from a stored report: the period in the URL, the headline
 // figures, the bars per day, the crew ranking, the before-and-after rows and the narrative.
 
 export type ReportKind = 'week' | 'month';
 
-export { parsePeriod, periodSlug } from '@marsa/core/reports';
+export { parsePeriod } from '@marsa/core/reports';
+export { periodSlug };
 
 export interface Narrative {
   headline: string;
@@ -23,7 +24,8 @@ export interface ReportView {
   hours: string;
   caught: string;
   bars: Array<{ label: string; value: string; percent: number; top: boolean }>;
-  crew: Array<{ name: string; value: string; percent: number }>;
+  /** The top five, then "Others (n)" (`muted`). */
+  crew: Array<{ name: string; value: string; percent: number; muted: boolean }>;
   table: BeforeAfterRow[];
   baselineText: string | null;
   narrative: { en: Narrative; ar: Narrative } | null;
@@ -82,6 +84,7 @@ export function reportView(
       name: CREW[c.roleKey]?.title ?? c.roleKey,
       value: formatNumber(c.tasks),
       percent: (c.tasks / crewMax) * 100,
+      muted: false,
     })),
     ...(others.length
       ? [
@@ -89,6 +92,7 @@ export function reportView(
             name: `Others (${others.length})`,
             value: formatNumber(others.reduce((s, c) => s + c.tasks, 0)),
             percent: (others.reduce((s, c) => s + c.tasks, 0) / crewMax) * 100,
+            muted: true,
           },
         ]
       : []),
@@ -115,6 +119,73 @@ export function reportView(
     baselineText: from && to ? rangeText(from, to) : null,
     narrative: narrative?.en && narrative.ar ? { en: narrative.en, ar: narrative.ar } : null,
   };
+}
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/** "Not measured" for the stored "not measured": the table's words start a cell. */
+export const sentenceCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+export interface EarlierReport {
+  href: string;
+  /** "Week 42 · 12 to 18 October", "September". */
+  title: string;
+  /** The phone's shorter pair: "Week 42" + "12 to 18 Oct", "September" + "Monthly". */
+  short: string;
+  shortMeta: string;
+  /** "Weekly · written Monday 06:00", "Monthly · written 1 October". */
+  meta: string;
+}
+
+/**
+ * The other reports, weekly and monthly together, newest period first (design/screens/Reports "Earlier
+ * reports"). "Written" is when the Chief of Staff composed it: the scheduled ones are sent then too, but one
+ * written on demand is not, so the line never claims a send.
+ */
+export function earlierReports(
+  reports: Array<{ periodKind: ReportKind; periodStart: string; periodEnd: string; createdAt: Date }>,
+  current: { periodKind: ReportKind; periodStart: string },
+  timeZone: string,
+  limit = 6,
+): EarlierReport[] {
+  const year = current.periodStart.slice(0, 4);
+  return reports
+    .filter((r) => !(r.periodKind === current.periodKind && r.periodStart === current.periodStart))
+    .sort((a, b) => b.periodEnd.localeCompare(a.periodEnd) || a.periodKind.localeCompare(b.periodKind))
+    .slice(0, limit)
+    .map((r) => {
+      const at = localParts(r.createdAt, timeZone);
+      const atDate = `${at.year}-${String(at.month).padStart(2, '0')}-${String(at.day).padStart(2, '0')}`;
+      if (r.periodKind === 'week') {
+        const week = `Week ${isoWeek(r.periodStart).week}`;
+        const weekday = WEEKDAYS[['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].indexOf(weekdayOf(atDate))];
+        const time = `${String(at.hour).padStart(2, '0')}:${String(at.minute).padStart(2, '0')}`;
+        return {
+          href: `/app/reports/${periodSlug('week', r.periodStart)}`,
+          title: `${week} · ${rangeText(r.periodStart, r.periodEnd)}`,
+          short: week,
+          shortMeta: shortRange(r.periodStart, r.periodEnd),
+          meta: `Weekly · written ${weekday} ${time}`,
+        };
+      }
+      const month = MONTHS[Number(r.periodStart.slice(5, 7)) - 1]!;
+      const title = r.periodStart.slice(0, 4) === year ? month : `${month} ${r.periodStart.slice(0, 4)}`;
+      return {
+        href: `/app/reports/${periodSlug('month', r.periodStart)}`,
+        title,
+        short: title,
+        shortMeta: 'Monthly',
+        meta: `Monthly · written ${at.day} ${MONTHS[at.month - 1]}`,
+      };
+    });
+}
+
+/** "12 to 18 Oct", "28 Sep to 4 Oct" (the phone's list). */
+function shortRange(from: string, to: string): string {
+  const mon = (d: string) => MONTHS[Number(d.slice(5, 7)) - 1]!.slice(0, 3);
+  return from.slice(5, 7) === to.slice(5, 7)
+    ? `${Number(from.slice(8, 10))} to ${Number(to.slice(8, 10))} ${mon(to)}`
+    : `${Number(from.slice(8, 10))} ${mon(from)} to ${Number(to.slice(8, 10))} ${mon(to)}`;
 }
 
 const TASK_LABELS: Record<TaskAction, string> = {

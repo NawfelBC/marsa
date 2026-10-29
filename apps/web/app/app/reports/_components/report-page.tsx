@@ -1,46 +1,43 @@
 import 'server-only';
 import { hasAtLeast } from '@marsa/core/roles';
-import { localDateString, addDays, isoWeek, zonedTime } from '@marsa/core/time';
+import { localDateString, addDays, zonedTime } from '@marsa/core/time';
 import { weekStartDate } from '@marsa/core/metrics';
 import { isRoleInPackage } from '@marsa/core/crew';
 import { formatMoney } from '@marsa/core/format';
 import { excludedFromReminders } from '@marsa/core/collections';
 import { costControlRepo, creditRepo, reportsRepo, tenantsRepo } from '@marsa/db';
-import {
-  Card,
-  Cell,
-  Chip,
-  DataTable,
-  Download,
-  EmptyState,
-  GroupedList,
-  Info,
-  MobileSection,
-  Progress,
-  Segmented,
-  Stack,
-  type Column,
-} from '@marsa/ui/legacy';
-import type { BeforeAfterRow } from '@marsa/core/reports';
+import { Button, EmptyState, IconButton, Segmented, cx } from '@marsa/ui';
+import { ChevronRight, Download, Info } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../../_shell/screen';
 import { SendReportButton, WriteReportButton } from '../forms';
+import {
+  earlierReports,
+  minutesTable,
+  periodSlug,
+  reportView,
+  sentenceCase,
+  type EarlierReport,
+  type ReportKind,
+  type ReportView,
+} from '../_lib/view';
 
-/** The phone's shorter measure names (Reports mockup, phone). */
-const MOBILE_LABELS: Record<string, string> = {
-  medianFirstReply: 'Median first reply to a quote',
-  answeredSameDayPercent: 'Quotes answered same day',
+// Weekly and monthly results (02 §2.12, design/screens/Reports and PhoneReports), from the stored report:
+// the headline figures, tasks per day, the crew ranking, before and after Marsa, and the earlier reports.
+// Kept beyond the design: the Chief of Staff's narrative in English or Arabic (D30), the hours estimate's
+// minutes table, the Cost Controller's recovered costs and the Credit Controller's customers left to a
+// person, and on the phone "Send to owner" at the end.
+
+/** The phone's shorter measure names (design/screens/PhoneReports). */
+const PHONE_LABELS: Record<string, string> = {
+  medianFirstReply: 'Median first reply',
+  answeredSameDayPercent: 'Answered same day',
   followedUpPercent: 'Quotes followed up',
   documentErrorsCaught: 'Document errors caught',
   invoicesCheckedPercent: 'Invoices checked line by line',
 };
-import { minutesTable, periodSlug, reportView, type ReportKind, type ReportView } from '../_lib/view';
-
-// Weekly and monthly results (02 §2.12, Reports mockup), from the stored report: the headline figures,
-// tasks per day, the crew ranking, before and after Marsa, and the Chief of Staff's narrative in English
-// or Arabic (D30). Download PDF and Send to owner on WhatsApp.
 
 const MONTHS = [
   'January',
@@ -57,68 +54,24 @@ const MONTHS = [
   'December',
 ];
 
-function Bars({ view, kind }: { view: ReportView; kind: ReportKind }) {
+function Bars({ view, kind, phone = false }: { view: ReportView; kind: ReportKind; phone?: boolean }) {
   const style = { ['--rp-days' as string]: String(view.bars.length) };
+  const month = kind === 'month';
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <span style={{ fontSize: 13, color: 'var(--text-2)', fontWeight: 600 }}>Tasks per day</span>
-      <div
-        className={`rp-bars${kind === 'month' ? ' is-month' : ''}`}
-        style={style}
-        role="img"
-        aria-label={`Tasks per day: ${view.bars.map((b) => `${b.label} ${b.value}`).join(', ')}`}
-      >
+    <div role="img" aria-label={`Tasks per day: ${view.bars.map((b) => `${b.label} ${b.value}`).join(', ')}`}>
+      <div className={cx('rp-bars', month && 'month', phone && 'phone')} style={style}>
         {view.bars.map((b, i) => (
-          <div key={i} className={`rp-bar${b.top ? ' is-top' : ''}`} title={`${b.label}: ${b.value}`}>
+          <div key={i} className={cx('rp-bar', b.top && 'top')} title={`${b.label}: ${b.value}`}>
             <span aria-hidden="true">{b.value}</span>
-            <i style={{ height: `${Math.max(b.percent, b.percent > 0 ? 2 : 0)}%` }} />
+            <i style={{ ['--h' as string]: String(b.percent > 0 ? Math.max(b.percent, 2) : 0) }} />
           </div>
         ))}
       </div>
-      <div className={`rp-days${kind === 'month' ? ' is-month' : ''}`} style={style} aria-hidden="true">
+      <div className={cx('rp-days', month && 'month', phone && 'phone')} style={style} aria-hidden="true">
         {view.bars.map((b, i) => (
-          <span key={i}>{kind === 'month' && i % 5 !== 0 ? '' : b.label}</span>
+          <span key={i}>{month && i % 5 !== 0 ? '' : b.label}</span>
         ))}
       </div>
-    </div>
-  );
-}
-
-function CrewBars({ view }: { view: ReportView }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {view.crew.map((c) => (
-        <div key={c.name} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-            <span>{c.name}</span>
-            <span className="m-num" style={{ fontWeight: 700 }}>
-              {c.value}
-            </span>
-          </div>
-          <Progress thin value={c.percent} label={`${c.name}: ${c.value} tasks`} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-const chip = (r: BeforeAfterRow) =>
-  r.change ? <Chip tone={r.change === 'new' ? 'info' : r.better ? 'ok' : 'warn'}>{r.change}</Chip> : null;
-
-function Narrative({ view, lang }: { view: ReportView; lang: 'en' | 'ar' }) {
-  if (!view.narrative) return null;
-  const n = view.narrative[lang];
-  return (
-    <div
-      className="rp-narrative"
-      dir={lang === 'ar' ? 'rtl' : 'ltr'}
-      lang={lang}
-      style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-    >
-      <p style={{ color: 'var(--text)', fontWeight: 650, fontSize: 15 }}>{n.headline}</p>
-      {n.paragraphs.map((p, i) => (
-        <p key={i}>{p}</p>
-      ))}
     </div>
   );
 }
@@ -133,7 +86,7 @@ function HoursInfo({ id, lines }: { id: string; lines: string[] }) {
         aria-label="How the hours are estimated"
         aria-describedby={id}
       >
-        <Info size={14} strokeWidth={2} aria-hidden="true" />
+        <Info size={13} strokeWidth={2} aria-hidden="true" />
       </button>
       <span role="tooltip" id={id} className="rp-tip-pop">
         <strong>Minutes saved per task</strong>
@@ -142,6 +95,37 @@ function HoursInfo({ id, lines }: { id: string; lines: string[] }) {
         ))}
       </span>
     </span>
+  );
+}
+
+function Narrative({ view, lang }: { view: ReportView; lang: 'en' | 'ar' }) {
+  if (!view.narrative) return null;
+  const n = view.narrative[lang];
+  return (
+    <div className="rp-narrative" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang}>
+      <p className="rp-narrative-head">{n.headline}</p>
+      {n.paragraphs.map((p, i) => (
+        <p key={i}>{p}</p>
+      ))}
+    </div>
+  );
+}
+
+function Earlier({ items }: { items: EarlierReport[] }) {
+  return (
+    <section className="rp-earlier" aria-label="Earlier reports">
+      <h2 className="h2">Earlier reports</h2>
+      <ul>
+        {items.map((r) => (
+          <li key={r.href}>
+            <a href={r.href} className="rp-prev">
+              <span>{r.title}</span>
+              <span className="meta">{r.meta}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -156,11 +140,12 @@ export async function ReportPage({
 }) {
   const { scope, user } = await requireAppUser('/app/reports');
   const kind = period?.kind ?? wantedKind;
-  const [tenant, rules, now, list] = await Promise.all([
+  const [tenant, rules, now, weeks, months] = await Promise.all([
     tenantsRepo.getTenant(scope),
     tenantsRepo.getRules(scope),
     businessNow(scope),
-    reportsRepo.listReports(scope, kind, 8),
+    reportsRepo.listReports(scope, 'week', 8),
+    reportsRepo.listReports(scope, 'month', 4),
   ]);
   const report = period
     ? await reportsRepo.getReport(scope, { periodKind: period.kind, periodStart: period.start })
@@ -174,11 +159,11 @@ export async function ReportPage({
     kind === 'week'
       ? addDays(weekStartDate(today), -7)
       : `${addDays(`${today.slice(0, 8)}01`, -1).slice(0, 8)}01`;
-  const slugOf = (start: string) => periodSlug(kind, start);
   const kindTitle = kind === 'week' ? 'Weekly results' : 'Monthly results';
+  const phoneTitle = kind === 'week' ? 'Weekly report' : 'Monthly report';
   const kindSwitch = (fullWidth = false) => (
     <Segmented
-      label="Report"
+      label="Period"
       value={kind}
       fullWidth={fullWidth}
       options={[
@@ -190,51 +175,50 @@ export async function ReportPage({
 
   if (!report) {
     const empty = (
-      <Card>
-        <EmptyState
-          title={
-            kind === 'week'
-              ? 'The first weekly report arrives on Monday at 06:00'
-              : 'The first monthly report arrives on the 1st at 06:00'
-          }
-          action={
-            canAct ? (
-              <WriteReportButton
-                kind={kind}
-                start={lastStart}
-                slug={slugOf(lastStart)}
-                label="Write it now"
-              />
-            ) : undefined
-          }
-        >
-          Your Chief of Staff writes it from the crew&apos;s work, compared with the numbers measured during
-          your diagnostic.
-        </EmptyState>
-      </Card>
+      <EmptyState
+        className="panel"
+        title={
+          kind === 'week'
+            ? 'The first weekly report arrives on Monday at 06:00'
+            : 'The first monthly report arrives on the 1st at 06:00'
+        }
+        action={
+          canAct ? (
+            <WriteReportButton
+              kind={kind}
+              start={lastStart}
+              slug={periodSlug(kind, lastStart)}
+              label="Write it now"
+            />
+          ) : undefined
+        }
+      >
+        Your Chief of Staff writes it from the crew&apos;s work, compared with the numbers measured during your
+        diagnostic.
+      </EmptyState>
     );
     return (
       <AppScreen
         active="reports"
+        mainClassName="reports"
         desktop={
           <>
-            <div className="m-head" style={{ alignItems: 'flex-end' }}>
-              <Stack gap={6}>
-                <span className="m-eyebrow">{kindTitle} · written by your Chief of Staff</span>
-                <h1 className="m-h1">Reports</h1>
-              </Stack>
-              {kindSwitch()}
-            </div>
+            <header className="page-head">
+              <div className="page-head-text">
+                <span className="meta">{kindTitle} · written by your Chief of Staff</span>
+                <h1 className="h1">Reports</h1>
+              </div>
+              <div className="page-actions">{kindSwitch()}</div>
+            </header>
             {empty}
           </>
         }
         mobile={{
-          title: kindTitle,
-          subtitle: 'Written by your Chief of Staff',
-          back: { href: '/app/more', label: 'Back' },
-          tabBar: true,
+          title: phoneTitle,
+          back: { href: '/app/more', label: 'More' },
           body: (
             <>
+              <h1 className="sr-only">Reports</h1>
               {kindSwitch(true)}
               {empty}
             </>
@@ -261,14 +245,19 @@ export async function ReportPage({
     : [];
   const keptOutLine = (c: (typeof keptOut)[number]) =>
     `${c.overdue.map((o) => formatMoney(o.minor, o.currency)).join(' + ')} overdue on ${c.invoices === 1 ? '1 invoice' : `${c.invoices} invoices`}`;
-  const slug = slugOf(report.periodStart);
+  const slug = periodSlug(kind, report.periodStart);
   const base = `/app/reports/${slug}`;
+  const pdf = `${base}/pdf`;
   const baselineFrom = typeof report.metrics.baselineFrom === 'string' ? report.metrics.baselineFrom : null;
-  const sub = baselineFrom
-    ? `Compared with the numbers we measured during your diagnostic in ${MONTHS[Number(baselineFrom.slice(5, 7)) - 1]}.`
-    : 'No diagnostic numbers yet: each measure is shown as it is now.';
-  const [weekTitle, range] = view.label.includes(' · ') ? view.label.split(' · ') : [view.label, null];
+  const sub = view.baselineText
+    ? `Compared with the numbers we measured during your diagnostic, ${view.baselineText}.`
+    : baselineFrom
+      ? `Compared with the numbers we measured during your diagnostic in ${MONTHS[Number(baselineFrom.slice(5, 7)) - 1]}.`
+      : 'No diagnostic numbers yet: each measure is shown as it is now.';
   const periodWord = kind === 'week' ? 'This week' : 'This month';
+  const earlier = earlierReports([...weeks, ...months], report, tenant.timezone);
+  const hoursLines = minutesTable(rules.timeSaved.minutesPerTask);
+  const recoveredText = recovered !== null ? formatMoney(recovered, tenant.currency) : null;
   const langSwitch = view.narrative ? (
     <Segmented
       label="Language"
@@ -279,261 +268,211 @@ export async function ReportPage({
       ]}
     />
   ) : null;
-  const columns: Column<BeforeAfterRow>[] = [
-    { key: 'measure', header: 'Measure', render: (r) => r.label },
-    { key: 'before', header: 'Before', align: 'right', render: (r) => r.before },
-    {
-      key: 'now',
-      header: kind === 'week' ? 'This week' : 'This month',
-      align: 'right',
-      render: (r) => <span style={{ color: 'var(--text)', fontWeight: 800 }}>{r.now}</span>,
-    },
-    { key: 'change', header: 'Change', render: chip },
-  ];
-  const earlier = list.filter((r) => r.periodStart !== report.periodStart).slice(0, 6);
-  const earlierNav = earlier.length ? (
-    <nav className="m-cluster" style={{ gap: 8 }} aria-label="Earlier reports">
-      <span className="m-meta">Earlier:</span>
-      {earlier.map((r) => (
-        <a
-          key={r.id}
-          href={`/app/reports/${slugOf(r.periodStart)}`}
-          style={{ fontSize: 13, fontWeight: 700 }}
-        >
-          {kind === 'week'
-            ? `Week ${isoWeek(r.periodStart).week}`
-            : `${MONTHS[Number(r.periodStart.slice(5, 7)) - 1]} ${r.periodStart.slice(0, 4)}`}
-        </a>
+  const narrative = view.narrative ? (
+    <section className="rp-section" aria-label="From your Chief of Staff">
+      <div className="rp-section-head">
+        <h2 className="h2">From your Chief of Staff</h2>
+        {langSwitch}
+      </div>
+      <Narrative view={view} lang={lang} />
+    </section>
+  ) : null;
+  const keptOutList = (
+    <ul className="group rp-kept">
+      {keptOut.map((c) => (
+        <li key={c.name} className="cell">
+          <span className="rp-kept-name">{c.name}</span>
+          <span className="meta num">{keptOutLine(c)}</span>
+        </li>
       ))}
-    </nav>
-  ) : null;
-  const send = canAct ? (
-    <SendReportButton kind={kind} start={report.periodStart} slug={slug} actingAs={actingAs} />
-  ) : null;
+    </ul>
+  );
 
   const desktop = (
     <>
-      <div className="m-head" style={{ alignItems: 'flex-end' }}>
-        <Stack gap={6}>
-          <span className="m-eyebrow">{kindTitle} · written by your Chief of Staff</span>
-          <h1 className="m-h1">{view.label}</h1>
-          <p className="m-sub">{sub}</p>
-        </Stack>
-        <div className="m-cluster" style={{ gap: 8 }}>
-          {kindSwitch()}
-          <a className="m-btn m-btn--secondary m-btn--lg" href={`${base}/pdf`} download>
-            Download PDF
-          </a>
-          {send}
+      <header className="page-head">
+        <div className="page-head-text">
+          <span className="meta">{kindTitle} · written by your Chief of Staff</span>
+          <h1 className="h1">{view.label}</h1>
+          <p className="page-sub">{sub}</p>
         </div>
-      </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
-        <Card
-          as="section"
-          glow
-          aria-label="Headline"
-          className="m-span-2"
-          style={{ display: 'flex', flexDirection: 'column', gap: 22 }}
-        >
-          <span className="m-h3">{periodWord}</span>
-          <div style={{ display: 'flex', gap: 40, flexWrap: 'wrap' }}>
-            <div className="m-stat">
-              <span className="m-stat-value" style={{ fontSize: 52 }}>
-                {view.tasks}
-              </span>
-              <span style={{ fontSize: 13.5, color: 'var(--text-2)' }}>tasks handled by the crew</span>
-            </div>
-            <div className="m-stat">
-              <span className="m-stat-value" style={{ fontSize: 52 }}>
-                {view.hours}
-              </span>
-              <span style={{ fontSize: 13.5, color: 'var(--text-2)' }}>
-                of staff time freed, estimated{' '}
-                <HoursInfo id="hours-desktop" lines={minutesTable(rules.timeSaved.minutesPerTask)} />
-              </span>
-            </div>
-            <div className="m-stat">
-              <span className="m-stat-value" style={{ fontSize: 52, color: 'var(--accent-text)' }}>
-                {view.caught}
-              </span>
-              <span style={{ fontSize: 13.5, color: 'var(--text-2)' }}>in errors caught before payment</span>
-            </div>
-            {recovered !== null ? (
-              <div className="m-stat">
-                <span className="m-stat-value" style={{ fontSize: 52 }}>
-                  {formatMoney(recovered, tenant.currency)}
-                </span>
-                <span style={{ fontSize: 13.5, color: 'var(--text-2)' }}>unbilled costs recovered</span>
-              </div>
-            ) : null}
+        <div className="page-actions">
+          {kindSwitch()}
+          {canAct ? (
+            <SendReportButton kind={kind} start={report.periodStart} slug={slug} actingAs={actingAs} />
+          ) : null}
+          <Button href={pdf} variant="primary" download>
+            <Download size={14} strokeWidth={1.8} aria-hidden="true" />
+            Download PDF
+          </Button>
+        </div>
+      </header>
+
+      <section className="rp-kpis" aria-label={periodWord}>
+        <div>
+          <b className="num">{view.tasks}</b>
+          <span>tasks handled by the crew</span>
+        </div>
+        <div>
+          <b className="num">{view.hours}</b>
+          <span>
+            of staff time freed (estimated) <HoursInfo id="hours-desktop" lines={hoursLines} />
+          </span>
+        </div>
+        <div>
+          <b className="num">{view.caught}</b>
+          <span>in errors caught before payment</span>
+        </div>
+        {recoveredText ? (
+          <div>
+            <b className="num">{recoveredText}</b>
+            <span>unbilled costs recovered</span>
           </div>
+        ) : null}
+      </section>
+
+      <div className="rp-charts">
+        <section className="rp-section" aria-label="Tasks per day">
+          <h2 className="h2">Tasks per day</h2>
           <Bars view={view} kind={kind} />
-        </Card>
-        <Card
-          as="section"
-          aria-label="By crew member"
-          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-        >
-          <h2 className="m-h2">By crew member</h2>
-          <CrewBars view={view} />
-        </Card>
-      </div>
-      {keptOut.length ? (
-        <Card
-          as="section"
-          aria-label="Not reminded automatically"
-          style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-        >
-          <h2 className="m-h2">Not reminded automatically</h2>
-          <p className="m-desc">
-            You asked the Credit Controller to leave these customers to you. Overdue today:
-          </p>
-          {keptOut.map((c) => (
-            <div key={c.name} className="m-row">
-              <div className="m-row-main">
-                <span className="m-title" style={{ fontSize: 14 }}>
-                  {c.name}
-                </span>
-                <span className="m-desc">{keptOutLine(c)}</span>
+        </section>
+        <section className="rp-section" aria-label="By crew member">
+          <h2 className="h2">By crew member</h2>
+          <div>
+            {view.crew.map((c) => (
+              <div key={c.name} className={cx('rp-hb', c.muted && 'muted')}>
+                <span>{c.name}</span>
+                <i style={{ width: `${c.percent}%` }} aria-hidden="true" />
+                <span className="num">{c.value}</span>
               </div>
-            </div>
-          ))}
-        </Card>
-      ) : null}
-      {view.narrative ? (
-        <Card
-          as="section"
-          aria-label="From your Chief of Staff"
-          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-        >
-          <div className="m-head">
-            <h2 className="m-h2">From your Chief of Staff</h2>
-            {langSwitch}
+            ))}
           </div>
-          <Narrative view={view} lang={lang} />
-        </Card>
-      ) : null}
+        </section>
+      </div>
+
       {view.table.length ? (
-        <Card
-          as="section"
-          aria-label="Before and after"
-          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-        >
-          <div className="m-head">
-            <h2 className="m-h2">Before and after Marsa</h2>
+        <section className="rp-section" aria-label="Before and after Marsa">
+          <div className="rp-section-head baseline">
+            <h2 className="h2">Before and after Marsa</h2>
             {view.baselineText ? (
-              <span style={{ fontSize: 12.5, color: 'var(--faint)' }}>
-                &quot;Before&quot; = measured during your diagnostic, {view.baselineText}
+              <span className="meta">
+                &quot;Before&quot; was measured during your diagnostic, {view.baselineText}
               </span>
             ) : null}
           </div>
-          <DataTable
-            caption="Before and after Marsa"
-            rows={view.table}
-            rowKey={(r) => r.key}
-            columns={columns}
-          />
-        </Card>
+          <div className="panel tbl-wrap" tabIndex={0}>
+            <table className="tbl rp-tbl">
+              <caption className="sr-only">Before and after Marsa</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Measure</th>
+                  <th scope="col">Before</th>
+                  <th scope="col">{periodWord}</th>
+                  <th scope="col">Change</th>
+                </tr>
+              </thead>
+              <tbody>
+                {view.table.map((r) => (
+                  <tr key={r.key}>
+                    <th scope="row">{r.label}</th>
+                    <td className="num">{sentenceCase(r.before)}</td>
+                    <td className="num rp-now">{r.now}</td>
+                    <td className={cx('rp-change', r.better || r.change === 'new' ? 'c-ok' : 'c-warn')}>
+                      {r.change ? sentenceCase(r.change) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       ) : null}
-      {earlierNav}
+
+      {narrative}
+
+      {keptOut.length ? (
+        <section className="rp-section narrow" aria-label="Not reminded automatically">
+          <h2 className="h2">Not reminded automatically</h2>
+          <p className="meta">You asked the Credit Controller to leave these customers to you. Overdue today:</p>
+          {keptOutList}
+        </section>
+      ) : null}
+
+      {earlier.length ? <Earlier items={earlier} /> : null}
     </>
   );
 
-  const mobile = (
+  const phone = (
     <>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {range ? <span className="mm-meta">{range}</span> : null}
-        <h1 className="mm-h1">{weekTitle}</h1>
-        <p className="mm-sub" style={{ margin: 0 }}>
-          {sub}
-        </p>
-      </div>
-      {kindSwitch(true)}
-      <section
-        className="mm-card mm-card--glow"
-        aria-label="Headline"
-        style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
-      >
-        <span className="mm-title">{periodWord}</span>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <span
-            className="m-num"
-            style={{ fontSize: 52, fontWeight: 650, letterSpacing: '-0.03em', lineHeight: 1.05 }}
-          >
-            {view.tasks}
+      <h1 className="sr-only">{view.label}</h1>
+      <section className="rp-p-head" aria-label={periodWord}>
+        <span className="meta">Your crew handled</span>
+        <span className="rp-p-tasks num">{view.tasks} tasks</span>
+        <div className="rp-p-lines">
+          <span className="num">
+            {view.hours} of staff time freed <span className="meta">(estimated)</span>{' '}
+            <HoursInfo id="hours-phone" lines={hoursLines} />
           </span>
-          <span className="mm-desc">tasks handled by the crew</span>
+          <span className="num">{view.caught} in errors caught before payment</span>
+          {recoveredText ? <span className="num">{recoveredText} of unbilled costs recovered</span> : null}
         </div>
-        <Bars view={view} kind={kind} />
       </section>
-      <div className="mm-grid2">
-        <div className="mm-stat">
-          <span className="mm-stat-label">Staff time freed</span>
-          <span className="mm-stat-value">{view.hours}</span>
-          <span className="mm-stat-note">
-            estimated <HoursInfo id="hours-mobile" lines={minutesTable(rules.timeSaved.minutesPerTask)} />
-          </span>
-        </div>
-        <div className="mm-stat">
-          <span className="mm-stat-label">Errors caught</span>
-          <span className="mm-stat-value" style={{ color: 'var(--accent-text)' }}>
-            {view.caught}
-          </span>
-          <span className="mm-stat-note">before payment</span>
-        </div>
-        {recovered !== null ? (
-          <div className="mm-stat">
-            <span className="mm-stat-label">Unbilled costs</span>
-            <span className="mm-stat-value">{formatMoney(recovered, tenant.currency)}</span>
-            <span className="mm-stat-note">recovered</span>
-          </div>
-        ) : null}
-      </div>
+
+      <section className="group rp-p-bars" aria-label="Tasks per day">
+        <span className="meta">Tasks per day</span>
+        <Bars view={view} kind={kind} phone />
+      </section>
+
       {view.table.length ? (
-        <MobileSection title="Before and after Marsa">
-          {view.baselineText ? (
-            <span className="mm-meta" style={{ marginTop: -6 }}>
-              &quot;Before&quot; = measured during your diagnostic, {view.baselineText}
-            </span>
-          ) : null}
-          <GroupedList label="Before and after Marsa">
+        <section className="stack rp-p-section" aria-label="Before and after Marsa">
+          <h2 className="h2">Before and after Marsa</h2>
+          <ul className="group">
             {view.table.map((r) => (
-              <Cell
-                key={r.key}
-                title={MOBILE_LABELS[r.key] ?? r.label}
-                desc={
-                  <>
-                    {r.before} → <strong style={{ color: 'var(--text)' }}>{r.now}</strong>
-                  </>
-                }
-                value={chip(r.change === 'all of them' ? { ...r, change: 'all' } : r)}
-              />
+              <li key={r.key} className="rp-ba">
+                <span className="rp-ba-label">{PHONE_LABELS[r.key] ?? r.label}</span>
+                <span className="num">
+                  <span className="meta">{sentenceCase(r.before)} →</span> <strong>{r.now}</strong>
+                </span>
+              </li>
             ))}
-          </GroupedList>
-        </MobileSection>
+          </ul>
+        </section>
       ) : null}
-      <MobileSection title="By crew member" link={{ href: '/app/crew', label: 'Crew' }}>
-        <div className="mm-card">
-          <CrewBars view={view} />
-        </div>
-      </MobileSection>
+
       {view.narrative ? (
-        <MobileSection title="From your Chief of Staff">
+        <section className="stack rp-p-section" aria-label="From your Chief of Staff">
+          <h2 className="h2">From your Chief of Staff</h2>
           {langSwitch}
-          <div className="mm-card">
+          <div className="group rp-p-narrative">
             <Narrative view={view} lang={lang} />
           </div>
-        </MobileSection>
+        </section>
       ) : null}
+
       {keptOut.length ? (
-        <MobileSection title="Not reminded automatically">
-          <GroupedList label="Customers left to you">
-            {keptOut.map((c) => (
-              <Cell key={c.name} title={c.name} desc={keptOutLine(c)} />
-            ))}
-          </GroupedList>
-        </MobileSection>
+        <section className="stack rp-p-section" aria-label="Not reminded automatically">
+          <h2 className="h2">Not reminded automatically</h2>
+          {keptOutList}
+        </section>
       ) : null}
+
+      {earlier.length ? (
+        <section className="stack rp-p-section" aria-label="Earlier reports">
+          <h2 className="h2">Earlier reports</h2>
+          <ul className="group">
+            {earlier.map((r) => (
+              <li key={r.href}>
+                <a href={r.href} className="cell">
+                  <span className="rp-cell-title">{r.short}</span>
+                  <span className="meta">{r.shortMeta}</span>
+                  <ChevronRight size={16} strokeWidth={2} aria-hidden="true" className="chev" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {canAct ? (
         <SendReportButton kind={kind} start={report.periodStart} slug={slug} actingAs={actingAs} block />
       ) : null}
@@ -543,18 +482,23 @@ export async function ReportPage({
   return (
     <AppScreen
       active="reports"
+      mainClassName="reports"
       desktop={desktop}
       mobile={{
-        title: kindTitle,
-        subtitle: 'Written by your Chief of Staff',
-        back: { href: '/app/more', label: 'Back' },
-        tabBar: true,
+        title: phoneTitle,
+        subtitle: view.label,
+        // Reports opens from More on a phone: back to it, no tab bar (as Quotes, Customers and Crew).
+        back: { href: '/app/more', label: 'More' },
         actions: (
-          <a className="mm-ib" href={`${base}/pdf`} download aria-label="Download PDF">
-            <Download size={18} strokeWidth={1.8} aria-hidden="true" />
-          </a>
+          <IconButton
+            touch
+            label="Download PDF"
+            icon={<Download size={19} strokeWidth={1.8} aria-hidden="true" />}
+            href={pdf}
+            download
+          />
         ),
-        body: mobile,
+        body: phone,
       }}
     />
   );
