@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Crew live</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--info-tint:#EDF3FE;--mark:#FCE1D2;--shadow:0 1px 2px rgba(16,17,19,.05);--gridline:rgba(24,25,27,.05);--glow:rgba(238,106,53,.14);--accent-ring:rgba(238,106,53,.45)}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--crit:#F98A80;--crit-tint:#2B1716;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C;--info:#8FB4FF;--info-tint:#152034;--mark:#4A2A1A;--shadow:none;--gridline:rgba(255,255,255,.045);--glow:rgba(242,117,63,.17);--accent-ring:rgba(242,117,63,.5)}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);background:var(--bg);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:12.5px;letter-spacing:-.01em}
+.lnk{color:var(--accent-text);font-size:13px;font-weight:500}
+.lnk:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font:inherit;font-size:13px;font-weight:500;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--ink);color:var(--on-ink)}
+.btn-primary:hover{opacity:.86;color:var(--on-ink)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--line-2);box-shadow:var(--shadow)}
+.btn-secondary:hover{background:var(--subtle)}
+.ws{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:32px;padding:0 6px;border:0;background:transparent;border-radius:6px;font:inherit;color:var(--text);cursor:pointer}
+.ws:hover{background:var(--hover)}
+.icon-btn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:6px;color:var(--text-2);cursor:pointer;position:relative;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.search-btn{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:1px solid var(--line-2);background:var(--surface);border-radius:6px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;box-shadow:var(--shadow)}
+.kbd{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--muted);border:1px solid var(--line-2);border-radius:4px;padding:0 5px;height:18px;display:inline-flex;align-items:center;background:var(--surface)}
+.grp{font-size:12px;font-weight:500;color:var(--muted);padding:0 10px;height:26px;display:flex;align-items:center}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav a{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px;border-radius:6px;color:var(--text-2);font-size:13.5px}
+.nav a svg{color:var(--muted);flex:none}
+.nav a:hover{background:var(--hover);color:var(--text)}
+.nav a.on{background:var(--hover);color:var(--text);font-weight:550}
+.nav a.on svg{color:var(--text)}
+.count{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:#1A0E08;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.count-m{margin-left:auto;color:var(--muted);font-size:12px}
+.navlive{margin-left:auto;position:relative;width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.navlive::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:ring 1.8s ease-out infinite}
+.seg{display:inline-flex;padding:2px;background:var(--hover);border-radius:7px;gap:2px}
+.seg a{height:24px;padding:0 10px;border-radius:5px;display:inline-flex;align-items:center;font-size:12.5px;color:var(--muted)}
+.seg a.on{background:var(--surface);color:var(--text);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.h2{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.meta{font-size:12.5px;color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--subtle)}
+.hero{position:relative;overflow:hidden;padding:28px 36px 22px;border-bottom:1px solid var(--line)}
+.grid-layer{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,var(--gridline) 1px,transparent 1px),linear-gradient(to bottom,var(--gridline) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:radial-gradient(ellipse 70% 120% at 85% 0%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 120% at 85% 0%,#000 20%,transparent 75%)}
+.glow{position:absolute;width:820px;height:820px;right:-220px;top:-520px;pointer-events:none;background:radial-gradient(closest-side,var(--glow),rgba(242,117,63,0))}
+.live{position:relative;width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none}
+.live::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.8);opacity:0}}
+.livetag{display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 10px;border-radius:4px;background:var(--ok-tint);color:var(--ok);font-size:12px;font-weight:600;letter-spacing:.02em}
+.ctrs{display:flex;flex-wrap:wrap;gap:16px 0}
+.ctr{display:flex;flex-direction:column;gap:3px;padding:0 24px;border-left:1px solid var(--line);min-width:150px}
+.ctr:first-child{border-left:0;padding-left:0}
+.ctr b{font-size:28px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.ctr span{font-size:12.5px;color:var(--muted)}
+.ticker{position:relative;overflow:hidden;height:38px;border-bottom:1px solid var(--line);background:var(--subtle);-webkit-mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent)}
+.tick-track{display:flex;align-items:center;gap:40px;height:38px;width:max-content;padding-left:36px;animation:scroll 200s linear infinite}
+.ticker:hover .tick-track{animation-play-state:paused}
+.tick-item{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.tick-item .t{font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;color:var(--muted)}
+.tick-item i{width:5px;height:5px;border-radius:50%;background:var(--ok);flex:none}
+.tick-item b{font-weight:550;color:var(--text)}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px}
+.lane{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px 14px;display:flex;flex-direction:column;gap:12px;transition:border-color .4s,box-shadow .4s}
+.lane.is-working{border-color:var(--line-2)}
+.lane.is-waiting{box-shadow:0 0 0 1px var(--accent-ring) inset;border-color:transparent}
+.lane-ico{width:30px;height:30px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--hover);color:var(--text-2);transition:background .4s,color .4s}
+.lane.is-working .lane-ico,.lane.is-waiting .lane-ico{background:var(--accent-tint);color:var(--accent-text)}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:var(--text-2);white-space:nowrap}
+.pill i{position:relative;width:7px;height:7px;border-radius:50%;flex:none}
+.pill.working i{background:var(--accent)}
+.pill.working i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:ring 1.4s ease-out infinite}
+.pill.waiting{color:var(--accent-text);font-weight:600}
+.pill.waiting i{background:var(--accent)}
+.pill.done i{background:var(--ok)}
+.pill.partners i{background:var(--info)}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-height:156px}
+.step{display:grid;grid-template-columns:16px 1fr;gap:9px;align-items:start;font-size:13px;line-height:1.4;transition:opacity .45s ease,transform .45s ease}
+.mk{width:16px;height:18px;display:inline-flex;align-items:center;justify-content:center}
+.step.done{color:var(--text-2)}
+.step.done .mk{color:var(--ok)}
+.step.active{color:var(--text);font-weight:500}
+.step.todo{opacity:0;transform:translateY(5px)}
+.step.need{color:var(--accent-text);font-weight:550}
+.step.need .mk{color:var(--accent)}
+.spin{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:blink 1s ease-in-out infinite}
+@keyframes blink{50%{opacity:.2}}
+.step.active .tx{background-image:linear-gradient(90deg,var(--text) 0%,var(--text) 38%,var(--accent-text) 50%,var(--text) 62%,var(--text) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 1.8s linear infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-120% 0}}
+.bar{height:3px;border-radius:2px;background:var(--hover);overflow:hidden}
+.bar b{display:block;height:3px;border-radius:2px;background:var(--accent);transition:width .6s ease}
+.bar b.ok{background:var(--ok)}
+.hb{display:flex;align-items:flex-end;gap:4px;height:64px}
+.hb span{flex:1;background:var(--line-2);border-radius:2px 2px 0 0;transition:height .5s ease}
+.hb span.now{background:var(--accent)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.live-dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--ok);position:relative;flex:none}
+.live-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ok);opacity:0;animation:livering 2s ease-out infinite}
+@keyframes livering{0%{transform:scale(.4);opacity:.8}100%{transform:scale(1.4);opacity:0}}
+@media (prefers-reduced-motion: reduce){.live-dot::after{animation:none}}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+
+.light{--lane-hl:rgba(238,106,53,.07)}
+.dark{--lane-hl:rgba(242,117,63,.08)}
+.lane{transition:border-color .4s,box-shadow .4s,background .9s ease}
+.lane.just{background:var(--lane-hl)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<aside style="flex: 0 0 236px; padding: 14px 10px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 4px">
+    <button class="ws" type="button" aria-label="Switch company">
+      <span style="width: 24px; height: 24px; border-radius: 6px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path><path d="M4 15c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path></svg></span>
+      <span style="flex: 1; min-width: 0; text-align: left; font-weight: 600; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kanzara Cargo</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--muted)"><path d="m7 10 5 5 5-5"></path></svg>
+    </button>
+    <a href="Notifications.dc.html" class="icon-btn" aria-label="Notifications, 3 unread"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span style="position: absolute; top: 7px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent)"></span></a>
+  </div>
+  <a href="SearchPalette.dc.html" class="search-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="flex: 1; text-align: left">Search</span><span class="kbd">⌘K</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="Main.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Home</a>
+    <a href="Approvals.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg>Approvals<span class="count">7</span></a>
+    <a href="Inbox.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"></path></svg>Inbox</a>
+  </nav>
+  <div>
+    <div class="grp">Work</div>
+    <nav class="nav" aria-label="Work">
+      <a href="Shipments.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg>Shipments<span class="count-m num">142</span></a>
+      <a href="ShipMap.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.1 5.9 9 3 3 5.8v15l6-2.9 5.1 2.9L21 18.2v-15z"></path><path d="M9 3v15M15 6v15"></path></svg>Map</a>
+      <a href="Quotes.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>Quotes</a>
+      <a href="Invoices.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg>Invoices</a>
+      <a href="Customers.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>Customers</a>
+    </nav>
+  </div>
+  <div>
+    <div class="grp">Your crew</div>
+    <nav class="nav" aria-label="Crew">
+      <a href="CrewLive.dc.html" class="on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>Live<span class="live-dot" aria-label="crew working"></span></a>
+      <a href="Crew.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>Crew<span class="count-m">8 working</span></a>
+      <a href="Results.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.5 8.5-5-5L2 17"></path><path d="M16 7h6v6"></path></svg>Results</a>
+      <a href="Reports.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M8 17v-5M13 17V8M18 17v-3"></path></svg>Reports</a>
+    </nav>
+  </div>
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 6px">
+    <nav class="nav" aria-label="Account">
+      <a href="Settings.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"></path><circle cx="16" cy="6" r="2"></circle><circle cx="10" cy="12" r="2"></circle><circle cx="18" cy="18" r="2"></circle></svg>Settings</a>
+      <a href="#"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg>Help</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 10px; padding: 8px 0 0 10px; border-top: 1px solid var(--line)">
+      <span style="width: 26px; height: 26px; border-radius: 50%; background: var(--hover); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--text-2); flex: none">FR</span>
+      <div style="flex: 1; display: flex; flex-direction: column; min-width: 0"><span style="font-size: 13px; font-weight: 500">Faisal Rahman</span><span style="font-size: 12px; color: var(--muted)">Operations Manager</span></div>
+      <button class="icon-btn" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}"><sc-if value="{{isDark}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><sc-if value="{{isLight}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if></button>
+    </div>
+  </div>
+</aside>
+
+<main class="pg" style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+
+  <header class="hero">
+    <div class="grid-layer" aria-hidden="true"></div>
+    <div class="glow" aria-hidden="true"></div>
+    <div style="position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">Your crew, live</h1>
+          <span class="livetag"><span class="live"></span>LIVE</span>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: var(--text-2)">8 crew members working right now. Everything they draft waits for a person.</p>
+      </div>
+      <div class="seg" role="tablist" aria-label="Period"><a href="#" class="on">Today</a><a href="#">Week</a></div>
+    </div>
+    <div class="ctrs" style="position: relative; margin-top: 24px">
+      <div class="ctr"><b>{{tasks}}</b><span>tasks since 07:00</span></div>
+      <div class="ctr"><b>{{emails}}</b><span>emails read and linked</span></div>
+      <div class="ctr"><b>{{docs}}</b><span>documents checked</span></div>
+      <div class="ctr"><b style="color: var(--accent-text)">AED 3,120</b><span>flagged before payment</span></div>
+      <div class="ctr"><b>12 min</b><span>median first reply to a quote</span></div>
+    </div>
+  </header>
+
+  <div class="ticker" aria-label="Finished tasks">
+    <div class="tick-track">
+      <sc-for list="{{ticker}}" as="it" hint-placeholder-count="10">
+        <span class="tick-item"><i></i><span class="t">{{it.t}}</span><b>{{it.who}}</b><span>{{it.what}}</span></span>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; padding: 24px 36px 40px">
+
+    <section style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 14px" aria-label="Crew members">
+      <div class="lanes">
+        <sc-for list="{{lanes}}" as="lane" hint-placeholder-count="8">
+          <article class="{{lane.laneCls}}">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span class="lane-ico">
+                <sc-if value="{{lane.isTag}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg></sc-if>
+                <sc-if value="{{lane.isDoc}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg></sc-if>
+                <sc-if value="{{lane.isReceipt}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg></sc-if>
+                <sc-if value="{{lane.isInbox}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"></path></svg></sc-if>
+                <sc-if value="{{lane.isSend}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"></path><path d="M22 2 11 13"></path></svg></sc-if>
+                <sc-if value="{{lane.isSwap}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h13l-3-3M17 17H4l3 3"></path></svg></sc-if>
+                <sc-if value="{{lane.isRefresh}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"></path></svg></sc-if>
+                <sc-if value="{{lane.isChat}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.7A8.4 8.4 0 1 1 21 11.5z"></path></svg></sc-if>
+              </span>
+              <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+                <span style="font-size: 13.5px; font-weight: 600">{{lane.name}}</span>
+                <span class="meta" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{lane.job}}</span>
+              </div>
+              <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+                <span class="{{lane.stateCls}}"><i></i>{{lane.state}}</span>
+                <span class="mono" style="font-size: 11.5px; color: var(--muted)">{{lane.elapsed}}</span>
+              </div>
+            </div>
+            <ol class="steps">
+              <sc-for list="{{lane.steps}}" as="s" hint-placeholder-count="5">
+                <li class="{{s.cls}}">
+                  <span class="mk" aria-hidden="true">
+                    <sc-if value="{{s.isDone}}" hint-placeholder-val="{{true}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if>
+                    <sc-if value="{{s.isActive}}" hint-placeholder-val="{{false}}"><span class="spin"></span></sc-if>
+                    <sc-if value="{{s.isNeed}}" hint-placeholder-val="{{false}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></sc-if>
+                  </span>
+                  <span class="tx">{{s.text}}</span>
+                </li>
+              </sc-for>
+            </ol>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <div class="bar"><b class="{{lane.barCls}}" style="width: {{lane.pct}}%"></b></div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 18px">
+                <span class="meta">{{lane.foot}}</span>
+                <sc-if value="{{lane.showLink}}" hint-placeholder-val="{{false}}"><a href="{{lane.href}}" class="lnk">{{lane.linkLabel}} →</a></sc-if>
+              </div>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+
+      <div class="panel" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px">
+        <span class="lane-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></span>
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+          <span style="font-size: 13.5px; font-weight: 600">Chief of Staff</span>
+          <span class="meta">Morning brief sent to Mr. Khalid at 07:30 · weekly report on Mondays</span>
+        </div>
+        <span class="pill done"><i style="background: var(--info)"></i>Scheduled · next brief 07:30 tomorrow</span>
+      </div>
+    </section>
+
+    <aside style="flex: 1 1 280px; max-width: 320px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+      <section class="panel">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 10px">
+          <div style="display: flex; align-items: baseline; gap: 8px"><h2 class="h2">Waiting for you</h2><span class="meta num">7</span></div>
+          <span class="live" style="background: var(--accent)"></span>
+        </div>
+        <a href="Approvals.dc.html" class="row" style="border-top: 1px solid var(--line)"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 550">Quote ready: Air DXB → FRA</span><span class="meta">Pricing Officer · 4 min</span></div></a>
+        <a href="DocumentCheck.dc.html" class="row"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 550">Weight mismatch on draft B/L</span><span class="meta">Documentation Officer · 12 min</span></div></a>
+        <a href="InvoiceDetail.dc.html" class="row"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 550">Invoice total doesn't match lines</span><span class="meta">Accounts Payable Officer · 25 min</span></div></a>
+        <div style="padding: 12px 16px 14px; border-top: 1px solid var(--line)"><a href="Approvals.dc.html" class="btn btn-primary" style="width: 100%">Start reviewing</a></div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 class="h2">Last hour</h2><span class="meta">tasks per 5 min</span></div>
+        <div class="hb" aria-hidden="true">
+          <sc-for list="{{bars}}" as="b" hint-placeholder-count="12"><span class="{{b.cls}}" style="height: {{b.h}}px"></span></sc-for>
+        </div>
+        <div style="display: flex; justify-content: space-between" class="mono"><span style="font-size: 11px; color: var(--muted)">08:50</span><span style="font-size: 11px; color: var(--muted)">now</span></div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <h2 class="h2">Right now</h2>
+        <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+          <div style="display: flex; justify-content: space-between"><span class="pill working"><i></i>Working</span><span class="num" style="font-weight: 550">{{nWorking}}</span></div>
+          <div style="display: flex; justify-content: space-between"><span class="pill waiting"><i></i>Waiting for you</span><span class="num" style="font-weight: 550">{{nWaiting}}</span></div>
+          <div style="display: flex; justify-content: space-between"><span class="pill done"><i></i>Done, next job soon</span><span class="num" style="font-weight: 550">{{nDone}}</span></div>
+        </div>
+        <p class="meta" style="margin: 0">Every draft above stops at a person. Nothing reaches a customer, carrier or your accounts without an approval.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null, tick: 0 };
+  }
+  componentDidMount() {
+    if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.timer = setInterval(() => this.setState((s) => ({ tick: ((s && s.tick) || 0) + 1 })), 400);
+  }
+  componentWillUnmount() {
+    if (this.timer) clearInterval(this.timer);
+  }
+  laneData() {
+    return [
+      { name: 'Pricing Officer', job: 'Q-1194 · Al Majid Trading · Air DXB → FRA', icon: 'tag', period: 2955, offset: 0, pause: 5, needsYou: true, href: 'Approvals.dc.html', linkLabel: 'Review quote', total: '41 s', foot: 'Drafted from Air rate sheet Oct v3',
+        steps: ['Reading email from Hassan Al Majid', 'Found: 3 pallets · 120×80×100 cm · 420 kg · ready Thu', 'Chargeable weight 480 kg (3 × 120×80×100 ÷ 6,000)', 'Air rate sheet Oct v3 · DXB → FRA · 2 options', '4 checks passed · margin above 10% floor', 'Draft ready in 41 s · waiting for your approval'] },
+      { name: 'Documentation Officer', job: 'KCS-10342 · Gulf Steel Works · draft B/L from MSC', icon: 'doc', period: 3318, offset: 5980, pause: 5, needsYou: true, href: 'DocumentCheck.dc.html', linkLabel: 'Compare documents', total: '', foot: 'Container MSKU4821930',
+        steps: ['Reading draft B/L from MSC · 26 Oct', 'Matching against packing list and commercial invoice', 'Shipper, consignee, container, seal · match', 'Gross weight: B/L 18,400 kg vs packing list 18,040 kg', '11 of 12 fields match · digits swapped on B/L', 'Correction request drafted · waiting for you'] },
+      { name: 'Accounts Payable Officer', job: 'INV-20931 · Gulf Line Haulage · received 09:17', icon: 'receipt', period: 2773, offset: 11960, pause: 5, needsYou: true, href: 'InvoiceDetail.dc.html', linkLabel: 'Check invoice', total: '', foot: 'Compared with quote Q-1101',
+        steps: ['Reading supplier invoice PDF', '3 lines found · compared with quote Q-1101', 'Lines 3,170.00 + VAT 5% 158.50 = 3,328.50', 'Printed total 5,478.50 · AED 2,150 too high', 'Tax number valid · no duplicate found', 'Held · email to supplier drafted for you'] },
+      { name: 'Operations Coordinator', job: 'Arrival notice from MSC · 1 attachment', icon: 'inbox', period: 2500, offset: 2070, pause: 4, needsYou: false, href: '', linkLabel: '', total: '', foot: '312 emails read and linked today',
+        steps: ['New email from MSC · Arrival notice', 'Container MSCU6612083 found in attachment', 'Linked to KCS-10318 · Al Noor Trading', 'ETA Jebel Ali 29 Oct saved on the shipment', 'Shipment Controller told: invoice still missing', 'Done · next email'] },
+      { name: 'Shipment Controller', job: 'KCS-10318 · Ningbo → Jebel Ali · arrives 29 Oct', icon: 'send', period: 3136, offset: 8740, pause: 5, needsYou: true, href: 'ShipmentDetail.dc.html', linkLabel: 'Review chase', total: '', foot: '5 of 7 documents received',
+        steps: ['Checking the 7 documents customs needs', 'Commercial invoice still missing', 'Vessel arrives Jebel Ali in 2 days', 'Chase drafted to Ningbo Hengda Export Co.', 'Waiting for you to approve the chase'] },
+      { name: 'Procurement Officer', job: 'Horizon Foods · Sea Jebel Ali → Nairobi door', icon: 'swap', period: 3500, offset: 3450, pause: 6, needsYou: false, partners: true, href: 'Approvals.dc.html', linkLabel: 'Use best rate now', total: '', foot: 'Requests sent to 4 partners at 08:55',
+        steps: ['4 partner rate requests sent at 08:55', 'Rate in from partner 1', 'Rate in from partner 2', 'Rate in from partner 3 · best USD 2,840 so far', 'Waiting on 1 more partner · 3 of 4 in'] },
+      { name: 'Sales Coordinator', job: 'Open quotes · follow-ups', icon: 'refresh', period: 3045, offset: 10120, pause: 5, needsYou: true, href: 'QuoteDetail.dc.html', linkLabel: 'Review follow-up', total: '', foot: '17 quotes won after a follow-up in October',
+        steps: ['Checking 24 sent quotes for replies', 'Q-1182 · Bluewave Textiles · no reply in 2 days', 'Follow-up drafted for Priya Nair', 'Waiting for your approval'] },
+      { name: 'Customer Service Officer', job: 'WhatsApp · Zenith Electronics', icon: 'chat', period: 2591, offset: 14030, pause: 4, needsYou: true, href: 'Inbox.dc.html', linkLabel: 'Review reply', total: '', foot: '38 chats today · 4 handed to staff',
+        steps: ['WhatsApp: "Where is my shipment?"', 'Found KCS-10310 · Shenzhen → Dubai · air', 'ETA 28 Oct · on track', 'Reply drafted with the tracking status', 'Waiting for your approval to send'] }
+    ];
+  }
+  renderVals() {
+    const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
+    const tick = (this.state && this.state.tick) || 0;
+    const TICK = 400;
+    let nWorking = 0, nWaiting = 0, nDone = 0;
+    const lanes = this.laneData().map((l) => {
+      const n = l.steps.length;
+      const cycle = n + l.pause;
+      const t = tick * TICK + l.offset;
+      const pos = Math.floor(t / l.period) % cycle;
+      const idx = Math.min(pos, n - 1);
+      const finished = pos >= n - 1;
+      const just = pos > 0 && pos <= n - 1 && (t % l.period) < 1300;
+      const steps = l.steps.map((text, i) => {
+        let cls = 'step todo';
+        if (i < idx) cls = 'step done';
+        else if (i === idx) cls = finished ? (l.needsYou ? 'step need' : 'step done') : 'step active';
+        return { text: text, cls: cls, isDone: cls === 'step done', isActive: cls === 'step active', isNeed: cls === 'step need' };
+      });
+      let state, stateCls, laneCls;
+      if (!finished) { state = 'Working'; stateCls = 'pill working'; laneCls = 'lane is-working'; nWorking++; }
+      else if (l.needsYou) { state = 'Waiting for you'; stateCls = 'pill waiting'; laneCls = 'lane is-waiting'; nWaiting++; }
+      else if (l.partners) { state = 'Waiting on partners'; stateCls = 'pill partners'; laneCls = 'lane'; nDone++; }
+      else { state = 'Done'; stateCls = 'pill done'; laneCls = 'lane'; nDone++; }
+      const secs = Math.floor((t % (l.period * cycle)) / 1000);
+      const elapsed = finished ? l.total : '0:' + String(Math.min(secs, 59)).padStart(2, '0');
+      if (just) laneCls += ' just';
+      return {
+        name: l.name, job: l.job, foot: l.foot, href: l.href, linkLabel: l.linkLabel,
+        steps: steps, state: state, stateCls: stateCls, laneCls: laneCls, elapsed: elapsed,
+        pct: Math.round(((idx + 1) / n) * 100), barCls: finished ? 'ok' : '',
+        showLink: finished && !!l.href,
+        isTag: l.icon === 'tag', isDoc: l.icon === 'doc', isReceipt: l.icon === 'receipt', isInbox: l.icon === 'inbox',
+        isSend: l.icon === 'send', isSwap: l.icon === 'swap', isRefresh: l.icon === 'refresh', isChat: l.icon === 'chat'
+      };
+    });
+    const fmt = (v) => v.toLocaleString('en-US');
+    const items = [
+      { t: '09:42', who: 'Pricing Officer', what: 'drafted Q-1194 · Air DXB → FRA' },
+      { t: '09:40', who: 'Operations Coordinator', what: 'linked 14 emails · 6 shipments updated' },
+      { t: '09:30', who: 'Documentation Officer', what: 'flagged a weight mismatch · KCS-10342' },
+      { t: '09:21', who: 'Accounts Payable Officer', what: 'flagged INV-20931 · AED 2,150 above its lines' },
+      { t: '09:18', who: 'Accounts Payable Officer', what: 'posted 9 invoices · approved by Reema' },
+      { t: '09:15', who: 'Shipment Controller', what: 'drafted a chase · KCS-10318 commercial invoice' },
+      { t: '08:58', who: 'Pricing Officer', what: 'drafted a quote · Horizon Foods · Sea Jebel Ali → Nairobi door' },
+      { t: '08:55', who: 'Procurement Officer', what: 'requested 4 partner rates · Nairobi door delivery' },
+      { t: '08:46', who: 'Sales Coordinator', what: 'drafted a follow-up · Bluewave Textiles Q-1182' },
+      { t: '07:30', who: 'Chief of Staff', what: 'sent the morning brief · WhatsApp to Mr. Khalid' }
+    ];
+    const base = [14, 18, 11, 22, 17, 25, 19, 28, 16, 21, 24];
+    const cur = 4 + (tick % 150) / 6;
+    const bars = base.concat([cur]).map((v, i) => ({ h: Math.round((Math.min(v, 30) / 30) * 58) + 4, cls: i === base.length ? 'now' : '' }));
+    return {
+      themeClass: 'app ' + (dark ? 'dark' : 'light'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark }),
+      tasks: fmt(571 + Math.floor(tick / 15)),
+      emails: fmt(312 + Math.floor(tick / 25)),
+      docs: fmt(186 + Math.floor(tick / 40)),
+      ticker: items.concat(items),
+      lanes: lanes,
+      bars: bars,
+      nWorking: nWorking,
+      nWaiting: nWaiting,
+      nDone: nDone
+    };
+  }
+}
+</script>
+</body>
+</html>

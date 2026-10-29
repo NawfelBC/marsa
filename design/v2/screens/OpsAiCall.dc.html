@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa Ops · AI call quote.extract_request</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--info-tint:#EDF3FE;--mark:#FCE1D2;--shadow:0 1px 2px rgba(16,17,19,.05)}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--crit:#F98A80;--crit-tint:#2B1716;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C;--info:#8FB4FF;--info-tint:#152034;--mark:#4A2A1A;--shadow:none}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);background:var(--bg);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:-.01em}
+.lnk{color:var(--accent-text);font-size:12.5px;font-weight:500}
+.lnk:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 11px;border-radius:6px;font:inherit;font-size:12.5px;font-weight:500;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--ink);color:var(--on-ink)}
+.btn-primary:hover{opacity:.86;color:var(--on-ink)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--line-2);box-shadow:var(--shadow)}
+.btn-secondary:hover{background:var(--subtle)}
+.btn-ghost{background:transparent;color:var(--text-2)}
+.btn-ghost:hover{background:var(--hover);color:var(--text)}
+.btn-sm{height:26px;padding:0 9px;font-size:12px}
+.icon-btn{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:6px;color:var(--text-2);cursor:pointer;position:relative;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.nav{display:flex;flex-direction:column;gap:1px}
+.nav a{display:flex;align-items:center;gap:10px;height:30px;padding:0 10px;border-radius:6px;color:var(--text-2);font-size:13px}
+.nav a svg{color:var(--muted);flex:none}
+.nav a:hover{background:var(--hover);color:var(--text)}
+.nav a.on{background:var(--hover);color:var(--text);font-weight:550}
+.nav a.on svg{color:var(--text)}
+.count-m{margin-left:auto;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap}
+.st i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.c-crit{color:var(--crit)}.c-warn{color:var(--warn)}.c-ok{color:var(--ok)}.c-info{color:var(--info)}.c-muted{color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;height:20px;padding:0 7px;border-radius:4px;font-size:11.5px;font-weight:500;white-space:nowrap}
+.b-warn{background:var(--warn-tint);color:var(--warn)}.b-muted{background:var(--hover);color:var(--text-2)}.b-info{background:var(--info-tint);color:var(--info)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.h2{margin:0;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.meta{font-size:12px;color:var(--muted)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11.5px;font-weight:500;color:var(--muted);text-align:left;padding:0 10px;height:30px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--subtle)}
+.tbl td{padding:0 10px;height:40px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:var(--subtle)}
+.tbl td.strong{color:var(--text);font-weight:550}
+.tbl .r{text-align:right}
+.field{display:flex;align-items:center;gap:8px;height:30px;padding:0 10px;border:1px solid var(--line-2);border-radius:6px;background:var(--surface);color:var(--muted)}
+.field input{border:0;outline:0;background:transparent;font:inherit;font-size:12.5px;color:var(--text);flex:1;min-width:0}
+.field input::placeholder{color:var(--muted)}
+.fbtn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border:1px dashed var(--line-2);border-radius:6px;background:transparent;font:inherit;font-size:12px;color:var(--text-2);cursor:pointer}
+.fbtn:hover{background:var(--subtle)}
+.fbtn.set{border-style:solid;background:var(--subtle)}
+.fbtn b{font-weight:550;color:var(--text)}
+.st.c-warn,.st.c-ok,.st.c-info,.st.c-muted,.st.c-accent{color:var(--text-2)}
+.st.c-warn i{background:var(--warn)}.st.c-ok i{background:var(--ok)}.st.c-info i{background:var(--info)}.st.c-muted i{background:var(--muted)}.st.c-accent i{background:var(--accent)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0}
+.facts div{background:var(--surface);padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.facts dt{font-size:11.5px;color:var(--muted)}
+.facts dd{margin:0;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;padding:2px;background:var(--hover);border-radius:7px;gap:2px}
+.seg button{height:24px;padding:0 10px;border:0;border-radius:5px;background:transparent;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--text);font-weight:550;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ctl:last-child{border-bottom:0}
+.ctl b{display:block;font-size:12.5px;font-weight:550}
+.ctl span.d{font-size:11.5px;color:var(--muted)}
+.sw{width:32px;height:18px;border-radius:9px;border:1px solid var(--line-2);background:var(--hover);position:relative;cursor:pointer;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--muted)}
+.sw.on{background:var(--ink);border-color:var(--ink)}
+.sw.on::after{left:16px;background:var(--surface)}
+.tbl tr.sel td{background:var(--hover)}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:grid;grid-template-columns:12px 1fr;gap:10px;position:relative;padding-bottom:12px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:5px;top:14px;bottom:0;width:1px;background:var(--line-2)}
+.tl li:last-child::before{display:none}
+.tl i{width:7px;height:7px;border-radius:50%;background:var(--line-2);margin:5px 0 0 2px}
+details.sec{border-bottom:1px solid var(--line)}
+details.sec:last-child{border-bottom:0}
+details.sec summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;cursor:pointer;font-size:12.5px;font-weight:550;list-style:none}
+details.sec summary::-webkit-details-marker{display:none}
+pre.code{margin:0;padding:12px 14px;background:var(--subtle);font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.6;color:var(--text-2);overflow-x:auto;white-space:pre}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+.wf{display:grid;grid-template-columns:230px 1fr;align-items:center;gap:12px;min-height:26px}
+.wf .lbl{font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wf .lbl b{font-weight:500;color:var(--muted);margin-right:4px}
+.wf.on .lbl{color:var(--text)}
+.wf .track{position:relative;height:12px;border-radius:3px;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 25%)}
+.wf .bar{position:absolute;top:0;bottom:0;border-radius:3px}
+.bar.ai{background:var(--accent);opacity:.75}
+.bar.ai.sel{opacity:1;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--accent)}
+.bar.job{background:var(--info);opacity:.7}
+.bar.code{background:var(--text-2);opacity:.6}
+.wf.head .axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.key{width:10px;height:10px;border-radius:2px;display:inline-block}
+.key.ai{background:var(--accent)}.key.job{background:var(--info)}.key.code{background:var(--text-2)}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="min-height: 100vh; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<aside style="flex: 0 0 220px; padding: 14px 10px; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; align-items: center; gap: 8px; padding: 0 6px; height: 32px">
+    <span style="width: 22px; height: 22px; border-radius: 6px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path><path d="M4 15c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path></svg></span>
+    <span style="font-weight: 600; font-size: 13.5px">Marsa Ops</span>
+    <span class="badge b-muted" style="margin-left: auto">Operator</span>
+  </div>
+  <nav class="nav" aria-label="Operator console">
+    <a href="Ops.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>Overview</a>
+    <a href="OpsTenants.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"></path></svg>Tenants<span class="count-m">1</span></a>
+    <a href="OpsAiCalls.dc.html" class="on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"></path><rect x="7" y="7" width="10" height="10" rx="2"></rect></svg>AI calls</a>
+    <a href="OpsTraces.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M8 12h12M4 18h8"></path></svg>Traces</a>
+    <a href="OpsJobs.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 9h10M7 13h6"></path></svg>Jobs</a>
+    <a href="OpsErrors.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg>Errors</a>
+    <a href="OpsEvals.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>Evals</a>
+    <a href="OpsQuality.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="m7 15 4-4 3 3 5-6"></path></svg>Quality</a>
+    <a href="OpsAudit.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Audit</a>
+    <a href="OpsDemo.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 14 9-14 9z"></path></svg>Demo</a>
+  </nav>
+  <div style="margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 8px 0 0 8px; border-top: 1px solid var(--line)">
+    <span style="width: 24px; height: 24px; border-radius: 50%; background: var(--hover); display: inline-flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: 600; color: var(--text-2); flex: none">NB</span>
+    <div style="flex: 1; display: flex; flex-direction: column; min-width: 0"><span style="font-size: 12.5px; font-weight: 500">Nawfel Bacha</span><span style="font-size: 11.5px; color: var(--muted)">Operator</span></div>
+    <button class="icon-btn" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}"><sc-if value="{{isDark}}" hint-placeholder-val="{{true}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><sc-if value="{{isLight}}" hint-placeholder-val="{{false}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if></button>
+  </div>
+</aside>
+
+<main class="pg" style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; border: 1px solid var(--line); border-radius: 10px; padding: 18px 24px 40px; display: flex; flex-direction: column; gap: 18px">
+
+  <header style="display: flex; flex-direction: column; gap: 8px">
+    <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted)"><a href="OpsAiCalls.dc.html" style="color: var(--muted)">AI calls</a><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg><span class="mono" style="color: var(--text-2)">[ai_call id]</span></nav>
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><h1 class="mono" style="margin: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.01em">quote.extract_request</h1><span class="st c-ok"><i></i>Schema valid</span></div>
+        <span class="meta">Pricing Officer · Kanzara Cargo Services · subject <span class="mono">quote Q-1194</span> · trace <a href="OpsTraces.dc.html" class="lnk mono" style="font-size: 12px">[short code]</a></span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button class="btn btn-ghost" type="button">Pin input</button>
+        <button class="btn btn-ghost" type="button">Copy as Markdown</button>
+        <button class="btn btn-secondary" type="button">Add to golden set</button>
+        <button class="btn btn-primary" type="button">Replay with current prompt</button>
+      </div>
+    </div>
+  </header>
+
+  <dl class="facts">
+    <div><dt>Time</dt><dd class="num">09:41</dd></div>
+    <div><dt>Model · tier</dt><dd class="mono" style="font-size: 13px">gemini-3.8-flash · smart</dd></div>
+    <div><dt>Prompt version</dt><dd class="mono" style="font-size: 13px">v[n]</dd></div>
+    <div><dt>Tokens in / out</dt><dd>[n] / [n]</dd></div>
+    <div><dt>Latency</dt><dd>[ms]</dd></div>
+    <div><dt>Cost</dt><dd>USD [n]</dd></div>
+  </dl>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="h2">Rendered prompt</h2><span class="meta">Schema <span class="mono">quote_request v[n]</span> · temperature [n]</span></div>
+        <div class="panel">
+          <details class="sec"><summary><span>System instructions</span><span class="meta">[n] lines</span></summary><pre class="code">[system instructions for the Pricing Officer extraction prompt, collapsed by default]</pre></details>
+          <details class="sec"><summary><span>Memory items injected</span><span class="meta">[n] items · linked</span></summary><pre class="code">[memory examples injected for Al Majid Trading, each linked to its memory item]</pre></details>
+          <details class="sec" open><summary><span>User content · email to quotes@kanzaracargo.ae · 09:41:20</span><span class="meta">From Hassan Al Majid</span></summary><p style="margin: 0; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.6; color: var(--text-2)">Hi, pls quote air freight <mark>DXB to Frankfurt</mark>, <mark>3 pallets 120x80x100 cm</mark>, total <mark>420 kg</mark>, <mark>spare parts</mark>, ready <mark>Thursday</mark>. Thanks</p></details>
+          <details class="sec"><summary><span>Attached files</span><span class="meta">None</span></summary></details>
+        </div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="h2">Parsed output</h2><span class="meta">Numbers used as facts are computed by code, never taken from here</span></div>
+        <div class="panel" style="overflow-x: auto">
+          <table class="tbl">
+            <thead><tr><th>Field</th><th>Value</th><th>Evidence quote</th><th>Validation</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">mode</td><td>air</td><td class="c-muted">"quote air freight"</td><td><span class="st c-ok"><i></i>OK</span></td></tr>
+              <tr><td class="mono">origin</td><td class="mono">DXB</td><td class="c-muted">"DXB to Frankfurt"</td><td><span class="st c-ok"><i></i>Known port</span></td></tr>
+              <tr><td class="mono">destination</td><td class="mono">FRA</td><td class="c-muted">"DXB to Frankfurt"</td><td><span class="st c-ok"><i></i>Known port</span></td></tr>
+              <tr><td class="mono">pieces</td><td class="num">3 × pallet</td><td class="c-muted">"3 pallets"</td><td><span class="st c-ok"><i></i>OK</span></td></tr>
+              <tr><td class="mono">dimensions_cm</td><td class="num">120 × 80 × 100</td><td class="c-muted">"120x80x100 cm"</td><td><span class="st c-ok"><i></i>OK</span></td></tr>
+              <tr><td class="mono">gross_weight_kg</td><td class="num">420</td><td class="c-muted">"total 420 kg"</td><td><span class="st c-ok"><i></i>OK</span></td></tr>
+              <tr><td class="mono">commodity</td><td>Spare parts</td><td class="c-muted">"spare parts"</td><td><span class="st c-ok"><i></i>Not hazardous</span></td></tr>
+              <tr><td class="mono">ready_date</td><td class="num">2026-10-29</td><td class="c-muted">"ready Thursday"</td><td><span class="st c-ok"><i></i>Resolved from received date</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="h2">Raw output</h2><button class="btn btn-ghost btn-sm" type="button">Copy</button></div>
+        <pre class="code panel" style="margin: 0">{
+  "mode": "air",
+  "origin": { "code": "DXB", "evidence": "DXB to Frankfurt" },
+  "destination": { "code": "FRA", "evidence": "DXB to Frankfurt" },
+  "pieces": [{ "count": 3, "type": "pallet", "dimensionsCm": [120, 80, 100],
+               "evidence": "3 pallets 120x80x100 cm" }],
+  "grossWeightKg": { "value": 420, "evidence": "total 420 kg" },
+  "commodity": { "text": "spare parts", "evidence": "spare parts" },
+  "readyDate": { "value": "2026-10-29", "evidence": "ready Thursday" },
+  "confidence": [n]
+}</pre>
+      </section>
+    </div>
+
+    <div style="flex: 1 1 340px; max-width: 400px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 class="h2">Validation</h2>
+        <div class="panel">
+          <div class="ctl"><div><b>Schema</b><span class="d mono">zod · quote_request</span></div><span class="st c-ok"><i></i>Valid</span></div>
+          <div class="ctl"><div><b>Repair attempt</b><span class="d">Retry after a schema error</span></div><span class="st c-muted"><i></i>Not needed</span></div>
+          <div class="ctl"><div><b>Evidence</b><span class="d">Every field quotes the email</span></div><span class="st c-ok"><i></i>8 of 8</span></div>
+        </div>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 class="h2">What happened next</h2>
+        <ol class="tl">
+          <li><i style="background: var(--text-2)"></i><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12.5px">Code computed 480 kg chargeable and priced 2 options</span><span class="meta num">Option A AED 6,692 · Option B AED 5,816 · Air rates, October v3</span></div></li>
+          <li><i style="background: var(--text-2)"></i><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12.5px"><span class="mono">quote.draft_reply</span> wrote the reply</span><span class="meta">Draft ready 09:42:01, 41 s after the email</span></div></li>
+          <li><i style="background: var(--accent)"></i><div style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12.5px">Approval #1 waiting for a person</span><span class="meta">Human edits so far: none · diff appears here after approval</span></div></li>
+        </ol>
+        <a href="Approvals.dc.html" class="lnk">Open quote Q-1194 as the client sees it</a>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 class="h2">Replay</h2>
+        <div class="panel" style="padding: 12px 14px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="meta">Prompt version</span><button class="fbtn set" type="button">Current <b class="mono">v[n]</b></button></div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="meta">Model tier</span><div class="seg" role="group" aria-label="Model tier"><button type="button">Fast</button><button type="button" class="on">Smart</button></div></div>
+          <button class="btn btn-secondary" type="button">Run replay side by side</button>
+          <span class="meta">Same input and files. Stored as <span class="mono">subject_type = 'replay'</span>; never changes production data.</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null };
+  }
+  renderVals() {
+    const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
+    return {
+      themeClass: 'app ' + (dark ? 'dark' : 'light'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>

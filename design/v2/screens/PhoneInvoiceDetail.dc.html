@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Phone invoice INV-20931</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,sans-serif;color:var(--text);background:var(--bg);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.ib{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:10px;color:var(--text-2)}
+.ln{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.ln:last-child{border-bottom:0}
+.tot{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text-2)}
+.chk svg{color:var(--ok);flex:none}
+.meta{font-size:13px;color:var(--muted)}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
+</style>
+</helmet>
+<div class="{{themeClass}} pg pg-phone" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px; border-bottom: 1px solid var(--line); background: transparent">
+    <a href="PhoneInvoices.dc.html" class="ib" aria-label="Back to invoices"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
+    <div style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 15px; font-weight: 600">INV-20931</span><span style="font-size: 12px; color: var(--muted)">Gulf Line Haulage</span></div>
+    <button class="ib" type="button" aria-label="More actions: open PDF, post anyway"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"></circle><circle cx="12" cy="12" r="1.7"></circle><circle cx="19" cy="12" r="1.7"></circle></svg></button>
+  </header>
+
+  <div style="flex: 1; padding: 16px 16px 110px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="meta">Checked by Accounts Payable Officer · 25 min ago</span>
+      <h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2">Total is <span class="num" style="color: var(--warn)">AED 2,150</span> above its lines</h1>
+      <span class="meta">KCS-10305 · Al Noor Trading · due 26 Nov</span>
+    </div>
+
+    <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px">
+      <div class="ln"><span style="display: flex; flex-direction: column"><span style="font-weight: 550; font-size: 14px">Haulage Jebel Ali → Al Quoz</span><span class="meta num">2 × 1,200.00 · as quoted</span></span><span class="num" style="font-size: 14px">2,400.00</span></div>
+      <div class="ln"><span style="display: flex; flex-direction: column"><span style="font-weight: 550; font-size: 14px">Waiting time at port</span><span class="num" style="font-size: 13px; color: var(--warn)">4 h × 150.00 · not in quote</span></span><span class="num" style="font-size: 14px">600.00</span></div>
+      <div class="ln"><span style="display: flex; flex-direction: column"><span style="font-weight: 550; font-size: 14px">Port gate pass</span><span class="meta num">2 × 85.00 · as quoted</span></span><span class="num" style="font-size: 14px">170.00</span></div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 2px">
+      <div class="tot num"><span style="color: var(--text-2)">Lines</span><span>3,170.00</span></div>
+      <div class="tot num"><span style="color: var(--text-2)">VAT 5%</span><span>158.50</span></div>
+      <div class="tot num"><span style="font-weight: 550">Correct total</span><span style="font-weight: 600">AED 3,328.50</span></div>
+      <div class="tot num" style="color: var(--warn)"><span>Total printed on invoice</span><span style="font-weight: 600">AED 5,478.50</span></div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line)">
+      <div class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>VAT 5% calculated correctly</div>
+      <div class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Supplier tax number present and valid</div>
+      <div class="chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>No duplicate found</div>
+    </div>
+
+    <a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px">
+      <span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500; font-size: 14px">Bill the <span class="num">AED 600</span> waiting time?</span><span class="meta">Add it to Al Noor Trading's invoice</span></span>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="color: var(--muted)"><path d="m9 18 6-6-6-6"></path></svg>
+    </a>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px 30px; display: flex; gap: 10px; background: var(--surface); border-top: 1px solid var(--line)">
+    <button type="button" style="flex: 0 0 96px; height: 48px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: inherit; font-size: 15px; font-weight: 500">Hold</button>
+    <button type="button" style="flex: 1; height: 48px; border-radius: 10px; border: 0; background: var(--ink); color: var(--on-ink); font: inherit; font-size: 15px; font-weight: 550">Ask supplier to correct</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null };
+  }
+  renderVals() {
+    const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
+    return {
+      themeClass: 'app ' + (dark ? 'dark' : 'light'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>
