@@ -1,17 +1,44 @@
 import type { NotificationKind } from '@marsa/core/enums';
-import { count, desc, eq, gte, isNull } from 'drizzle-orm';
+import { count, desc, eq, gte, inArray, isNull } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import { notifications } from '../schema';
 
 // Reading a user's in-app notifications. Creating them is internalNotify's job (`@marsa/db/notify-store`).
 
-export async function listNotifications(scope: TenantDb, userId: string, limit = 20) {
+/** The newest notifications, of the given kinds when `kinds` is set (a Notifications view). */
+export async function listNotifications(
+  scope: TenantDb,
+  userId: string,
+  limit = 20,
+  kinds?: readonly NotificationKind[],
+) {
   return unwrap(scope)
     .select()
     .from(notifications)
-    .where(tenantWhere(scope, notifications.tenantId, eq(notifications.userId, userId)))
+    .where(
+      tenantWhere(
+        scope,
+        notifications.tenantId,
+        eq(notifications.userId, userId),
+        kinds ? inArray(notifications.kind, [...kinds]) : undefined,
+      ),
+    )
     .orderBy(desc(notifications.createdAt))
     .limit(limit);
+}
+
+/** Unread notifications per kind, over all of them (the view tabs' counts). */
+export async function unreadByKind(
+  scope: TenantDb,
+  userId: string,
+): Promise<Array<{ kind: NotificationKind; n: number }>> {
+  return unwrap(scope)
+    .select({ kind: notifications.kind, n: count() })
+    .from(notifications)
+    .where(
+      tenantWhere(scope, notifications.tenantId, eq(notifications.userId, userId), isNull(notifications.readAt)),
+    )
+    .groupBy(notifications.kind);
 }
 
 export async function countUnreadNotifications(scope: TenantDb, userId: string): Promise<number> {

@@ -21,11 +21,11 @@ import { markNotificationsReadAction } from '../_shell/actions';
 import { AppScreen } from '../_shell/screen';
 import {
   groupByDay,
-  inView,
   notificationLook,
   notificationTime,
   parseNotificationView,
   unreadCounts,
+  VIEW_KINDS,
   type NotificationIcon,
   type NotificationView,
 } from './_lib/view';
@@ -69,15 +69,16 @@ export default async function NotificationsPage({
 }) {
   const view = parseNotificationView((await searchParams).view);
   const { scope, user } = await requireAppUser('/app/notifications');
-  const [all, tenant, now] = await Promise.all([
-    notificationsRepo.listNotifications(scope, user.id, SHOWN),
+  // The list and the counts come from the database, so older unread ones are never missed (the bell's count).
+  const [shown, byKind, tenant, now] = await Promise.all([
+    notificationsRepo.listNotifications(scope, user.id, SHOWN, view === 'all' ? undefined : VIEW_KINDS[view]),
+    notificationsRepo.unreadByKind(scope, user.id),
     tenantsRepo.getTenant(scope),
     businessNow(scope),
   ]);
   const tz = tenant.timezone;
-  const counts = unreadCounts(all);
+  const counts = unreadCounts(byKind);
   const unread = counts.all;
-  const shown = all.filter((n) => inView(n.kind, view));
   const groups = groupByDay(shown, now, tz);
 
   const empty = (
@@ -202,10 +203,10 @@ export default async function NotificationsPage({
   const phoneBody = (
     <>
       <h1 className="sr-only">Notifications</h1>
-      {all.length === 0 ? (
+      {shown.length === 0 ? (
         <div className="group">{empty}</div>
       ) : (
-        groupByDay(all, now, tz).map((g) => {
+        groupByDay(shown, now, tz).map((g) => {
           const fresh = g.items.filter((n) => !n.readAt).length;
           return (
             <section key={g.key} className="nt-p-group" aria-labelledby={`nt-p-${g.key}`}>

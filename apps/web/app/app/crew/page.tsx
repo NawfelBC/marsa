@@ -277,9 +277,16 @@ export default async function CrewPage() {
                             ) : null}
                           </small>
                         </span>
-                        <StatusDot tone={status.tone} className="dot-only">
-                          <span className="sr-only">{status.label}</span>
-                        </StatusDot>
+                        {/* The dot alone for the usual "Working"; anything else is said in words too. */}
+                        {m.status === 'working' ? (
+                          <StatusDot tone={status.tone} className="dot-only">
+                            <span className="sr-only">{status.label}</span>
+                          </StatusDot>
+                        ) : (
+                          <StatusDot tone={status.tone} className="crew-row-st">
+                            {status.label}
+                          </StatusDot>
+                        )}
                       </a>
                     </li>
                   );

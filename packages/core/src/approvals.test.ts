@@ -7,6 +7,7 @@ import {
   canWorkTenders,
   canUseOperatorConsole,
   hasAtLeast,
+  seesFinancials,
 } from './roles';
 import { DEFAULT_RULES, parseRules } from './rules';
 
@@ -143,6 +144,15 @@ describe('roles', () => {
     [{ role: 'operator', department: 'sales' }, false],
   ] as const)('quote outcomes: %o → %s', (actor, allowed) => {
     expect(canRecordQuoteOutcome(actor)).toBe(allowed);
+  });
+  it.each([
+    [{ role: 'staff', department: 'operations' }, false, false],
+    [{ role: 'staff', department: 'operations' }, true, true],
+    [{ role: 'manager', department: 'operations' }, false, true],
+    [{ role: 'staff', department: 'sales' }, false, true],
+    [{ role: 'owner', department: null }, false, true],
+  ] as const)('money on a page: %o with the setting %s → %s', (actor, setting, sees) => {
+    expect(seesFinancials(actor, setting)).toBe(sees);
   });
   it.each([
     [{ role: 'owner', department: null }, true],

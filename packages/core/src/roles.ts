@@ -36,6 +36,14 @@ export function canRecordQuoteOutcome(actor: Actor): boolean {
   return actor.role === 'owner' || actor.department === 'sales' || actor.department === 'management';
 }
 
+/**
+ * Money on a page (balances, margins, invoice amounts): hidden from operations staff when the company turned
+ * `showFinancialsToOperations` off (Settings › Display). Managers and everyone else always see it.
+ */
+export function seesFinancials(actor: Actor, showFinancialsToOperations: boolean): boolean {
+  return showFinancialsToOperations || !(actor.role === 'staff' && actor.department === 'operations');
+}
+
 /** Work a tender (02 §3.12): upload, confirm the mapping, edit prices, send gaps, prepare the submission. */
 export function canWorkTenders(actor: Actor): boolean {
   if (!isClientRole(actor.role)) return false;

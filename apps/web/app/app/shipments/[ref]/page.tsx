@@ -3,6 +3,7 @@ import { formatMoney } from '@marsa/core/format';
 import { agoLabel, shortDate } from '@marsa/core/metrics';
 import type { DocType } from '@marsa/core/enums';
 import { displayOrganizationName } from '@marsa/core/names';
+import { seesFinancials } from '@marsa/core/roles';
 import {
   documentTitle,
   equipmentLabel,
@@ -118,8 +119,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
       ? displayOrganizationName(chase.evidence.recipientOrganization)
       : null;
   const tms = connections.find((c) => c.kind === 'tms_mock' || c.kind === 'tms_export');
-  const seesMoney =
-    rules.display.showFinancialsToOperations || !(user.role === 'staff' && user.department === 'operations');
+  const seesMoney = seesFinancials(user, rules.display.showFinancialsToOperations);
   const showMoney = seesMoney && financials !== null;
   // The Cost Controller can be asked to look once the shipment is delivered (02 §3.10 trigger).
   const canCheckMoney = seesMoney && (shipment.stage === 'delivered' || shipment.stage === 'closed');

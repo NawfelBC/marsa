@@ -1,7 +1,7 @@
 import { formatMoney, formatNumber } from '@marsa/core/format';
 import { shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
-import { canWorkTenders } from '@marsa/core/roles';
+import { canWorkTenders, seesFinancials } from '@marsa/core/roles';
 import { canAskPartners, tenderSummary } from '@marsa/core/tender';
 import { tenantsRepo, tendersRepo } from '@marsa/db';
 import {
@@ -102,8 +102,7 @@ export default async function TenderPage({
   const customer = found.customerName ? displayOrganizationName(found.customerName) : 'No customer';
   const canWork = canWorkTenders(user);
   // Costs and margins follow the money setting, as on the shipment page (02 §2.6).
-  const seesMoney =
-    rules.display.showFinancialsToOperations || !(user.role === 'staff' && user.department === 'operations');
+  const seesMoney = seesFinancials(user, rules.display.showFinancialsToOperations);
   const actingAs = user.operator ? user.name : null;
   const working = isWorking(tender.status);
   const askable = lanes.filter(canAskPartners).length;

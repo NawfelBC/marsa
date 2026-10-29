@@ -8,7 +8,7 @@ import { localDateString, localParts } from '@marsa/core/time';
 export const NOTIFICATION_VIEWS = ['all', 'approvals', 'mentions', 'system'] as const;
 export type NotificationView = (typeof NOTIFICATION_VIEWS)[number];
 
-const VIEW_KINDS: Record<Exclude<NotificationView, 'all'>, readonly NotificationKind[]> = {
+export const VIEW_KINDS: Record<Exclude<NotificationView, 'all'>, readonly NotificationKind[]> = {
   approvals: ['approval_assigned', 'approval_failed'],
   mentions: ['mention'],
   system: ['crew_attention', 'escalation', 'system'],
@@ -28,13 +28,12 @@ interface Item {
   createdAt: Date;
 }
 
-/** Unread per view: the tabs' counts ("Approvals 2"). */
-export function unreadCounts(items: Item[]): Record<NotificationView, number> {
+/** Unread per view (the tabs' counts, "Approvals 2"), from the unread count of each kind. */
+export function unreadCounts(
+  byKind: ReadonlyArray<{ kind: NotificationKind; n: number }>,
+): Record<NotificationView, number> {
   const counts = { all: 0, approvals: 0, mentions: 0, system: 0 };
-  for (const n of items) {
-    if (n.readAt) continue;
-    for (const v of NOTIFICATION_VIEWS) if (inView(n.kind, v)) counts[v] += 1;
-  }
+  for (const { kind, n } of byKind) for (const v of NOTIFICATION_VIEWS) if (inView(kind, v)) counts[v] += n;
   return counts;
 }
 

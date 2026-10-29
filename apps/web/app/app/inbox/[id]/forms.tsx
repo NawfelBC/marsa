@@ -86,18 +86,22 @@ export function LinkEmailForm({
   );
 }
 
-/** "Link to another shipment" on a linked email: the same form, in a dialog. */
+/**
+ * "Link to another shipment" on a linked email, "Link to a shipment" on one that is not (a mis-clicked "Not
+ * about a shipment" stays undoable): the same form, in a dialog.
+ */
 export function RelinkButton(props: Parameters<typeof LinkEmailForm>[0]) {
   const [open, setOpen] = useState(false);
+  const label = props.current ? 'Link to another shipment' : 'Link to a shipment';
   return (
     <>
       <Button variant="ghost" onClick={() => setOpen(true)}>
-        Link to another shipment
+        {label}
       </Button>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
-        title="Link to another shipment"
+        title={label}
         description="The email moves to the shipment you pick. Your choice teaches the crew for this sender."
       >
         <LinkEmailForm {...props} />

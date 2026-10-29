@@ -325,6 +325,14 @@ describe('sorting by a person', () => {
       shipmentId: null,
     });
     expect((await approvalsRepo.getApproval(t.scope, question.id))!.status).toBe('cancelled');
+
+    // A mis-click is undone by linking it: processed again, the reason cleared.
+    await repo.linkManually(t.scope, { messageId: id, shipmentId: s1, userId: t.owner.id, now });
+    expect((await repo.messageDetail(t.scope, id))!).toMatchObject({
+      status: 'processed',
+      ignoredReason: null,
+      shipmentId: s1,
+    });
   });
 
   it('lists messages still waiting for the AI after the last retry', async () => {

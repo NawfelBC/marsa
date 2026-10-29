@@ -17,13 +17,16 @@ function current(): Theme {
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 }
 
-/** Switches the whole page at once: tokens, form controls, the browser bar and the cookie the server reads. */
-export function applyTheme(theme: Theme): void {
+/**
+ * Switches the whole page at once: tokens, form controls, the browser bar and, unless `persist` is false,
+ * the cookie the server reads (the Outlook pane keeps its choice locally instead).
+ */
+export function applyTheme(theme: Theme, { persist = true }: { persist?: boolean } = {}): void {
   const root = document.documentElement;
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
-  document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=${YEAR}; samesite=lax`;
+  if (persist) document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=${YEAR}; samesite=lax`;
 }
 
 /** The page's theme, kept in sync with every toggle on the page. `initial` is the server's value. */
@@ -38,15 +41,23 @@ export interface ThemeToggleProps {
   onChange?: (theme: Theme) => void;
   /** `icon`: sun/moon button (sidebars, headers). `segmented`: "Light / Dark" (phone More and Settings). */
   variant?: 'icon' | 'segmented';
+  /** False: no cookie is written (the Outlook pane remembers the choice itself, in `onChange`). */
+  persist?: boolean;
   className?: string;
 }
 
 /** The light/dark switch (design/IMPLEMENTATION.md §6). No reload: the change is applied in place. */
-export function ThemeToggle({ initial, onChange, variant = 'icon', className }: ThemeToggleProps) {
+export function ThemeToggle({
+  initial,
+  onChange,
+  variant = 'icon',
+  persist = true,
+  className,
+}: ThemeToggleProps) {
   const theme = useTheme(initial);
   const choose = (next: Theme) => {
     if (next === current()) return;
-    applyTheme(next);
+    applyTheme(next, { persist });
     onChange?.(next);
   };
 

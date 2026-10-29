@@ -2,7 +2,7 @@ import { CREW, isRoleInPackage } from '@marsa/core/crew';
 import { formatMoney, formatNumber } from '@marsa/core/format';
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
-import { canRecordQuoteOutcome } from '@marsa/core/roles';
+import { canRecordQuoteOutcome, seesFinancials } from '@marsa/core/roles';
 import { grossMarginPercent, modeLabel, routeLabel } from '@marsa/core/shipments';
 import { localDateString, localParts, startOfLocalDay } from '@marsa/core/time';
 import {
@@ -80,7 +80,7 @@ export default async function CustomerPage({
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const tabParam = (await searchParams).tab;
-  const tab: Tab = TABS.find((t) => t === tabParam) ?? 'overview';
+  const asked: Tab = TABS.find((t) => t === tabParam) ?? 'overview';
   const { scope, user } = await requireAppUser(`/app/customers/${id}`);
   const [tenant, rules, now] = await Promise.all([
     tenantsRepo.getTenant(scope),
@@ -91,8 +91,9 @@ export default async function CustomerPage({
   const yearStart = startOfLocalDay(new Date(`${localParts(now, tz).year}-01-01T12:00:00Z`), tz);
   const detail = await customersRepo.customerDetail(scope, id, localDateString(now, tz));
   if (!detail) notFound();
-  const seesMoney =
-    rules.display.showFinancialsToOperations || !(user.role === 'staff' && user.department === 'operations');
+  const seesMoney = seesFinancials(user, rules.display.showFinancialsToOperations);
+  // The Invoices tab is hidden from those who don't see money; typing its URL shows the overview.
+  const tab: Tab = asked === 'invoices' && !seesMoney ? 'overview' : asked;
   const [conversation, stats, shipments, quotes, unposted] = await Promise.all([
     customersRepo.customerConversation(scope, id),
     quotesRepo.customerQuoteStats(scope, id, { now, timeZone: tz }),

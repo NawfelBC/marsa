@@ -51,7 +51,13 @@ export default async function MessagePage({
         title: message.m.channel === 'whatsapp' ? 'WhatsApp' : 'Email',
         subtitle: messageTitle(message.m),
         back: { href: inboxHref(p.query), label: 'Inbox' },
-        body: pane,
+        // The top bar's title is not a heading: the page still needs its h1.
+        body: (
+          <>
+            <h1 className="sr-only">{messageTitle(message.m)}</h1>
+            {pane}
+          </>
+        ),
       }}
     />
   );

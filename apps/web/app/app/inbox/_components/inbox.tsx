@@ -154,6 +154,7 @@ export function InboxList({
               aria-current={on ? 'true' : undefined}
             >
               <span className={waitsForYou(facts) ? 'inb-dot wait' : 'inb-dot'} aria-hidden="true" />
+              {waitsForYou(facts) ? <span className="sr-only">Waits for you. </span> : null}
               <span className="inb-row-main">
                 <span className="inb-row-top">
                   <span className="inb-from">
@@ -395,7 +396,7 @@ export function MessagePane({
           </span>
         </div>
         <div className="cluster inb-read-actions">
-          {m.shipmentRef ? <RelinkButton {...linkForm} /> : null}
+          {m.shipmentRef || !askLink ? <RelinkButton {...linkForm} /> : null}
           {work.quote ? (
             <Button href={`/app/quotes/${work.quote.id}`} variant={m.shipmentRef ? 'secondary' : 'primary'}>
               Open {work.quote.number}
