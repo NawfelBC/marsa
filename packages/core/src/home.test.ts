@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  attentionIssue,
   attentionTone,
   decisionSplit,
   moneyProtected,
@@ -99,13 +100,23 @@ describe('money protected: sums of linked catches, nothing estimated', () => {
 });
 
 describe('need you today: the attention reasons, split', () => {
-  const s = (urgency: 1 | 2 | 3 | 4 | 5 | null, tone: 'crit' | 'warn' | 'accent' | 'ok' | 'muted' | 'info') => ({
+  const s = (
+    urgency: 1 | 2 | 3 | 4 | 5 | null,
+    tone: 'crit' | 'warn' | 'accent' | 'ok' | 'muted' | 'info',
+  ) => ({
     urgency,
     tone,
   });
 
   it('the demo: 1 urgent (missing document), 2 to check (mismatch, papers), 1 waiting on you (quote)', () => {
-    const split = needYou([s(1, 'crit'), s(2, 'warn'), s(3, 'accent'), s(4, 'warn'), s(null, 'ok'), s(5, 'warn')]);
+    const split = needYou([
+      s(1, 'crit'),
+      s(2, 'warn'),
+      s(3, 'accent'),
+      s(4, 'warn'),
+      s(null, 'ok'),
+      s(5, 'warn'),
+    ]);
     expect(split).toEqual({ total: 4, urgent: 1, toCheck: 2, waiting: 1 });
     expect(needYouText(split)).toBe('1 urgent · 2 to check · 1 waiting on you');
   });
@@ -133,6 +144,18 @@ describe('need you today: the attention reasons, split', () => {
     [s(4, 'warn'), 'warn'],
     [s(4, 'crit'), 'crit'],
   ] as const)('card tone of %o is %s', (state, tone) => expect(attentionTone(state)).toBe(tone));
+
+  it("the issue: the shipment's words, or the decision it waits for", () => {
+    expect(attentionIssue({ urgency: 1, needs: 'Commercial invoice missing' })).toBe(
+      'Commercial invoice missing',
+    );
+    expect(attentionIssue({ urgency: 3, needs: 'Quote awaiting approval' }, { quoteNumber: 'Q-1194' })).toBe(
+      'Quote Q-1194 waiting for your approval',
+    );
+    expect(attentionIssue({ urgency: 3, needs: 'Chase awaiting approval' })).toBe(
+      'Chase waiting for your approval',
+    );
+  });
 });
 
 describe('money protected: today, the month and the links of each catch', () => {
@@ -150,7 +173,15 @@ describe('money protected: today, the month and the links of each catch', () => 
 
   it('free-time fees count only as linked catches; nothing is added for a warning on its own', () => {
     const m = moneyProtected(
-      [{ kind: 'free_time', amountMinor: 35_000, at: ago(5), href: '/app/shipments/KCS-10232', caption: 'f' }],
+      [
+        {
+          kind: 'free_time',
+          amountMinor: 35_000,
+          at: ago(5),
+          href: '/app/shipments/KCS-10232',
+          caption: 'f',
+        },
+      ],
       now,
       TZ,
     );
