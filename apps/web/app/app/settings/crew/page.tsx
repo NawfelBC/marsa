@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { businessNow } from '@/lib/server';
 import { SettingsFrame } from '../_components/frame';
-import { PACKAGE_LABEL, STATUS_CHIP, crewStatus } from '../../crew/_lib/view';
+import { PACKAGE_LABEL, STATUS, crewStatus } from '../../crew/_lib/view';
 import { CoordinatorForm } from './forms';
 
 export const metadata: Metadata = { title: 'Crew settings' };
@@ -55,7 +55,7 @@ export default async function CrewSettingsPage() {
               {CREW_ROLE_KEYS.map((role) => {
                 const row = byRole.get(role);
                 const status = crewStatus(role, { package: pkg, row, attention: new Set(attention) });
-                const chip = STATUS_CHIP[status];
+                const chip = STATUS[status];
                 return (
                   <tr key={role}>
                     <td>

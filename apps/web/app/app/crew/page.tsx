@@ -1,133 +1,131 @@
 import { CREW, type CrewRoleKey, type Package } from '@marsa/core/crew';
-import { localDay, untilReal, weekdaysLabel } from '@marsa/core/metrics';
+import { localDay, untilReal } from '@marsa/core/metrics';
 import { crewOfJob } from '@marsa/jobs';
 import { memoryRepo, metrics, tenantsRepo } from '@marsa/db';
-import {
-  Button,
-  Card,
-  Chip,
-  CrewIcon,
-  cx,
-  GroupedList,
-  Cell,
-  IconTile,
-  MobileCard,
-  MobileList,
-  MobileListItem,
-  MobileSection,
-  PageHead,
-} from '@marsa/ui/legacy';
+import { Badge, Button, CrewIcon, StatusDot, cx } from '@marsa/ui';
+import { ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
-import type { CSSProperties } from 'react';
 import { clock } from '@/lib/server';
 import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
+import { crewFigures } from './_lib/figures';
 import {
   GROUPS,
   PACKAGE_LABEL,
-  STATUS_CHIP,
+  STATUS,
   assistLine,
   crewStatus,
   hiredLine,
   operatorLine,
   pitchSentence,
+  roleFigures,
   roleLine,
-  roleStats,
   rolesOfGroup,
   talkToOperatorHref,
-  teaser,
+  unbilledHint,
+  type CrewFigure,
   type CrewFigures,
   type CrewStatus,
 } from './_lib/view';
-import { crewFigures } from './_lib/figures';
 
-export const metadata: Metadata = { title: 'Your crew' };
+export const metadata: Metadata = { title: 'Crew' };
 
-const row: CSSProperties = { display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13 };
-const grid: CSSProperties = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-  gap: 14,
-};
+// The crew (02 §2.10, design/screens/Crew and PhoneCrew): one table grouped by package, each crew member
+// with what it did today and its track record; the members outside the package close the list with what
+// they would bring. Every figure comes from the database.
 
-interface CardModel {
+interface Member {
   role: CrewRoleKey;
   status: CrewStatus;
-  /** Rules waiting for confirmation: the card stands out and leads to "What it learned". */
+  /** Rules waiting for confirmation: the row says so and links to "What it learned". */
   toConfirm: number;
 }
 
-function HiredCard({ card, figures, glow }: { card: CardModel; figures: CrewFigures; glow: boolean }) {
-  const role = CREW[card.role];
-  const chip = STATUS_CHIP[card.status];
-  const stats = roleStats(card.role, figures);
+const toConfirmText = (n: number, short = false) =>
+  `${n} ${short ? '' : 'learned '}${n === 1 ? 'rule' : 'rules'} to confirm`;
+
+function Figure({ figure }: { figure: CrewFigure }) {
   return (
-    <a
-      className={cx('m-card m-pad', glow && 'm-glow')}
-      href={`/app/crew/${card.role}`}
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 14,
-        color: 'var(--text)',
-        textDecoration: 'none',
-      }}
-    >
-      <div className="m-head">
-        <IconTile tone="accent" size="lg">
-          <CrewIcon role={card.role} size={22} />
-        </IconTile>
-        <Chip tone={chip.tone} dot>
-          {chip.label}
-        </Chip>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <span className="m-h3">{role.title}</span>
-        <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{role.assists}</span>
-      </div>
-      {stats.map((s) => (
-        <div key={s.label} style={row}>
-          <span style={{ color: 'var(--muted)' }}>{s.label}</span>
-          <span className={s.numeric ? 'm-num' : undefined} style={{ fontWeight: 700, textAlign: 'right' }}>
-            {s.value}
-          </span>
-        </div>
-      ))}
-      {card.toConfirm > 0 ? (
-        <span style={{ fontSize: 12.5, color: 'var(--accent-text)', fontWeight: 700 }}>
-          {card.toConfirm === 1 ? '1 learned rule to confirm' : `${card.toConfirm} learned rules to confirm`}
-        </span>
-      ) : null}
-    </a>
+    <div className="crew-fig">
+      <b>{figure.value}</b>
+      <span>{figure.label}</span>
+    </div>
   );
 }
 
-function NotHiredCard({ role, figures }: { role: CrewRoleKey; figures: CrewFigures }) {
-  const info = CREW[role];
-  const hint = teaser(role, figures);
+function HiredRow({ member, figures }: { member: Member; figures: CrewFigures }) {
+  const role = CREW[member.role];
+  const status = STATUS[member.status];
+  const { today, record } = roleFigures(member.role, figures);
+  const href = `/app/crew/${member.role}`;
   return (
-    <Card
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 12,
-        borderStyle: 'dashed',
-        background: 'transparent',
-        boxShadow: 'none',
-      }}
-    >
-      <div className="m-head">
-        <IconTile size="lg">
-          <CrewIcon role={role} size={22} />
-        </IconTile>
-        <Chip tone="muted">Not hired</Chip>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-        <span className="m-h3">{info.title}</span>
-        <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>{info.pitch}</span>
-      </div>
-      {hint ? <span style={{ fontSize: 12.5, color: 'var(--faint)' }}>{hint}</span> : null}
-    </Card>
+    <tr className="linked">
+      <td>
+        <div className="crew-who">
+          <span className="ico">
+            <CrewIcon role={member.role} size={15} />
+          </span>
+          <div>
+            <a href={href} className="row-link">
+              <b>{role.title}</b>
+            </a>
+            <span>
+              {role.assists.charAt(0).toUpperCase() + role.assists.slice(1)}
+              {member.toConfirm > 0 ? (
+                <>
+                  {' · '}
+                  <a href={`${href}?tab=learned`} className="lnk row-act">
+                    {toConfirmText(member.toConfirm)}
+                  </a>
+                </>
+              ) : null}
+            </span>
+          </div>
+        </div>
+      </td>
+      <td>
+        <Figure figure={today} />
+      </td>
+      <td>
+        <Figure figure={record} />
+      </td>
+      <td>
+        <StatusDot tone={status.tone}>{status.label}</StatusDot>
+      </td>
+      <td className="crew-chev">
+        <ChevronRight size={14} strokeWidth={2} aria-hidden="true" />
+      </td>
+    </tr>
+  );
+}
+
+function NotHiredRow({ role, figures }: { role: CrewRoleKey; figures: CrewFigures }) {
+  const hint = unbilledHint(role, figures);
+  return (
+    <tr className="off">
+      <td>
+        <div className="crew-who">
+          <span className="ico dashed">
+            <CrewIcon role={role} size={15} />
+          </span>
+          <div>
+            <b>{CREW[role].title}</b>
+            <span>{pitchSentence(role)}</span>
+          </div>
+        </div>
+      </td>
+      <td colSpan={2}>
+        {hint ? (
+          <span className="crew-hint">
+            Already spotted <strong className="num">{hint}</strong> this week in your invoices
+          </span>
+        ) : null}
+      </td>
+      <td>
+        <StatusDot tone="muted">{STATUS.not_hired.label}</StatusDot>
+      </td>
+      <td />
+    </tr>
   );
 }
 
@@ -138,7 +136,7 @@ export default async function CrewPage() {
     tenantsRepo.listCrew(scope),
     metrics.crewNeedingAttention(scope, now, crewOfJob),
     memoryRepo.proposals(scope),
-    // The same "working today" as Mission Control's chip, so the two screens agree.
+    // The same "working today" as Home and the sidebar, so the screens agree.
     metrics.crewWorking(scope, untilReal(localDay(now, tz), clock.now())),
     crewFigures(scope, {
       now,
@@ -157,188 +155,160 @@ export default async function CrewPage() {
   const toConfirm = new Map<string, number>();
   for (const p of pendingRules) toConfirm.set(p.crewRoleKey, (toConfirm.get(p.crewRoleKey) ?? 0) + 1);
 
-  const groups = GROUPS.map((g) => ({
-    ...g,
-    cards: rolesOfGroup(g.package).map((role): CardModel => ({
+  const groups = GROUPS.map((g) => {
+    const members = rolesOfGroup(g.package).map((role): Member => ({
       role,
       status: crewStatus(role, { package: pkg, row: rows.get(role), attention: attentionSet }),
       toConfirm: toConfirm.get(role) ?? 0,
-    })),
-  }));
-  const hired = groups
-    .flatMap((g) => g.cards)
-    .filter((c) => c.status !== 'not_hired' && c.status !== 'paused');
-  // The kit allows one glow per screen: the first crew member with rules to confirm.
-  const glowRole = hired.find((c) => c.toConfirm > 0)?.role ?? null;
-  const anyNotHired = groups.some((g) => g.cards.some((c) => c.status === 'not_hired'));
-  const operator = operatorLine(rules.operator.name);
-  const review = `Weekly quality review on ${weekdaysLabel(rules.operator.qualityReviewDay)}`;
+    }));
+    return {
+      ...g,
+      hired: members.filter((m) => m.status !== 'not_hired'),
+      notHired: members.filter((m) => m.status === 'not_hired').map((m) => m.role),
+    };
+  });
+  const hired = groups.flatMap((g) => g.hired).filter((m) => m.status !== 'paused');
+  const anyNotHired = groups.some((g) => g.notHired.length > 0);
+  const operator = operatorLine(rules.operator.name, rules.operator.qualityReviewDay);
   const talkHref = anyNotHired ? talkToOperatorHref(rules.operator.whatsappSupportNumber, tenant.name) : null;
-  const talkButton = (block: boolean) =>
-    talkHref ? (
-      <Button
-        href={talkHref}
-        variant="secondary"
-        size={block ? 'lg' : undefined}
-        block={block}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Talk to your operator
-      </Button>
-    ) : null;
 
   const desktop = (
     <>
-      <PageHead
-        eyebrow={`${PACKAGE_LABEL[pkg]} · supervised by your Marsa operator`}
-        title="Your Marsa crew"
-        sub={assistLine(hired.length)}
-        actions={
-          <Card
-            padded={false}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              padding: '10px 16px 10px 10px',
-              borderRadius: 999,
-            }}
-          >
-            <span className="m-avatar" aria-hidden="true" style={{ width: 36, height: 36 }}>
-              {operator.initials}
-            </span>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              <span style={{ fontSize: 13, fontWeight: 700 }}>{operator.line}</span>
-              <span style={{ fontSize: 12, color: 'var(--muted)' }}>{review}</span>
-            </div>
-          </Card>
-        }
-      />
-      {groups.map((g) => (
-        <section
-          key={g.package}
-          aria-labelledby={`crew-${g.package}`}
-          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-        >
-          <div className="m-head">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <h2 className="m-h2" id={`crew-${g.package}`}>
-                {g.title}
-              </h2>
-              <Chip tone="muted">{g.chip}</Chip>
-            </div>
-            {g.package === 'full' ? talkButton(false) : null}
+      <header className="detail-head">
+        <div className="stack" style={{ gap: 4 }}>
+          <h1 className="h1 sm">Crew</h1>
+          <span className="page-sub">{assistLine(hired.length)}</span>
+        </div>
+        <div className="cluster" style={{ gap: 14 }}>
+          <div className="crew-pkg">
+            <span>{PACKAGE_LABEL[pkg]}</span>
+            <span className="meta">{operator}</span>
           </div>
-          <div style={grid}>
-            {g.cards.map((card) =>
-              card.status === 'not_hired' ? (
-                <NotHiredCard key={card.role} role={card.role} figures={figures} />
-              ) : (
-                <HiredCard key={card.role} card={card} figures={figures} glow={card.role === glowRole} />
-              ),
-            )}
-          </div>
-        </section>
-      ))}
+          {talkHref ? (
+            <Button href={talkHref} variant="secondary" target="_blank" rel="noopener noreferrer">
+              Talk to your operator
+            </Button>
+          ) : null}
+        </div>
+      </header>
+      <div className="tbl-wrap" tabIndex={0}>
+        <table className="tbl crew-tbl">
+          <caption className="sr-only">Crew members</caption>
+          <thead>
+            <tr>
+              <th scope="col">Crew member</th>
+              <th scope="col">Today</th>
+              <th scope="col">Track record</th>
+              <th scope="col">Status</th>
+              <th scope="col">
+                <span className="sr-only">Open</span>
+              </th>
+            </tr>
+          </thead>
+          {groups.map((g) => (
+            <tbody key={g.package}>
+              <tr className="crew-g">
+                <th scope="rowgroup" colSpan={5}>
+                  <span className="cluster" style={{ gap: 8 }}>
+                    <span className="crew-g-title">{g.title}</span>
+                    <Badge>{g.badge}</Badge>
+                    {g.hired.length === 0 ? <span className="meta">Not in your package yet</span> : null}
+                  </span>
+                </th>
+              </tr>
+              {g.hired.map((m) => (
+                <HiredRow key={m.role} member={m} figures={figures} />
+              ))}
+              {g.notHired.map((role) => (
+                <NotHiredRow key={role} role={role} figures={figures} />
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
     </>
   );
 
-  const mobileBody = (
+  const phoneBody = (
     <>
-      <MobileCard
-        glow
-        aria-label="Crew summary"
-        style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
-      >
-        <h1 className="m-sr">Your Marsa crew</h1>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
-          <span
-            className="m-num"
-            style={{ fontSize: 44, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1 }}
-          >
-            {hired.length}
-          </span>
-          <span style={{ fontSize: 14, color: 'var(--text-2)' }}>
-            {hiredLine(hired.length, crewToday.working)}
-          </span>
-        </div>
-        <p className="mm-sub" style={{ fontSize: 13, color: 'var(--text-2)' }}>
-          Each one learns from every correction your staff make.
-        </p>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            paddingTop: 12,
-            borderTop: '1px solid var(--line)',
-          }}
-        >
-          <span className="mm-avatar" aria-hidden="true">
-            {operator.initials}
-          </span>
-          <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
-            <span style={{ fontSize: 13.5, fontWeight: 700 }}>{operator.line}</span>
-            <span style={{ fontSize: 12, color: 'var(--muted)' }}>{review}</span>
-          </div>
-        </div>
-      </MobileCard>
+      <h1 className="sr-only">Crew</h1>
+      <p className="crew-count">
+        <StatusDot tone={crewToday.working > 0 ? 'ok' : 'muted'}>
+          {hiredLine(hired.length, crewToday.working)}
+        </StatusDot>
+      </p>
       {groups.map((g) => {
-        const hiredCards = g.cards.filter((c) => c.status !== 'not_hired');
-        const notHired = g.cards.filter((c) => c.status === 'not_hired');
+        const hint = g.notHired.map((r) => unbilledHint(r, figures)).find(Boolean);
+        const others = (
+          <>
+            <span className="crew-others-names">{g.notHired.map((r) => CREW[r].title).join(', ')}</span>
+            <span className="meta num">
+              {hint
+                ? `${CREW.cost_controller.title} already spotted ${hint} this week`
+                : 'Not in your package yet'}
+            </span>
+          </>
+        );
         return (
-          <MobileSection key={g.package} title={g.title} aside={<Chip tone="muted">{g.chip}</Chip>}>
-            {hiredCards.length > 0 ? (
-              <MobileList label={`${g.title} crew`}>
-                {hiredCards.map((card) => {
-                  const chip = STATUS_CHIP[card.status];
+          <section key={g.package} className="stack" style={{ gap: 8 }} aria-label={g.title}>
+            <div className="crew-gl">
+              <h2>{g.title}</h2>
+              <span>{g.badge}</span>
+            </div>
+            {g.hired.length > 0 ? (
+              <ul className="group crew-list" aria-label={`${g.title} crew`}>
+                {g.hired.map((m) => {
+                  const status = STATUS[m.status];
                   return (
-                    <MobileListItem
-                      key={card.role}
-                      href={`/app/crew/${card.role}`}
-                      selected={card.role === glowRole}
-                      chevron={card.role === glowRole}
-                      tile={
-                        <IconTile tone="accent">
-                          <CrewIcon role={card.role} />
-                        </IconTile>
-                      }
-                      title={CREW[card.role].title}
-                      badge={
-                        <Chip tone={chip.tone} dot>
-                          {chip.label}
-                        </Chip>
-                      }
-                      desc={roleLine(card.role, figures)}
-                    />
+                    <li key={m.role}>
+                      <a href={`/app/crew/${m.role}`} className="crew-row">
+                        <span className="ico">
+                          <CrewIcon role={m.role} size={15} />
+                        </span>
+                        <span className="row-main">
+                          <b>{CREW[m.role].title}</b>
+                          <small className="num">
+                            {roleLine(m.role, figures)}
+                            {m.toConfirm > 0 ? (
+                              <>
+                                {' · '}
+                                <span className="crew-confirm">{toConfirmText(m.toConfirm, true)}</span>
+                              </>
+                            ) : null}
+                          </small>
+                        </span>
+                        <StatusDot tone={status.tone} className="dot-only">
+                          <span className="sr-only">{status.label}</span>
+                        </StatusDot>
+                      </a>
+                    </li>
                   );
                 })}
-              </MobileList>
+              </ul>
             ) : null}
-            {notHired.length > 0 ? (
-              <GroupedList dashed label={`${g.title}: not hired`}>
-                {notHired.map((card) => (
-                  <Cell
-                    key={card.role}
-                    icon={
-                      <span
-                        className="m-tile"
-                        aria-hidden="true"
-                        style={{ width: 34, height: 34, borderRadius: 10 }}
-                      >
-                        <CrewIcon role={card.role} size={16} />
-                      </span>
-                    }
-                    title={CREW[card.role].title}
-                    desc={teaser(card.role, figures, true) ?? pitchSentence(card.role)}
-                    value={<Chip tone="muted">Not hired</Chip>}
-                  />
-                ))}
-              </GroupedList>
+            {g.notHired.length > 0 ? (
+              talkHref ? (
+                <a
+                  href={talkHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cx('group', 'crew-others')}
+                >
+                  <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+                    {others}
+                    <span className="sr-only">Talk to your operator</span>
+                  </span>
+                  <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" className="chev" />
+                </a>
+              ) : (
+                <div className={cx('group', 'crew-others')}>
+                  <span className="stack" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+                    {others}
+                  </span>
+                </div>
+              )
             ) : null}
-            {g.package === 'full' ? talkButton(true) : null}
-          </MobileSection>
+          </section>
         );
       })}
     </>
@@ -347,8 +317,15 @@ export default async function CrewPage() {
   return (
     <AppScreen
       active="crew"
+      mainClassName="crew"
       desktop={desktop}
-      mobile={{ title: 'Your Marsa crew', subtitle: PACKAGE_LABEL[pkg], tabBar: true, body: mobileBody }}
+      mobile={{
+        title: 'Crew',
+        subtitle: PACKAGE_LABEL[pkg],
+        // Crew opens from More on a phone: back to it, no tab bar (as Quotes and Customers).
+        back: { href: '/app/more', label: 'More' },
+        body: phoneBody,
+      }}
     />
   );
 }

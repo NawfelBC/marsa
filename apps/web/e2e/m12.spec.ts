@@ -17,52 +17,64 @@ test.describe('Crew page (M12)', () => {
   test('nine crew members with their figures, four not hired, and the operator', async ({ page }, info) => {
     await signedIn(page, DEMO.faisal, '/app/crew');
     const m = main(page);
-    await expect(m).toContainText('Nawfel · your Marsa operator');
-    await expect(m).toContainText('Weekly quality review on Thursdays');
+    const row = (title: string) => m.getByRole('row').filter({ hasText: title });
 
     if (info.project.name === 'desktop') {
-      await expect(m).toContainText('Growth package · supervised by your Marsa operator');
-      await expect(m).toContainText('Nine crew members assist your teams today.');
-      const ops = m.getByRole('region', { name: 'Operations' });
-      const card = (region: typeof ops, title: string) => region.getByRole('link').filter({ hasText: title });
-      await expect(card(ops, 'Operations Coordinator')).toContainText('312 emails linked');
-      await expect(card(ops, 'Operations Coordinator')).toContainText('99.1%');
-      await expect(card(ops, 'Documentation Officer')).toContainText('186 documents');
-      await expect(card(ops, 'Shipment Controller')).toContainText('9 chases drafted');
-      await expect(card(ops, 'Shipment Controller')).toContainText('31');
-      await expect(card(ops, 'Accounts Payable Officer')).toContainText('AED 18,640');
-      await expect(card(ops, 'Chief of Staff')).toContainText('Sent 07:30');
-      await expect(card(ops, 'Chief of Staff')).toContainText('Mondays');
-      const sales = m.getByRole('region', { name: 'Sales' });
-      const pricing = card(sales, 'Pricing Officer');
-      await expect(pricing).toContainText('23 quotes drafted');
+      await expect(m.getByRole('heading', { level: 1, name: 'Crew' })).toBeVisible();
+      await expect(m).toContainText('Growth package');
+      await expect(m).toContainText('Supervised by Nawfel · quality review on Thursdays');
+      await expect(m).toContainText('9 crew members assist your teams.');
+      await expect(row('Operations Coordinator')).toContainText('312emails linked');
+      await expect(row('Operations Coordinator')).toContainText('99.1%');
+      await expect(row('Documentation Officer')).toContainText('186documents checked');
+      await expect(row('Shipment Controller')).toContainText('9chases drafted');
+      await expect(row('Shipment Controller')).toContainText('31documents recovered, 7 days');
+      await expect(row('Accounts Payable Officer')).toContainText('AED 18,640');
+      await expect(row('Chief of Staff')).toContainText('07:30morning brief sent');
+      await expect(row('Chief of Staff')).toContainText('Mondays');
+      await expect(row('Chief of Staff')).toContainText('Scheduled');
+      const pricing = row('Pricing Officer');
+      await expect(pricing).toContainText('23quotes drafted');
       await expect(pricing).toContainText('84%');
-      await expect(pricing).toContainText('1 learned rule to confirm');
-      await expect(pricing).toHaveClass(/m-glow/);
-      await expect(card(sales, 'Procurement Officer')).toContainText('6 to 19 partners');
-      await expect(card(sales, 'Procurement Officer')).toContainText('2 h 40 min');
-      await expect(card(sales, 'Sales Coordinator')).toContainText('17 quotes');
-      await expect(card(sales, 'Customer Service Officer')).toContainText('38');
-      const full = m.getByRole('region', { name: 'Finance and extras' });
-      await expect(full.getByText('Not hired')).toHaveCount(4);
-      await expect(full).toContainText('Already spotted AED 600 this week through your invoices.');
-      await expect(full.getByRole('link', { name: 'Talk to your operator' })).toHaveAttribute(
+      await expect(pricing.getByRole('link', { name: '1 learned rule to confirm' })).toHaveAttribute(
+        'href',
+        '/app/crew/pricing_officer?tab=learned',
+      );
+      await expect(pricing.getByRole('link', { name: 'Pricing Officer' })).toHaveAttribute(
+        'href',
+        '/app/crew/pricing_officer',
+      );
+      await expect(row('Procurement Officer')).toContainText('6open requests to 19 partners');
+      await expect(row('Procurement Officer')).toContainText('2 h 40 min');
+      await expect(row('Sales Coordinator')).toContainText('17 quotes');
+      await expect(row('Customer Service Officer')).toContainText('38chats');
+      await expect(m.getByRole('row').filter({ hasText: 'Not hired' })).toHaveCount(4);
+      await expect(m.getByRole('rowheader', { name: /Finance and more/ })).toContainText(
+        'Not in your package yet',
+      );
+      await expect(row('Cost Controller')).toContainText(
+        'Already spotted AED 600 this week in your invoices',
+      );
+      await expect(row('Cost Controller').getByRole('link')).toHaveCount(0);
+      await expect(m.getByRole('link', { name: 'Talk to your operator' })).toHaveAttribute(
         'href',
         /^https:\/\/wa\.me\/\d+\?text=/,
       );
-      await expect(m.getByText('Working', { exact: true })).toHaveCount(8);
-      await expect(card(m, 'Chief of Staff').getByText('Scheduled', { exact: true })).toBeVisible();
+      await expect(m.getByRole('row').filter({ hasText: /Working$/ })).toHaveCount(8);
     } else {
-      await expect(m.getByLabel('Crew summary')).toContainText('9crew members hired · 8 working today');
-      await expect(m.getByRole('list', { name: 'Operations crew' })).toContainText(
-        '312 emails linked today · 99.1% accuracy',
+      await expect(m).toContainText('9 crew members · 8 working today');
+      await expect(m.getByRole('list', { name: 'Operations crew' })).toContainText('312 emails linked today');
+      const sales = m.getByRole('list', { name: 'Sales crew' });
+      await expect(sales).toContainText('6 open requests to 19 partners');
+      await expect(sales.getByRole('listitem').filter({ hasText: 'Pricing Officer' })).toContainText(
+        '23 quotes drafted · 1 rule to confirm',
       );
-      await expect(m.getByRole('list', { name: 'Sales crew' })).toContainText(
-        '6 requests to 19 partners · median reply 2 h 40 min',
+      const full = m.getByRole('region', { name: 'Finance and more' });
+      await expect(full).toContainText(
+        'Cost Controller, Credit Controller, Tender Analyst, Knowledge Officer',
       );
-      await expect(m.getByRole('group', { name: 'Finance and extras: not hired' })).toContainText(
-        'Already spotted AED 600 this week',
-      );
+      await expect(full).toContainText('Cost Controller already spotted AED 600 this week');
+      await expect(page.getByRole('link', { name: 'More' })).toBeVisible();
     }
     await noSideScroll(page);
     await axe(page);
@@ -111,23 +123,33 @@ test.describe('Crew member page (M12)', () => {
     await signedIn(page, DEMO.faisal, '/app/crew/pricing_officer');
     const m = main(page);
     await expect(m.getByRole('heading', { level: 1, name: 'Pricing Officer' })).toBeVisible();
-    await expect(m).toContainText('Human approval on every quote');
+    await expect(m).toContainText('A person approves every quote');
     await expect(m).toContainText('352');
-    await expect(m).toContainText('of 386 requests');
     await expect(m).toContainText('84%');
     await expect(m).toContainText('41 s');
-    await expect(m).toContainText('8 hazardous · 6 oversize · 20 no rate');
-    await expect(m).toContainText('1 to confirm');
-    await expect(m).toContainText('Put the cheapest option first for Al Majid Trading');
-    await expect(m).toContainText("Write 'all-in' next to every price");
-    await expect(m).toContainText('Rule since 6 Oct · confirmed by Reema');
-    await expect(m).toContainText('Air rates, October v3');
-    await expect(m).toContainText('expires in 6 days · 88 routes');
-    await expect(m).toContainText('no expiry · 36 routes');
+    await expect(m.getByRole('region', { name: 'Learned rule to confirm' })).toContainText(
+      'Put the cheapest option first for Al Majid Trading',
+    );
+    await expect(m.getByRole('link', { name: 'Air rates, October v3' })).toBeVisible();
+    await expect(m).toContainText('Today: 23 quotes drafted');
+    await expect(m).toContainText('Expires in 6 days · 88 routes');
+    await expect(m).toContainText('No expiry · 36 routes');
     await expect(
       m.getByRole('group', { name: 'Pricing Officer mode' }).getByRole('button', { name: 'Active' }),
     ).toHaveAttribute('aria-pressed', 'true');
     if (info.project.name === 'desktop') {
+      await expect(m).toContainText('of 386 requests');
+      await expect(m).toContainText('8 hazardous · 6 oversize · 20 no rate');
+      await expect(m).toContainText("Write 'all-in' next to every price");
+      await expect(m).toContainText('Rule since 6 Oct · confirmed by Reema');
+      await expect(m.getByRole('link', { name: /What it learned/ })).toContainText('4');
+      await expect(m.getByRole('link', { name: 'Pricing rules' })).toHaveAttribute(
+        'href',
+        '/app/settings/pricing',
+      );
+      await expect(
+        m.getByRole('region', { name: 'Recent activity' }).getByRole('listitem').first(),
+      ).toBeVisible();
       const margins = m.getByRole('region', { name: 'Margin rules' });
       await expect(margins).toContainText('14%');
       await expect(margins).toContainText('10%');
@@ -156,13 +178,15 @@ test.describe('Crew member page (M12)', () => {
     const c = await learningCompany();
     await signedIn(page, c.manager, '/app/crew/pricing_officer?tab=learned', password);
     const m = main(page);
-    await expect(m).toContainText('1 to confirm');
+    await expect(m.getByRole('region', { name: 'Learned rule to confirm' })).toContainText(
+      'Put the cheapest option first for Oasis Foods',
+    );
     await m.getByRole('button', { name: 'Make it a rule' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'It is a rule now' })).toBeVisible();
     await page.reload();
     await expect(m).toContainText('confirmed by');
     await expect(m).toContainText('Applied by code: cheapest option first');
-    await m.getByRole('button', { name: /^Switch off/ }).click();
+    await m.getByRole('button', { name: /^Turn off/ }).click();
     await expect(page.getByRole('status').filter({ hasText: 'The rule is off.' })).toBeVisible();
     await expect(m).toContainText('Switched off · rule since');
 

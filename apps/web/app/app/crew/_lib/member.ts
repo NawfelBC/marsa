@@ -1,6 +1,6 @@
 import type { CrewRoleKey } from '@marsa/core/crew';
 import { formatMoney } from '@marsa/core/format';
-import { formatDuration, weekdaysLabel } from '@marsa/core/metrics';
+import { clockTime, formatDuration, weekdaysLabel } from '@marsa/core/metrics';
 import { HANDOVER_LABEL, handoverCategory, type HandoverCategory } from '@marsa/core/quotes';
 import type { Rules } from '@marsa/core/rules';
 import { addDays } from '@marsa/core/time';
@@ -8,46 +8,46 @@ import { addDays } from '@marsa/core/time';
 // The crew member page's words (02 §2.10): the approval chip, the rules it follows, its rate sheets and
 // learned rules, and the Pricing Officer's month. Pure, tested without a database.
 
-/** The profile chip that says how its work goes out (approvals, or a policy the operator allowed). */
+/** The header's line on how its work goes out (approvals, or a policy the operator allowed). */
 export function approvalChip(role: CrewRoleKey, rules: Rules): string {
   const policies = rules.approvals.policies;
   switch (role) {
     case 'operations_coordinator':
       return 'Links it is unsure about go to a person';
     case 'documentation_officer':
-      return 'Human approval on every correction';
+      return 'A person approves every correction';
     case 'shipment_controller':
       return policies.autoSendRoutineChases
         ? 'Routine chases sent by policy'
-        : 'Human approval on every chase';
+        : 'A person approves every chase';
     case 'accounts_payable_officer':
       return policies.autoPostCleanInvoices
         ? 'Clean invoices posted by policy'
-        : 'Human approval before posting';
+        : 'A person approves every posting';
     case 'chief_of_staff':
       return 'Writes to your own people only';
     case 'pricing_officer':
-      return 'Human approval on every quote';
+      return 'A person approves every quote';
     case 'procurement_officer':
-      return 'Human approval on every rate request';
+      return 'A person approves every rate request';
     case 'sales_coordinator':
-      return 'Human approval on every follow-up';
+      return 'A person approves every follow-up';
     case 'customer_service_officer':
       return 'Staff approve every WhatsApp reply';
     case 'cost_controller':
-      return 'Human approval on every billing';
+      return 'A person approves every billing';
     case 'credit_controller':
-      return 'Human approval on every reminder';
+      return 'A person approves every reminder';
     case 'tender_analyst':
-      return 'Human approval before submission';
+      return 'A person approves every submission';
     case 'knowledge_officer':
       return 'Answers your staff only';
   }
 }
 
-/** "Assists your pricing team · turns quote requests into priced draft replies from your own rates". */
+/** "Assists your pricing team. Turns quote requests into priced draft replies from your own rates." */
 export function profileLine(assists: string, job: string): string {
-  return `${assists.charAt(0).toUpperCase()}${assists.slice(1)} · ${job.charAt(0).toLowerCase()}${job.slice(1)}`;
+  return `${assists.charAt(0).toUpperCase()}${assists.slice(1)}. ${job}.`;
 }
 
 export interface RuleItem {
@@ -296,8 +296,16 @@ export interface PricingMonth {
   unedited: number | null;
 }
 
-/** The Pricing Officer's overview (02 §2.10): drafted of requests, without edits, time to draft, handed over. */
-export function pricingOverview(m: PricingMonth, names: { month: string; monthShort: string }) {
+export interface MonthFact {
+  label: string;
+  /** The phone's three-across label ("No edits"). */
+  shortLabel: string;
+  value: string;
+  note?: string;
+}
+
+/** The Pricing Officer's month (02 §2.10): drafted of requests, without edits, time to draft, handed over. */
+export function pricingOverview(m: PricingMonth): MonthFact[] {
   const handed = m.handovers.reduce((n, h) => n + h.count, 0);
   const byCategory = new Map<HandoverCategory, number>();
   for (const h of m.handovers) {
@@ -310,28 +318,35 @@ export function pricingOverview(m: PricingMonth, names: { month: string; monthSh
     .map((c) => `${byCategory.get(c)} ${HANDOVER_LABEL[c]}`);
   return [
     {
-      label: `Quotes drafted, ${names.month}`,
-      shortLabel: `Drafted, ${names.monthShort}`,
+      label: 'Quotes drafted',
+      shortLabel: 'Drafted',
       value: Math.max(0, m.requests - handed).toLocaleString('en-US'),
       note: `of ${m.requests.toLocaleString('en-US')} requests`,
     },
     {
       label: 'Approved without edits',
-      shortLabel: 'No edits needed',
+      shortLabel: 'No edits',
       value: m.unedited === null ? '—' : `${m.unedited}%`,
-      progress: m.unedited,
+      note: 'sent as drafted',
     },
     {
       label: 'Median time to draft',
-      shortLabel: 'Time to draft',
+      shortLabel: 'To draft',
       value: m.medianDraftSeconds === null ? '—' : formatDuration(m.medianDraftSeconds),
       note: 'from email arrival',
     },
     {
       label: 'Handed to a person',
-      shortLabel: 'Handed to a person',
+      shortLabel: 'Handed over',
       value: handed.toLocaleString('en-US'),
       note: reasons.length ? reasons.join(' · ') : 'none this month',
     },
   ];
+}
+
+/** When an activity entry happened: the time today ("09:42"), the day before that ("27 Oct"). */
+export function activityWhen(at: Date, now: Date, timeZone: string): string {
+  const day = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone }).format(d);
+  if (day(at) === day(now)) return clockTime(at, timeZone);
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone }).format(at);
 }
