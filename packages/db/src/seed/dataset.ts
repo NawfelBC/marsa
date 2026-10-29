@@ -5,6 +5,7 @@ import { anchorNow, at, atClock, type Anchor, type AnchorOffset } from '@marsa/c
 import { crossCheck } from '@marsa/core/crosscheck';
 import { sourceFromExtraction, sourceFromShipment } from '@marsa/core/crosscheck-sources';
 import { normalizeOrganizationName } from '@marsa/core/names';
+import { TASK_PLANS } from '@marsa/core/live';
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
 import { dedupKey, milestoneTitle } from '@marsa/core/tracking';
@@ -669,6 +670,7 @@ export async function insertDataset(
       );
     }
   }
+  const invoiceIds = new Map<string, string>();
   await insertMany(data.invoices, async (chunk) => {
     const rows = await tx
       .insert(s.supplierInvoices)
@@ -710,6 +712,7 @@ export async function insertDataset(
         })),
       )
       .returning({ id: s.supplierInvoices.id });
+    chunk.forEach((inv, i) => invoiceIds.set(inv.invoiceNumber, rows[i]!.id));
     const checkRows = chunk.flatMap((inv, index) =>
       (engine.get(inv)?.checks ?? []).map((c) => ({
         tenantId,
@@ -826,6 +829,56 @@ export async function insertDataset(
       createdAt: when,
     }));
   await insertMany(taskRows, (chunk) => tx.insert(s.auditLog).values(chunk));
+
+  // ---- recorded task traces: Live's lanes, Home's crew cards, Replay (FEATURES-WOW §0.1) ----
+  for (const trace of data.traces) {
+    const startedAt = t(trace.start);
+    const subjectId = trace.subject
+      ? trace.subject.type === 'quote'
+        ? quoteIds.get(trace.subject.ref)
+        : trace.subject.type === 'supplier_invoice'
+          ? invoiceIds.get(trace.subject.ref)
+          : shipments[trace.subject.ref]
+      : undefined;
+    const approvalId = trace.approval ? (approvalIds.get(trace.approval) ?? null) : null;
+    if (trace.status === 'waiting_approval' && !approvalId)
+      throw new Error(`trace: no approval ${trace.approval}`);
+    const [task] = await tx
+      .insert(s.crewTasks)
+      .values({
+        tenantId,
+        roleKey: trace.role,
+        kind: trace.kind,
+        title: trace.title,
+        planned: Math.max(trace.steps.length, TASK_PLANS[trace.kind]),
+        status: trace.status,
+        subjectType: trace.subject?.type ?? null,
+        subjectId: subjectId ?? null,
+        href: approvalId ? `/app/approvals/${approvalId}` : (trace.href ?? null),
+        approvalId,
+        summary: trace.summary,
+        traceId,
+        startedAt,
+        finishedAt: new Date(startedAt.getTime() + trace.seconds * 1000),
+      })
+      .returning({ id: s.crewTasks.id });
+    const requestId =
+      trace.subject?.type === 'quote' ? (quoteMessageIds.get(trace.subject.ref) ?? null) : null;
+    await tx.insert(s.taskSteps).values(
+      trace.steps.map((step, i) => ({
+        tenantId,
+        taskId: task!.id,
+        seq: i + 1,
+        label: step.label,
+        stage: step.stage,
+        refs:
+          step.message && requestId
+            ? [{ kind: 'record' as const, type: 'message', id: requestId, label: 'Request' }]
+            : [],
+        at: new Date(startedAt.getTime() + step.after * 1000),
+      })),
+    );
+  }
 
   await resolveDrafts(tx, ctx, data, { organizations, shipments, quoteIds, approvalIds });
   return { organizations, shipments };

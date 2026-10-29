@@ -191,7 +191,7 @@ export function LiveBoard({
       <article
         key={s.roleKey}
         className={cx('lv-lane', `is-${s.state}`, changed === s.roleKey && 'just-changed')}
-        aria-label={`${s.name}: ${STATE_WORD[s.state as keyof typeof STATE_WORD]}`}
+        aria-label={`${s.name}: ${t || s.state !== 'idle' ? STATE_WORD[s.state as keyof typeof STATE_WORD] : 'no task yet today'}`}
       >
         <div className="lv-lane-top">
           <span className="lv-ico" aria-hidden="true">
@@ -206,10 +206,13 @@ export function LiveBoard({
             <span className="meta">{t?.title ?? 'No task yet today'}</span>
           </div>
           <div className="lv-lane-state">
-            <span className={cx('lv-pill', s.state)}>
-              <i />
-              {STATE_WORD[s.state as keyof typeof STATE_WORD]}
-            </span>
+            {/* "Done" only after a task: a lane with nothing recorded today claims nothing. */}
+            {t || s.state !== 'idle' ? (
+              <span className={cx('lv-pill', s.state)}>
+                <i />
+                {STATE_WORD[s.state as keyof typeof STATE_WORD]}
+              </span>
+            ) : null}
             {elapsed ? <span className="mono meta">{elapsed}</span> : null}
           </div>
         </div>

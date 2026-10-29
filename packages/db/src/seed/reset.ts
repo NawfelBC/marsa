@@ -9,6 +9,12 @@ import * as s from '../schema';
 type TenantTable = PgTable & { tenantId: PgColumn };
 
 const ORDER: TenantTable[] = [
+  // FEATURES-WOW: the crew's live traces and the tracking rows (they point at approvals, messages, documents).
+  s.crewEvents,
+  s.taskSteps,
+  s.crewTasks,
+  s.freeTimeAlerts,
+  s.transportEvents,
   s.notifications,
   s.userTokens,
   s.knowledgeQuestions,

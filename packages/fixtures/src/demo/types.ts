@@ -1,5 +1,6 @@
 import type { FieldLocations } from '@marsa/core/xray';
 import type { SeedFreeTimeAlert, SeedMilestone } from './tracking';
+import type { SeedTrace } from './traces';
 import type { AnchorOffset } from '@marsa/core/anchor';
 import type { CrewRoleKey } from '@marsa/core/crew';
 import type {
@@ -395,4 +396,6 @@ export interface DemoDataset {
   checkins: SeedCheckin[];
   customerInvoices: SeedCustomerInvoice[];
   memory: SeedMemory[];
+  /** Recorded traces of the crew's latest tasks (Live, Replay). */
+  traces: SeedTrace[];
 }

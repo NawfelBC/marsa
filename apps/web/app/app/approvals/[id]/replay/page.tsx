@@ -96,7 +96,13 @@ export default async function ReplayPage({ params }: { params: Promise<{ id: str
         lines: o.lines.map((l) => ({ label: l.label, amount: amount(l.costMinor, quote.currency) })),
         cost: amount(o.costMinor, quote.currency),
         margin: amount(o.marginMinor, quote.currency),
-        marginNote: `${formatNumber(o.markupPercent)}% of cost`,
+        // The markup as stored, else as the stored margin over the stored cost.
+        marginNote:
+          typeof o.markupPercent === 'number'
+            ? `${formatNumber(o.markupPercent)}% of cost`
+            : o.costMinor > 0
+              ? `${formatNumber(Math.round((o.marginMinor / o.costMinor) * 1000) / 10)}% of cost`
+              : '',
         total: formatMoney(o.totalMinor, quote.currency),
       }))
     : [];
