@@ -81,7 +81,7 @@ function ToastView({ item, dismiss }: { item: ToastItem; dismiss: (id: number) =
       <div className="toast-main">
         <span className="toast-title">{item.title}</span>
         {item.description ? <span className="toast-text">{item.description}</span> : null}
-        {item.traceCode ? <span className="toast-trace mono">Reference: {item.traceCode}</span> : null}
+        {item.traceCode ? <span className="toast-trace mono">Trace {item.traceCode}</span> : null}
       </div>
       <button type="button" className="toast-close" aria-label="Dismiss" onClick={onDismiss}>
         <X size={16} strokeWidth={2} aria-hidden="true" />

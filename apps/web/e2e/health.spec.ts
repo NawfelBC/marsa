@@ -29,7 +29,7 @@ test('a server error shows the MR- reference of the failed request', async ({ pa
   expect(traceId).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
   const expected = `MR-${traceId.slice(-8, -4)}-${traceId.slice(-4)}`;
   await expect(page.getByRole('alert').filter({ hasText: 'Something went wrong' })).toBeVisible();
-  await expect(page.getByText(`Reference: ${expected}`)).toBeVisible();
+  await expect(page.getByText(`Trace ${expected}`)).toBeVisible();
   // The operator finds it: an error event with a fingerprint and a 500 in the request log (07 §3).
   const db = testDb();
   try {
