@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton, Input, Label, Stack, useToast } from '@marsa/ui/legacy';
+import { Button, ConfirmButton, Dialog, Input, Label, useToast } from '@marsa/ui';
 import { useActionState, useEffect, useState } from 'react';
 import { dismissEmailAction, linkEmailAction, retryEmailAction, type LinkState } from './actions';
 
@@ -13,17 +13,26 @@ function useResultToast(state: LinkState) {
   }, [state, toast]);
 }
 
+export interface LinkCandidate {
+  id: string;
+  ref: string;
+  detail: string;
+}
+
 export function LinkEmailForm({
   id,
   candidates,
   current,
   refPrefix,
+  view,
 }: {
   id: string;
-  candidates: Array<{ id: string; ref: string; detail: string }>;
+  candidates: LinkCandidate[];
   current: string | null;
   /** The tenant's shipment prefix, for the placeholder ("KCS-…"). */
   refPrefix: string;
+  /** The inbox view the email was opened from: the page keeps it after the link. */
+  view: string;
 }) {
   const [state, action, pending] = useActionState(linkEmailAction, initial);
   // Controlled: React resets a form after its action, and a refused link must keep the choice.
@@ -31,15 +40,14 @@ export function LinkEmailForm({
   const [ref, setRef] = useState('');
   useResultToast(state);
   return (
-    <form action={action} className="m-stack" style={{ gap: 12 }}>
+    <form action={action} className="stack" style={{ gap: 12 }}>
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="view" value={view} />
       {candidates.length > 0 ? (
-        <fieldset className="m-stack" style={{ gap: 8, border: 0, padding: 0, margin: 0 }}>
-          <legend className="m-label" style={{ marginBottom: 6 }}>
-            Open shipments of this sender
-          </legend>
+        <fieldset className="inb-pick">
+          <legend className="meta">Open shipments of this sender</legend>
           {candidates.map((c) => (
-            <label key={c.id} className="m-cluster" style={{ gap: 8 }}>
+            <label key={c.id} className="inb-pick-row">
               <input
                 type="radio"
                 name="shipmentId"
@@ -51,8 +59,8 @@ export function LinkEmailForm({
                   setRef('');
                 }}
               />
-              <span className="m-mono">{c.ref}</span>
-              <span className="m-meta">{c.detail}</span>
+              <span className="mono">{c.ref}</span>
+              <span className="meta">{c.detail}</span>
             </label>
           ))}
         </fieldset>
@@ -78,12 +86,33 @@ export function LinkEmailForm({
   );
 }
 
-export function DismissEmailButton({ id }: { id: string }) {
+/** "Link to another shipment" on a linked email: the same form, in a dialog. */
+export function RelinkButton(props: Parameters<typeof LinkEmailForm>[0]) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="ghost" onClick={() => setOpen(true)}>
+        Link to another shipment
+      </Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Link to another shipment"
+        description="The email moves to the shipment you pick. Your choice teaches the crew for this sender."
+      >
+        <LinkEmailForm {...props} />
+      </Dialog>
+    </>
+  );
+}
+
+export function DismissEmailButton({ id, view }: { id: string; view: string }) {
   const [state, action, pending] = useActionState(dismissEmailAction, initial);
   useResultToast(state);
   return (
     <form action={action}>
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="view" value={view} />
       <ConfirmButton
         variant="ghost"
         loading={pending}
@@ -103,11 +132,9 @@ export function RetryEmailButton({ id }: { id: string }) {
   return (
     <form action={action}>
       <input type="hidden" name="id" value={id} />
-      <Stack gap={6}>
-        <Button type="submit" variant="secondary" loading={pending} disabled={state.ok}>
-          Try the crew again
-        </Button>
-      </Stack>
+      <Button type="submit" loading={pending} disabled={state.ok}>
+        Try the crew again
+      </Button>
     </form>
   );
 }

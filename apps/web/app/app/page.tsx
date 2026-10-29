@@ -160,7 +160,7 @@ export default async function HomePage({
           tone="warn"
           title={`Operations Coordinator is unsure about ${unsure === 1 ? '1 email' : `${unsure} emails`}`}
           actions={
-            <Button size="sm" href="/app/inbox">
+            <Button size="sm" href="/app/inbox?view=review">
               Sort them in Inbox
             </Button>
           }
