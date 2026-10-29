@@ -75,6 +75,27 @@ export async function ratesForLane(
   }));
 }
 
+/** Rate rows by id with their sheet (the evidence of a priced quote: Approvals §8, Replay §2). */
+export async function ratesByIds(scope: TenantDb, ids: string[]) {
+  if (ids.length === 0) return [];
+  return unwrap(scope)
+    .select({
+      id: rates.id,
+      originCode: rates.originCode,
+      destinationCode: rates.destinationCode,
+      routing: rates.routing,
+      unit: rates.unit,
+      breaks: rates.breaks,
+      currency: rates.currency,
+      validTo: rates.validTo,
+      sheetName: rateSheets.name,
+      sheetId: rateSheets.id,
+    })
+    .from(rates)
+    .innerJoin(rateSheets, and(eq(rateSheets.id, rates.rateSheetId), eq(rateSheets.tenantId, rates.tenantId)))
+    .where(tenantWhere(scope, rates.tenantId, inArray(rates.id, ids)));
+}
+
 /** The active local charges at these locations for a mode. */
 export async function localChargesAt(
   scope: TenantDb,
@@ -276,7 +297,12 @@ export async function activateRateSheet(
         .select({ validFrom: rateSheets.validFrom })
         .from(rateSheets)
         .where(
-          tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.id, replacesId), eq(rateSheets.status, 'active')),
+          tenantWhere(
+            tx,
+            rateSheets.tenantId,
+            eq(rateSheets.id, replacesId),
+            eq(rateSheets.status, 'active'),
+          ),
         )
         .limit(1);
       if (old) {

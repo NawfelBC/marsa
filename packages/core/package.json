@@ -63,7 +63,8 @@
     "./tracking": "./src/tracking/index.ts",
     "./geo": "./src/geo/index.ts",
     "./home": "./src/home.ts",
-    "./results": "./src/results.ts"
+    "./results": "./src/results.ts",
+    "./evidence-trace": "./src/evidence-trace.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
