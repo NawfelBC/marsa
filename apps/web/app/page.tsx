@@ -205,7 +205,6 @@ export default function HomePage() {
       <SiteHeader onLanding />
       <main id="main">
         <div className="site-hero">
-          <div className="site-hero-grid" aria-hidden="true" />
           <div className="site-hero-glow" aria-hidden="true" />
           <svg
             className="site-waves"
@@ -391,7 +390,6 @@ export default function HomePage() {
         </section>
 
         <div className="site-evidence">
-          <div className="site-evidence-grid" aria-hidden="true" />
           <div className="site-evidence-glow" aria-hidden="true" />
           <section className="site-wrap site-evidence-row" aria-labelledby="trust-h">
             <div className="site-evidence-copy">
@@ -544,7 +542,6 @@ export default function HomePage() {
 
         <section id="visit" className="site-wrap site-visit" aria-labelledby="visit-h">
           <div className="site-cta">
-            <div className="site-cta-grid" aria-hidden="true" />
             <div className="site-cta-glow" aria-hidden="true" />
             <div className="site-cta-copy">
               <h2 id="visit-h">See your own emails turned into quotes, in 20 minutes.</h2>

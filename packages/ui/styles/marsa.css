@@ -38,8 +38,7 @@
   /* Fixed in both themes (§4): text on the accent count, a switch's knob. */
   --on-accent: #1a0e08;
   --knob: #ffffff;
-  /* Page background (FEATURES-WOW §9): the faint grid and the warm glow. */
-  --pg-grid: rgba(255, 255, 255, 0.045);
+  /* Page background (FEATURES-WOW §9): the warm glow. */
   --pg-glow: rgba(242, 117, 63, 0.13);
   /* Home (FEATURES-WOW §7): the shipment dots, the decision bar, the crew cards. */
   --dot: #2b2d32;
@@ -106,7 +105,6 @@
   --knob-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   --on-accent: #1a0e08;
   --knob: #ffffff;
-  --pg-grid: rgba(24, 25, 27, 0.05);
   --pg-glow: rgba(238, 106, 53, 0.11);
   --dot: #dedcd6;
   --dot-2: #b9b7b0;
@@ -9322,7 +9320,6 @@ a.ops-ob:hover {
   --mark: #4a2a1a;
   --hero-a: #111214;
   --hero-b: #121316;
-  --gridline: rgba(255, 255, 255, 0.05);
   --wave: rgba(255, 255, 255, 0.08);
   --wave-accent: rgba(242, 117, 63, 0.38);
   --hairline: rgba(255, 255, 255, 0.08);
@@ -9362,7 +9359,6 @@ a.ops-ob:hover {
   --mark: #fce1d2;
   --hero-a: #fbfbfa;
   --hero-b: #f7f4ef;
-  --gridline: rgba(24, 25, 27, 0.055);
   --wave: rgba(24, 25, 27, 0.08);
   --wave-accent: rgba(238, 106, 53, 0.24);
   --hairline: rgba(24, 25, 27, 0.08);
@@ -9394,7 +9390,6 @@ a.ops-ob:hover {
   --cta-text-2: #c9cace;
   --cta-btn: #ffffff;
   --cta-btn-text: #18191b;
-  --cta-grid: rgba(255, 255, 255, 0.05);
   --cta-glow: rgba(242, 117, 63, 0.28);
   /* The hero globe's marker glows and the frosted cards over it (design/screens/Landing: same in both themes). */
   --globe-ship-halo: rgba(242, 117, 63, 0.22);
@@ -9654,27 +9649,6 @@ a.ops-ob:hover {
   padding-top: var(--site-head);
   padding-bottom: 150px;
   background: linear-gradient(180deg, var(--hero-a) 0%, var(--hero-b) 100%);
-}
-.site-hero-grid,
-.site-evidence-grid,
-.site-cta-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, var(--gridline) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--gridline) 1px, transparent 1px);
-  background-size: 56px 56px;
-}
-.site-hero-grid {
-  mask-image: radial-gradient(ellipse 75% 65% at 62% 28%, #000 25%, transparent 72%);
-}
-.site-evidence-grid,
-.site-cta-grid {
-  mask-image: radial-gradient(ellipse 70% 80% at 75% 50%, #000 20%, transparent 75%);
-}
-.site-cta-grid {
-  --gridline: var(--cta-grid);
 }
 .site-hero-glow {
   position: absolute;
@@ -10567,27 +10541,20 @@ a.ops-ob:hover {
 }
 
 /* ---------- page background (FEATURES-WOW §9) ----------
-   Every app page's main panel and the phone screen: a 40 px grid (32 px on a phone) under a warm glow in
-   the top-right corner, both fading out downwards into the page's own surface. One layered background on
+   Every app page's main panel and the phone screen: a warm glow in the top-right corner, fading out
+   downwards into the page's own surface. One layered background on
    the element itself: nothing fixed, nothing animated, so scrolling never repaints it. Cards and tables
    keep their solid surfaces on top. The map page opts out with .no-pg (it draws its own map). */
 .main-panel:not(.no-pg),
 .mob:not(.no-pg),
 .pg {
-  --pg-size: 40px;
-  --pg-fade: 620px;
   --pg-glow-shape: 900px 460px at 88% -8%;
   background:
     radial-gradient(ellipse var(--pg-glow-shape), var(--pg-glow), transparent 72%),
-    linear-gradient(to bottom, transparent 0, var(--pg-base, var(--bg)) var(--pg-fade)),
-    linear-gradient(to right, var(--pg-grid) 1px, transparent 1px) 0 0 / var(--pg-size) var(--pg-size),
-    linear-gradient(to bottom, var(--pg-grid) 1px, transparent 1px) 0 0 / var(--pg-size) var(--pg-size),
     var(--pg-base, var(--bg));
 }
 .mob:not(.no-pg) {
   --pg-base: var(--bg);
-  --pg-size: 32px;
-  --pg-fade: 380px;
   --pg-glow-shape: 420px 300px at 92% -6%;
 }
 
@@ -10796,19 +10763,10 @@ a.ops-ob:hover {
   position: relative;
   isolation: isolate;
 }
-.hero-host > .grid-layer,
 .hero-host > .glow {
   position: absolute;
   pointer-events: none;
   z-index: -1;
-}
-.hero-host > .grid-layer {
-  inset: 0;
-  background-image:
-    linear-gradient(to right, var(--pg-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--pg-grid) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse 70% 120% at 85% 0%, #000 20%, transparent 75%);
 }
 .hero-host > .glow {
   width: 820px;

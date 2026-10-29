@@ -262,11 +262,10 @@ export function Ticker({
   );
 }
 
-/** The faint grid and warm glow behind Live, Results and the map's header (FEATURES-WOW §0.4). */
+/** The warm glow behind Live, Results and the map's header (FEATURES-WOW §0.4). */
 export function HeroBackdrop() {
   return (
     <>
-      <div className="grid-layer" aria-hidden="true" />
       <div className="glow" aria-hidden="true" />
     </>
   );
