@@ -62,7 +62,6 @@ import type { ReactNode } from 'react';
 import { devToolsEnabled } from '@/lib/dev-tools';
 import { env } from '@/lib/env';
 import { requestTheme } from '@/lib/theme';
-import { plexArabic } from '../../fonts-arabic';
 import {
   DialogDemo,
   FileDropDemo,
@@ -113,7 +112,7 @@ function LogoCard({ theme }: { theme: 'light' | 'dark' }) {
         Logo · {theme}
       </h2>
       <div className="stack" style={{ gap: 18 }}>
-        <Logo size={32} bilingual />
+        <Logo size={32} />
         <div className="cluster" style={{ gap: 24, alignItems: 'center' }}>
           <Logo size={20} />
           <Logo size={17} />
@@ -131,7 +130,7 @@ function LogoCard({ theme }: { theme: 'light' | 'dark' }) {
           <LogoAvatar size={36} />
         </div>
         <span className="lbl">
-          Logo 32 bilingual · 20 · 17 · 14 · mark 48 · 24 · 16 · muted · tile 48 · 24 · avatar 36
+          Logo 32 · 20 · 17 · 14 · mark 48 · 24 · 16 · muted · tile 48 · 24 · avatar 36
         </span>
       </div>
     </section>
@@ -204,7 +203,7 @@ export default async function KitPage() {
   ];
 
   return (
-    <div className={`app kit ${plexArabic.variable}`}>
+    <div className="app kit">
       <header className="kit-head">
         <div className="stack" style={{ gap: 6 }}>
           <div className="cluster" style={{ gap: 10, alignItems: 'center' }}>

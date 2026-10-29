@@ -2,7 +2,6 @@ import { Check, MessageCircle } from 'lucide-react';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { env } from '@/lib/server';
-import { plexArabic } from './fonts-arabic';
 import { HeroGlobe } from './_components/hero-globe';
 import { InsideClips, type Clip } from './_components/inside-clips';
 import { SiteFooter } from './_components/site-footer';
@@ -202,7 +201,7 @@ export default function HomePage() {
   const contactEmail = e.SITE_CONTACT_EMAIL;
   const mailHref = `mailto:${contactEmail}?subject=${encodeURIComponent('A 20-minute visit')}`;
   return (
-    <div className={`site ${plexArabic.variable}`}>
+    <div className="site">
       <SiteHeader onLanding />
       <main id="main">
         <div className="site-hero">

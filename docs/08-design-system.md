@@ -75,7 +75,7 @@ slightly different neutrals; they are copied from `design/screens/Landing.dc.htm
 | Area | Components |
 |---|---|
 | Shells | `AppShell` (sidebar + main panel; `variant="ops"`), `SideNav`, `SideUser`, `DesktopOnly` / `MobileOnly`, `MobileShell`, `MobileTopBar`, `MobileBody`, `TabBar`, `StickyActionBar` |
-| Logo | `Logo` (lockup, `bilingual`), `LogoMark`, `LogoTile`, `LogoAvatar` (§12) |
+| Logo | `Logo` (lockup), `LogoMark`, `LogoTile`, `LogoAvatar` (§12) |
 | Actions | `Button` (primary · secondary · ghost · danger; sm · md · lg; `href`; `disabledReason`), `IconButton` (label required), `Kbd`, `ConfirmButton`, `Menu` / `MenuLink` / `MenuButton`, `ThemeToggle` |
 | Status | `StatusDot` (dot + neutral word; only `crit` colours the word), `Badge` (the one key status of a page header), `CountBadge` |
 | Structure | `PageHeader`, `Section` (titled, count, action), `Panel`, `Divider`, `Stack`, `Cluster`, `Grid` |
@@ -178,9 +178,7 @@ harbour in Arabic. Components in `packages/ui/src/logo.tsx`; static files in `ap
 - **Wordmark**: `marsa`, lowercase, Geist 600, letter-spacing −0.05em from 32 px, −0.04em below. In sentences
   the product is still "Marsa".
 - **Lockup** (`Logo size`): mark at the font size, gap 0.27 × font size, vertically centred.
-  **Bilingual** (`Logo bilingual`): then a 1 px `--line-2` divider 0.85 × font size tall and **مرسى** in IBM
-  Plex Sans Arabic 600 at 0.85 × font size, gaps 0.27 × font size. Only on the marketing site, which loads
-  the Arabic font (`apps/web/app/fonts-arabic.ts`); the app never downloads it.
+  The product UI and the marketing site show the English lockup only (no Arabic name, 2026-10-30).
 - **Tile** (`LogoTile`): the mark at 2/3 on `--ink` (`--on-ink` wall), radius 0.23 × size; it inverts in the
   dark theme. **Avatar** (`LogoAvatar`): the tile as a circle, for chat.
 
@@ -189,13 +187,12 @@ harbour in Arabic. Components in `packages/ui/src/logo.tsx`; static files in `ap
 | Company switcher (sidebar), phone Home top bar | `LogoTile` 24 / 26 before the company name |
 | Ops sidebar | `Logo size={17}` + "Ops" in `--muted`, 500 |
 | Sign-in pages, error and not-found pages | `Logo size={24}`; on a phone the sign-in pages show `Logo size={18}` |
-| Marketing header / footer | `Logo size={20} bilingual` (English lockup on a phone) / `Logo size={18} bilingual` |
+| Marketing header / footer | `Logo size={20}` / `Logo size={18}` |
 | WhatsApp simulator chat header | `LogoAvatar size={36}` |
 | Outlook panel header | `LogoTile size={20}` + "Marsa" |
 | Empty and loading screens | `LogoMark` in `--muted` (the dot stays orange) |
 
-Rules: minimum sizes are 16 px for the mark, 14 px font size for the English lockup and 16 px for the
-bilingual one; below 16 px use the favicon file, not the component. Keep clear space of at least the dot's
+Rules: minimum sizes are 16 px for the mark, 14 px font size for the lockup; below 16 px use the favicon file, not the component. Keep clear space of at least the dot's
 diameter around it. Never place it on photos or on `--accent` (an orange tile, white wall and `#18191B` dot,
 is allowed only as an app-icon variant, never in the product UI). Never rotate the mark (the opening always
 faces lower right), stretch or outline it, recolour the dot, close the gap in the wall, or set the wordmark in

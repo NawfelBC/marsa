@@ -13,7 +13,7 @@ export function SiteFooter() {
         <div className="site-wrap site-foot-row">
           <span className="site-foot-owner">
             <a href="/" className="site-foot-brand">
-              <Logo size={18} bilingual />
+              <Logo size={18} />
             </a>
             <span>© {year} Altys Enterprise L.L.C‑FZ · Dubai, United Arab Emirates</span>
           </span>

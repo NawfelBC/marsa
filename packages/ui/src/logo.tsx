@@ -58,16 +58,13 @@ export function LogoAvatar({ size = 36, className }: { size?: number; className?
 }
 
 /**
- * The lockup: mark + `marsa` at font size `size` (mark = size, gap = 0.27 × size). `bilingual` adds a
- * divider and مرسى in IBM Plex Sans Arabic, which the page loads (`--font-arabic`, apps/web/app/fonts-arabic.ts).
+ * The lockup: mark + `marsa` at font size `size` (mark = size, gap = 0.27 × size).
  */
 export function Logo({
   size = 20,
-  bilingual = false,
   className,
 }: {
   size?: number;
-  bilingual?: boolean;
   className?: string;
 }) {
   const tracking = size >= 32 ? -0.05 : -0.04;
@@ -88,14 +85,6 @@ export function Logo({
       <span className="logo-word" aria-hidden="true">
         marsa
       </span>
-      {bilingual ? (
-        <>
-          <span className="logo-sep" aria-hidden="true" />
-          <span className="logo-ar" lang="ar" dir="rtl" aria-hidden="true">
-            مرسى
-          </span>
-        </>
-      ) : null}
     </span>
   );
 }
