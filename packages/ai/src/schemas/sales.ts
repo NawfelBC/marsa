@@ -102,6 +102,13 @@ export const ConciergeReplyInput = z.object({
         /** "ETA Monday 2 November", "arrived Saturday 24 October". */
         eta: z.string().nullable(),
         lastEvent: z.string().nullable(),
+        /**
+         * The latest transport milestone with its source and age, written by code ("Departed Ningbo on
+         * Wednesday 21 October, from the carrier email, 2 days ago"); absent when there is none.
+         */
+        tracking: z.string().optional(),
+        /** Said when that milestone is older than the tenant's limit: the reply must not sound sure. */
+        trackingStale: z.string().optional(),
         /** Documents the customer still has to send. */
         missingFromCustomer: z.array(z.string()),
       }),

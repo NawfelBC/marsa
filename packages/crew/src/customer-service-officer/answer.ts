@@ -13,6 +13,7 @@ import { extractReferences } from '@marsa/core/ref-extract';
 import { policyOn, type PolicyKey, type Rules } from '@marsa/core/rules';
 import {
   conciergeRepo,
+  trackingRepo,
   inboxRepo,
   messagesRepo,
   salesRepo,
@@ -109,6 +110,16 @@ export async function answerWhatsApp(
       sender,
     );
   const shipments = sender ? await conciergeRepo.partyShipments(scope, sender.organizationId) : [];
+  const tracked = await trackingRepo.milestonesFor(
+    scope,
+    shipments.map((s) => s.id),
+  );
+  const facts = (s: (typeof shipments)[number]) =>
+    shipmentFacts(s, language, deps.timeZone, {
+      milestones: tracked.get(s.id) ?? [],
+      now,
+      rules: rules.tracking,
+    });
   const language = sender?.preferredLanguage === 'ar' || /[؀-ۿ]/.test(text) ? 'ar' : 'en';
   // Outside office hours a person answers in the morning, unless the tenant takes handovers at any hour
   // (concierge.officeHoursOnlyHandover off): then "shortly" is true at night too.
@@ -170,7 +181,7 @@ export async function answerWhatsApp(
         ? `\n[The customer also sent ${media.length} ${papers > 0 ? 'file(s)' : 'voice note(s)'}]`
         : ''),
     recentConversation: conversation,
-    customerShipments: shipments.map((s) => shipmentFacts(s, language, deps.timeZone)),
+    customerShipments: shipments.map(facts),
     faq: rules.concierge.faq,
     instantPriceLanes: [],
     outsideOfficeHours: outside,
@@ -323,9 +334,23 @@ export async function answerWhatsApp(
           ? shipments[0]
           : undefined;
     if (target) {
-      reply = statusReply(shipmentFacts(target, language, deps.timeZone), language);
+      reply = statusReply(facts(target), language);
       policy = 'concierge.autoReplyStatus';
     }
+  }
+  // A drafted status answer always cites where the latest milestone came from and how old it is (§6.2):
+  // code adds its own line when the model's words left it out.
+  if (read.ok && read.data.intent === 'shipment_status' && decision.route === 'draft' && !policy) {
+    const mine = [...new Set(named.map(refKey))].filter((r) => ownRefs.some((o) => refKey(o) === r));
+    const target =
+      mine.length === 1
+        ? shipments.find((s) => refKey(s.ref) === mine[0])
+        : mine.length === 0 && shipments.length === 1
+          ? shipments[0]
+          : undefined;
+    const f = target ? facts(target) : null;
+    if (f?.tracking && !reply.includes(f.tracking))
+      reply = [reply, [f.tracking, f.trackingStale].filter(Boolean).join(' ')].join('\n\n');
   }
   return draftReply(deps, {
     message,
