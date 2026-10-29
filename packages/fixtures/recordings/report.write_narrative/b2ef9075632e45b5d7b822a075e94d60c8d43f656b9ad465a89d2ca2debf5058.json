@@ -59,10 +59,7 @@
       "median first reply to a quote request": "15 min",
       "tasks handled": "3,190"
     },
-    "notableItems": [
-      "9 supplier invoices flagged",
-      "VAT at risk AED 1,412 shown separately"
-    ],
+    "notableItems": ["9 supplier invoices flagged", "VAT at risk AED 1,412 shown separately"],
     "perCrew": [
       {
         "crew": "Operations Coordinator",

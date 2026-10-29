@@ -36,7 +36,12 @@ export async function unreadByKind(
     .select({ kind: notifications.kind, n: count() })
     .from(notifications)
     .where(
-      tenantWhere(scope, notifications.tenantId, eq(notifications.userId, userId), isNull(notifications.readAt)),
+      tenantWhere(
+        scope,
+        notifications.tenantId,
+        eq(notifications.userId, userId),
+        isNull(notifications.readAt),
+      ),
     )
     .groupBy(notifications.kind);
 }

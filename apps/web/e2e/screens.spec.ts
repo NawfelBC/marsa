@@ -208,7 +208,11 @@ test('record the M9 quote detail', async ({ page }, info) => {
   const width = info.project.name;
   await signedIn(page, DEMO.khalid, '/app/quotes?view=all&q=Q-1194');
   // The row opens the decision; its quote number opens the quote.
-  await page.locator('main:visible').getByRole('link', { name: /Q-1194/ }).first().click();
+  await page
+    .locator('main:visible')
+    .getByRole('link', { name: /Q-1194/ })
+    .first()
+    .click();
   await page.locator('main:visible').getByRole('link', { name: 'Q-1194' }).first().click();
   await page.waitForURL(/\/app\/quotes\/[0-9a-f-]{36}$/);
   await page.evaluate(() => document.fonts.ready);

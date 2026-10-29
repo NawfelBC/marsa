@@ -365,7 +365,9 @@ test.describe('Supplier invoice decisions', () => {
     expect((jobs.rows[0] as { n: number }).n).toBe(1);
   });
 
-  test('Approve batch prepares today’s batch and approves it after one confirmation', async ({ page }, info) => {
+  test('Approve batch prepares today’s batch and approves it after one confirmation', async ({
+    page,
+  }, info) => {
     test.skip(info.project.name !== 'desktop', 'desktop layout');
     const c = await company();
     await signedIn(page, c.email, '/app/invoices', c.password);

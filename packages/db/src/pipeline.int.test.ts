@@ -220,9 +220,9 @@ describe('the period figures and the list', () => {
     expect(air.rows.every((r) => r.mode === 'air')).toBe(true);
     expect((await list('all', { mode: 'road' }, 500)).rows.every((r) => r.mode === 'road')).toBe(true);
     expect((await list('all', { customerId }, 500)).total).toBeGreaterThan(0);
-    expect((await list('all', { customerId: otherId }, 500)).rows.every((r) => r.customerId === otherId)).toBe(
-      true,
-    );
+    expect(
+      (await list('all', { customerId: otherId }, 500)).rows.every((r) => r.customerId === otherId),
+    ).toBe(true);
 
     // Each tab counts exactly the list it opens, under the same filter.
     for (const filter of [{}, { mode: 'air' as const }, { search: 'q-31' }]) {

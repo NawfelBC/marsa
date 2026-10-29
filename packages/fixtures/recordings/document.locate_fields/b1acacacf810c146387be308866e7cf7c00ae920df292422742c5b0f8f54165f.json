@@ -5,118 +5,66 @@
   "inputPreview": "{\"docType\":\"bill_of_lading\",\"fields\":[{\"key\":\"0\",\"page\":1,\"quote\":\"B/L NUMBER: MEDU7724519\"},{\"key\":\"1\",\"page\":1,\"quote\":\"MSC Mediterranean Shipping Company\"},{\"key\":\"2\",\"page\":1,\"quote\":\"SHIPPER: GULF STEEL WORKS LLC, Plot S30219, JAFZA South, Dubai\"},{\"key\":\"3\",\"page\":1,\"quote\":\"CONSIGNEE: MUNDRA ",
   "response": {
     "data": {
-      "rotatedPages": [
-        1
-      ],
+      "rotatedPages": [1],
       "fields": [
         {
           "key": "0",
           "page": 1,
-          "box": [
-            39,
-            855,
-            218,
-            868
-          ],
+          "box": [39, 855, 218, 868],
           "confidence": 0.95
         },
         {
           "key": "1",
           "page": 1,
-          "box": [
-            39,
-            938,
-            260,
-            951
-          ],
+          "box": [39, 938, 260, 951],
           "confidence": 0.96
         },
         {
           "key": "2",
           "page": 1,
-          "box": [
-            39,
-            916,
-            475,
-            929
-          ],
+          "box": [39, 916, 475, 929],
           "confidence": 0.96
         },
         {
           "key": "3",
           "page": 1,
-          "box": [
-            39,
-            896,
-            556,
-            909
-          ],
+          "box": [39, 896, 556, 909],
           "confidence": 0.96
         },
         {
           "key": "4",
           "page": 1,
-          "box": [
-            39,
-            875,
-            347,
-            888
-          ],
+          "box": [39, 875, 347, 888],
           "confidence": 0.96
         },
         {
           "key": "5",
           "page": 1,
-          "box": [
-            231,
-            855,
-            468,
-            868
-          ],
+          "box": [231, 855, 468, 868],
           "confidence": 0.95
         },
         {
           "key": "6",
           "page": 1,
-          "box": [
-            39,
-            834,
-            398,
-            847
-          ],
+          "box": [39, 834, 398, 847],
           "confidence": 0.95
         },
         {
           "key": "7",
           "page": 1,
-          "box": [
-            410,
-            834,
-            660,
-            847
-          ],
+          "box": [410, 834, 660, 847],
           "confidence": 0.95
         },
         {
           "key": "8",
           "page": 1,
-          "box": [
-            261,
-            772,
-            439,
-            785
-          ],
+          "box": [261, 772, 439, 785],
           "confidence": 0.95
         },
         {
           "key": "9",
           "page": 1,
-          "box": [
-            39,
-            792,
-            238,
-            805
-          ],
+          "box": [39, 792, 238, 805],
           "confidence": 0.95
         }
       ]

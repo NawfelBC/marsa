@@ -55,9 +55,7 @@
       "errors caught before payment": "AED 2,150",
       "tasks handled": "85"
     },
-    "notableItems": [
-      "Document errors caught before filing: 0 (new)"
-    ],
+    "notableItems": ["Document errors caught before filing: 0 (new)"],
     "perCrew": [
       {
         "crew": "Operations Coordinator",

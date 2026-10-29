@@ -684,7 +684,9 @@ test.describe('Quotes (M9)', () => {
     await expect(m.getByLabel('From', { exact: true })).toHaveValue('Dubai');
     await expect(m.getByLabel('To', { exact: true })).toHaveValue('Frankfurt');
     await expect(m.getByRole('group', { name: 'Mode' }).getByRole('radio', { name: 'Air' })).toBeChecked();
-    await m.getByRole('textbox', { name: 'Cargo', exact: true }).fill('2 pallets 120x80x110 cm, 380 kg, phone accessories');
+    await m
+      .getByRole('textbox', { name: 'Cargo', exact: true })
+      .fill('2 pallets 120x80x110 cm, 380 kg, phone accessories');
     await m.getByRole('button', { name: 'Create draft' }).click();
     await expect(page).toHaveURL(/\/app\/quotes\/[0-9a-f-]{36}$/);
     await expect(m.getByRole('link', { name: 'Sands Electronics' })).toBeVisible();

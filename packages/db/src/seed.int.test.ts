@@ -182,7 +182,11 @@ describe('shipment views on the demo', () => {
     const timeZone = DEMO_TENANT.timezone;
     const k = await shipmentViewsRepo.kpis(scope, { now, timeZone });
     const arriving = await shipmentViewsRepo.listRows(scope, { filter: { week: 'arriving' }, now, timeZone });
-    const departing = await shipmentViewsRepo.listRows(scope, { filter: { week: 'departing' }, now, timeZone });
+    const departing = await shipmentViewsRepo.listRows(scope, {
+      filter: { week: 'departing' },
+      now,
+      timeZone,
+    });
     expect(arriving.total).toBe(k.arriving.total);
     expect(departing.total).toBe(k.departing);
     expect(arriving.total).toBeGreaterThan(0);

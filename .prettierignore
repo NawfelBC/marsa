@@ -19,3 +19,4 @@ packages/ai/prompts/
 video/pnpm-lock.yaml
 video/public/
 video/out/
+infra/terraform/.terraform/

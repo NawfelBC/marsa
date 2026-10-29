@@ -129,11 +129,7 @@ export function SourceRow({
   const opening = excerpt ? excerpt.replace(/\s+/g, ' ').trim() : null;
   return (
     <>
-      <button
-        type="button"
-        className="ask-src"
-        onClick={() => setOpen(true)}
-      >
+      <button type="button" className="ask-src" onClick={() => setOpen(true)}>
         <span className="ask-cite" aria-hidden="true">
           {n}
         </span>
