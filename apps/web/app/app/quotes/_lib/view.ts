@@ -1,36 +1,47 @@
 import type { QuoteStatus } from '@marsa/core/enums';
-import { clockTime, formatDuration, shortDate } from '@marsa/core/metrics';
+import { CREW } from '@marsa/core/crew';
+import { agoLabel, clockTime, formatDuration, shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import {
   amountText,
   cardState,
+  customerAskedFrom,
   laneText,
+  modeWord,
   pipelineColumn,
+  quoteHandledBy,
+  routeText,
   weightText,
   type CardState,
   type PipelineColumn,
-  customerAskedFrom,
 } from '@marsa/core/pipeline';
 import { localDateString } from '@marsa/core/time';
 import type { pipelineRepo, salesRepo } from '@marsa/db';
 
-// Quote cards as the Quotes pipeline shows them (02 §2.9, Quotes mockup): state line, customer, lane with
-// weight, then the amount or the extra line ("3 of 4 rates in", "No reply in 2 days").
+// Quote rows as the Quotes list shows them (02 §2.9, design/screens/Quotes and PhoneQuotes): the customer
+// with the number and weight, the route and mode, the best price, the state, who has it, and when it moved.
 
 export interface CardView {
   id: string;
   number: string;
+  /** A row whose state waits on you opens that decision (the design's Al Majid row opens Approvals). */
   href: string;
   column: PipelineColumn | null;
   state: CardState;
+  /** "Follow-up drafted · No reply in 2 days": the state with its detail. */
+  stateLine: string;
   title: string;
-  /** "Air · DXB → FRA · 480 kg". */
+  /** "Q-1194 · 480 kg". */
+  sub: string;
+  /** The phone's line: "Q-1194 · Air · DXB → FRA · 480 kg". */
   lane: string;
+  /** The desktop's route by names, and the mode beside it. */
+  route: string;
+  mode: string | null;
   amount: string | null;
-  /** Shown under the lane when there is no amount, else after it on a phone. */
-  detail: string | null;
-  /** When it last moved (sent, replied to, decided): orders "Recently moved". */
-  movedAt: Date;
+  handledBy: string;
+  /** When it last moved (sent, replied to, decided): "4 min ago", "Yesterday", "21 Oct". */
+  updated: string;
 }
 
 export function cardView(
@@ -40,50 +51,43 @@ export function cardView(
   homeCountry: string,
 ): CardView {
   const weight = weightText(card.chargeableWeightKg ?? numberOr(card.cargo.grossWeightKg));
-  const lane = [laneText(card, homeCountry), weight].filter(Boolean).join(' · ');
   const movedAt = card.outcomeAt ?? card.customerReply?.at ?? card.sentAt ?? card.createdAt;
+  const state = cardState(card, now, timeZone);
   return {
     id: card.id,
     number: card.number,
-    // A quote waiting on a decision opens that decision (the mockup's Al Majid card opens Approvals).
-    href: card.pendingApprovalId ? `/app/approvals/${card.pendingApprovalId}` : `/app/quotes/${card.id}`,
+    href:
+      card.pendingApprovalId && state.tone === 'accent'
+        ? `/app/approvals/${card.pendingApprovalId}`
+        : `/app/quotes/${card.id}`,
     column: pipelineColumn(card),
-    state: cardState(card, now, timeZone),
+    state,
+    stateLine: [state.label, state.detail].filter(Boolean).join(' · '),
     title: card.customerName ? displayOrganizationName(card.customerName) : 'Customer to confirm',
-    lane,
+    sub: [card.number, weight].filter(Boolean).join(' · '),
+    lane: [card.number, laneText(card, homeCountry), weight].filter(Boolean).join(' · '),
+    route: routeText(card),
+    mode: modeWord(card),
     amount: amountText(card.options, card.selectedOptionIndex),
-    detail: cardState(card, now, timeZone).detail,
-    movedAt,
+    handledBy: CREW[quoteHandledBy(card)].title,
+    updated: updatedText(movedAt, now, timeZone),
   };
 }
 
 const numberOr = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
-export interface Columns {
-  drafted: CardView[];
-  sent: CardView[];
-  followedUp: CardView[];
+/** "4 min ago" within the day, then "Yesterday", then the date. */
+export function updatedText(at: Date, now: Date, timeZone: string): string {
+  const days = localDaysBetween(at, now, timeZone);
+  if (days <= 0) return agoLabel(at, now);
+  if (days === 1) return 'Yesterday';
+  return shortDate(at, timeZone);
 }
 
-/** The open quotes by column, each newest first (the order the repository returns). */
-export function openColumns(cards: CardView[]): Columns {
-  return {
-    drafted: cards.filter((c) => c.column === 'drafted'),
-    sent: cards.filter((c) => c.column === 'sent'),
-    followedUp: cards.filter((c) => c.column === 'followed_up'),
-  };
-}
-
-/** The phone's "Recently moved": sent, followed-up and won quotes by their last move, newest first. */
-export function recentlyMoved(columns: Columns, won: CardView[], limit: number): CardView[] {
-  return [...columns.sent, ...columns.followedUp, ...won]
-    .sort((a, b) => b.movedAt.getTime() - a.movedAt.getTime())
-    .slice(0, limit);
-}
-
-/** Width of a reply-speed bar: the mockup draws 34% as two thirds of the track. */
-export function speedBarWidth(percent: number | null): number {
-  return percent === null ? 0 : Math.min(100, percent * 2);
+/** A reply-speed bar's width: the best band fills the track (the design's 34%, 22%, 11%). */
+export function speedBarWidth(percent: number | null, best: number | null): number {
+  if (percent === null || best === null || best <= 0) return 0;
+  return Math.min(100, Math.round((percent / best) * 100));
 }
 
 /** "+9% vs September", "−3 points vs last week"; null when there is nothing to compare. */

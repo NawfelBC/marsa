@@ -482,75 +482,88 @@ async function salesCompany() {
 }
 
 test.describe('Quotes (M9)', () => {
-  test('the pipeline: October figures, the columns and their story cards', async ({ page }, info) => {
+  test('the list: October figures, its views and their rows', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'desktop layout');
     await signedIn(page, DEMO.khalid, '/app/quotes');
     const m = main(page);
-    await expect(m.getByRole('heading', { name: 'Quote pipeline', level: 1 })).toBeVisible();
+    await expect(m.getByRole('heading', { name: 'Quotes', level: 1 })).toBeVisible();
+    await expect(m).toContainText('October: 386 requests · median first reply 14 min · win rate 27%');
     const figures = m.getByRole('region', { name: 'October' });
-    await expect(figures).toContainText('Requests received386+9% vs September');
     await expect(figures).toContainText('Median first reply14 minwas 3 h 20 min before Marsa');
     await expect(figures).toContainText('Win rate27%+6 points vs September');
     await expect(figures.getByRole('img', { name: 'Under 30 min: 34% won' })).toBeVisible();
-    await expect(figures.getByRole('img', { name: '30 min–2 h: 22% won' })).toBeVisible();
+    await expect(figures.getByRole('img', { name: '30 min – 2 h: 22% won' })).toBeVisible();
     await expect(figures.getByRole('img', { name: 'Over 2 h: 11% won' })).toBeVisible();
 
-    const drafted = m.getByRole('region', { name: 'Drafted' });
-    await expect(drafted.getByRole('heading')).toContainText('Drafted');
-    const alMajid = drafted.getByRole('link', { name: /^Waiting for approval Al Majid Trading .* Q-1194$/ });
-    await expect(alMajid).toContainText('Air · DXB → FRA · 480 kg');
-    await expect(alMajid).toContainText('AED 5,816');
-    await expect(drafted.getByRole('link', { name: /Horizon Foods/ })).toContainText(
-      'Sea · Jebel Ali → Nairobi door3 of 4 rates in',
-    );
-    const followed = m.getByRole('region', { name: 'Followed up' });
-    await expect(followed.getByRole('link', { name: /Bluewave Textiles .*Q-1182/ })).toContainText(
-      'Follow-up draftedBluewave TextilesRoad · Jebel Ali → Riyadh',
-    );
-    await expect(followed.getByRole('link', { name: /Gulf Steel Works/ })).toContainText(
-      'Customer asked for 2nd option',
-    );
-    await expect(followed.getByRole('link', { name: /Gulf Steel Works/ })).toContainText(
-      'Breakbulk · Jebel Ali → Dammam',
-    );
-    const won = m.getByRole('region', { name: 'Won' });
-    await expect(won.getByText('104', { exact: true })).toBeVisible();
-    await expect(won.getByRole('link', { name: /Al Noor Trading/ }).first()).toContainText(
-      'Booked todayAl Noor TradingLCL · Jebel Ali → MombasaAED 2,480',
-    );
-    await expect(won).toContainText('Lost · 41 this month');
-    await expect(won).toContainText('Top reason: price (24), then transit time (9)');
+    const views = m.getByRole('navigation', { name: 'Views' });
+    await expect(views.getByRole('link', { name: 'Waiting for approval 2' })).toBeVisible();
+    await expect(views.getByRole('link', { name: 'Won in October 104' })).toBeVisible();
+    await expect(views.getByRole('link', { name: 'Lost in October 41' })).toBeVisible();
+    const table = m.getByRole('table', { name: 'Quotes' });
+
+    await views.getByRole('link', { name: /^Waiting for approval/ }).click();
+    await expect(table.getByRole('row')).toHaveCount(3);
+    const alMajid = table.getByRole('row', { name: /Al Majid Trading/ });
+    for (const text of ['Q-1194 · 480 kg', 'Dubai → Frankfurt · Air', 'AED 5,816', 'Waiting for approval'])
+      await expect(alMajid).toContainText(text);
+    await expect(alMajid).toContainText('Pricing Officer');
+    const horizon = table.getByRole('row', { name: /Horizon Foods/ });
+    await expect(horizon).toContainText('Jebel Ali → Nairobi door · Sea');
+    await expect(horizon).toContainText('Waiting for partner rates · 3 of 4 rates in');
+    await expect(horizon).toContainText('Procurement Officer');
+
+    await views.getByRole('link', { name: /^Followed up/ }).click();
+    const bluewave = table.getByRole('row', { name: /Bluewave Textiles .*Q-1182/ });
+    await expect(bluewave).toContainText('Jebel Ali → Riyadh · Road');
+    await expect(bluewave).toContainText('Follow-up drafted');
+    await expect(bluewave).toContainText('Sales Coordinator');
+    const gulf = table.getByRole('row', { name: /Gulf Steel Works/ });
+    await expect(gulf).toContainText('Customer asked for 2nd option');
+    await expect(gulf).toContainText('Jebel Ali → Dammam · Breakbulk');
+
+    await views.getByRole('link', { name: /^Won in October/ }).click();
+    await expect(table.getByRole('row').nth(1)).toContainText('Al Noor Trading');
+    await expect(table.getByRole('row').nth(1)).toContainText('Booked today');
+    await expect(table.getByRole('row').nth(1)).toContainText('Jebel Ali → Mombasa · LCL');
+    await expect(table.getByRole('row').nth(1)).toContainText('AED 2,480');
+    await expect(m).toContainText('1–10 of 104');
+
+    await views.getByRole('link', { name: /^Lost in October/ }).click();
+    await expect(m).toContainText('41 lost in October. Top reason: price (24), then transit time (9).');
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-    await alMajid.click();
+    // A row that waits on you opens the decision.
+    await views.getByRole('link', { name: /^Waiting for approval/ }).click();
+    await table.getByRole('link', { name: /Al Majid Trading/ }).click();
     await expect(page).toHaveURL(/\/app\/approvals\/[0-9a-f-]+$/);
     await page.goto('/app/quotes?period=week');
     await expect(
       m.getByRole('group', { name: 'Period' }).getByRole('link', { name: 'Week' }),
     ).toHaveAttribute('aria-current', 'true');
-    await expect(m.getByRole('region', { name: 'This week' })).toContainText('vs last week');
+    await expect(m.getByRole('region', { name: 'This week' })).toBeVisible();
+    await expect(m.getByRole('navigation', { name: 'Views' })).toContainText('Won this week');
   });
 
-  test('phone: the reply speed card, the stages and recently moved', async ({ page }, info) => {
+  test('phone: the figures, the stages, follow-ups and quiet customers', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'phone layout');
     await signedIn(page, DEMO.khalid, '/app/quotes');
     const m = main(page);
-    await expect(m).toContainText('Median first reply, October');
-    await expect(
-      m.getByRole('navigation', { name: 'Pipeline stage' }).getByRole('link', { name: 'Drafted 2' }),
-    ).toHaveAttribute('aria-current', 'true');
+    await expect(m.getByRole('definition').nth(0)).toHaveText('386');
+    await expect(m.getByRole('definition').nth(1)).toHaveText('14 min');
+    await expect(m.getByRole('definition').nth(2)).toHaveText('27%');
+    const stages = m.getByRole('navigation', { name: 'Quote status' });
+    await expect(stages.getByRole('link', { name: 'Waiting 2' })).toHaveAttribute('aria-current', 'page');
     await expect(m.getByRole('link', { name: /Al Majid Trading/ }).first()).toContainText('AED 5,816');
-    await expect(
-      m
-        .getByRole('region', { name: 'Recently moved' })
-        .or(m.locator('section', { hasText: 'Recently moved' }))
-        .first(),
-    ).toContainText('Booked today');
-    await expect(m).toContainText('Lost · 41 this month. Top reason: price (24), then transit time (9).');
+    await expect(m.getByRole('region', { name: 'Needs a follow-up' })).toContainText('Follow-up drafted');
+    await expect(m.getByRole('region', { name: 'Customers gone quiet' })).toContainText(
+      'Al Fajr Building Materials',
+    );
     await expect(page.getByRole('link', { name: 'New quote' })).toBeVisible();
-    await m.getByRole('link', { name: /^Won 104/ }).click();
-    await expect(page).toHaveURL(/stage=won/);
-    await expect(m.getByRole('link', { name: /Al Noor Trading/ }).first()).toBeVisible();
+    await stages.getByRole('link', { name: /^Won 104/ }).click();
+    await expect(page).toHaveURL(/view=won/);
+    await expect(m.getByRole('link', { name: /Al Noor Trading/ }).first()).toContainText('Booked today');
+    await stages.getByRole('link', { name: /^Lost 41/ }).click();
+    await expect(m).toContainText('41 lost in October. Top reason: price (24), then transit time (9).');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(
       true,
     );
@@ -563,7 +576,10 @@ test.describe('Quotes (M9)', () => {
     const m = main(page);
     const table = m.getByRole('table', { name: 'Quotes' });
     await expect(table.getByRole('row')).toHaveCount(2);
-    await table.getByRole('link', { name: 'Q-1194' }).click();
+    // Waiting for approval: the row opens the decision, which links the quote's own page.
+    await table.getByRole('link', { name: /Q-1194/ }).click();
+    await expect(page).toHaveURL(/\/app\/approvals\/[0-9a-f-]+$/);
+    await main(page).getByRole('link', { name: 'Q-1194' }).first().click();
     await expect(m.getByRole('heading', { name: 'Al Majid Trading', level: 1 })).toBeVisible();
     await expect(m.getByRole('list', { name: 'Quote status' })).toContainText('Waiting for approval');
     const options = m.getByRole('table', { name: 'Options and breakdown' });

@@ -3422,8 +3422,8 @@ button.side-user-row:hover {
   justify-self: end;
 }
 
-/* ---------- Shipments (design/screens/Shipments, PhoneShipments) ---------- */
-.sh-head {
+/* ---------- List pages (design/screens/Shipments, Quotes, Invoices, Customers) ---------- */
+.list-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3431,49 +3431,49 @@ button.side-user-row:hover {
   gap: 16px;
   padding: 20px 28px 0;
 }
-.sh-title {
+.list-title {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 10px;
 }
-.sh-tabs {
+.list-tabs {
   padding: 0 28px;
   margin-top: 14px;
 }
-.sh-bar {
+.list-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 12px 28px;
 }
-.sh-search {
+.list-search {
   width: 300px;
   max-width: 100%;
 }
-.sh-search.lg {
+.list-search.lg {
   width: auto;
 }
-.sh-docs {
+.list-meta {
   margin-left: auto;
 }
-.sh-docs strong {
+.list-meta strong {
   color: var(--text);
   font-weight: 550;
 }
-.sh-table {
+.list-table {
   border-top: 1px solid var(--line);
 }
-.sh-table .tbl th:first-child,
-.sh-table .tbl td:first-child {
+.list-table .tbl th:first-child,
+.list-table .tbl td:first-child {
   padding-left: 28px;
 }
-.sh-table .tbl th:last-child,
-.sh-table .tbl td:last-child {
+.list-table .tbl th:last-child,
+.list-table .tbl td:last-child {
   padding-right: 28px;
 }
-.sh-foot {
+.list-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3481,6 +3481,28 @@ button.side-user-row:hover {
   padding: 12px 28px 16px;
   border-top: 1px solid var(--line);
 }
+
+/* A phone record: a top line (title and status or amount), then lines of detail. */
+.item.item-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 12px 14px;
+}
+.item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.item-top > .num {
+  font-weight: 600;
+}
+.item-line {
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+/* ---------- Shipments (design/screens/Shipments, PhoneShipments) ---------- */
 .docbar {
   display: inline-block;
   width: 36px;
@@ -3499,23 +3521,173 @@ button.side-user-row:hover {
 .docbar b.crit {
   background: var(--crit);
 }
-.item.sh-item {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 2px;
-  padding: 12px 14px;
-}
-.sh-item-top {
+/* ---------- Quotes (design/screens/Quotes, PhoneQuotes) ---------- */
+.list-cols {
+  flex: 1;
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.list-main {
+  flex: 999 1 640px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.list-aside {
+  flex: 1 1 300px;
+  max-width: 360px;
+  min-width: 0;
+  padding: 16px 28px 32px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.list-note {
+  margin: 0;
+  padding: 0 28px 12px;
+}
+/* Two-line rows (a name over its number), as the Quotes design draws them. */
+.list-table.two-line .tbl td {
+  height: 54px;
+}
+.list-search.narrow {
+  width: 280px;
+}
+.list-title .num {
+  color: var(--text-2);
+}
+/* A phone record's state reads in its colour (design/screens/PhoneQuotes). */
+.item-col .st.tinted {
+  color: var(--muted);
+}
+.item-col .st.tinted.c-accent {
+  color: var(--accent-text);
+}
+.item-col .st.tinted.c-warn {
+  color: var(--warn);
+}
+.item-col .st.tinted.c-ok {
+  color: var(--ok);
+}
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.who b {
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--text);
+}
+.who span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.tbl td.price {
+  color: var(--text);
+  font-weight: 550;
+}
+.kpi {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+}
+.kpi:last-child {
+  border-bottom: 0;
+}
+.kpi.roomy {
+  gap: 6px;
+}
+.kpi-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
 }
-.sh-item-top > .num {
-  font-weight: 600;
+.kpi-line.start {
+  justify-content: flex-start;
 }
-.sh-item-route {
-  font-size: 14px;
+.kpi-value {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.kpi-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.kpi-line.nowrap {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.speed {
+  display: grid;
+  grid-template-columns: 96px 1fr 36px;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+.speed > span {
   color: var(--text-2);
+}
+.speed > .num {
+  text-align: right;
+  font-weight: 550;
+  color: var(--text);
+}
+.speed > .meta {
+  grid-column: span 2;
+}
+.meter {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--hover);
+  overflow: hidden;
+}
+.meter b {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--text-2);
+}
+.meter b.best {
+  background: var(--accent);
+}
+.facts.trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-radius: 12px;
+}
+.facts.trio > div {
+  padding: 10px 12px;
+}
+.facts.trio dt {
+  font-size: 12.5px;
+}
+.facts.trio dd {
+  font-size: 18px;
+}
+.item-amt {
+  font-size: 15px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.checkin-draft {
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--subtle);
+}
+.item-act {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-text);
+  white-space: nowrap;
 }
 
 /* ---------- Shipment detail (design/screens/ShipmentDetail, PhoneShipmentDetail) ---------- */

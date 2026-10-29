@@ -156,43 +156,44 @@ async function salesCompany() {
 }
 
 test.describe('Customers gone quiet (M10)', () => {
-  test('the Quotes table and the check-ins page, exactly as the mockup', async ({ page }, info) => {
+  test('the Quotes side panel and the check-ins page, as designed', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'desktop layout');
     await signedIn(page, DEMO.khalid, '/app/quotes');
     const m = main(page);
     const quiet = m.getByRole('region', { name: 'Customers gone quiet' });
-    await expect(quiet).toContainText(
-      'Sales Coordinator found 3 regular customers who stopped shipping. Check-ins are drafted.',
-    );
-    const rows = quiet.getByRole('table', { name: 'Customers gone quiet' }).getByRole('row');
-    await expect(rows).toHaveCount(4);
-    await expect(rows.nth(1)).toContainText('Al Fajr Building Materials');
-    await expect(rows.nth(1)).toContainText('6 containers / month');
-    await expect(rows.nth(1)).toContainText('58 days ago');
-    await expect(rows.nth(1)).toContainText('High');
-    await expect(rows.nth(1)).toContainText('Check-in ready');
-    await expect(rows.nth(2)).toContainText('Oasis Medical Supplies4 air shipments / month41 days agoMedium');
-    await expect(rows.nth(3)).toContainText('Pearl Home Furnishings2 containers / month37 days agoMedium');
+    await expect(quiet.getByRole('link', { name: 'All 3 check-ins' })).toHaveText('3');
+    await expect(quiet).toContainText('Al Fajr Building Materials');
+    await expect(quiet).toContainText('Usually 6 containers / month · last shipment 58 days ago');
+    await expect(quiet).toContainText('Check-in ready');
+    await expect(quiet).toContainText('Oasis Medical Supplies');
+    await expect(quiet).toContainText('Usually 4 air shipments / month · last shipment 41 days ago');
+    await expect(quiet).toContainText('Pearl Home Furnishings');
+    await expect(quiet).toContainText('2 containers / month · last shipment 37 days ago');
     await axe(page);
 
-    await quiet.getByRole('link', { name: 'Review check-ins' }).click();
-    await expect(page).toHaveURL(/\/app\/quotes\/checkins$/);
+    await quiet.getByRole('link', { name: 'Review check-in' }).first().click();
+    await expect(page).toHaveURL(/\/app\/quotes\/checkins#[0-9a-f-]+$/);
     await expect(m.getByRole('heading', { name: 'Customers gone quiet', level: 1 })).toBeVisible();
     const fajr = m.getByRole('region', { name: 'Al Fajr Building Materials' });
+    await expect(fajr).toContainText('High lost volume');
     await expect(fajr).toContainText('To procurement@alfajrbm.ae');
     await expect(fajr).toContainText('السيد سعيد');
     await expect(fajr.getByRole('button', { name: 'Put up for approval' })).toBeEnabled();
+    await expect(m.getByRole('region', { name: 'Oasis Medical Supplies' })).toContainText('Medium lost volume');
+    await expect(m.getByRole('region', { name: 'Pearl Home Furnishings' })).toContainText('Medium lost volume');
     await axe(page);
   });
 
-  test('phone: the quiet customers and the button to review them', async ({ page }, info) => {
+  test('phone: the quiet customers, each a way to its check-in', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'phone layout');
     await signedIn(page, DEMO.khalid, '/app/quotes');
     const m = main(page);
-    const quiet = m.locator('section', { hasText: 'Customers gone quiet' }).last();
-    await expect(quiet).toContainText('3 check-ins ready');
-    await expect(quiet).toContainText('6 containers / month · last 58 days ago');
-    await expect(quiet.getByRole('link', { name: 'Review check-ins' })).toBeVisible();
+    const quiet = m.getByRole('region', { name: 'Customers gone quiet' });
+    await expect(quiet).toContainText('Usually 6 containers / month · last 58 days ago');
+    await expect(quiet.getByRole('link', { name: /Al Fajr Building Materials.*Check-in/ })).toHaveAttribute(
+      'href',
+      /^\/app\/quotes\/checkins#/,
+    );
     await noSideScroll(page);
     await axe(page);
     await page.goto('/app/quotes/checkins');

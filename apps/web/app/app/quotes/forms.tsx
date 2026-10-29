@@ -4,10 +4,8 @@ import { Button, Chip, ConfirmButton, Input, Label, Select } from '@marsa/ui/leg
 import { useActionState } from 'react';
 import { LOST_REASON_LABEL, LOST_REASONS } from './_lib/outcome';
 import {
-  dismissCheckinAction,
   dismissSuggestionAction,
   markLostAction,
-  reviewCheckinAction,
   markWonAction,
   newQuoteAction,
   type NewQuoteState,
@@ -226,70 +224,5 @@ export function NewQuoteForm({
         </Button>
       </div>
     </form>
-  );
-}
-
-/** A check-in suggestion's two decisions: put it up for approval, or dismiss it (02 §3.8). */
-export function CheckinActions({
-  checkinId,
-  ready,
-  name,
-  actingAs,
-}: {
-  checkinId: string;
-  ready: boolean;
-  name: string;
-  actingAs: string | null;
-}) {
-  const [review, reviewAction, reviewing] = useActionState(reviewCheckinAction, initial);
-  const [dismiss, dismissAction, dismissing] = useActionState(dismissCheckinAction, initial);
-  return (
-    <div className="m-stack" style={{ gap: 10 }}>
-      <div className="m-cluster" style={{ gap: 10, alignItems: 'flex-end' }}>
-        <form
-          action={reviewAction}
-          className="m-cluster"
-          style={{ gap: 8 }}
-          aria-label={`Check-in for ${name}`}
-        >
-          <input type="hidden" name="checkinId" value={checkinId} />
-          <Confirm actingAs={actingAs} />
-          <Button
-            type="submit"
-            variant="primary"
-            loading={reviewing}
-            disabled={!ready}
-            disabledReason={
-              ready ? undefined : 'Add an email address to one of this customer’s contacts first.'
-            }
-          >
-            Put up for approval
-          </Button>
-        </form>
-        <form
-          action={dismissAction}
-          className="m-cluster"
-          style={{ gap: 8, alignItems: 'flex-end' }}
-          aria-label={`Dismiss the check-in for ${name}`}
-        >
-          <input type="hidden" name="checkinId" value={checkinId} />
-          <Label label="Why dismiss">
-            <Select
-              name="reason"
-              defaultValue="not_now"
-              options={[
-                { value: 'not_now', label: 'Not now' },
-                { value: 'seasonal', label: 'Seasonal (snooze 60 days)' },
-              ]}
-            />
-          </Label>
-          <Confirm actingAs={actingAs} />
-          <Button type="submit" variant="ghost" loading={dismissing}>
-            Dismiss
-          </Button>
-        </form>
-      </div>
-      <Result state={review.error ? review : dismiss} />
-    </div>
   );
 }

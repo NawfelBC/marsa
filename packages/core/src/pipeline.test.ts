@@ -5,8 +5,11 @@ import {
   cardState,
   laneText,
   lostSummary,
+  modeWord,
   pipelineColumn,
   pipelinePeriod,
+  quoteHandledBy,
+  routeText,
   weightText,
   winRate,
   winRateBySpeed,
@@ -50,6 +53,22 @@ describe('pipeline columns (02 §2.9)', () => {
     expect(pipelineColumn(q({ customerReply: { at: now, summary: null } }))).toBe('followed_up');
     // A drafted follow-up on a won quote does not move it back.
     expect(pipelineColumn(q({ status: 'won', followupDrafted: true }))).toBe('won');
+  });
+});
+
+describe('who a quote is with', () => {
+  it.each([
+    [{ status: 'needs_rates' }, 'procurement_officer'],
+    [{ status: 'pending_approval', partnerRates: { replied: 3, asked: 4 } }, 'procurement_officer'],
+    [{ status: 'pending_approval', partnerRates: { replied: 4, asked: 4 } }, 'pricing_officer'],
+    [{ status: 'draft' }, 'pricing_officer'],
+    [{ status: 'sent' }, 'pricing_officer'],
+    [{ status: 'sent', followupDrafted: true }, 'sales_coordinator'],
+    [{ status: 'won' }, 'sales_coordinator'],
+    [{ status: 'lost' }, 'sales_coordinator'],
+    [{ status: 'expired' }, 'sales_coordinator'],
+  ] as const)('%o → %s', (over, role) => {
+    expect(quoteHandledBy(q(over))).toBe(role);
   });
 });
 
@@ -172,6 +191,24 @@ describe('card states', () => {
 });
 
 describe('lane, weight and amount text', () => {
+  it('the desktop route by names, and the mode word', () => {
+    const lane = {
+      mode: 'air' as const,
+      originCode: 'AEDXB',
+      originName: 'Dubai',
+      destinationCode: 'DEFRA',
+      destinationName: 'Frankfurt',
+      cargo: {},
+    };
+    expect(routeText(lane)).toBe('Dubai → Frankfurt');
+    expect(routeText({ ...lane, destinationName: null, cargo: { doorDelivery: true } })).toBe('Dubai → DEFRA door');
+    expect(routeText({ ...lane, originCode: null, originName: null })).toBe('Route to confirm');
+    expect(modeWord(lane)).toBe('Air');
+    expect(modeWord({ mode: 'sea_lcl', cargo: {} })).toBe('LCL');
+    expect(modeWord({ mode: 'sea_fcl', cargo: { packageType: 'breakbulk' } })).toBe('Breakbulk');
+    expect(modeWord({ mode: null, cargo: {} })).toBeNull();
+  });
+
   const lane = {
     mode: 'air' as const,
     originCode: 'AEDXB',
@@ -307,7 +344,7 @@ describe('win rates and lost reasons', () => {
     ];
     expect(winRateBySpeed(rows)).toEqual([
       { key: 'under_30', label: 'Under 30 min', decided: 100, won: 34, percent: 34 },
-      { key: '30_120', label: '30 min–2 h', decided: 50, won: 11, percent: 22 },
+      { key: '30_120', label: '30 min – 2 h', decided: 50, won: 11, percent: 22 },
       { key: 'over_120', label: 'Over 2 h', decided: 3, won: 1, percent: null },
     ]);
   });

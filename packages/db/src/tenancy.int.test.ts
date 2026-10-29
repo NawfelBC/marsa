@@ -590,6 +590,13 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(ofA).toBe(kpisOfA.active);
       expect(ofA - ofB).not.toBe(0);
     },
+    viewCounts: async () => {
+      const ofB = await repos.shipmentViewsRepo.viewCounts(b.scope, { now: new Date(), timeZone: TZ });
+      const ofA = await repos.shipmentViewsRepo.viewCounts(a.scope, { now: new Date(), timeZone: TZ });
+      expect(ofA.active).toBe(await repos.shipmentViewsRepo.activeCount(a.scope));
+      expect(ofB.active).toBe(await repos.shipmentViewsRepo.activeCount(b.scope));
+      expect(ofA.active - ofB.active).not.toBe(0);
+    },
     customerOptions: async () =>
       expect((await repos.shipmentViewsRepo.customerOptions(b.scope)).map((o) => o.id)).not.toContain(aOrgId),
     detail: async () => {
@@ -2560,25 +2567,6 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   pipelineRepo: {
-    openQuotes: async () => {
-      const number = `QP-${crypto.randomUUID().slice(0, 6)}`;
-      await unwrap(db).insert(quotes).values({ tenantId: a.id, number, status: 'sent' });
-      expect((await repos.pipelineRepo.openQuotes(b.scope)).map((q) => q.number)).not.toContain(number);
-      expect((await repos.pipelineRepo.openQuotes(a.scope)).map((q) => q.number)).toContain(number);
-    },
-    wonIn: async () => {
-      const number = `QW-${crypto.randomUUID().slice(0, 6)}`;
-      await unwrap(db)
-        .insert(quotes)
-        .values({ tenantId: a.id, number, status: 'won', outcomeAt: new Date() });
-      const period = { start: new Date(Date.now() - 86_400_000), end: new Date(Date.now() + 60_000) };
-      expect((await repos.pipelineRepo.wonIn(b.scope, period, 50)).latest.map((q) => q.number)).not.toContain(
-        number,
-      );
-      expect((await repos.pipelineRepo.wonIn(a.scope, period, 50)).latest.map((q) => q.number)).toContain(
-        number,
-      );
-    },
     periodFigures: async () => {
       await unwrap(db)
         .insert(quotes)
@@ -2600,9 +2588,33 @@ const CASES: Record<string, Record<string, Case>> = {
     listQuotes: async () => {
       const number = `QL-${crypto.randomUUID().slice(0, 6)}`;
       await unwrap(db).insert(quotes).values({ tenantId: a.id, number, status: 'draft' });
-      const search = { filter: 'all' as const, search: number, limit: 10, offset: 0 };
-      expect((await repos.pipelineRepo.listQuotes(b.scope, search)).total).toBe(0);
-      expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
+      const period = { start: new Date(Date.now() - 86_400_000), end: new Date(Date.now() + 60_000) };
+      for (const view of ['all', 'waiting'] as const) {
+        const input = { view, period, filter: { search: number }, page: 1, pageSize: 10 };
+        expect((await repos.pipelineRepo.listQuotes(b.scope, input)).total).toBe(0);
+        expect((await repos.pipelineRepo.listQuotes(a.scope, input)).total).toBe(1);
+      }
+    },
+    viewCounts: async () => {
+      const number = `QV-${crypto.randomUUID().slice(0, 6)}`;
+      await unwrap(db).insert(quotes).values({ tenantId: a.id, number, status: 'sent', sentAt: new Date() });
+      const input = {
+        period: { start: new Date(Date.now() - 86_400_000), end: new Date(Date.now() + 60_000) },
+        filter: { search: number },
+      };
+      expect(await repos.pipelineRepo.viewCounts(b.scope, input)).toMatchObject({ all: 0, sent: 0 });
+      expect(await repos.pipelineRepo.viewCounts(a.scope, input)).toMatchObject({ all: 1, sent: 1 });
+    },
+    customerOptions: async () => {
+      const [org] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A quote customer', nameNormalized: 'a quote customer', kind: 'customer' })
+        .returning({ id: organizations.id });
+      await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `QC-${crypto.randomUUID().slice(0, 6)}`, customerId: org!.id });
+      expect((await repos.pipelineRepo.customerOptions(b.scope)).map((o) => o.id)).not.toContain(org!.id);
+      expect((await repos.pipelineRepo.customerOptions(a.scope)).map((o) => o.id)).toContain(org!.id);
     },
   },
   addinRepo: {

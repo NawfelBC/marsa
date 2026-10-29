@@ -152,7 +152,14 @@ describe('open quotes and their cards', () => {
       );
     await quote('Q-3004', { status: 'won', outcomeAt: daysAgo(1) });
 
-    const open = await pipelineRepo.openQuotes(t.scope);
+    const period = { start: daysAgo(10), end: now };
+    const open = (
+      await Promise.all(
+        (['waiting', 'sent', 'followed_up'] as const).map((view) =>
+          pipelineRepo.listQuotes(t.scope, { view, period, filter: {}, page: 1, pageSize: 500 }),
+        ),
+      )
+    ).flatMap((p) => p.rows);
     const by = (n: string) => open.find((q) => q.number === n)!;
     expect(by('Q-3001')).toMatchObject({
       followupDrafted: true,
@@ -186,27 +193,44 @@ describe('the period figures and the list', () => {
     );
     expect(figures.decided.some((d) => d.status === 'expired')).toBe(false);
     expect(figures.lostReasons).toContain('price');
-    const won = await pipelineRepo.wonIn(t.scope, period, 1);
+    const list = (
+      view: pipelineRepo.QuoteView,
+      filter: pipelineRepo.QuoteFilter = {},
+      pageSize = 50,
+      page = 1,
+    ) => pipelineRepo.listQuotes(t.scope, { view, period, filter, page, pageSize });
+    const won = await list('won', {}, 1);
     expect(won.total).toBeGreaterThanOrEqual(2);
-    expect(won.latest).toHaveLength(1);
+    expect(won.rows).toHaveLength(1);
+    expect(won.pageCount).toBe(won.total);
+    // A page past the end shows the last one.
+    expect((await list('won', {}, 1, 999)).page).toBe(won.total);
 
-    expect(
-      (await pipelineRepo.listQuotes(t.scope, { filter: 'lost', search: '', limit: 50, offset: 0 })).rows.map(
-        (r) => r.number,
-      ),
-    ).toEqual(['Q-3102']);
-    expect(
-      (await pipelineRepo.listQuotes(t.scope, { filter: 'all', search: 'q-3101', limit: 50, offset: 0 }))
-        .total,
-    ).toBe(1);
-    expect(
-      (await pipelineRepo.listQuotes(t.scope, { filter: 'all', search: 'gulf steel', limit: 1, offset: 0 }))
-        .rows,
-    ).toHaveLength(1);
+    expect((await list('lost')).rows.map((r) => r.number)).toEqual(['Q-3102']);
+    // The period's won and lost only; expired and cancelled have their own view.
+    expect((await list('won')).rows.map((r) => r.number)).not.toContain('Q-3103');
+    expect((await list('expired')).rows.map((r) => r.number)).toContain('Q-3103');
+    expect((await list('all', { search: 'q-3101' })).total).toBe(1);
+    expect((await list('all', { search: 'gulf steel' }, 1)).rows).toHaveLength(1);
     // LIKE wildcards are searched for literally.
-    expect(
-      (await pipelineRepo.listQuotes(t.scope, { filter: 'all', search: '%', limit: 50, offset: 0 })).total,
-    ).toBe(0);
+    expect((await list('all', { search: '%' })).total).toBe(0);
+    // Mode and customer narrow every view.
+    const air = await list('all', { mode: 'air' }, 500);
+    expect(air.total).toBeGreaterThan(0);
+    expect(air.rows.every((r) => r.mode === 'air')).toBe(true);
+    expect((await list('all', { mode: 'road' }, 500)).rows.every((r) => r.mode === 'road')).toBe(true);
+    expect((await list('all', { customerId }, 500)).total).toBeGreaterThan(0);
+    expect((await list('all', { customerId: otherId }, 500)).rows.every((r) => r.customerId === otherId)).toBe(
+      true,
+    );
+
+    // Each tab counts exactly the list it opens, under the same filter.
+    for (const filter of [{}, { mode: 'air' as const }, { search: 'q-31' }]) {
+      const counts = await pipelineRepo.viewCounts(t.scope, { period, filter });
+      for (const view of ['all', 'waiting', 'sent', 'followed_up', 'won', 'lost', 'expired'] as const)
+        expect([view, counts[view]]).toEqual([view, (await list(view, filter, 500)).total]);
+    }
+    expect((await pipelineRepo.customerOptions(t.scope)).map((c) => c.id)).toContain(customerId);
   });
 });
 

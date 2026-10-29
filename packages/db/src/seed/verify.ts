@@ -341,10 +341,13 @@ export async function verifyDemoSeed(
     [41, 'Top reason: price (24), then transit time (9)'],
     [octFigures.lostReasons.length, lostSummary(octFigures.lostReasons)],
   );
-  const wonOct = await pipelineRepo.wonIn(scope, qp.current, 1);
-  const open = await pipelineRepo.openQuotes(scope);
+  const list = (view: pipelineRepo.QuoteView, pageSize = 500) =>
+    pipelineRepo.listQuotes(scope, { view, period: qp.current, filter: {}, page: 1, pageSize });
+  const counts = await pipelineRepo.viewCounts(scope, { period: qp.current, filter: {} });
+  const wonOct = await list('won', 1);
+  const open = (await Promise.all([list('waiting'), list('sent'), list('followed_up')])).flatMap((p) => p.rows);
   const card = (pick: (q: (typeof open)[number]) => boolean) => {
-    const q = [...open, ...wonOct.latest].find(pick);
+    const q = [...open, ...wonOct.rows].find(pick);
     if (!q) return null;
     const st = cardState(q, now, tz);
     return [
@@ -355,7 +358,9 @@ export async function verifyDemoSeed(
     ];
   };
   check('quotes: won in October', 104, wonOct.total);
-  check('quotes: drafted', 2, open.filter((q) => pipelineColumn(q) === 'drafted').length);
+  check('quotes: won in October (tab)', 104, counts.won);
+  check('quotes: lost in October (tab)', 41, counts.lost);
+  check('quotes: drafted', 2, counts.waiting);
   check(
     'quotes: Al Majid card',
     ['drafted', 'Waiting for approval', 'Air · DXB → FRA · 480 kg', 'AED 5,816'],
@@ -386,7 +391,7 @@ export async function verifyDemoSeed(
     ['followed_up', 'Customer asked for 2nd option', 'Breakbulk · Jebel Ali → Dammam'],
     card((q) => q.customerName === 'Gulf Steel Works LLC' && q.status === 'sent')?.slice(0, 3) ?? null,
   );
-  const latestWon = (await pipelineRepo.wonIn(scope, qp.current, 1)).latest[0];
+  const latestWon = wonOct.rows[0];
   check(
     'quotes: first Won card',
     ['Al Noor Trading LLC', 'Booked today', 'LCL · Jebel Ali → Mombasa', 'AED 2,480'],
