@@ -1,6 +1,7 @@
-import { agoLabel } from '@marsa/core/metrics';
-import { canManageTeam } from '@marsa/core/roles';
-import { mailSyncRepo, tenantsRepo } from '@marsa/db';
+import { formatNumber } from '@marsa/core/format';
+import { agoLabel, shortDate } from '@marsa/core/metrics';
+import { canEditSettings, canManageTeam } from '@marsa/core/roles';
+import { mailSyncRepo, rateMemoryRepo, tenantsRepo } from '@marsa/db';
 import { Button, DataTable, IconTile, ListRow, Notice, StatusDot } from '@marsa/ui';
 import { BookOpen, CircleCheck, Forward, Mail, MessageCircle, TriangleAlert, Truck } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -8,7 +9,7 @@ import { businessNow, env } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
 import { SettingsSection } from '../_components/rows';
-import { AddMailboxForm, MailboxToggle } from './forms';
+import { AddMailboxForm, BackfillButton, ImportUpload, MailboxToggle } from './forms';
 
 export const metadata: Metadata = { title: 'Connections' };
 
@@ -79,12 +80,17 @@ export default async function ConnectionsPage({
 }) {
   const { user, scope } = await requireAppUser('/app/settings/connections');
   const owner = canManageTeam(user);
-  const [mail, all, now, params] = await Promise.all([
+  const [mail, all, now, params, imports, rules, tenant] = await Promise.all([
     mailSyncRepo.listMailConnections(scope),
     tenantsRepo.listConnections(scope),
     businessNow(scope),
     searchParams,
+    rateMemoryRepo.listImports(scope, 10),
+    tenantsRepo.getRules(scope),
+    tenantsRepo.getTenant(scope),
   ]);
+  const canImport = canEditSettings(user, 'sales');
+  const backfillDays = rules.pricing.rateMemory.backfillDays;
   const notice = NOTICES[params.connected ?? params.error ?? ''];
   const microsoft = mail.find((c) => c.kind === 'outlook') ?? mail.find((c) => c.kind === 'demo_email');
   const isDemo = microsoft?.kind === 'demo_email';
@@ -286,6 +292,97 @@ export default async function ConnectionsPage({
           </p>
         )}
         {owner && microsoft?.kind === 'outlook' ? <AddMailboxForm /> : null}
+      </SettingsSection>
+      <SettingsSection
+        id="import"
+        title="Past emails"
+        meta={`Marsa reads your sent quotes and the rates partners and carriers sent you, once, and keeps each price in Rates › Rate memory with the email it came from. Past emails never start crew work, and nothing is sent. Window: ${backfillDays} days.`}
+      >
+        {canImport ? (
+          <div className="imp-start">
+            {mail
+              .filter((c) => (c.kind === 'outlook' || c.kind === 'gmail') && c.status === 'connected')
+              .flatMap((c) => c.mailboxes.filter((m) => m.isActive))
+              .map((m) => (
+                <div key={m.id} className="imp-box">
+                  <span className="mono">{m.address}</span>
+                  <BackfillButton
+                    mailboxId={m.id}
+                    days={backfillDays}
+                    actingAs={user.operator ? user.name : null}
+                  />
+                </div>
+              ))}
+            <ImportUpload actingAs={user.operator ? user.name : null} />
+          </div>
+        ) : (
+          <p className="meta">The owner or a sales manager can import past emails.</p>
+        )}
+        {imports.length > 0 ? (
+          <div className="panel">
+            <DataTable
+              caption="Imports"
+              density="compact"
+              rows={imports}
+              rowKey={(i) => i.id}
+              columns={[
+                { key: 'when', header: 'Started', render: (i) => shortDate(i.startedAt, tenant.timezone) },
+                {
+                  key: 'from',
+                  header: 'From',
+                  wrap: true,
+                  render: (i) =>
+                    i.filename ?? mailboxes.find((m) => m.id === i.mailboxId)?.address ?? 'Mailbox',
+                },
+                {
+                  key: 'status',
+                  header: 'Status',
+                  render: (i) =>
+                    i.status === 'running' ? (
+                      <StatusDot tone="info">Reading</StatusDot>
+                    ) : i.status === 'done' ? (
+                      <StatusDot tone="ok">Done</StatusDot>
+                    ) : (
+                      <StatusDot tone="crit">Stopped</StatusDot>
+                    ),
+                },
+                {
+                  key: 'read',
+                  header: 'Emails read',
+                  align: 'right',
+                  render: (i) => formatNumber(i.messagesRead),
+                },
+                {
+                  key: 'stored',
+                  header: 'Stored',
+                  align: 'right',
+                  render: (i) => formatNumber(i.messagesStored),
+                },
+                {
+                  key: 'rates',
+                  header: 'Rates found',
+                  align: 'right',
+                  render: (i) => formatNumber(i.ratesObserved),
+                },
+                {
+                  key: 'errors',
+                  header: 'Problems',
+                  wrap: true,
+                  render: (i) =>
+                    i.errors.length === 0 ? (
+                      <span className="meta">None</span>
+                    ) : (
+                      <span
+                        title={i.errors.map((e) => `${e.item ? `${e.item}: ` : ''}${e.message}`).join('\n')}
+                      >
+                        {i.errors.length === 1 ? i.errors[0]!.message : `${i.errors.length} files skipped`}
+                      </span>
+                    ),
+                },
+              ]}
+            />
+          </div>
+        ) : null}
       </SettingsSection>
     </SettingsFrame>
   );

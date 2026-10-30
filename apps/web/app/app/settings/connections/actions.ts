@@ -1,12 +1,14 @@
 'use server';
 
 import { MAILBOX_PURPOSES } from '@marsa/core/enums';
-import { canManageTeam } from '@marsa/core/roles';
+import { canEditSettings, canManageTeam } from '@marsa/core/roles';
 import { mailSyncRepo } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
+import { startMailboxImport } from '@/lib/imports';
 import { tracedAction } from '@/lib/request-context';
+import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 
 // Settings › Connections (02 §2.11 `connections`, M5 part): owners add and pause mailboxes. Every action
@@ -68,5 +70,39 @@ export const setMailboxActiveAction = tracedAction(
     }
     revalidatePath('/app/settings/connections');
     return { ok: true, message: active ? 'Reading this mailbox again.' : 'Paused. Stored emails stay.' };
+  },
+);
+
+export interface ImportState {
+  error: string | null;
+  done?: string;
+}
+
+/** "Read the last 90 days" of a connected mailbox (M14): Inbox and Sent Items, read for rate memory only. */
+export const startBackfillAction = tracedAction(
+  async (_prev: ImportState, formData: FormData): Promise<ImportState> => {
+    const { user, scope } = await requireAppUser('/app/settings/connections');
+    if (!canEditSettings(user, 'sales'))
+      return { error: 'Only the owner or a sales manager can import past emails.' };
+    if (user.operator && formData.get('operatorConfirmed') !== 'true')
+      return { error: `Confirm that you are acting as ${user.name}.` };
+    const id = z.uuid().safeParse(formData.get('mailboxId'));
+    if (!id.success) return { error: 'Pick a mailbox.' };
+    const row = await mailSyncRepo.mailboxForSync(scope, id.data);
+    if (!row || (row.connection.kind !== 'outlook' && row.connection.kind !== 'gmail'))
+      return {
+        error: 'Only a connected Microsoft 365 or Gmail mailbox can be read. Upload an export instead.',
+      };
+    if (row.connection.status !== 'connected') return { error: 'Reconnect the mailbox first.' };
+    const started = await startMailboxImport(scope, {
+      mailboxId: row.mailbox.id,
+      connectionId: row.connection.id,
+      kind: row.connection.kind,
+      userId: user.id,
+      now: await businessNow(scope),
+    });
+    if (!started.ok) return { error: started.error };
+    revalidatePath('/app/settings/connections');
+    return { error: null, done: `Reading ${row.mailbox.address}: progress shows below.` };
   },
 );
