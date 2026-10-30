@@ -6,6 +6,7 @@ import {
   LINK_METHODS,
   MESSAGE_CLASSIFICATIONS,
   MESSAGE_LANGUAGES,
+  MESSAGE_SOURCES,
   MESSAGE_STATUSES,
   type Channel,
   type ConversationState,
@@ -14,6 +15,7 @@ import {
   type MessageClassification,
   type MessageDirection,
   type MessageLanguage,
+  type MessageSource,
   type MessageStatus,
 } from '@marsa/core/enums';
 import { sql } from 'drizzle-orm';
@@ -31,6 +33,7 @@ import {
 } from 'drizzle-orm/pg-core';
 import { createdAt, enumCheck, id, ts } from './columns';
 import { contacts, organizations } from './parties';
+import { imports } from './rate-memory';
 import { shipments } from './shipments';
 import { connections, mailboxes, tenants, users } from './tenancy';
 
@@ -92,6 +95,10 @@ export const messages = pgTable(
     /** Forwarding intake (B102): the client's staff member who forwarded it; `from` is the original sender. */
     forwardedByAddress: text(),
     forwardedByName: text(),
+    /** M14: `live` mail reaches the crew; `history` (backfill) and `upload` are read for rate memory only. */
+    source: text().$type<MessageSource>().notNull().default('live'),
+    /** The history import that stored it. */
+    importId: uuid().references((): AnyPgColumn => imports.id),
     aiCallIds: uuid()
       .array()
       .notNull()
@@ -105,6 +112,8 @@ export const messages = pgTable(
     index('messages_shipment_idx').on(t.tenantId, t.shipmentId),
     index('messages_thread_idx').on(t.tenantId, t.threadId),
     index('messages_status_idx').on(t.tenantId, t.status),
+    index('messages_source_idx').on(t.tenantId, t.source),
+    index('messages_import_idx').on(t.tenantId, t.importId),
     index('messages_subject_trgm').using('gin', sql`${t.subject} gin_trgm_ops`),
     enumCheck('messages_channel_check', t.channel, CHANNELS),
     enumCheck('messages_direction_check', t.direction, DIRECTIONS_MESSAGE),
@@ -112,6 +121,7 @@ export const messages = pgTable(
     enumCheck('messages_classification_check', t.classification, MESSAGE_CLASSIFICATIONS),
     enumCheck('messages_link_method_check', t.linkMethod, LINK_METHODS),
     enumCheck('messages_status_check', t.status, MESSAGE_STATUSES),
+    enumCheck('messages_source_check', t.source, MESSAGE_SOURCES),
     enumCheck('messages_conversation_check', t.conversationState, CONVERSATION_STATES),
   ],
 );

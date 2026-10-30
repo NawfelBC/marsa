@@ -49,3 +49,4 @@ export * as forwardingRepo from './forwarding';
 export * as platformSettingsRepo from './platform-settings';
 export * as liveRepo from './live';
 export * as trackingRepo from './tracking';
+export * as rateMemoryRepo from './rate-memory';

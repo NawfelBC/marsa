@@ -98,7 +98,12 @@ export async function outbox(scope: TenantDb, limit = 50, since: Date | null = n
         scope,
         messages.tenantId,
         // The clear is stamped in real time, like created_at (sent_at runs on the demo clock).
-        and(eq(messages.direction, 'outbound'), since ? gt(messages.createdAt, since) : undefined),
+        // A forwarder's own sent mail read from history (M14) is not something Marsa sent.
+        and(
+          eq(messages.direction, 'outbound'),
+          eq(messages.source, 'live'),
+          since ? gt(messages.createdAt, since) : undefined,
+        ),
       ),
     )
     .orderBy(desc(messages.sentAt))
@@ -200,7 +205,12 @@ export async function outboundEmailsSince(scope: TenantDb, since: Date): Promise
       tenantWhere(
         scope,
         messages.tenantId,
-        and(eq(messages.direction, 'outbound'), eq(messages.channel, 'email'), gt(messages.createdAt, since)),
+        and(
+          eq(messages.direction, 'outbound'),
+          eq(messages.channel, 'email'),
+          eq(messages.source, 'live'),
+          gt(messages.createdAt, since),
+        ),
       ),
     );
   return row?.n ?? 0;

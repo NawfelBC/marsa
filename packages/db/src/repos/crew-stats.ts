@@ -53,6 +53,7 @@ export async function linking(scope: TenantDb, input: { today: Date; weekAgo: Da
         scope,
         messages.tenantId,
         eq(messages.direction, 'inbound'),
+        eq(messages.source, 'live'),
         isNotNull(messages.shipmentId),
         gte(messages.receivedAt, input.weekAgo < input.today ? input.weekAgo : input.today),
       ),

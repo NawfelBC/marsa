@@ -13,3 +13,4 @@ export * from './system';
 export * from './tenancy';
 export * from './live';
 export * from './tracking';
+export * from './rate-memory';

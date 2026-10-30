@@ -4,6 +4,7 @@ import type {
   LinkMethod,
   MessageClassification,
   MessageLanguage,
+  MessageSource,
   MessageStatus,
   QuoteStatus,
   SupplierInvoiceStatus,
@@ -44,6 +45,9 @@ import {
 // The Operations Coordinator's data (02 §3.1): storing inbound messages once, what processing needs,
 // thread and reference lookups, sender identification and the result of processing.
 
+/** Past emails (M14 history imports) are read for rate memory only: never in the inbox, its counts or own-copy checks. */
+export const LIVE = eq(messages.source, 'live');
+
 export interface InboundMessageInput {
   connectionId: string;
   mailboxId: string | null;
@@ -66,6 +70,11 @@ export interface InboundMessageInput {
   /** Forwarding intake (B102): the staff member who forwarded it; `from*` is the original sender. */
   forwardedByAddress?: string | null;
   forwardedByName?: string | null;
+  /** M14: past emails are stored as `history` or `upload`, inbound or outbound (a sent quote). */
+  source?: MessageSource;
+  direction?: 'inbound' | 'outbound';
+  importId?: string | null;
+  threadId?: string | null;
 }
 
 /** An attachment already put in storage, under a key derived from the message and the file, so a retried sync puts the same key. */
@@ -111,7 +120,7 @@ export async function storeInbound(
           tenantWhere(
             tx,
             messages.tenantId,
-            eq(messages.direction, 'inbound'),
+            eq(messages.direction, input.direction ?? 'inbound'),
             eq(messages.internetMessageId, input.internetMessageId),
             or(ne(messages.connectionId, input.connectionId), ne(messages.externalId, input.externalId)),
           ),
@@ -124,7 +133,8 @@ export async function storeInbound(
       .values({
         ...input,
         tenantId: tx.tenantId,
-        direction: 'inbound',
+        direction: input.direction ?? 'inbound',
+        source: input.source ?? 'live',
         status: duplicate ? 'ignored' : 'new',
         ignoredReason: duplicate ? 'duplicate' : null,
         classification: duplicate ? 'other' : null,
@@ -352,6 +362,7 @@ export async function isOwnMessage(scope: TenantDb, internetMessageId: string | 
         scope,
         messages.tenantId,
         eq(messages.direction, 'outbound'),
+        LIVE,
         eq(messages.internetMessageId, internetMessageId),
       ),
     )
@@ -458,7 +469,7 @@ export async function needsReview(scope: TenantDb, limit = 50) {
     })
     .from(messages)
     .leftJoin(organizations, eq(organizations.id, messages.organizationId))
-    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'inbound'), reviewWhere))
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'inbound'), LIVE, reviewWhere))
     .orderBy(desc(messages.receivedAt))
     .limit(Math.min(limit, 200));
 }
@@ -468,7 +479,7 @@ export async function needsReviewCount(scope: TenantDb): Promise<number> {
   const [row] = await unwrap(scope)
     .select({ n: sql<number>`count(*)::int` })
     .from(messages)
-    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'inbound'), reviewWhere));
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'inbound'), LIVE, reviewWhere));
   return row?.n ?? 0;
 }
 
@@ -621,7 +632,7 @@ export async function listInbox(
   scope: TenantDb,
   options: { view: InboxView; page?: number; pageSize: number },
 ) {
-  const inView = and(eq(messages.direction, 'inbound'), viewWhere(options.view));
+  const inView = and(eq(messages.direction, 'inbound'), LIVE, viewWhere(options.view));
   const [{ n } = { n: 0 }] = await unwrap(scope)
     .select({ n: sql<number>`count(*)::int` })
     .from(messages)
@@ -676,7 +687,7 @@ export async function inboxCounts(scope: TenantDb, options: { since: Date }) {
       linkedToday: sql<number>`count(*) filter (where ${messages.receivedAt} >= ${options.since} and ${messages.shipmentId} is not null)::int`,
     })
     .from(messages)
-    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'inbound')));
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'inbound'), LIVE));
   return row ?? { review: 0, unlinked: 0, receivedToday: 0, linkedToday: 0 };
 }
 

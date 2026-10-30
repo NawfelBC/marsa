@@ -82,10 +82,15 @@ export const rateSheets = pgTable(
     routeCount: integer().notNull().default(0),
     importErrors: jsonb().$type<Array<{ row: number; message: string }>>().notNull().default([]),
     uploadedBy: uuid().references(() => users.id),
+    /** A sheet Marsa keeps itself ("rate_memory:sea_fcl", M14): one per tenant and key. */
+    systemKey: text(),
     createdAt: createdAt(),
   },
   (t) => [
     index('rate_sheets_tenant_idx').on(t.tenantId, t.status),
+    uniqueIndex('rate_sheets_system_key_uq')
+      .on(t.tenantId, t.systemKey)
+      .where(sql`${t.systemKey} is not null`),
     enumCheck('rate_sheets_mode_check', t.mode, MODES),
     enumCheck('rate_sheets_direction_check', t.direction, SHIPMENT_DIRECTIONS),
     enumCheck('rate_sheets_status_check', t.status, RATE_SHEET_STATUSES),

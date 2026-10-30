@@ -1,0 +1,592 @@
+import type { ImportSource, Mode, ObservationKind, ObservationStatus } from '@marsa/core/enums';
+import type { ObservationRow } from '@marsa/core/rate-memory';
+import { localDateString } from '@marsa/core/time';
+import { and, desc, eq, gte, ilike, inArray, or, sql, type SQL } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
+import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
+import {
+  connections,
+  imports,
+  messages,
+  organizations,
+  rateObservations,
+  rateSheets,
+  rates,
+  type ImportCursor,
+  type ImportError,
+  type ObservationEvidence,
+  type RateSurcharge,
+} from '../schema';
+
+// Rate memory (M14): history imports and the prices observed in past emails. Observations are evidence:
+// pricing reads them through `observationsForLane`, and only `confirmObservation` turns one into a rate.
+
+// ---------- Imports ----------
+
+/** The connection that holds uploaded past emails (`mail_import`), one per tenant, created on first use. */
+export async function importConnection(scope: TenantDb): Promise<string> {
+  const [existing] = await unwrap(scope)
+    .select({ id: connections.id })
+    .from(connections)
+    .where(tenantWhere(scope, connections.tenantId, eq(connections.kind, 'mail_import')))
+    .limit(1);
+  if (existing) return existing.id;
+  const [row] = await unwrap(scope)
+    .insert(connections)
+    .values({
+      tenantId: scope.tenantId,
+      kind: 'mail_import',
+      status: 'connected',
+      displayName: 'Imported past emails',
+    })
+    .returning({ id: connections.id });
+  return row!.id;
+}
+
+export interface ImportRow {
+  id: string;
+  source: ImportSource;
+  status: 'running' | 'done' | 'failed';
+  connectionId: string;
+  mailboxId: string | null;
+  fileId: string | null;
+  filename: string | null;
+  days: number;
+  cursor: ImportCursor;
+  startedAt: Date;
+  finishedAt: Date | null;
+  messagesRead: number;
+  messagesStored: number;
+  ratesObserved: number;
+  errors: ImportError[];
+  startedBy: string | null;
+}
+
+const importColumns = {
+  id: imports.id,
+  source: imports.source,
+  status: imports.status,
+  connectionId: imports.connectionId,
+  mailboxId: imports.mailboxId,
+  fileId: imports.fileId,
+  filename: imports.filename,
+  days: imports.days,
+  cursor: imports.cursor,
+  startedAt: imports.startedAt,
+  finishedAt: imports.finishedAt,
+  messagesRead: imports.messagesRead,
+  messagesStored: imports.messagesStored,
+  ratesObserved: imports.ratesObserved,
+  errors: imports.errors,
+  startedBy: imports.startedBy,
+};
+
+export async function createImport(
+  scope: TenantDb,
+  input: {
+    source: ImportSource;
+    connectionId: string;
+    mailboxId?: string | null;
+    fileId?: string | null;
+    filename?: string | null;
+    days: number;
+    startedBy?: string | null;
+    now: Date;
+  },
+): Promise<ImportRow> {
+  const [row] = await unwrap(scope)
+    .insert(imports)
+    .values({
+      tenantId: scope.tenantId,
+      source: input.source,
+      connectionId: input.connectionId,
+      mailboxId: input.mailboxId ?? null,
+      fileId: input.fileId ?? null,
+      filename: input.filename?.slice(0, 255) ?? null,
+      days: input.days,
+      startedBy: input.startedBy ?? null,
+      startedAt: input.now,
+    })
+    .returning(importColumns);
+  return row!;
+}
+
+/** A backfill already running for the mailbox (one at a time: a second "Import" joins it). */
+export async function runningImportFor(scope: TenantDb, mailboxId: string): Promise<ImportRow | null> {
+  const [row] = await unwrap(scope)
+    .select(importColumns)
+    .from(imports)
+    .where(
+      tenantWhere(scope, imports.tenantId, eq(imports.mailboxId, mailboxId), eq(imports.status, 'running')),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+export async function getImport(scope: TenantDb, id: string): Promise<ImportRow | null> {
+  const [row] = await unwrap(scope)
+    .select(importColumns)
+    .from(imports)
+    .where(tenantWhere(scope, imports.tenantId, eq(imports.id, id)))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function listImports(scope: TenantDb, limit = 20): Promise<ImportRow[]> {
+  return unwrap(scope)
+    .select(importColumns)
+    .from(imports)
+    .where(tenantWhere(scope, imports.tenantId))
+    .orderBy(desc(imports.startedAt))
+    .limit(limit);
+}
+
+/** One page of an import done: the counters move by what it read and stored, the cursor to the next page. */
+export async function recordImportPage(
+  scope: TenantDb,
+  id: string,
+  input: { read: number; stored: number; cursor?: ImportCursor; errors?: ImportError[]; now: Date },
+): Promise<void> {
+  await unwrap(scope)
+    .update(imports)
+    .set({
+      messagesRead: sql`${imports.messagesRead} + ${input.read}`,
+      messagesStored: sql`${imports.messagesStored} + ${input.stored}`,
+      ...(input.cursor ? { cursor: input.cursor } : {}),
+      // At most the 50 latest errors: a broken export must not grow the row without bound.
+      ...(input.errors?.length
+        ? {
+            errors: sql`(select coalesce(jsonb_agg(e), '[]'::jsonb) from (select e from jsonb_array_elements(${imports.errors} || ${JSON.stringify(input.errors)}::jsonb) e offset greatest(jsonb_array_length(${imports.errors}) + ${input.errors.length} - 50, 0)) x)`,
+          }
+        : {}),
+      updatedAt: input.now,
+    })
+    .where(tenantWhere(scope, imports.tenantId, eq(imports.id, id)));
+}
+
+export async function finishImport(
+  scope: TenantDb,
+  id: string,
+  input: { status: 'done' | 'failed'; now: Date; error?: string },
+): Promise<void> {
+  await unwrap(scope)
+    .update(imports)
+    .set({
+      status: input.status,
+      finishedAt: input.now,
+      ...(input.error
+        ? {
+            errors: sql`${imports.errors} || ${JSON.stringify([{ at: input.now.toISOString(), message: input.error.slice(0, 500) }])}::jsonb`,
+          }
+        : {}),
+      updatedAt: input.now,
+    })
+    .where(tenantWhere(scope, imports.tenantId, eq(imports.id, id)));
+}
+
+/** Recounts the observations an import's messages produced (after each `rates.observe`). */
+export async function refreshImportRates(scope: TenantDb, importId: string): Promise<void> {
+  await unwrap(scope)
+    .update(imports)
+    .set({
+      ratesObserved: sql`(select count(*)::int from ${rateObservations} o join ${messages} m on m.id = o.source_message_id and m.tenant_id = o.tenant_id where o.tenant_id = ${scope.tenantId} and m.import_id = ${importId})`,
+    })
+    .where(tenantWhere(scope, imports.tenantId, eq(imports.id, importId)));
+}
+
+/** History messages of an import (or of every import), for "Re-run extraction". */
+export async function historyMessageIds(
+  scope: TenantDb,
+  input: { importId?: string | null; limit?: number },
+): Promise<string[]> {
+  const rows = await unwrap(scope)
+    .select({ id: messages.id })
+    .from(messages)
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        inArray(messages.source, ['history', 'upload']),
+        input.importId ? eq(messages.importId, input.importId) : undefined,
+      ),
+    )
+    .orderBy(messages.receivedAt)
+    .limit(input.limit ?? 5_000);
+  return rows.map((r) => r.id);
+}
+
+// ---------- Observations ----------
+
+export interface NewObservation {
+  kind: ObservationKind;
+  mode: Mode;
+  originCode: string | null;
+  originText: string;
+  destinationCode: string | null;
+  destinationText: string;
+  viaCode: string | null;
+  unit: ObservationRow['unit'];
+  priceMinor: number;
+  currency: string;
+  surcharges: RateSurcharge[];
+  minChargeMinor: number | null;
+  transitDays: number | null;
+  validFrom: string | null;
+  validTo: string | null;
+  equipment: string | null;
+  organizationId: string | null;
+  carrierId: string | null;
+  observedAt: Date;
+  sourceMessageId: string;
+  sourceFileId: string | null;
+  sourceKind: ObservationRow['sourceKind'];
+  evidence: ObservationEvidence;
+  confidence: number;
+  dedupeKey: string;
+}
+
+/** Stores observations; one already seen (same dedupe key) is kept as it was. Returns how many are new. */
+export async function insertObservations(scope: TenantDb, rows: NewObservation[]): Promise<number> {
+  if (rows.length === 0) return 0;
+  const inserted = await unwrap(scope)
+    .insert(rateObservations)
+    .values(rows.map((r) => ({ ...r, tenantId: scope.tenantId })))
+    .onConflictDoNothing({ target: [rateObservations.tenantId, rateObservations.dedupeKey] })
+    .returning({ id: rateObservations.id });
+  return inserted.length;
+}
+
+/** "Re-run extraction": a message's unconfirmed observations go, so the new reading replaces them. */
+export async function clearObservedFor(scope: TenantDb, messageId: string): Promise<void> {
+  await unwrap(scope)
+    .delete(rateObservations)
+    .where(
+      tenantWhere(
+        scope,
+        rateObservations.tenantId,
+        eq(rateObservations.sourceMessageId, messageId),
+        eq(rateObservations.status, 'observed'),
+      ),
+    );
+}
+
+const party = alias(organizations, 'party');
+const carrier = alias(organizations, 'carrier');
+
+function observationSelect() {
+  return {
+    id: rateObservations.id,
+    kind: rateObservations.kind,
+    mode: rateObservations.mode,
+    originCode: rateObservations.originCode,
+    originText: rateObservations.originText,
+    destinationCode: rateObservations.destinationCode,
+    destinationText: rateObservations.destinationText,
+    viaCode: rateObservations.viaCode,
+    unit: rateObservations.unit,
+    equipment: rateObservations.equipment,
+    priceMinor: rateObservations.priceMinor,
+    currency: rateObservations.currency,
+    surcharges: rateObservations.surcharges,
+    minChargeMinor: rateObservations.minChargeMinor,
+    transitDays: rateObservations.transitDays,
+    validFrom: rateObservations.validFrom,
+    validTo: rateObservations.validTo,
+    organizationId: rateObservations.organizationId,
+    organizationName: party.name,
+    carrierName: carrier.name,
+    observedAt: rateObservations.observedAt,
+    sourceMessageId: rateObservations.sourceMessageId,
+    sourceFileId: rateObservations.sourceFileId,
+    sourceSubject: messages.subject,
+    sourceKind: rateObservations.sourceKind,
+    confidence: rateObservations.confidence,
+    status: rateObservations.status,
+    evidence: rateObservations.evidence,
+    confirmedRateId: rateObservations.confirmedRateId,
+    confirmedAt: rateObservations.confirmedAt,
+  };
+}
+
+export type ObservationListRow = ObservationRow & {
+  sourceFileId: string | null;
+  evidence: ObservationEvidence;
+  confirmedRateId: string | null;
+  confirmedAt: Date | null;
+};
+
+function baseQuery(scope: TenantDb, ...conditions: Array<SQL | undefined>) {
+  return unwrap(scope)
+    .select(observationSelect())
+    .from(rateObservations)
+    .innerJoin(
+      messages,
+      and(
+        eq(messages.id, rateObservations.sourceMessageId),
+        eq(messages.tenantId, rateObservations.tenantId),
+      ),
+    )
+    .leftJoin(
+      party,
+      and(eq(party.id, rateObservations.organizationId), eq(party.tenantId, rateObservations.tenantId)),
+    )
+    .leftJoin(
+      carrier,
+      and(eq(carrier.id, rateObservations.carrierId), eq(carrier.tenantId, rateObservations.tenantId)),
+    )
+    .where(tenantWhere(scope, rateObservations.tenantId, ...conditions));
+}
+
+type Selected = Awaited<ReturnType<typeof baseQuery>>[number];
+
+function toRow(r: Selected, timeZone: string): ObservationListRow {
+  return {
+    ...r,
+    organizationName: r.organizationName ?? r.evidence.partyName ?? null,
+    surcharges: r.surcharges as ObservationRow['surcharges'],
+    observedOn: localDateString(r.observedAt, timeZone),
+  };
+}
+
+/**
+ * Observations between any of the origins and destinations (location groups), not dismissed, seen since
+ * `since`: the Pricing Officer's second source. Code then filters and ranks them (`laneObservations`).
+ */
+export async function observationsForLane(
+  scope: TenantDb,
+  input: { mode: Mode; origins: string[]; destinations: string[]; since: Date; timeZone: string },
+): Promise<ObservationListRow[]> {
+  if (input.origins.length === 0 || input.destinations.length === 0) return [];
+  const rows = await baseQuery(
+    scope,
+    eq(rateObservations.mode, input.mode),
+    inArray(rateObservations.originCode, input.origins),
+    inArray(rateObservations.destinationCode, input.destinations),
+    inArray(rateObservations.status, ['observed', 'confirmed']),
+    gte(rateObservations.observedAt, input.since),
+  )
+    .orderBy(desc(rateObservations.observedAt), rateObservations.id)
+    .limit(200);
+  return rows.map((r) => toRow(r, input.timeZone));
+}
+
+export async function getObservation(
+  scope: TenantDb,
+  id: string,
+  timeZone: string,
+): Promise<ObservationListRow | null> {
+  const [row] = await baseQuery(scope, eq(rateObservations.id, id)).limit(1);
+  return row ? toRow(row, timeZone) : null;
+}
+
+/** The Rates › Rate memory list: search by place, mode, partner or customer; newest first. */
+export async function listObservations(
+  scope: TenantDb,
+  input: {
+    search?: string | null;
+    mode?: Mode | null;
+    status?: ObservationStatus | null;
+    kind?: ObservationKind | null;
+    timeZone: string;
+    limit?: number;
+    offset?: number;
+  },
+): Promise<{ rows: ObservationListRow[]; total: number }> {
+  const words = (input.search ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 5)
+    .map((w) => `%${w.replace(/[%_\\]/g, (c) => `\\${c}`)}%`);
+  const filters: Array<SQL | undefined> = [
+    input.mode ? eq(rateObservations.mode, input.mode) : undefined,
+    input.status ? eq(rateObservations.status, input.status) : undefined,
+    input.kind ? eq(rateObservations.kind, input.kind) : undefined,
+    ...words.map((w) =>
+      or(
+        ilike(rateObservations.originText, w),
+        ilike(rateObservations.destinationText, w),
+        ilike(rateObservations.originCode, w),
+        ilike(rateObservations.destinationCode, w),
+        ilike(party.name, w),
+        ilike(carrier.name, w),
+        sql`${rateObservations.evidence}->>'partyName' ilike ${w}`,
+        ilike(rateObservations.mode, w),
+        ilike(rateObservations.equipment, w),
+      ),
+    ),
+  ];
+  const [rows, [count]] = await Promise.all([
+    baseQuery(scope, ...filters)
+      .orderBy(desc(rateObservations.observedAt), rateObservations.id)
+      .limit(input.limit ?? 50)
+      .offset(input.offset ?? 0),
+    unwrap(scope)
+      .select({ n: sql<number>`count(*)::int` })
+      .from(rateObservations)
+      .leftJoin(
+        party,
+        and(eq(party.id, rateObservations.organizationId), eq(party.tenantId, rateObservations.tenantId)),
+      )
+      .leftJoin(
+        carrier,
+        and(eq(carrier.id, rateObservations.carrierId), eq(carrier.tenantId, rateObservations.tenantId)),
+      )
+      .where(tenantWhere(scope, rateObservations.tenantId, ...filters)),
+  ]);
+  return { rows: rows.map((r) => toRow(r, input.timeZone)), total: count?.n ?? 0 };
+}
+
+/** "Rate memory: 41 rates observed · 3 confirmed · last import 27 Oct". */
+export async function memoryStats(
+  scope: TenantDb,
+): Promise<{ observed: number; confirmed: number; dismissed: number; lastImportAt: Date | null }> {
+  const [[counts], [last]] = await Promise.all([
+    unwrap(scope)
+      .select({
+        observed: sql<number>`count(*)::int`,
+        confirmed: sql<number>`count(*) filter (where ${rateObservations.status} = 'confirmed')::int`,
+        dismissed: sql<number>`count(*) filter (where ${rateObservations.status} = 'dismissed')::int`,
+      })
+      .from(rateObservations)
+      .where(tenantWhere(scope, rateObservations.tenantId)),
+    unwrap(scope)
+      .select({ at: sql<Date | null>`max(coalesce(${imports.finishedAt}, ${imports.startedAt}))` })
+      .from(imports)
+      .where(tenantWhere(scope, imports.tenantId)),
+  ]);
+  return {
+    observed: counts?.observed ?? 0,
+    confirmed: counts?.confirmed ?? 0,
+    dismissed: counts?.dismissed ?? 0,
+    lastImportAt: last?.at ? new Date(last.at) : null,
+  };
+}
+
+const SYSTEM_SHEET_NAME = 'Rate memory (confirmed)';
+
+/** The tenant's "Rate memory (confirmed)" sheet for a mode, created the first time a price is confirmed. */
+async function memorySheet(tx: TenantDb, mode: Mode, currency: string): Promise<string> {
+  const key = `rate_memory:${mode}`;
+  const [existing] = await unwrap(tx)
+    .select({ id: rateSheets.id })
+    .from(rateSheets)
+    .where(tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.systemKey, key)))
+    .limit(1);
+  if (existing) return existing.id;
+  const [row] = await unwrap(tx)
+    .insert(rateSheets)
+    .values({
+      tenantId: tx.tenantId,
+      name: SYSTEM_SHEET_NAME,
+      mode,
+      currency,
+      status: 'active',
+      systemKey: key,
+    })
+    .onConflictDoNothing()
+    .returning({ id: rateSheets.id });
+  if (row) return row.id;
+  // Another confirmation created it at the same moment.
+  const [again] = await unwrap(tx)
+    .select({ id: rateSheets.id })
+    .from(rateSheets)
+    .where(tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.systemKey, key)))
+    .limit(1);
+  return again!.id;
+}
+
+export type ConfirmResult =
+  | { ok: true; rateId: string; alreadyConfirmed: boolean }
+  | { ok: false; reason: 'not_found' | 'dismissed' | 'no_lane' };
+
+/**
+ * A person confirms an observed price: it becomes a `rates` row on the system sheet for its mode, with the
+ * observation's validity (from the day it was seen to `validTo`, or to the end of its usable age), and the
+ * observation is `confirmed`. Confirming twice returns the same rate.
+ */
+export async function confirmObservation(
+  scope: TenantDb,
+  input: { id: string; userId: string | null; now: Date; validFrom: string; validTo: string },
+): Promise<ConfirmResult> {
+  return inTransaction(scope, async (tx) => {
+    const [o] = await unwrap(tx)
+      .select()
+      .from(rateObservations)
+      .where(tenantWhere(tx, rateObservations.tenantId, eq(rateObservations.id, input.id)))
+      .for('update')
+      .limit(1);
+    if (!o) return { ok: false, reason: 'not_found' };
+    if (o.status === 'confirmed' && o.confirmedRateId)
+      return { ok: true, rateId: o.confirmedRateId, alreadyConfirmed: true };
+    if (o.status === 'dismissed') return { ok: false, reason: 'dismissed' };
+    if (!o.originCode || !o.destinationCode) return { ok: false, reason: 'no_lane' };
+    const sheetId = await memorySheet(tx, o.mode, o.currency);
+    const [rate] = await unwrap(tx)
+      .insert(rates)
+      .values({
+        tenantId: tx.tenantId,
+        rateSheetId: sheetId,
+        mode: o.mode,
+        originCode: o.originCode,
+        destinationCode: o.destinationCode,
+        viaCode: o.viaCode,
+        carrierId: o.carrierId ?? (o.kind === 'bought' ? o.organizationId : null),
+        service: o.viaCode ? 'transshipment' : 'direct',
+        transitDays: o.transitDays,
+        unit: o.unit,
+        breaks: [{ minQty: 0, priceMinor: o.priceMinor }],
+        minChargeMinor: o.minChargeMinor,
+        currency: o.currency,
+        surcharges: o.surcharges,
+        validFrom: input.validFrom,
+        validTo: input.validTo,
+        notes: `Confirmed from rate memory (${o.kind === 'sold' ? 'a quote sent' : 'a partner rate'})`,
+      })
+      .returning({ id: rates.id });
+    await unwrap(tx)
+      .update(rateObservations)
+      .set({
+        status: 'confirmed',
+        confirmedBy: input.userId,
+        confirmedAt: input.now,
+        confirmedRateId: rate!.id,
+      })
+      .where(tenantWhere(tx, rateObservations.tenantId, eq(rateObservations.id, o.id)));
+    await unwrap(tx)
+      .update(rateSheets)
+      .set({ rowCount: sql`${rateSheets.rowCount} + 1` })
+      .where(tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.id, sheetId)));
+    return { ok: true, rateId: rate!.id, alreadyConfirmed: false };
+  });
+}
+
+/** "Dismiss" (or a rejected quote with "wrong rate"): never used again; a confirmed one keeps its rate. */
+export async function dismissObservation(scope: TenantDb, id: string): Promise<boolean> {
+  const rows = await unwrap(scope)
+    .update(rateObservations)
+    .set({ status: 'dismissed' })
+    .where(
+      tenantWhere(
+        scope,
+        rateObservations.tenantId,
+        eq(rateObservations.id, id),
+        eq(rateObservations.status, 'observed'),
+      ),
+    )
+    .returning({ id: rateObservations.id });
+  return rows.length > 0;
+}
+
+/** Messages already read for rate memory (an observation exists, or the message is marked done). */
+export async function observedMessageIds(scope: TenantDb, messageIds: string[]): Promise<Set<string>> {
+  if (messageIds.length === 0) return new Set();
+  const rows = await unwrap(scope)
+    .selectDistinct({ id: rateObservations.sourceMessageId })
+    .from(rateObservations)
+    .where(
+      tenantWhere(scope, rateObservations.tenantId, inArray(rateObservations.sourceMessageId, messageIds)),
+    )
+    .limit(messageIds.length);
+  return new Set(rows.map((r) => r.id));
+}
