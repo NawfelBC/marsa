@@ -60,6 +60,7 @@ Every other secret is set by hand, so its value never reaches the Terraform stat
 | `DEMO-PASSWORD` | The demo users' password, at least 8 characters |
 | `DEMO-LOGIN-KEY` | The key of the private demo link (at least 16 characters, e.g. `openssl rand -base64 24 \| tr '+/' '-_'`). Without it the demo sign-in button is off everywhere (B94) |
 | `FORWARDING-IMAP-PASSWORD` | The password of the shared forwarding mailbox `pilot@usemarsa.com` on Spacemail (email forwarding for pilots, B102). Without it `forwarding.sync` does nothing |
+| `SMTP-PASSWORD` | The password of the Spacemail mailbox `no-reply@usemarsa.com`, which sends Marsa's own emails (B190) |
 | `GHCR-TOKEN` | Only with `use_acr = false`. A GitHub **classic** personal access token with the single scope `read:packages`, from the account that owns the images. The apps' registry uses it to pull images. GitHub's container registry may not accept fine-grained tokens, so use a classic one. Give it an expiry date and a calendar reminder: once it expires, a replica that scales from zero cannot start. |
 
 ```sh
@@ -88,6 +89,28 @@ it at once (the demo sleeps between visits, so the 2-minute schedule only runs w
 The apps read secrets as environment variables with underscores (`GEMINI_API_KEY`, …). List each one
 in `secret_names` in the tfvars. `GHCR-TOKEN` is the exception: only the registry reads it, never the
 apps.
+
+### Marsa's own emails (B190)
+
+Invites, password resets, the brief, reports and operator alerts go out by SMTP through Spacemail, from
+the mailbox `no-reply@usemarsa.com` (Spacemail only lets a mailbox send as itself, so `SMTP_USER` and
+`MAIL_FROM` use the same address). Email to customers, carriers and suppliers never uses it: that goes
+through the client's own Microsoft 365 mailbox, or is sent by hand on forwarding-only tenants.
+
+| Variable | Value | Where |
+|---|---|---|
+| `MAILER_DRIVER` | `smtp` | `plain_settings` |
+| `SMTP_HOST` / `SMTP_PORT` | `mail.spacemail.com` / `465` (SSL) | `plain_settings` |
+| `SMTP_USER` | `no-reply@usemarsa.com` | `plain_settings` |
+| `MAIL_FROM` | `Marsa <no-reply@usemarsa.com>` | `plain_settings` |
+| `OPERATOR_ALERT_EMAIL` | where operator alerts go | `plain_settings` |
+| `SMTP_PASSWORD` | the mailbox password | Key Vault `SMTP-PASSWORD`, and `"SMTP_PASSWORD"` in `secret_names` |
+
+Set the Key Vault secret before deploying: the apps reference it, so the apply fails without it. The demo
+tenant's users have invented addresses, so they never get an email through a real mail server; their
+in-app notifications still arrive, and `/ops` gives the invite link. Add a DMARC record so Gmail and
+Outlook trust the mail: at Spaceship, a `TXT` record `_dmarc` with
+`v=DMARC1; p=none; rua=mailto:nawfel@usemarsa.com`.
 
 ### Microsoft 365 mail and sign-in (B50, B189)
 
@@ -119,8 +142,8 @@ without a trailing newline (`--value`, not a here-string). Before real clients, 
 through the Microsoft AI Cloud Partner Program with usemarsa.com verified in the directory), or each
 client's consent screen shows Marsa as "unverified".
 
-The demo sends no real email. `MAILER_DRIVER=fake` keeps every message in the outbox, so it needs no
-SMTP password. The demo tenant's connections (email, WhatsApp, accounting, TMS) are the demo adapters
+The demo tenant sends no real email: its customer email goes to the demo outbox, and its users' emails are
+held (B190). The demo tenant's connections (email, WhatsApp, accounting, TMS) are the demo adapters
 the seed creates. The AI is real Gemini. To run it from recordings instead, set `AI_PROVIDER = "fake"` and
 `AI_OFFLINE_MODE = "true"` in `plain_settings`.
 
@@ -461,7 +484,6 @@ refuses `production` without the worker app or with zero web replicas), or flip 
 | `web_min_replicas = 1` | No cold starts; webhooks (Graph, WhatsApp) answered at once |
 | `use_acr = true` (optional) | Images in the same Azure tenant, pulled with the managed identity; no GitHub token to rotate |
 | Gemini key on a paid tier, then confirm it with the "Gemini paid tier" switch on `/ops` (or `GEMINI_PAID_TIER_CONFIRMED=true` in `plain_settings`) | The free tier may use prompts for training (B42) |
-| `MAILER_DRIVER` back to `smtp` with `SMTP_HOST`, `SMTP_USER` and an `SMTP-PASSWORD` secret | Invites, password resets and the brief by email |
 | Real connections (Microsoft 365, WhatsApp, Zoho) with their secrets in `secret_names` | The client's own systems instead of the demo adapters |
 | `budget_amount` raised to the expected spend | So the alerts stay meaningful |
 | `location = "uaenorth"` if the demo fell back to `westeurope` | Client data stays in the UAE |
