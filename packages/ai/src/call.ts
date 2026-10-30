@@ -68,6 +68,8 @@ export interface CallArgs<K extends PromptKey> {
   memoryScope?: { organizationId?: string | null; lane?: string | null; docType?: string | null };
   overrides?: { promptVersion?: number; tier?: Tier; model?: string; provider?: string };
   replayOfId?: string;
+  /** A dry run (M14 shadow run): memory is read, but its use is not counted; only ai_calls is written. */
+  readOnly?: boolean;
 }
 
 export type AiOutcome<T> =
@@ -392,7 +394,7 @@ export async function callAi<K extends PromptKey>(
           attempt: attemptNo,
         });
         // 13. Count memory use (not for replays: they never change production data).
-        if (scope && !args.replayOfId)
+        if (scope && !args.replayOfId && !args.readOnly)
           await memoryRepo.markMemoryUsed(scope, rendered.memoryIds, runtime.now());
         // 11. Escalate when unsure.
         if (

@@ -2,7 +2,7 @@ import type { Env } from '@marsa/core/env';
 import { forTenant, systemContext, tenantsRepo, type Db } from '@marsa/db';
 import { internalWhatsApp } from './whatsapp';
 import type { Logger } from '@marsa/observability';
-import { createSystemMailer } from '../mailer/factory';
+import { createSystemMailer, isLocalSmtp } from '../mailer/factory';
 import { internalNotify, type InternalMessage, type NotifyResult } from './internal-notify';
 
 export type NotifierEnv = Pick<
@@ -30,6 +30,7 @@ export function createNotifier(options: { db: Db; env: NotifierEnv; log?: Logger
   const deps = {
     db: options.db,
     mailer: createSystemMailer(options.env),
+    deliverDemoEmail: options.env.MAILER_DRIVER === 'fake' || isLocalSmtp(options.env.SMTP_HOST),
     operatorAlertEmail: options.env.OPERATOR_ALERT_EMAIL ?? null,
     appUrl: options.env.APP_URL,
     log: options.log,

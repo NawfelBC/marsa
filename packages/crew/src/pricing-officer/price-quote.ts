@@ -38,14 +38,27 @@ import {
 import { LOCATION_GROUPS, laneDirection, resolveLocation, routesIn } from '@marsa/core/locations';
 import { quotePreferences } from '@marsa/core/memory';
 import type { Rules } from '@marsa/core/rules';
-import { DEFAULT_AI_THRESHOLDS } from '@marsa/core/thresholds';
-import { localDateString, weekdayOf } from '@marsa/core/time';
+import {
+  laneObservations,
+  memoryBanner,
+  memoryContextLines,
+  observationPrice,
+  observationRate,
+  pricingObservation,
+  quoteNumberIn,
+  reachesCrew,
+  shortDay,
+} from '@marsa/core/rate-memory';
+import { aiThresholds, DEFAULT_AI_THRESHOLDS } from '@marsa/core/thresholds';
+import { addDays, localDateString, weekdayOf } from '@marsa/core/time';
 import {
   inboxRepo,
   memoryRepo,
   organizationsRepo,
   pricingRepo,
   quotesRepo,
+  rateMemoryRepo,
+  readOnlyTransaction,
   tenantsRepo,
   usersRepo,
   writeAudit,
@@ -86,7 +99,8 @@ export type PricingOutcome =
   | { kind: 'asked_customer'; quoteId: string; approvalId: string }
   | { kind: 'handed_to_person'; quoteId: string; reason: string }
   | { kind: 'needs_rates'; quoteId: string; note: string | null }
-  | { kind: 'drafted'; quoteId: string; approvalId: string };
+  | { kind: 'drafted'; quoteId: string; approvalId: string }
+  | { kind: 'dry_run'; quoteId: null; result: DryRunResult };
 
 type Extraction = PromptOutput<'quote.extract_request'>;
 
@@ -295,8 +309,10 @@ function requestSummary(req: PricingRequest, e: Extraction, chargeableKg: number
 
 export async function priceQuoteRequest(
   deps: PricingDeps,
-  input: { messageId: string },
+  input: { messageId: string; dryRun?: boolean },
 ): Promise<PricingOutcome> {
+  // The shadow run's dry run (M14): priced as the pipeline would, inside a read-only transaction.
+  if (input.dryRun) return { kind: 'dry_run', quoteId: null, result: await dryRunQuote(deps, input) };
   const trace = deps.trace ?? { task: null };
   try {
     const outcome = await priceRequest({ ...deps, trace }, input);
@@ -325,6 +341,8 @@ async function priceRequest(
   const { scope, rules, now } = deps;
   const message = await inboxRepo.getForProcessing(scope, input.messageId);
   if (!message) return { kind: 'not_found', quoteId: null };
+  // A past email (M14) is never priced for real: only the shadow run's dry run reads it.
+  if (!reachesCrew(message.source)) return { kind: 'not_a_request', quoteId: null };
   const existing = await quotesRepo.quoteForMessage(scope, message.id);
   // A retried job continues a quote still being read or priced (a failure in between leaves it there);
   // one further along is not redone.
@@ -469,6 +487,124 @@ async function priceRequest(
     }),
     { stage: 'extract', refs: requestRefs(e, message.id) },
   );
+  const priced = await priceLane(deps, {
+    req,
+    customer: customer ? { id: customer.id, name: customer.name } : null,
+    currency,
+    tenantCurrency: tenant.currency,
+    today,
+  });
+  if (priced.kind === 'error') return handToPerson(deps, quote, message, priced.message);
+  if (priced.kind === 'no_rate') {
+    const { note, why } = priced;
+    // Without a working Procurement Officer nobody asks partners: a person prices it (02 §3.6 step 7).
+    const procurement = await tenantsRepo.crewMode(scope, 'procurement_officer');
+    if (procurement !== 'normal' || !deps.send) {
+      return handToPerson(deps, quote, message, note ?? 'No rate for this lane');
+    }
+    await quotesRepo.setQuoteStatus(scope, quote.id, {
+      status: 'needs_rates',
+      handedToPersonReason: note ?? 'No rate for this lane',
+      now,
+    });
+    await deps.send('rates.request', { quoteId: quote.id });
+    await writeAudit(scope, {
+      action: 'quote.needs_rates',
+      summary: why
+        ? `Pricing Officer found no rate it could use for ${quote.number}: ${why}`
+        : `Pricing Officer found no rate for ${quote.number}`,
+      subjectType: 'quote',
+      subjectId: quote.id,
+      feed: true,
+    });
+    return { kind: 'needs_rates', quoteId: quote.id, note };
+  }
+  const { options, chargeable, validUntil, checks, memory } = priced;
+  return proposeQuote(deps, {
+    quote,
+    message,
+    customer: customer ? { id: customer.id, name: customer.name } : null,
+    language,
+    tenantName: tenant.name,
+    mode: req.mode,
+    originCode: req.originCode,
+    destinationCode: req.destinationCode,
+    summary: requestSummary(req, e, chargeable.chargeableKg),
+    options,
+    validUntil,
+    checks,
+    chargeable,
+    assumptions: prepared.assumptions,
+    evidence: {
+      promptKey: 'quote.extract_request',
+      ...(otherRoutes.length ? { otherRoutes } : {}),
+      ...memoryEvidence(priced),
+    },
+    confidence: extracted.confidence ?? null,
+    fallbackAiCallId: extracted.aiCallId,
+    ...(memory.used ? { rateMemory: { observationId: memory.used.id } } : {}),
+    memoryRepeat: memory.repeat,
+  });
+}
+
+/** What the approval shows of rate memory: the banner of a price from memory, or the context lines. */
+function memoryEvidence(priced: Extract<LanePricing, { kind: 'priced' }>): Record<string, unknown> {
+  const { used, context, customerId } = priced.memory;
+  if (used)
+    return {
+      rateMemory: {
+        observationId: used.id,
+        banner: memoryBanner(used),
+        partner: used.organizationName ?? used.carrierName,
+        price: observationPrice(used),
+        emailedOn: used.observedOn,
+        validTo: used.validTo,
+        sourceMessageId: used.sourceMessageId,
+        sourceFileId: used.sourceFileId,
+      },
+    };
+  const lines = memoryContextLines(context, customerId);
+  return lines.length ? { memoryContext: lines } : {};
+}
+
+export type LanePricing =
+  | {
+      kind: 'priced';
+      options: QuoteOption[];
+      chargeable: ReturnType<typeof chargeableFor>;
+      validUntil: string;
+      checks: QuoteCheck[];
+      /** Rate memory on the lane (M14): the observation the price came from, and the ones shown as context. */
+      memory: {
+        used: rateMemoryRepo.ObservationListRow | null;
+        context: rateMemoryRepo.ObservationListRow[];
+        customerId: string | null;
+        repeat: rateMemoryRepo.ObservationListRow | null;
+      };
+    }
+  | { kind: 'no_rate'; note: string | null; why: string | null }
+  | { kind: 'error'; message: string };
+
+/**
+ * Prices one lane (02 §3.6 steps 5–11), with no writes of its own: the sheet rates valid on the ready date,
+ * else a bought price from rate memory (02 §3.6b), then chargeable quantity, local charges, margin rules,
+ * rounding and checks, all in code. Shared by the pipeline and the shadow run's dry run.
+ */
+export async function priceLane(
+  deps: Pick<PricingDeps, 'scope' | 'rules' | 'now' | 'timeZone'> & { trace?: { task: CrewTask | null } },
+  input: {
+    req: PricingRequest;
+    customer: { id: string; name: string } | null;
+    currency: string;
+    tenantCurrency: string;
+    today: string;
+    /** Dry run (M14 shadow run): only what was seen before this moment counts as remembered. */
+    asOf?: Date;
+  },
+): Promise<LanePricing> {
+  const { scope, rules, now } = deps;
+  const { req, customer, currency, today } = input;
+  const trace = deps.trace?.task ?? null;
   const groups = (code: string) => [code, ...(LOCATION_GROUPS[code] ?? [])];
   const rows = await pricingRepo.ratesForLane(scope, {
     mode: req.mode,
@@ -487,13 +623,53 @@ async function priceRequest(
     req.mode === 'sea_fcl' && new Set(req.containers.map((c) => c.unit)).size > 1
       ? containerLegs(rows, query, req.containers, LOCATION_GROUPS)
       : null;
-  const lane = fcl
+  let lane = fcl
     ? { valid: fcl.missing.length > 0 ? [] : fcl.legs.flatMap((l) => l.rates), expired: fcl.expired }
     : laneRates(
         rows,
         { ...query, ...(req.containers[0] ? { unit: req.containers[0].unit } : {}) },
         LOCATION_GROUPS,
       );
+  // Rate memory, the second source (02 §3.6b): bought prices seen in past emails, fresh and confident.
+  const memoryRule = rules.pricing.rateMemory;
+  const tenant = await tenantsRepo.getTenant(scope);
+  const accepted = aiThresholds((tenant.aiConfig as Record<string, unknown>).thresholds).accepted;
+  const remembered = memoryRule.enabled
+    ? laneObservations(
+        (
+          await rateMemoryRepo.observationsForLane(scope, {
+            mode: req.mode,
+            origins: groups(req.originCode),
+            destinations: groups(req.destinationCode),
+            since: new Date(now.getTime() - (memoryRule.maxAgeDays + 1) * 86_400_000),
+            timeZone: deps.timeZone,
+          })
+        ).filter((o) => !input.asOf || o.observedAt < input.asOf),
+        {
+          ...query,
+          today,
+          maxAgeDays: memoryRule.maxAgeDays,
+          accepted,
+          ...(req.mode === 'sea_fcl' && !fcl && req.containers[0] ? { unit: req.containers[0].unit } : {}),
+        },
+        LOCATION_GROUPS,
+      )
+    : [];
+  // A mixed-size FCL request is never priced from memory: one remembered size is not the others' price.
+  const used = lane.valid.length === 0 && !fcl ? pricingObservation(remembered) : null;
+  if (used) lane = { valid: [observationRate(used, memoryRule.maxAgeDays)], expired: lane.expired };
+  // Edge case 9 from memory: this customer's own quote for the lane in the last 7 days.
+  const repeat = customer
+    ? (remembered.find(
+        (o) =>
+          o.kind === 'sold' &&
+          o.organizationId === customer.id &&
+          o.observedOn >= addDays(today, -7) &&
+          o.validTo !== null &&
+          o.validTo >= today &&
+          quoteNumberIn(o.sourceSubject) !== null,
+      ) ?? null)
+    : null;
   if (lane.valid.length === 0) {
     // Say why the lane's rates were not used, against the ready date: "expire Saturday" alone read as if
     // a rate existed and should have been used.
@@ -519,27 +695,7 @@ async function priceRequest(
         : why
           ? `No rate for the ready date: ${why}`
           : null;
-    // Without a working Procurement Officer nobody asks partners: a person prices it (02 §3.6 step 7).
-    const procurement = await tenantsRepo.crewMode(scope, 'procurement_officer');
-    if (procurement !== 'normal' || !deps.send) {
-      return handToPerson(deps, quote, message, note ?? 'No rate for this lane');
-    }
-    await quotesRepo.setQuoteStatus(scope, quote.id, {
-      status: 'needs_rates',
-      handedToPersonReason: note ?? 'No rate for this lane',
-      now,
-    });
-    await deps.send('rates.request', { quoteId: quote.id });
-    await writeAudit(scope, {
-      action: 'quote.needs_rates',
-      summary: why
-        ? `Pricing Officer found no rate it could use for ${quote.number}: ${why}`
-        : `Pricing Officer found no rate for ${quote.number}`,
-      subjectType: 'quote',
-      subjectId: quote.id,
-      feed: true,
-    });
-    return { kind: 'needs_rates', quoteId: quote.id, note };
+    return { kind: 'no_rate', note, why };
   }
 
   const chargeable = chargeableFor(req, rules);
@@ -579,7 +735,7 @@ async function priceRequest(
       ...(fcl ? { legs: fcl.legs } : {}),
       floorPercent: floor,
       // Fixed markups and minimum margins are tenant-currency amounts: moved to the quote's currency.
-      marginRules: marginRulesIn(marginRules, tenant.currency, currency, rules.invoices.fx),
+      marginRules: marginRulesIn(marginRules, input.tenantCurrency, currency, rules.invoices.fx),
       defaultMarkupPercent: rules.pricing.defaultMarkupPercent,
       roundSellTo: rules.pricing.roundSellTo,
       maxOptions: rules.pricing.maxOptions,
@@ -587,10 +743,12 @@ async function priceRequest(
       usualPick: stats?.usuallyPicks ?? 'no_history',
     });
   } catch (error) {
-    if (error instanceof PricingError) return handToPerson(deps, quote, message, error.message);
+    if (error instanceof PricingError) return { kind: 'error', message: error.message };
     throw error;
   }
-  await deps.trace.task?.step(chargeableLabel(chargeable.chargeableKg, chargeable.formula), {
+  // Each option says where its price came from: a remembered price is never mistaken for a sheet's.
+  if (used) options = options.map((o) => ({ ...o, source: 'rate_memory' as const, observationId: used.id }));
+  await trace?.step(chargeableLabel(chargeable.chargeableKg, chargeable.formula), {
     stage: 'compute',
     refs: [
       {
@@ -605,7 +763,7 @@ async function priceRequest(
     ],
   });
   const usedRates = lane.valid.filter((r) => options.some((o) => o.rateRefs.includes(r.id)));
-  await deps.trace.task?.step(
+  await trace?.step(
     ratesLabel({
       sheet: usedRates[0]?.sheetName ?? null,
       from: req.originCode.slice(2),
@@ -643,32 +801,18 @@ async function priceRequest(
           )
         : null,
   });
-  await deps.trace.task?.step(checksLabel(checks), {
+  await trace?.step(checksLabel(checks), {
     stage: 'check',
     refs: [{ kind: 'rule', rule: 'margin', id: null, label: `Minimum margin ${formatNumber(floor)}%` }],
   });
-  return proposeQuote(deps, {
-    quote,
-    message,
-    customer: customer ? { id: customer.id, name: customer.name } : null,
-    language,
-    tenantName: tenant.name,
-    mode: req.mode,
-    originCode: req.originCode,
-    destinationCode: req.destinationCode,
-    summary: requestSummary(req, e, chargeable.chargeableKg),
+  return {
+    kind: 'priced',
     options,
+    chargeable,
     validUntil,
     checks,
-    chargeable,
-    assumptions: prepared.assumptions,
-    evidence: {
-      promptKey: 'quote.extract_request',
-      ...(otherRoutes.length ? { otherRoutes } : {}),
-    },
-    confidence: extracted.confidence ?? null,
-    fallbackAiCallId: extracted.aiCallId,
-  });
+    memory: { used, context: remembered, customerId: customer?.id ?? null, repeat },
+  };
 }
 
 export interface QuoteProposal {
@@ -689,6 +833,10 @@ export interface QuoteProposal {
   evidence: Record<string, unknown>;
   confidence: number | null;
   fallbackAiCallId: string | null;
+  /** M14: priced from rate memory; the approval needs "I confirm this rate". */
+  rateMemory?: { observationId: string };
+  /** M14 edge case 9: this customer's own quote for the lane in the last 7 days, found in rate memory. */
+  memoryRepeat?: rateMemoryRepo.ObservationListRow | null;
 }
 
 /**
@@ -733,6 +881,13 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
     : undefined;
   const samePrice =
     earlierBest?.totalMinor === recommended.totalMinor && earlierBest?.currency === recommended.currency;
+  // Not in `quotes` but in rate memory (a quote sent before Marsa): named the same way, from the email.
+  const remembered = !earlier ? (p.memoryRepeat ?? null) : null;
+  const rememberedSame =
+    remembered !== null &&
+    remembered.unit === 'per_shipment' &&
+    remembered.priceMinor === recommended.totalMinor &&
+    remembered.currency === recommended.currency;
   const body =
     earlier && earlier.sentAt && earlier.validUntil
       ? afterGreeting(
@@ -745,7 +900,18 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
             language,
           }),
         )
-      : drafted.body;
+      : remembered && remembered.validTo
+        ? afterGreeting(
+            drafted.body,
+            repeatLine({
+              number: quoteNumberIn(remembered.sourceSubject)!,
+              sentOn: shortDay(remembered.observedOn),
+              validUntil: shortDay(remembered.validTo),
+              samePrice: rememberedSame,
+              language,
+            }),
+          )
+        : drafted.body;
   const belowFloor = checks.some((c) => c.kind === 'margin_floor' && c.result !== 'pass');
   const result = await proposeApproval(
     { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
@@ -758,6 +924,7 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
         quoteId: quote.id,
         recommendedOptionId: recommended.id,
         belowMarginFloor: belowFloor,
+        ...(p.rateMemory ? { rateMemory: p.rateMemory } : {}),
         message:
           channel === 'whatsapp'
             ? {
@@ -789,6 +956,16 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
         assumptions: p.assumptions,
         draftSimplified: simplified,
         ...(earlier ? { repeatOf: { number: earlier.number, quoteId: earlier.id, samePrice } } : {}),
+        ...(remembered
+          ? {
+              repeatOf: {
+                number: quoteNumberIn(remembered.sourceSubject),
+                quoteId: null,
+                observationId: remembered.id,
+                samePrice: rememberedSame,
+              },
+            }
+          : {}),
       },
       subjectType: 'quote',
       subjectId: quote.id,
@@ -1299,4 +1476,140 @@ export async function askCustomerAboutQuote(
 /** "Re: Air freight DXB to Frankfurt · Q-1195", unless the subject names the quote already. */
 export function withQuoteNumber(subject: string, number: string): string {
   return subject.includes(number) ? subject : `${subject} · ${number}`;
+}
+
+// ---------- Dry run (M14 shadow run) ----------
+
+export type DryRunResult =
+  | { kind: 'not_found' | 'not_a_request' }
+  | { kind: 'ask_customer'; missing: Array<{ field: string; why: string }>; lane: DryRunLane | null }
+  | { kind: 'hand_to_person'; reason: string; lane: DryRunLane | null }
+  | { kind: 'no_rate'; note: string | null; lane: DryRunLane }
+  | {
+      kind: 'priced';
+      lane: DryRunLane;
+      options: QuoteOption[];
+      recommended: QuoteOption;
+      validUntil: string;
+      source: 'rate_sheet' | 'rate_memory';
+      observationId: string | null;
+    };
+
+export interface DryRunLane {
+  mode: PricingRequest['mode'];
+  originCode: string;
+  destinationCode: string;
+}
+
+/**
+ * What the Pricing Officer would have drafted for a past request, on the day it arrived: the same
+ * extraction, completeness and hand-to-person rules, rate lookup (sheets, then memory seen before that
+ * day) and pricing in code. It runs in a read-only transaction with no Live trace and no queue, so it can
+ * write nothing but its ai_calls: no quote row, approval, task, notification or memory (tested).
+ */
+export async function dryRunQuote(
+  deps: Pick<PricingDeps, 'scope' | 'ai' | 'rules' | 'timeZone' | 'anchor' | 'storage' | 'jobId'>,
+  input: { messageId: string },
+): Promise<DryRunResult> {
+  return readOnlyTransaction(deps.scope, async (scope) => {
+    const { rules } = deps;
+    const message = await inboxRepo.getForProcessing(scope, input.messageId);
+    if (!message) return { kind: 'not_found' };
+    const at = message.receivedAt ?? message.createdAt;
+    const today = localDateString(at, deps.timeZone);
+    const tenant = await tenantsRepo.getTenant(scope);
+    const customer = message.organizationId
+      ? await organizationsRepo.getOrganization(scope, message.organizationId)
+      : null;
+    const extracted = await callAi(deps.ai, {
+      ctx: {
+        tenantId: scope.tenantId,
+        traceId: scope.ctx.traceId,
+        crewRoleKey: 'pricing_officer',
+        anchor: deps.anchor ?? null,
+      },
+      promptKey: 'quote.extract_request',
+      input: {
+        channel: message.channel === 'whatsapp' ? 'whatsapp' : 'email',
+        from: { address: message.fromAddress, name: message.fromName },
+        subject: message.subject,
+        bodyText: (message.bodyText ?? '').slice(0, 12_000),
+        attachmentsText: deps.storage ? await attachmentText(scope, deps.storage, message.id) : null,
+        messageDate: `${today} (${dayName(today)})`,
+        customer: customer
+          ? {
+              name: customer.name,
+              preferredLanguage:
+                customer.preferredLanguage === 'ar'
+                  ? 'ar'
+                  : customer.preferredLanguage === 'en'
+                    ? 'en'
+                    : null,
+            }
+          : null,
+      },
+      subject: { type: 'message', id: message.id },
+      memoryScope: { organizationId: customer?.id ?? null },
+      readOnly: true,
+      ...(deps.jobId ? { jobId: deps.jobId } : {}),
+    });
+    if (!extracted.ok) {
+      if (extracted.error.retryable) throw new Error(`quote.extract_request: ${extracted.error.message}`);
+      return { kind: 'hand_to_person', reason: 'The request could not be read automatically', lane: null };
+    }
+    const e = withoutUngrounded(extracted.data);
+    if (!e.isQuoteRequest) return { kind: 'not_a_request' };
+    const prepared = prepareRequest(factsOf(e), {
+      today,
+      workingDays: rules.general.workingDays,
+      maxPieceCm: rules.pricing.oversize.maxPieceCm,
+      manualDestinations: rules.pricing.manualDestinations,
+      alwaysManual: customer?.flags?.alwaysManualQuotes === true,
+      requestText: `${message.subject ?? ''}\n${message.bodyText ?? ''}`,
+      formatDate: dayText,
+    });
+    const mode = prepared.request?.mode ?? (e.mode.value && e.mode.value !== 'unknown' ? e.mode.value : null);
+    const lane: DryRunLane | null = mode
+      ? {
+          mode,
+          originCode: prepared.request?.originCode ?? resolveLocation(e.origin.value, mode) ?? '',
+          destinationCode:
+            prepared.request?.destinationCode ?? resolveLocation(e.destination.value, mode) ?? '',
+        }
+      : null;
+    if (prepared.handToPerson) return { kind: 'hand_to_person', reason: prepared.handToPerson, lane };
+    if (!prepared.request) return { kind: 'ask_customer', missing: prepared.missing, lane };
+    const req = prepared.request;
+    const currency = await quoteCurrencyFor(
+      scope,
+      rules,
+      customer?.kind === 'customer' ? customer.id : null,
+      tenant.currency,
+      at,
+    );
+    const priced = await priceLane(
+      { scope, rules, now: at, timeZone: deps.timeZone },
+      {
+        req,
+        customer: customer ? { id: customer.id, name: customer.name } : null,
+        currency,
+        tenantCurrency: tenant.currency,
+        today,
+        asOf: at,
+      },
+    );
+    const pricedLane = { mode: req.mode, originCode: req.originCode, destinationCode: req.destinationCode };
+    if (priced.kind === 'error') return { kind: 'hand_to_person', reason: priced.message, lane: pricedLane };
+    if (priced.kind === 'no_rate') return { kind: 'no_rate', note: priced.note, lane: pricedLane };
+    const options = await orderedForCustomer(scope, priced.options, customer?.id ?? null, at);
+    return {
+      kind: 'priced',
+      lane: pricedLane,
+      options,
+      recommended: options.find((o) => o.recommended) ?? options[0]!,
+      validUntil: priced.validUntil,
+      source: priced.memory.used ? 'rate_memory' : 'rate_sheet',
+      observationId: priced.memory.used?.id ?? null,
+    };
+  });
 }

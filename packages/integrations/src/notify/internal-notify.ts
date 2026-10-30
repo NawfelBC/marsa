@@ -1,5 +1,5 @@
 import type { NotificationKind } from '@marsa/core/enums';
-import { asSystem, authRepo, forTenant, type Db } from '@marsa/db';
+import { asSystem, authRepo, forTenant, systemContext, tenantsRepo, type Db } from '@marsa/db';
 import { createNotification } from '@marsa/db/notify-store';
 import type { Logger } from '@marsa/observability';
 import { renderSystemEmail, type SystemEmailContent } from '../mailer/template';
@@ -44,6 +44,12 @@ export interface NotifyDeps {
   appUrl?: string;
   /** The tenant's WhatsApp sender (Cloud API, or the simulator for the demo), when one is connected. */
   whatsappFor?: (tenantId: string, traceId: string) => Promise<WhatsAppSender | null>;
+  /**
+   * True only when the mailer cannot reach the internet (the fake mailer, or a local catcher such as
+   * Mailpit). Otherwise a demo tenant's users, whose addresses are invented, get no email (09: nothing
+   * the demo tenant does may reach a real inbox); their in-app notifications still arrive.
+   */
+  deliverDemoEmail?: boolean;
   log?: Logger;
 }
 
@@ -115,6 +121,8 @@ export interface NotifyResult {
   whatsapp?: Array<{ userId: string; externalId: string; messageId: string | null }>;
   /** Users who got the email because WhatsApp could not reach them, and why. */
   fallbacks?: Array<{ userId: string; reason: string }>;
+  /** Demo tenant users whose email was held back (see `deliverDemoEmail`). */
+  heldDemo?: string[];
 }
 
 /** Sends an internal message. Every recipient is validated before anything is sent. */
@@ -128,6 +136,14 @@ export async function internalNotify(deps: NotifyDeps, message: InternalMessage)
   for (const recipient of message.recipients) resolved.push(await resolveRecipient(deps, message, recipient));
 
   const result: NotifyResult = { emailed: [], notified: [] };
+  const demoTenants = new Map<string, boolean>();
+  const isDemo = async (tenantId: string) => {
+    if (!demoTenants.has(tenantId)) {
+      const scope = forTenant(deps.db, systemContext(tenantId, message.traceId));
+      demoTenants.set(tenantId, (await tenantsRepo.getTenant(scope)).isDemo);
+    }
+    return demoTenants.get(tenantId)!;
+  };
   const content = message.email ?? {
     subject: message.title,
     heading: message.title,
@@ -169,6 +185,11 @@ export async function internalNotify(deps: NotifyDeps, message: InternalMessage)
       }
     }
     if (message.channels.includes('email') || emailInstead) {
+      if (!deps.deliverDemoEmail && r.kind === 'user' && r.tenantId && (await isDemo(r.tenantId))) {
+        (result.heldDemo ??= []).push(r.userId!);
+        deps.log?.info({ event: 'notify.demo_email_held', userId: r.userId, kind: message.kind });
+        continue;
+      }
       await deps.mailer.send({ email: r.email, name: r.name }, mail);
       result.emailed.push(r.email);
     }

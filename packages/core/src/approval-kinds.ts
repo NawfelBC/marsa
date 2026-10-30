@@ -59,6 +59,8 @@ export const PAYLOAD_SCHEMAS = {
     recommendedOptionId: z.string().nullable().default(null),
     belowMarginFloor: z.boolean().default(false),
     message: MessageDraft,
+    /** M14: priced from rate memory; approving needs "I confirm this rate" and confirms the observation. */
+    rateMemory: z.strictObject({ observationId: uuid }).optional(),
   }),
   send_chase: z.strictObject({
     requirementId: uuid,
@@ -345,11 +347,19 @@ export function expiresAtFor(kind: ApprovalKind, createdAt: Date, rules: Rules):
 export const REJECT_REASONS = [
   { key: 'wrong_price', label: 'Wrong price', wrong: true },
   { key: 'wrong_party', label: 'Wrong customer/shipment', wrong: true },
+  // Only offered on a quote priced from rate memory (M14): the remembered price is dismissed.
+  { key: 'wrong_rate', label: 'Wrong rate', wrong: true },
   { key: 'not_needed', label: 'Not needed', wrong: false },
   { key: 'handle_myself', label: 'Will handle myself', wrong: false },
   { key: 'other', label: 'Other', wrong: false },
 ] as const;
 export type RejectReason = (typeof REJECT_REASONS)[number]['key'];
+
+/** A quote priced from rate memory (M14): the observation it came from, kept in the drafted payload. */
+export function rateMemoryOf(payload: Record<string, unknown>): { observationId: string } | null {
+  const m = payload.rateMemory as { observationId?: unknown } | undefined;
+  return m && typeof m.observationId === 'string' ? { observationId: m.observationId } : null;
+}
 
 /** A field-level diff of two payloads (for edits and memory examples): changed leaf paths. */
 export function payloadDiff(
