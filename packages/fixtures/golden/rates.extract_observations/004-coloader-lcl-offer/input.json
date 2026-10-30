@@ -1,0 +1,15 @@
+{
+  "direction": "inbound",
+  "counterpart": {
+    "role": "partner",
+    "name": "Gulf Consol LCL"
+  },
+  "from": {
+    "address": "offers@gulfconsol.example",
+    "name": "Gulf Consol LCL"
+  },
+  "subject": "Weekly LCL service Jebel Ali - Dammam",
+  "bodyText": "Dear Kanzara team,\n\nOur weekly LCL consolidation Jebel Ali to Dammam sails every Sunday.\nRate: USD 38 per W/M, minimum 1 W/M\nTransit: 4 days\nValid until 15 November 2026.\n\nRegards,\nGulf Consol LCL",
+  "attachmentsText": null,
+  "messageDate": "2026-10-12"
+}

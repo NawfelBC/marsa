@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "c3dba6adc764fb51a749296420d2e38ea4979e12e29eb8980d5d98b5967262d1",
+  "inputPreview": "{\"attachmentsText\":\"--- Q-1184.pdf --- Quotation Q-1184 Customer: Horizon Foods Service: Air freight, Dubai (DXB) to Frankfurt (FRA) Cargo: 3 pallets, chargeable weight 480 kg Air freight rate: AED 9.50 per kg Total all-in: AED 4,560 Valid until: 6 Nov 2026\",\"bodyText\":\"Dear team, Please find attach",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "attachment",
+          "mode": "air",
+          "origin": {
+            "value": "Dubai",
+            "confidence": 1,
+            "source": {
+              "quote": "Service: Air freight, Dubai (DXB) to Frankfurt (FRA)",
+              "page": null
+            }
+          },
+          "originLocode": "DXB",
+          "destination": {
+            "value": "Frankfurt",
+            "confidence": 1,
+            "source": {
+              "quote": "Service: Air freight, Dubai (DXB) to Frankfurt (FRA)",
+              "page": null
+            }
+          },
+          "destinationLocode": "FRA",
+          "via": null,
+          "equipment": null,
+          "unit": "per_shipment",
+          "price": {
+            "value": 4560,
+            "confidence": 1,
+            "source": {
+              "quote": "Total all-in: AED 4,560",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "Total all-in: AED 4,560",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-06",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until: 6 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Horizon Foods",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"air\",\n      \"origin\": {\n        \"value\": \"Dubai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Service: Air freight, Dubai (DXB) to Frankfurt (FRA)\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"DXB\",\n      \"destination\": {\n        \"value\": \"Frankfurt\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Service: Air freight, Dubai (DXB) to Frankfurt (FRA)\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"FRA\",\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_shipment\",\n      \"price\": {\n        \"value\": 4560,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Total all-in: AED 4,560\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Total all-in: AED 4,560\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-06\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until: 6 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Horizon Foods\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1585,
+    "outputTokens": 473
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-30T23:20:26.933Z",
+  "latencyMs": 1814,
+  "input": {
+    "attachmentsText": "--- Q-1184.pdf --- Quotation Q-1184 Customer: Horizon Foods Service: Air freight, Dubai (DXB) to Frankfurt (FRA) Cargo: 3 pallets, chargeable weight 480 kg Air freight rate: AED 9.50 per kg Total all-in: AED 4,560 Valid until: 6 Nov 2026",
+    "bodyText": "Dear team, Please find attached our quotation Q-1184 as requested. Kind regards, Kanzara Cargo Sales",
+    "counterpart": {
+      "name": "Horizon Foods",
+      "role": "customer"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-14",
+    "subject": "Quotation Q-1184 air freight Dubai to Frankfurt"
+  }
+}

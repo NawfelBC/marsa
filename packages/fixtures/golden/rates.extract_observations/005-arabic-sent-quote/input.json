@@ -1,0 +1,15 @@
+{
+  "direction": "outbound",
+  "counterpart": {
+    "role": "customer",
+    "name": "شركة الرواد للتجارة"
+  },
+  "from": {
+    "address": "sales@kanzara-cargo.example",
+    "name": "Kanzara Cargo Sales"
+  },
+  "subject": "عرض سعر شحن جوي دبي - الرياض",
+  "bodyText": "السادة شركة الرواد للتجارة المحترمين،\n\nتحية طيبة، يسعدنا تقديم عرض السعر التالي:\nشحن جوي من دبي (DXB) إلى الرياض (RUH)\nالسعر: AED 12.50 للكيلوغرام\nالحد الأدنى: AED 350\nالعرض ساري حتى 5 نوفمبر 2026\n\nمع خالص التحية،\nكنزارا كارغو",
+  "attachmentsText": null,
+  "messageDate": "2026-10-19"
+}

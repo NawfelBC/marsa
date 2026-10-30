@@ -1,0 +1,15 @@
+{
+  "direction": "outbound",
+  "counterpart": {
+    "role": "customer",
+    "name": "Al Noor Trading"
+  },
+  "from": {
+    "address": "sales@kanzara-cargo.example",
+    "name": "Kanzara Cargo Sales"
+  },
+  "subject": "RE: Rate request 1x40HC Shanghai - Jebel Ali | Q-1180",
+  "bodyText": "Dear Fatima,\n\nThank you for your enquiry. Please find our offer Q-1180:\n\nSea freight FCL, Shanghai to Jebel Ali, 1 x 40HC\nOcean freight all-in: USD 3,250 per 40HC\nTransit time: about 18 days\nValid until 31 Oct 2026\n\nExcluding duties and customs inspection.\n\nBest regards,\nKanzara Cargo Sales",
+  "attachmentsText": null,
+  "messageDate": "2026-10-09"
+}

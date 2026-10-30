@@ -1,0 +1,37 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "f0a8aa5f9e719bd008639c7f7a4016a1e388cc1bf1c48b6cdc73aca87da3b726",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Imran, Noted with thanks. We are checking with the carrier and will revert with rates by tomorrow. Best regards, Wendy\",\"counterpart\":{\"name\":\"Sino Bridge Logistics\",\"role\":\"partner\"},\"direction\":\"inbound\",\"from\":{\"address\":\"rates@sinobridge-logistics.example",
+  "response": {
+    "data": {
+      "hasPrices": false,
+      "observations": [],
+      "confidence": 1,
+      "notes": "No prices are given in this email; the partner is still checking with the carrier."
+    },
+    "rawText": "{\n  \"hasPrices\": false,\n  \"observations\": [],\n  \"confidence\": 1,\n  \"notes\": \"No prices are given in this email; the partner is still checking with the carrier.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1494,
+    "outputTokens": 48
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-30T23:20:38.596Z",
+  "latencyMs": 984,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Imran, Noted with thanks. We are checking with the carrier and will revert with rates by tomorrow. Best regards, Wendy",
+    "counterpart": {
+      "name": "Sino Bridge Logistics",
+      "role": "partner"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "rates@sinobridge-logistics.example",
+      "name": "Sino Bridge Logistics"
+    },
+    "messageDate": "2026-10-20",
+    "subject": "RE: Rate request Qingdao - Jebel Ali 2x20GP"
+  }
+}

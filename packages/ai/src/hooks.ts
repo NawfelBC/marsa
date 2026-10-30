@@ -18,6 +18,7 @@ import {
   checkQuestionDraft,
   checkQuoteExtraction,
   checkQuoteReply,
+  checkRateObservations,
   checkRateReply,
   checkRateRequest,
 } from './quote-checks';
@@ -147,6 +148,10 @@ const HOOKS: { [K in PromptKey]: Hook<K> } = {
     return guard.ok ? { ok: true, data, confidence: 1 } : guard;
   },
   'rates.parse_reply': (data, input, now) => ({ ok: true, ...checkRateReply(data, input, now) }),
+  'rates.extract_observations': (data, input, now) => ({
+    ok: true,
+    ...checkRateObservations(data, input, now),
+  }),
   'followup.draft': (data, input) => {
     const checked = checkFollowupDraft(data, input);
     return checked.ok ? { ok: true, data: checked.data, confidence: 1 } : checked;

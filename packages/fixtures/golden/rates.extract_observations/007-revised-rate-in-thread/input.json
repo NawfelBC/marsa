@@ -1,0 +1,15 @@
+{
+  "direction": "inbound",
+  "counterpart": {
+    "role": "partner",
+    "name": "Sino Bridge Logistics"
+  },
+  "from": {
+    "address": "rates@sinobridge-logistics.example",
+    "name": "Sino Bridge Logistics"
+  },
+  "subject": "RE: RE: Rate request Shanghai - Jebel Ali 1x40HC",
+  "bodyText": "Dear Imran,\n\nGood news: the carrier has reduced the rate. Revised offer: USD 2,690 per 40HC, valid until 10 Nov 2026.\n\nWendy\n\n-----Original Message-----\nFrom: Sino Bridge Logistics <rates@sinobridge-logistics.example>\nSent: 20 October 2026 09:00\nSubject: RE: Rate request Shanghai - Jebel Ali 1x40HC\n\nOur rate is USD 2,840 per 40HC, valid until 31 Oct 2026.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-22"
+}

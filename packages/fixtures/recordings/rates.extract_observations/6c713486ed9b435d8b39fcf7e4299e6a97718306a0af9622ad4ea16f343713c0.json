@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "6c713486ed9b435d8b39fcf7e4299e6a97718306a0af9622ad4ea16f343713c0",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"السادة شركة الرواد للتجارة المحترمين، تحية طيبة، يسعدنا تقديم عرض السعر التالي: شحن جوي من دبي (DXB) إلى الرياض (RUH) السعر: AED 12.50 للكيلوغرام الحد الأدنى: AED 350 العرض ساري حتى 5 نوفمبر 2026 مع خالص التحية، كنزارا كارغو\",\"counterpart\":{\"name\":\"شركة الرواد للت",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "air",
+          "origin": {
+            "value": "دبي",
+            "confidence": 1,
+            "source": {
+              "quote": "شحن جوي من دبي (DXB) إلى الرياض (RUH)",
+              "page": null
+            }
+          },
+          "originLocode": "DXB",
+          "destination": {
+            "value": "الرياض",
+            "confidence": 1,
+            "source": {
+              "quote": "شحن جوي من دبي (DXB) إلى الرياض (RUH)",
+              "page": null
+            }
+          },
+          "destinationLocode": "RUH",
+          "via": null,
+          "equipment": null,
+          "unit": "per_kg",
+          "price": {
+            "value": 12.5,
+            "confidence": 1,
+            "source": {
+              "quote": "السعر: AED 12.50 للكيلوغرام",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "السعر: AED 12.50 للكيلوغرام",
+              "page": null
+            }
+          },
+          "minCharge": 350,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-05",
+            "confidence": 1,
+            "source": {
+              "quote": "العرض ساري حتى 5 نوفمبر 2026",
+              "page": null
+            }
+          },
+          "party": "شركة الرواد للتجارة",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"air\",\n      \"origin\": {\n        \"value\": \"دبي\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"شحن جوي من دبي (DXB) إلى الرياض (RUH)\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"DXB\",\n      \"destination\": {\n        \"value\": \"الرياض\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"شحن جوي من دبي (DXB) إلى الرياض (RUH)\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"RUH\",\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_kg\",\n      \"price\": {\n        \"value\": 12.5,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"السعر: AED 12.50 للكيلوغرام\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"السعر: AED 12.50 للكيلوغرام\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": 350,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-05\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"العرض ساري حتى 5 نوفمبر 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"شركة الرواد للتجارة\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1565,
+    "outputTokens": 491
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-30T23:20:37.295Z",
+  "latencyMs": 1673,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "السادة شركة الرواد للتجارة المحترمين، تحية طيبة، يسعدنا تقديم عرض السعر التالي: شحن جوي من دبي (DXB) إلى الرياض (RUH) السعر: AED 12.50 للكيلوغرام الحد الأدنى: AED 350 العرض ساري حتى 5 نوفمبر 2026 مع خالص التحية، كنزارا كارغو",
+    "counterpart": {
+      "name": "شركة الرواد للتجارة",
+      "role": "customer"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-19",
+    "subject": "عرض سعر شحن جوي دبي - الرياض"
+  }
+}

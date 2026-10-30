@@ -1,0 +1,176 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "8baab0aece7119eca7ac24bfa99f98d5ac74164198de4ffe362db37a35653561",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear valued customer, Jebel Ali to Nhava Sheva, effective 20 Oct 2026 until 30 Nov 2026: 20GP USD 450, 40HC USD 780 BAF USD 120 per container, THC at origin AED 650 per container. Orient Line pricing desk\",\"counterpart\":{\"name\":\"Orient Line\",\"role\":\"carrier\"},\"dir",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali to Nhava Sheva",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali to Nhava Sheva",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 450,
+            "confidence": 1,
+            "source": {
+              "quote": "20GP USD 450",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "20GP USD 450",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-20",
+          "validTo": {
+            "value": "2026-11-30",
+            "confidence": 1,
+            "source": {
+              "quote": "until 30 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Orient Line",
+          "surcharges": [
+            {
+              "name": "BAF",
+              "amount": 120,
+              "currency": "USD",
+              "basis": "per_container"
+            },
+            {
+              "name": "THC at origin",
+              "amount": 650,
+              "currency": "AED",
+              "basis": "per_container"
+            }
+          ],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali to Nhava Sheva",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali to Nhava Sheva",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 780,
+            "confidence": 1,
+            "source": {
+              "quote": "40HC USD 780",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "40HC USD 780",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-20",
+          "validTo": {
+            "value": "2026-11-30",
+            "confidence": 1,
+            "source": {
+              "quote": "until 30 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Orient Line",
+          "surcharges": [
+            {
+              "name": "BAF",
+              "amount": 120,
+              "currency": "USD",
+              "basis": "per_container"
+            },
+            {
+              "name": "THC at origin",
+              "amount": 650,
+              "currency": "AED",
+              "basis": "per_container"
+            }
+          ],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali to Nhava Sheva\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali to Nhava Sheva\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 450,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"20GP USD 450\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"20GP USD 450\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-20\",\n      \"validTo\": {\n        \"value\": \"2026-11-30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"until 30 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Orient Line\",\n      \"surcharges\": [\n        {\n          \"name\": \"BAF\",\n          \"amount\": 120,\n          \"currency\": \"USD\",\n          \"basis\": \"per_container\"\n        },\n        {\n          \"name\": \"THC at origin\",\n          \"amount\": 650,\n          \"currency\": \"AED\",\n          \"basis\": \"per_container\"\n        }\n      ],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali to Nhava Sheva\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali to Nhava Sheva\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 780,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"40HC USD 780\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"40HC USD 780\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-20\",\n      \"validTo\": {\n        \"value\": \"2026-11-30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"until 30 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Orient Line\",\n      \"surcharges\": [\n        {\n          \"name\": \"BAF\",\n          \"amount\": 120,\n          \"currency\": \"USD\",\n          \"basis\": \"per_container\"\n        },\n        {\n          \"name\": \"THC at origin\",\n          \"amount\": 650,\n          \"currency\": \"AED\",\n          \"basis\": \"per_container\"\n        }\n      ],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1536,
+    "outputTokens": 1089
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-30T23:20:43.567Z",
+  "latencyMs": 2725,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear valued customer, Jebel Ali to Nhava Sheva, effective 20 Oct 2026 until 30 Nov 2026: 20GP USD 450, 40HC USD 780 BAF USD 120 per container, THC at origin AED 650 per container. Orient Line pricing desk",
+    "counterpart": {
+      "name": "Orient Line",
+      "role": "carrier"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "pricing@orientline.example",
+      "name": "Orient Line"
+    },
+    "messageDate": "2026-10-16",
+    "subject": "Orient Line rate bulletin: Jebel Ali - Nhava Sheva"
+  }
+}

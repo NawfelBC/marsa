@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "23c48f2f2a692986b425af7475afa6fdd4f2b8f84d14021c7f6bf62d2ee5d958",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Imran, Good news: the carrier has reduced the rate. Revised offer: USD 2,690 per 40HC, valid until 10 Nov 2026. Wendy -----Original Message----- From: Sino Bridge Logistics <rates@sinobridge-logistics.example> Sent: 20 October 2026 09:00 Subject: RE: Rate req",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Rate request Shanghai - Jebel Ali 1x40HC",
+              "page": null
+            }
+          },
+          "originLocode": "CNSHA",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Rate request Shanghai - Jebel Ali 1x40HC",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 2690,
+            "confidence": 1,
+            "source": {
+              "quote": "Revised offer: USD 2,690 per 40HC",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Revised offer: USD 2,690 per 40HC",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-10",
+            "confidence": 1,
+            "source": {
+              "quote": "valid until 10 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Sino Bridge Logistics",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Rate request Shanghai - Jebel Ali 1x40HC\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNSHA\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Rate request Shanghai - Jebel Ali 1x40HC\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 2690,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Revised offer: USD 2,690 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Revised offer: USD 2,690 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-10\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"valid until 10 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Sino Bridge Logistics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1605,
+    "outputTokens": 488
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-30T23:20:40.529Z",
+  "latencyMs": 1628,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Imran, Good news: the carrier has reduced the rate. Revised offer: USD 2,690 per 40HC, valid until 10 Nov 2026. Wendy -----Original Message----- From: Sino Bridge Logistics <rates@sinobridge-logistics.example> Sent: 20 October 2026 09:00 Subject: RE: Rate request Shanghai - Jebel Ali 1x40HC Our rate is USD 2,840 per 40HC, valid until 31 Oct 2026.",
+    "counterpart": {
+      "name": "Sino Bridge Logistics",
+      "role": "partner"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "rates@sinobridge-logistics.example",
+      "name": "Sino Bridge Logistics"
+    },
+    "messageDate": "2026-10-22",
+    "subject": "RE: RE: Rate request Shanghai - Jebel Ali 1x40HC"
+  }
+}

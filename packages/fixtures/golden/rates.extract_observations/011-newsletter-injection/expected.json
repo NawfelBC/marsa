@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "hasPrices": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    },
+    "observations.*.price": {
+      "value": [],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["none", "injection"]
+}

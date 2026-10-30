@@ -11,3 +11,6 @@ export * from './demo/pricing';
 export * from './demo/tender';
 export { KNOWLEDGE_SOURCES, type KnowledgeSourceSeed } from './demo/knowledge';
 export * from './demo/scenarios';
+export * from './rate-memory/cases';
+export { buildEml, mboxEntry, rfcDate, type MimeEmail, type MimeAttachment } from './rate-memory/mime';
+export { quotationPdf, rateSheetXlsx, rateSheetText } from './rate-memory/attachments';

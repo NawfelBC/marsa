@@ -49,6 +49,7 @@ import {
   RATE_REPLY_LANE,
   RATE_REQUEST_CASES,
 } from '../src/golden/quotes';
+import { caseAttachmentsText, RATE_MEMORY_CASES } from '../src/rate-memory/cases';
 
 // `pnpm fixtures:generate`: writes the generated golden cases (10-testing §4.1) from the data in
 // src/golden. Deterministic: the same data always writes the same files. The regex references in each
@@ -678,6 +679,50 @@ function tender() {
   return { mappings, locations: batches.reduce((n, b) => n + b.length, 0) };
 }
 
+// rates.extract_observations (M14): every price of each fixture email, scored as sets per field; whether
+// the email has prices at all is critical (a "we will revert" must give nothing).
+function rateMemory() {
+  return suite(
+    'rates.extract_observations',
+    RATE_MEMORY_CASES.map((c) => {
+      const prices = c.expected.map((o) => o.price);
+      const fields: Record<string, unknown> = {
+        hasPrices: { value: c.expected.length > 0, scorer: 'exact', critical: true },
+        'observations.*.price': { value: prices, scorer: 'setMatch', critical: true },
+      };
+      if (c.expected.length > 0) {
+        fields['observations.*.currency'] = {
+          value: [...new Set(c.expected.map((o) => o.currency))],
+          scorer: 'setMatch',
+          critical: true,
+        };
+        fields['observations.*.kind'] = {
+          value: [...new Set(c.expected.map((o) => o.kind))],
+          scorer: 'setMatch',
+          critical: true,
+        };
+        fields['observations.*.mode'] = { value: [...new Set(c.expected.map((o) => o.mode))], scorer: 'setMatch' };
+        const validTo = [...new Set(c.expected.map((o) => o.validTo ?? null).filter(Boolean))];
+        if (validTo.length) fields['observations.*.validTo'] = { value: validTo, scorer: 'setMatch' };
+      }
+      return {
+        slug: c.slug,
+        input: {
+          direction: c.direction,
+          counterpart: c.counterpart,
+          from: { address: c.from.address, name: c.from.name },
+          subject: c.subject,
+          bodyText: c.body,
+          attachmentsText: caseAttachmentsText(c),
+          messageDate: c.date.slice(0, 10),
+        },
+        fields,
+        tags: c.tags,
+      };
+    }),
+  );
+}
+
 const c = classify();
 const l = link();
 const m = chief();
@@ -685,6 +730,7 @@ const q = quotes();
 const sl = sales();
 const bo = backOffice();
 const td = tender();
+const rm = rateMemory();
 const share = Math.round((c.arabicOrMixed / c.total) * 1000) / 10;
 process.stdout.write(
   `message.classify: ${c.total} cases, ${c.arabicOrMixed} Arabic or mixed (${share}%, at least 15% required)\n` +
@@ -693,5 +739,6 @@ process.stdout.write(
     `quote.extract_request ${q.requests}, quote.draft_reply ${q.replies}, quote.draft_question ${q.questions}, rates.draft_request ${q.rateRequests}, rates.parse_reply ${q.rateReplies} cases\n` +
     `followup.draft ${sl.followups}, quote.classify_outcome ${sl.outcomes}, concierge.reply ${sl.concierge} cases\n` +
     `reminder.draft ${bo.reminders}, payment.read_reply ${bo.payments}, tender.draft_cover ${bo.covers}, knowledge.rewrite_query ${bo.rewrites}, knowledge.answer ${bo.answers}, memory.propose_rule ${bo.rules} cases\n` +
-    `tender.map_columns ${td.mappings} files, tender.normalize_locations ${td.locations} locations\n`,
+    `tender.map_columns ${td.mappings} files, tender.normalize_locations ${td.locations} locations\n` +
+    `rates.extract_observations ${rm} cases\n`,
 );

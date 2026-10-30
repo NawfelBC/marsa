@@ -1,0 +1,15 @@
+{
+  "direction": "inbound",
+  "counterpart": {
+    "role": "partner",
+    "name": "Sino Bridge Logistics"
+  },
+  "from": {
+    "address": "rates@sinobridge-logistics.example",
+    "name": "Sino Bridge Logistics"
+  },
+  "subject": "RE: Rate request Qingdao - Jebel Ali 2x20GP",
+  "bodyText": "Dear Imran,\n\nNoted with thanks. We are checking with the carrier and will revert with rates by tomorrow.\n\nBest regards,\nWendy",
+  "attachmentsText": null,
+  "messageDate": "2026-10-20"
+}

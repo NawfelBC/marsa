@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "8a5a3b9920fbbdbf067bd4dd24f435933c3ab8cb71ce227b3cb0e75937fed878",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Our weekly LCL consolidation Jebel Ali to Dammam sails every Sunday. Rate: USD 38 per W/M, minimum 1 W/M Transit: 4 days Valid until 15 November 2026. Regards, Gulf Consol LCL\",\"counterpart\":{\"name\":\"Gulf Consol LCL\",\"role\":\"partner\"},\"direction",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "sea_lcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali to Dammam",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Dammam",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali to Dammam",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": null,
+          "unit": "per_wm",
+          "price": {
+            "value": 38,
+            "confidence": 1,
+            "source": {
+              "quote": "Rate: USD 38 per W/M",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Rate: USD 38 per W/M",
+              "page": null
+            }
+          },
+          "minCharge": 1,
+          "transitDays": 4,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-15",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 15 November 2026.",
+              "page": null
+            }
+          },
+          "party": "Gulf Consol LCL",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_lcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali to Dammam\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Dammam\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali to Dammam\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_wm\",\n      \"price\": {\n        \"value\": 38,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Rate: USD 38 per W/M\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Rate: USD 38 per W/M\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": 1,\n      \"transitDays\": 4,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-15\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 15 November 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Gulf Consol LCL\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1525,
+    "outputTokens": 457
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-30T23:20:35.306Z",
+  "latencyMs": 1653,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Our weekly LCL consolidation Jebel Ali to Dammam sails every Sunday. Rate: USD 38 per W/M, minimum 1 W/M Transit: 4 days Valid until 15 November 2026. Regards, Gulf Consol LCL",
+    "counterpart": {
+      "name": "Gulf Consol LCL",
+      "role": "partner"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "offers@gulfconsol.example",
+      "name": "Gulf Consol LCL"
+    },
+    "messageDate": "2026-10-12",
+    "subject": "Weekly LCL service Jebel Ali - Dammam"
+  }
+}

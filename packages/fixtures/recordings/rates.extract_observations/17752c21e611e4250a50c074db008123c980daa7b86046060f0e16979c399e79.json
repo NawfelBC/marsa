@@ -1,0 +1,374 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "17752c21e611e4250a50c074db008123c980daa7b86046060f0e16979c399e79",
+  "inputPreview": "{\"attachmentsText\":\"--- SinoBridge_FCL_Nov2026.xlsx --- Sino Bridge Logistics - FCL rates to Jebel Ali Currency: USD Valid 1 Nov 2026 to 30 Nov 2026 POL POD 20GP 40GP 40HC Transit days Shanghai Jebel Ali 1650 2700 2840 18 Ningbo Jebel Ali 1600 2650 2790 19\",\"bodyText\":\"Dear partner, Please find atta",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai\tJebel Ali\t1650\t2700\t2840\t18",
+              "page": null
+            }
+          },
+          "originLocode": "CNSHA",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai\tJebel Ali\t1650\t2700\t2840\t18",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 1650,
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai\tJebel Ali\t1650\t2700\t2840\t18",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Currency: USD",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 18,
+          "validFrom": "2026-11-01",
+          "validTo": {
+            "value": "2026-11-30",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid 1 Nov 2026 to 30 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Sino Bridge Logistics",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai\tJebel Ali\t1650\t2700\t2840\t18",
+              "page": null
+            }
+          },
+          "originLocode": "CNSHA",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai\tJebel Ali\t1650\t2700\t2840\t18",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "40GP",
+          "unit": "per_40",
+          "price": {
+            "value": 2700,
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai\tJebel Ali\t1650\t2700\t2840\t18",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Currency: USD",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 18,
+          "validFrom": "2026-11-01",
+          "validTo": {
+            "value": "2026-11-30",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid 1 Nov 2026 to 30 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Sino Bridge Logistics",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai\tJebel Ali\t1650\t2700\t2840\t18",
+              "page": null
+            }
+          },
+          "originLocode": "CNSHA",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai\tJebel Ali\t1650\t2700\t2840\t18",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 2840,
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai\tJebel Ali\t1650\t2700\t2840\t18",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Currency: USD",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 18,
+          "validFrom": "2026-11-01",
+          "validTo": {
+            "value": "2026-11-30",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid 1 Nov 2026 to 30 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Sino Bridge Logistics",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Ningbo",
+            "confidence": 1,
+            "source": {
+              "quote": "Ningbo\tJebel Ali\t1600\t2650\t2790\t19",
+              "page": null
+            }
+          },
+          "originLocode": "CNNGB",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Ningbo\tJebel Ali\t1600\t2650\t2790\t19",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 1600,
+            "confidence": 1,
+            "source": {
+              "quote": "Ningbo\tJebel Ali\t1600\t2650\t2790\t19",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Currency: USD",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 19,
+          "validFrom": "2026-11-01",
+          "validTo": {
+            "value": "2026-11-30",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid 1 Nov 2026 to 30 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Sino Bridge Logistics",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Ningbo",
+            "confidence": 1,
+            "source": {
+              "quote": "Ningbo\tJebel Ali\t1600\t2650\t2790\t19",
+              "page": null
+            }
+          },
+          "originLocode": "CNNGB",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Ningbo\tJebel Ali\t1600\t2650\t2790\t19",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "40GP",
+          "unit": "per_40",
+          "price": {
+            "value": 2650,
+            "confidence": 1,
+            "source": {
+              "quote": "Ningbo\tJebel Ali\t1600\t2650\t2790\t19",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Currency: USD",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 19,
+          "validFrom": "2026-11-01",
+          "validTo": {
+            "value": "2026-11-30",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid 1 Nov 2026 to 30 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Sino Bridge Logistics",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Ningbo",
+            "confidence": 1,
+            "source": {
+              "quote": "Ningbo\tJebel Ali\t1600\t2650\t2790\t19",
+              "page": null
+            }
+          },
+          "originLocode": "CNNGB",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Ningbo\tJebel Ali\t1600\t2650\t2790\t19",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 2790,
+            "confidence": 1,
+            "source": {
+              "quote": "Ningbo\tJebel Ali\t1600\t2650\t2790\t19",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Currency: USD",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 19,
+          "validFrom": "2026-11-01",
+          "validTo": {
+            "value": "2026-11-30",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid 1 Nov 2026 to 30 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Sino Bridge Logistics",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai\\tJebel Ali\\t1650\\t2700\\t2840\\t18\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNSHA\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai\\tJebel Ali\\t1650\\t2700\\t2840\\t18\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 1650,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai\\tJebel Ali\\t1650\\t2700\\t2840\\t18\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Currency: USD\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 18,\n      \"validFrom\": \"2026-11-01\",\n      \"validTo\": {\n        \"value\": \"2026-11-30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid 1 Nov 2026 to 30 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Sino Bridge Logistics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai\\tJebel Ali\\t1650\\t2700\\t2840\\t18\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNSHA\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai\\tJebel Ali\\t1650\\t2700\\t2840\\t18\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"40GP\",\n      \"unit\": \"per_40\",\n      \"price\": {\n        \"value\": 2700,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai\\tJebel Ali\\t1650\\t2700\\t2840\\t18\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Currency: USD\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 18,\n      \"validFrom\": \"2026-11-01\",\n      \"validTo\": {\n        \"value\": \"2026-11-30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid 1 Nov 2026 to 30 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Sino Bridge Logistics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai\\tJebel Ali\\t1650\\t2700\\t2840\\t18\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNSHA\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai\\tJebel Ali\\t1650\\t2700\\t2840\\t18\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 2840,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai\\tJebel Ali\\t1650\\t2700\\t2840\\t18\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Currency: USD\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 18,\n      \"validFrom\": \"2026-11-01\",\n      \"validTo\": {\n        \"value\": \"2026-11-30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid 1 Nov 2026 to 30 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Sino Bridge Logistics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Ningbo\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ningbo\\tJebel Ali\\t1600\\t2650\\t2790\\t19\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNNGB\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ningbo\\tJebel Ali\\t1600\\t2650\\t2790\\t19\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 1600,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ningbo\\tJebel Ali\\t1600\\t2650\\t2790\\t19\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Currency: USD\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 19,\n      \"validFrom\": \"2026-11-01\",\n      \"validTo\": {\n        \"value\": \"2026-11-30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid 1 Nov 2026 to 30 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Sino Bridge Logistics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Ningbo\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ningbo\\tJebel Ali\\t1600\\t2650\\t2790\\t19\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNNGB\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ningbo\\tJebel Ali\\t1600\\t2650\\t2790\\t19\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"40GP\",\n      \"unit\": \"per_40\",\n      \"price\": {\n        \"value\": 2650,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ningbo\\tJebel Ali\\t1600\\t2650\\t2790\\t19\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Currency: USD\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 19,\n      \"validFrom\": \"2026-11-01\",\n      \"validTo\": {\n        \"value\": \"2026-11-30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid 1 Nov 2026 to 30 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Sino Bridge Logistics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Ningbo\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ningbo\\tJebel Ali\\t1600\\t2650\\t2790\\t19\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNNGB\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ningbo\\tJebel Ali\\t1600\\t2650\\t2790\\t19\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 2790,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ningbo\\tJebel Ali\\t1600\\t2650\\t2790\\t19\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Currency: USD\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 19,\n      \"validFrom\": \"2026-11-01\",\n      \"validTo\": {\n        \"value\": \"2026-11-30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid 1 Nov 2026 to 30 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Sino Bridge Logistics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1627,
+    "outputTokens": 3072
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-30T23:20:33.340Z",
+  "latencyMs": 6085,
+  "input": {
+    "attachmentsText": "--- SinoBridge_FCL_Nov2026.xlsx --- Sino Bridge Logistics - FCL rates to Jebel Ali Currency: USD Valid 1 Nov 2026 to 30 Nov 2026 POL POD 20GP 40GP 40HC Transit days Shanghai Jebel Ali 1650 2700 2840 18 Ningbo Jebel Ali 1600 2650 2790 19",
+    "bodyText": "Dear partner, Please find attached our FCL rates for November. Best regards, Wendy Zhao Sino Bridge Logistics",
+    "counterpart": {
+      "name": "Sino Bridge Logistics",
+      "role": "partner"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "rates@sinobridge-logistics.example",
+      "name": "Sino Bridge Logistics"
+    },
+    "messageDate": "2026-10-15",
+    "subject": "November FCL rates China - Jebel Ali"
+  }
+}

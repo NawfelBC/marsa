@@ -1,0 +1,33 @@
+{
+  "fields": {
+    "hasPrices": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "observations.*.price": {
+      "value": [3250],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "observations.*.currency": {
+      "value": ["USD"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "observations.*.kind": {
+      "value": ["sold"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "observations.*.mode": {
+      "value": ["sea_fcl"],
+      "scorer": "setMatch"
+    },
+    "observations.*.validTo": {
+      "value": ["2026-10-31"],
+      "scorer": "setMatch"
+    }
+  },
+  "tags": ["sold", "body"]
+}

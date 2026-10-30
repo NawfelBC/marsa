@@ -1,0 +1,150 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "bdc9ef705155bf3d313688ab77e97f85f3c372c7b610b62b87d4c6ea3db5720b",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Omar, For 1 x 20GP Jebel Ali to Mombasa we can offer: Option A, direct service, 12 days: USD 1,480 per 20GP Option B, via Salalah, 16 days: USD 1,320 per 20GP Both valid until 4 Nov 2026. Regards, Kanzara Cargo Sales\",\"counterpart\":{\"name\":\"Desert Rose Electr",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali to Mombasa",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Mombasa",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali to Mombasa",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 1480,
+            "confidence": 1,
+            "source": {
+              "quote": "Option A, direct service, 12 days: USD 1,480 per 20GP",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Option A, direct service, 12 days: USD 1,480 per 20GP",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 12,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-04",
+            "confidence": 1,
+            "source": {
+              "quote": "Both valid until 4 Nov 2026.",
+              "page": null
+            }
+          },
+          "party": "Desert Rose Electronics",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali to Mombasa",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Mombasa",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali to Mombasa",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": "Salalah",
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 1320,
+            "confidence": 1,
+            "source": {
+              "quote": "Option B, via Salalah, 16 days: USD 1,320 per 20GP",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Option B, via Salalah, 16 days: USD 1,320 per 20GP",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 16,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-04",
+            "confidence": 1,
+            "source": {
+              "quote": "Both valid until 4 Nov 2026.",
+              "page": null
+            }
+          },
+          "party": "Desert Rose Electronics",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali to Mombasa\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Mombasa\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali to Mombasa\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 1480,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Option A, direct service, 12 days: USD 1,480 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Option A, direct service, 12 days: USD 1,480 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 12,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-04\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Both valid until 4 Nov 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Desert Rose Electronics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali to Mombasa\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Mombasa\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali to Mombasa\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": \"Salalah\",\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 1320,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Option B, via Salalah, 16 days: USD 1,320 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Option B, via Salalah, 16 days: USD 1,320 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 16,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-04\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Both valid until 4 Nov 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Desert Rose Electronics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1554,
+    "outputTokens": 944
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-30T23:20:47.599Z",
+  "latencyMs": 2427,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Omar, For 1 x 20GP Jebel Ali to Mombasa we can offer: Option A, direct service, 12 days: USD 1,480 per 20GP Option B, via Salalah, 16 days: USD 1,320 per 20GP Both valid until 4 Nov 2026. Regards, Kanzara Cargo Sales",
+    "counterpart": {
+      "name": "Desert Rose Electronics",
+      "role": "customer"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-21",
+    "subject": "Q-1188 options Jebel Ali to Mombasa"
+  }
+}
