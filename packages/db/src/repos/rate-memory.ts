@@ -7,6 +7,8 @@ import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   connections,
   imports,
+  mailboxes,
+  users,
   messages,
   organizations,
   rateObservations,
@@ -208,11 +210,49 @@ export async function historyMessageIds(
         messages.tenantId,
         inArray(messages.source, ['history', 'upload']),
         input.importId ? eq(messages.importId, input.importId) : undefined,
+        // Only emails that could hold prices are read again: sent mail and unsorted or rate mail.
+        eq(messages.status, 'processed'),
+        or(
+          eq(messages.direction, 'outbound'),
+          inArray(messages.classification, ['rate_reply', 'other', 'marketing', 'quote_sent']),
+        ),
       ),
     )
     .orderBy(messages.receivedAt)
     .limit(input.limit ?? 5_000);
   return rows.map((r) => r.id);
+}
+
+/**
+ * The tenant's own addresses and domains, to tell sent from received in an export without folders: every
+ * mailbox, every user and every forwarding sender. Free-mail domains are left to the caller to drop.
+ */
+export async function ownAddresses(scope: TenantDb): Promise<{ addresses: string[] }> {
+  const [boxes, people, conns] = await Promise.all([
+    unwrap(scope)
+      .select({ a: mailboxes.address })
+      .from(mailboxes)
+      .where(tenantWhere(scope, mailboxes.tenantId)),
+    unwrap(scope).select({ a: users.email }).from(users).where(tenantWhere(scope, users.tenantId)),
+    unwrap(scope)
+      .select({ config: connections.config })
+      .from(connections)
+      .where(tenantWhere(scope, connections.tenantId, eq(connections.kind, 'forwarding'))),
+  ]);
+  const fromForwarding = conns.flatMap((c) => {
+    const list = (c.config as { allowedSenderAddresses?: unknown }).allowedSenderAddresses;
+    return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
+  });
+  return {
+    addresses: [
+      ...new Set(
+        [...boxes, ...people]
+          .map((r) => r.a)
+          .concat(fromForwarding)
+          .map((a) => a.toLowerCase()),
+      ),
+    ],
+  };
 }
 
 // ---------- Observations ----------
@@ -254,6 +294,22 @@ export async function insertObservations(scope: TenantDb, rows: NewObservation[]
     .onConflictDoNothing({ target: [rateObservations.tenantId, rateObservations.dedupeKey] })
     .returning({ id: rateObservations.id });
   return inserted.length;
+}
+
+/** A past email the forwarder sent that is a priced quote (M14): `quote_sent`, never on live mail. */
+export async function markQuoteSent(scope: TenantDb, messageId: string): Promise<void> {
+  await unwrap(scope)
+    .update(messages)
+    .set({ classification: 'quote_sent' })
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        eq(messages.id, messageId),
+        eq(messages.direction, 'outbound'),
+        inArray(messages.source, ['history', 'upload']),
+      ),
+    );
 }
 
 /** "Re-run extraction": a message's unconfirmed observations go, so the new reading replaces them. */

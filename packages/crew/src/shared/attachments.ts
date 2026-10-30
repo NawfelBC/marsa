@@ -11,9 +11,11 @@ export async function attachmentText(
   scope: TenantDb,
   storage: FileStorage,
   messageId: string,
+  options: { only?: string[] } = {},
 ): Promise<string | null> {
   const parts: string[] = [];
-  for (const f of await filesRepo.filesOfMessage(scope, messageId)) {
+  const all = await filesRepo.filesOfMessage(scope, messageId);
+  for (const f of options.only ? all.filter((x) => options.only!.includes(x.id)) : all) {
     const stored = await storage.get(f.storageKey);
     const prepared = stored ? await preprocessFile(stored.bytes) : null;
     if (!prepared?.ok) {
