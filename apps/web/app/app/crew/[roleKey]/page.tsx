@@ -1,10 +1,10 @@
 import { CREW, CREW_ROLE_KEYS, type CrewRoleKey, type Package } from '@marsa/core/crew';
 import { CREW_PROMPTS, MODE_LABEL, canSwitchMode } from '@marsa/core/crew-modes';
 import { CREW_MODES, type CrewMode } from '@marsa/core/enums';
-import { monthName, periodSoFar, untilReal } from '@marsa/core/metrics';
+import { monthName, periodSoFar, shortDate, untilReal } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
 import { crewOfJob } from '@marsa/jobs';
-import { crewStatsRepo, memoryRepo, metrics, pricingRepo, tenantsRepo } from '@marsa/db';
+import { crewStatsRepo, memoryRepo, metrics, pricingRepo, rateMemoryRepo, tenantsRepo } from '@marsa/db';
 import {
   Breadcrumbs,
   Button,
@@ -130,7 +130,7 @@ export default async function CrewMemberPage({
   const role = CREW[roleKey];
   const month = untilReal(periodSoFar('month', now, tz, '00:00'), clock.now());
 
-  const [crewRows, attention, proposals, learnedRules, examples, figures, tasks, unedited] =
+  const [crewRows, attention, proposals, learnedRules, examples, figures, tasks, memory, unedited] =
     await Promise.all([
       tenantsRepo.listCrew(scope),
       metrics.crewNeedingAttention(scope, now, crewOfJob),
@@ -148,6 +148,7 @@ export default async function CrewMemberPage({
         },
       }),
       metrics.tasksByCrew(scope, month),
+      roleKey === 'pricing_officer' ? rateMemoryRepo.memoryStats(scope) : Promise.resolve(null),
       metrics.approvedWithoutEdits(scope, month, roleKey),
     ]);
   const row = crewRows.find((r) => r.roleKey === roleKey);
@@ -454,6 +455,20 @@ export default async function CrewMemberPage({
   );
 
   const rulesItems = <KeyValue items={rulesInfo.items.map((i) => ({ label: i.label, value: i.value }))} />;
+  // M14: what the Pricing Officer remembers from past emails (Rates › Rate memory).
+  const memoryLine =
+    roleKey === 'pricing_officer' && memory ? (
+      <p className="meta">
+        Rate memory: {memory.observed.toLocaleString('en-US')} rates observed ·{' '}
+        {memory.confirmed.toLocaleString('en-US')} confirmed
+        {memory.lastImportAt
+          ? ` · last import ${shortDate(memory.lastImportAt, tz)}`
+          : ' · no import yet'} ·{' '}
+        <a href="/app/settings/rate-sheets?tab=memory" className="lnk">
+          Rate memory
+        </a>
+      </p>
+    ) : null;
   const examplesLine = (
     <p className="meta">
       {examples === 0
@@ -531,6 +546,7 @@ export default async function CrewMemberPage({
       <p className="meta">Corrections become rules after you confirm them.</p>
       {learnedRules.length === 0 ? learnedEmpty : <Panel>{ruleRows()}</Panel>}
       {examplesLine}
+      {memoryLine}
     </Section>
   );
 
@@ -684,6 +700,7 @@ export default async function CrewMemberPage({
         <p className="meta">Corrections become rules after you confirm them.</p>
         {learnedRules.length === 0 ? learnedEmpty : <div className="group">{ruleRows()}</div>}
         {examplesLine}
+        {memoryLine}
       </Section>
     ),
     activity: (

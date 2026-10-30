@@ -13,6 +13,8 @@ export interface SetupFacts {
   activeUsers: number;
   signedInUsers: number;
   crewActive: number;
+  /** M14: the latest finished history import, if any (rates it found), and the window it reads. */
+  pastEmails: { imported: boolean; rates: number; days: number };
 }
 
 export interface SetupStep {
@@ -47,6 +49,15 @@ export function setupSteps(f: SetupFacts): SetupStep[] {
           : 'Quotes are priced only from your own rates',
         done: f.activeRateSheets > 0,
         action: { label: 'Rate sheets', href: '/app/settings/rate-sheets' },
+      },
+      {
+        id: 'history',
+        title: `Past emails imported (${f.pastEmails.days} days)`,
+        detail: f.pastEmails.imported
+          ? `${plural(f.pastEmails.rates, 'rate', 'rates')} found in your past emails`
+          : 'Your sent quotes and partner rates become rate memory',
+        done: f.pastEmails.imported,
+        action: { label: 'Import past emails', href: '/app/settings/connections#import' },
       },
       {
         id: 'rules',

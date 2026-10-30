@@ -1,7 +1,7 @@
 import { CREW_PROMPTS } from '@marsa/core/crew-modes';
 import { isRoleInPackage, type Package } from '@marsa/core/crew';
 import { weekdaysLabel } from '@marsa/core/metrics';
-import { pricingRepo, tenantsRepo, usersRepo } from '@marsa/db';
+import { pricingRepo, rateMemoryRepo, tenantsRepo, usersRepo } from '@marsa/db';
 import { Avatar, Button } from '@marsa/ui';
 import { Check } from 'lucide-react';
 import type { Metadata } from 'next';
@@ -22,14 +22,16 @@ export default async function SetupPage() {
   await requireAppUser('/app/settings/setup');
   const { scope, rules } = await shellData();
   const now = await businessNow(scope);
-  const [tenant, connections, sheets, margins, team, crew] = await Promise.all([
+  const [tenant, connections, sheets, margins, team, crew, imports] = await Promise.all([
     tenantsRepo.getTenant(scope),
     tenantsRepo.listConnections(scope),
     pricingRepo.listRateSheets(scope),
     pricingRepo.listMarginRules(scope),
     usersRepo.listUsers(scope),
     tenantsRepo.listCrew(scope),
+    rateMemoryRepo.listImports(scope, 20),
   ]);
+  const imported = imports.find((i) => i.status === 'done');
   const pkg = tenant.package as Package;
   const hired = crew.filter((c) => c.enabled && isRoleInPackage(c.roleKey, pkg));
   const since = new Date(now.getTime() - GOLDEN_WINDOW);
@@ -53,6 +55,11 @@ export default async function SetupPage() {
     activeUsers: active.length,
     signedInUsers: active.filter((u) => u.lastLoginAt !== null).length,
     crewActive: hired.filter((c) => c.mode === 'normal').length,
+    pastEmails: {
+      imported: imported !== undefined,
+      rates: imported?.ratesObserved ?? 0,
+      days: rules.pricing.rateMemory.backfillDays,
+    },
   });
   const next = steps.find((s) => !s.done);
   const done = steps.filter((s) => s.done).length;

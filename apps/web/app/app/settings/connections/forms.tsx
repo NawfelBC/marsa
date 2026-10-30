@@ -2,7 +2,14 @@
 
 import { Button, ConfirmButton, Input, Label, Select, useToast } from '@marsa/ui';
 import { useActionState, useEffect, useState } from 'react';
-import { addMailboxAction, setMailboxActiveAction, type MailboxFormState } from './actions';
+import { useRouter } from 'next/navigation';
+import {
+  addMailboxAction,
+  setMailboxActiveAction,
+  startBackfillAction,
+  type ImportState,
+  type MailboxFormState,
+} from './actions';
 
 const PURPOSES = [
   { value: 'quotes', label: 'Quotes (quote requests)' },
@@ -77,6 +84,114 @@ export function MailboxToggle({ id, active, address }: { id: string; active: boo
           Resume
         </Button>
       )}
+    </form>
+  );
+}
+
+/**
+ * "Import past emails" (M14): the export goes up with fetch to the upload route (up to 200 MB, beyond what a
+ * Server Action takes); the import then runs in the background and its progress shows in the list below.
+ */
+export function ImportUpload({ actingAs }: { actingAs: string | null }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  return (
+    <form
+      className="imp-upload"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const data = new FormData(form);
+        setBusy(true);
+        setError(null);
+        setDone(null);
+        try {
+          const res = await fetch('/api/files/imports', { method: 'POST', body: data });
+          const body = (await res.json().catch(() => ({}))) as { error?: string };
+          if (!res.ok) setError(body.error ?? 'The upload failed. Try again.');
+          else {
+            setDone('Uploaded. Marsa is reading the emails: progress shows below.');
+            form.reset();
+            router.refresh();
+          }
+        } catch {
+          setError('The upload failed. Check the connection and try again.');
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <Label
+        label="Export file"
+        help=".zip of .eml files (subfolders are fine) or .mbox · up to 200 MB · .msg files are not read"
+      >
+        <input
+          type="file"
+          name="file"
+          accept=".zip,.mbox,application/zip"
+          required
+          disabled={busy || actingAs !== null}
+        />
+      </Label>
+      <Button
+        type="submit"
+        size="sm"
+        loading={busy}
+        disabled={actingAs !== null}
+        disabledReason="Upload as the company's owner or a sales manager."
+      >
+        Import past emails
+      </Button>
+      {error ? (
+        <p className="err" role="alert">
+          {error}
+        </p>
+      ) : null}
+      {done ? (
+        <p className="meta" role="status">
+          {done}
+        </p>
+      ) : null}
+    </form>
+  );
+}
+
+/** "Read the last N days" of one connected mailbox. */
+export function BackfillButton({
+  mailboxId,
+  days,
+  actingAs,
+}: {
+  mailboxId: string;
+  days: number;
+  actingAs: string | null;
+}) {
+  const [state, action, pending] = useActionState<ImportState, FormData>(startBackfillAction, {
+    error: null,
+  });
+  return (
+    <form action={action} className="imp-backfill">
+      <input type="hidden" name="mailboxId" value={mailboxId} />
+      {actingAs ? (
+        <label className="check">
+          <input type="checkbox" name="operatorConfirmed" value="true" required />
+          <span>I am acting as {actingAs}</span>
+        </label>
+      ) : null}
+      <Button type="submit" size="sm" variant="secondary" loading={pending}>
+        Read the last {days} days
+      </Button>
+      {state.error ? (
+        <span className="err" role="alert">
+          {state.error}
+        </span>
+      ) : state.done ? (
+        <span className="meta" role="status">
+          {state.done}
+        </span>
+      ) : null}
     </form>
   );
 }
