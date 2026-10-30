@@ -1,7 +1,7 @@
 // Renders every design/screens/*.dc.html into reference PNGs (design/IMPLEMENTATION.md §2), in both
 // themes. The design files are written for a canvas runtime that is not in the repo; this script stands in
 // for it: it evaluates each file's `Component` class with a tiny DCLogic shim, fills the {{holes}}, resolves
-// <sc-if> branches and unwraps the canvas tags. Fonts come from the self-hosted Geist files, never the
+// <sc-if> branches, repeats <sc-for> lists and unwraps the canvas tags. Fonts come from the self-hosted Geist files, never the
 // network, so the references match what the app renders.
 //
 // Usage: pnpm design:render [--only Main,PhoneHome] [--theme light|dark]
@@ -67,30 +67,51 @@ function expand({ theme, fontCss }: { theme: Theme; fontCss: string }): { width:
   const vals = new Component(props).renderVals();
 
   const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
-  const lookup = (path: string): unknown => {
+  // `scope` holds the <sc-for> loop variables, which shadow the component's values.
+  type Scope = Record<string, unknown>;
+  const lookup = (path: string, scope: Scope): unknown => {
     if (path === 'true') return true;
     if (path === 'false') return false;
-    let v: unknown = vals;
-    for (const part of path.split('.')) v = (v as Record<string, unknown> | undefined)?.[part];
+    const [head = '', ...rest] = path.split('.');
+    let v: unknown = head in scope ? scope[head] : (vals as Scope)[head];
+    for (const part of rest) v = (v as Scope | undefined)?.[part];
     return v;
   };
-  const fill = (s: string): string => s.replace(HOLE, (_, p: string) => String(lookup(p) ?? ''));
+  const fill = (s: string, scope: Scope): string =>
+    s.replace(HOLE, (_, p: string) => String(lookup(p, scope) ?? ''));
 
-  const walk = (node: Node): void => {
+  const walk = (node: Node, scope: Scope = {}): void => {
     if (node.nodeType === Node.TEXT_NODE) {
-      if (node.textContent && HOLE.test(node.textContent)) node.textContent = fill(node.textContent);
+      if (node.textContent && HOLE.test(node.textContent)) node.textContent = fill(node.textContent, scope);
       HOLE.lastIndex = 0;
       return;
     }
     if (!(node instanceof Element)) return;
     if (node.tagName === 'SC-IF') {
       const m = /^\{\{\s*([^}]+?)\s*\}\}$/.exec(node.getAttribute('value') ?? '');
-      if (m && lookup(m[1] ?? '')) {
-        for (const child of [...node.childNodes]) walk(child);
+      if (m && lookup(m[1] ?? '', scope)) {
+        for (const child of [...node.childNodes]) walk(child, scope);
         node.replaceWith(...node.childNodes);
       } else {
         node.remove();
       }
+      return;
+    }
+    if (node.tagName === 'SC-FOR') {
+      const m = /^\{\{\s*([^}]+?)\s*\}\}$/.exec(node.getAttribute('list') ?? '');
+      const list = m ? lookup(m[1] ?? '', scope) : undefined;
+      const as = node.getAttribute('as') ?? 'item';
+      const copies: Node[] = [];
+      for (const [index, item] of (Array.isArray(list) ? list : []).entries()) {
+        for (const child of node.childNodes) {
+          const copy = child.cloneNode(true);
+          const holder = document.createElement('div');
+          holder.append(copy);
+          walk(copy, { ...scope, [as]: item, index });
+          copies.push(...holder.childNodes);
+        }
+      }
+      node.replaceWith(...copies);
       return;
     }
     for (const attr of [...node.attributes]) {
@@ -99,13 +120,13 @@ function expand({ theme, fontCss }: { theme: Theme; fontCss: string }): { width:
         continue;
       }
       const whole = /^\{\{\s*([^}]+?)\s*\}\}$/.exec(attr.value);
-      if (whole && typeof lookup(whole[1] ?? '') === 'function') {
+      if (whole && typeof lookup(whole[1] ?? '', scope) === 'function') {
         node.removeAttribute(attr.name);
         continue;
       }
-      if (attr.value.includes('{{')) node.setAttribute(attr.name, fill(attr.value));
+      if (attr.value.includes('{{')) node.setAttribute(attr.name, fill(attr.value, scope));
     }
-    for (const child of [...node.childNodes]) walk(child);
+    for (const child of [...node.childNodes]) walk(child, scope);
   };
 
   const root = document.querySelector('x-dc');
