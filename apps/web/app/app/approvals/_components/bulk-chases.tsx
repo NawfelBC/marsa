@@ -74,38 +74,3 @@ export function BulkChases({
     </section>
   );
 }
-
-/**
- * Home's one grouped chase row: every waiting chase sent in one go, through the same bulk action. Not the
- * primary button: "Start reviewing" stays the screen's one dark button.
- */
-export function SendAllChases({ ids }: { ids: string[] }) {
-  const [state, action, pending] = useActionState(bulkApproveAction, initial);
-  return (
-    <form action={action} style={{ display: 'contents' }}>
-      {ids.map((id) => (
-        <input key={id} type="hidden" name="id" value={id} />
-      ))}
-      {state.done ? (
-        <Badge tone="ok">
-          <span role="status">{state.done}</span>
-        </Badge>
-      ) : null}
-      {state.error ? (
-        <span className="c-crit meta" role="alert">
-          {state.error}
-        </span>
-      ) : null}
-      <ConfirmButton
-        size="sm"
-        className="decision-action"
-        loading={pending}
-        title={`Send ${ids.length} chases now?`}
-        description="Each one goes to its recipient as written. Open Approvals first to read or edit them."
-        confirmLabel={`Send ${ids.length}`}
-      >
-        Send all chases
-      </ConfirmButton>
-    </form>
-  );
-}

@@ -151,7 +151,12 @@ export async function finishTask(scope: TenantDb, taskId: string, input: FinishI
       ...(input.approvalId ? { approvalId: input.approvalId } : {}),
     })
     .where(tenantWhere(scope, crewTasks.tenantId, eq(crewTasks.id, taskId)))
-    .returning({ roleKey: crewTasks.roleKey, title: crewTasks.title, href: crewTasks.href });
+    .returning({
+      roleKey: crewTasks.roleKey,
+      kind: crewTasks.kind,
+      title: crewTasks.title,
+      href: crewTasks.href,
+    });
   if (!task) throw new Error('Crew task not found in this tenant');
   const type =
     input.status === 'done'
@@ -164,6 +169,7 @@ export async function finishTask(scope: TenantDb, taskId: string, input: FinishI
     roleKey: task.roleKey,
     taskId,
     payload: {
+      kind: task.kind,
       title: task.title,
       summary: input.summary,
       href: task.href,
@@ -371,6 +377,7 @@ export async function approvalsWithTrace(scope: TenantDb, approvalIds: string[])
 export interface FinishedTask {
   taskId: string;
   roleKey: CrewRoleKey;
+  kind: string;
   title: string;
   summary: string | null;
   href: string | null;
@@ -384,6 +391,7 @@ export async function finishedSince(scope: TenantDb, since: Date, limit = 20): P
     .select({
       taskId: crewTasks.id,
       roleKey: crewTasks.roleKey,
+      kind: crewTasks.kind,
       title: crewTasks.title,
       summary: crewTasks.summary,
       href: crewTasks.href,
@@ -395,6 +403,17 @@ export async function finishedSince(scope: TenantDb, since: Date, limit = 20): P
     .orderBy(desc(crewTasks.finishedAt))
     .limit(limit);
   return rows.map((r) => ({ ...r, finishedAt: r.finishedAt! }));
+}
+
+/** When the crew last finished a task, or null if it never has (Home's "last task 08:55"). */
+export async function lastFinishedAt(scope: TenantDb): Promise<Date | null> {
+  const [row] = await unwrap(scope)
+    .select({ at: crewTasks.finishedAt })
+    .from(crewTasks)
+    .where(tenantWhere(scope, crewTasks.tenantId, isNotNull(crewTasks.finishedAt)))
+    .orderBy(desc(crewTasks.finishedAt))
+    .limit(1);
+  return row?.at ?? null;
 }
 
 /** Finish times since `since` (the "Last hour" strip, bucketed in core). */

@@ -5,6 +5,7 @@ import {
   isFreeMailDomain,
   normalizeEmail,
   normalizeOrganizationName,
+  shortOrganizationName,
 } from './names';
 
 describe('normalizeOrganizationName (03 §3.2)', () => {
@@ -56,4 +57,16 @@ describe('displayOrganizationName', () => {
   ])('%s → %s', (input, expected) => {
     expect(displayOrganizationName(input)).toBe(expected);
   });
+});
+
+describe("shortOrganizationName (Home's Coming up)", () => {
+  it.each([
+    ['Al Majid Trading LLC', 'Al Majid'],
+    ['Al Majid Trading', 'Al Majid'],
+    ['Horizon General Trading FZE', 'Horizon General Trading'],
+    ['Bluewave Textiles', 'Bluewave Textiles'],
+    ['Desert Logistics', 'Desert Logistics'],
+    ['Zenith Group', 'Zenith Group'],
+    ['Gulf Star International Group', 'Gulf Star International'],
+  ])('%s → %s', (name, short) => expect(shortOrganizationName(name)).toBe(short));
 });

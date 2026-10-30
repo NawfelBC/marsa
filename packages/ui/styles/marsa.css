@@ -40,10 +40,8 @@
   --knob: #ffffff;
   /* Page background (FEATURES-WOW §9): the warm glow. */
   --pg-glow: rgba(242, 117, 63, 0.13);
-  /* Home (FEATURES-WOW §7): the shipment dots, the decision bar, the crew cards. */
-  --dot: #2b2d32;
-  --dot-2: #4c4f57;
-  --dbar-line: rgba(242, 117, 63, 0.3);
+  /* Home (FEATURES-WOW §7): the warm glow on a door under the pointer. */
+  --door-orb: rgba(242, 117, 63, 0.2);
   --accent-ring: rgba(242, 117, 63, 0.5);
   --done-tint: rgba(95, 211, 154, 0.08);
   /* Results and Live hero panels. */
@@ -107,9 +105,7 @@
   --on-accent: #1a0e08;
   --knob: #ffffff;
   --pg-glow: rgba(238, 106, 53, 0.11);
-  --dot: #d5d3cc;
-  --dot-2: #adaba3;
-  --dbar-line: rgba(238, 106, 53, 0.28);
+  --door-orb: rgba(238, 106, 53, 0.16);
   --accent-ring: rgba(238, 106, 53, 0.45);
   --done-tint: rgba(22, 121, 74, 0.08);
   --hero: #f2f1ec;
@@ -2934,143 +2930,10 @@ button.side-user-row:hover {
   }
 }
 
-/* ---------- Home (design/screens/Main, PhoneHome) ---------- */
-.home-cols {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
-  align-items: flex-start;
-}
-.home-main {
-  flex: 999 1 560px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-.home-side {
-  flex: 1 1 300px;
-  max-width: 360px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-}
-.decision-action {
-  width: 148px;
-}
-.app a.panel-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 0 16px;
-  border-top: 1px solid var(--line);
-  font-size: 13px;
-  color: var(--muted);
-  text-align: center;
-}
-.app a.panel-more:hover {
-  color: var(--text);
-}
-.today-block {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  border-bottom: 1px solid var(--line);
-}
-.today-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 4px;
-}
-.today-bar > div:first-child {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12.5px;
-}
-.today-bar > div:first-child span:first-child {
-  color: var(--text-2);
-}
-.today-bar > div:first-child span + span {
-  font-weight: 550;
-}
-.today-fig {
-  padding: 14px 16px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 12px;
-  border-bottom: 1px solid var(--line);
-}
-.today-fig:last-child {
-  border-bottom: 0;
-}
-.today-fig > span:first-child {
-  font-size: 13.5px;
-  color: var(--text-2);
-}
-.today-fig > span:nth-child(2) {
-  font-size: 15px;
-  font-weight: 600;
-  text-align: right;
-}
-.today-fig > .meta {
-  grid-column: 1 / -1;
-}
-.today-badges {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
-}
-.activity {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.activity li {
-  display: grid;
-  grid-template-columns: 44px 1fr;
-  gap: 10px;
-}
-.activity li > div {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  font-size: 13.5px;
-}
+/* ---------- Item titles in lists ---------- */
 .item-title {
   font-size: 15px;
   font-weight: 550;
-}
-.tiles-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-.tiles-2 > div {
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.tiles-2 > div + div {
-  border-left: 1px solid var(--line);
-}
-.tile-value {
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-.tile-note {
-  font-size: 13px;
-  font-weight: 500;
 }
 @media (max-width: 767px) {
   .app .h1 {
@@ -10781,27 +10644,7 @@ a.ops-ob:hover {
 }
 
 /* ---------- Home (FEATURES-WOW §7, design/screens/Main, PhoneHome) ---------- */
-.main-panel.home {
-  padding: 0;
-  gap: 0;
-}
-.hm-hero {
-  position: relative;
-  padding: 26px 36px 30px;
-  border-bottom: 1px solid var(--line);
-}
-.hm-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.hm-top-l {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
+/* Live's status tag (the old Home header tag, kept for /app/live). */
 .hm-livetag {
   display: inline-flex;
   align-items: center;
@@ -10819,963 +10662,849 @@ a.ops-ob:hover {
   background: var(--hover);
   color: var(--muted);
 }
-.hm-dbar {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-top: 20px;
-  padding: 10px 10px 10px 16px;
-  border: 1px solid var(--dbar-line);
-  border-radius: 10px;
-  background: var(--accent-tint);
+/* A calm overview that fits one laptop screen: greeting, three doors, two short lists. */
+.main-panel.home {
+  padding: 52px 64px 44px;
+  gap: 40px;
 }
-.hm-dbar.calm {
-  border-color: var(--line);
-  background: var(--surface);
-}
-.hm-dn {
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  color: var(--accent-text);
-  font-variant-numeric: tabular-nums;
-}
-.hm-dbar.calm .hm-dn {
-  color: var(--muted);
-}
-.hm-dt1 {
+.hm-hd {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.hm-dt1 b {
-  font-size: 14px;
-  font-weight: 600;
-}
-.hm-dt1 span {
-  font-size: 12.5px;
-  color: var(--text-2);
-}
-.hm-dsplit {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-left: 18px;
-}
-.hm-dseg {
-  display: flex;
-  gap: 3px;
-  width: 120px;
-  height: 6px;
-}
-.hm-dseg i {
-  display: block;
-  height: 100%;
-  border-radius: 2px;
-}
-.hm-k-quotes {
-  background: var(--accent);
-}
-.hm-k-documents {
-  background: var(--info);
-}
-.hm-k-invoices {
-  background: var(--muted);
-}
-.hm-k-replies {
-  background: var(--ok);
-}
-.hm-dleg {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12.5px;
-  color: var(--text-2);
-  white-space: nowrap;
-}
-.hm-dleg span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.hm-dleg i {
-  width: 7px;
-  height: 7px;
-  border-radius: 2px;
-  display: inline-block;
-}
-.hm-dbar .btn {
-  margin-left: auto;
-  height: 36px;
-  font-size: 13.5px;
-}
-.hm-thead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 22px;
-}
-.hm-tlbl {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
+}
+.hm-date {
   font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-}
-.hm-tag {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 4px;
-  background: var(--hover);
   color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 500;
+  letter-spacing: 0.01em;
 }
-@keyframes mk-dotring {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(2.8);
-    opacity: 0;
-  }
+.hm-hd h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
 }
-.hm-mcap {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  min-height: 38px;
-  margin-top: 10px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-2);
-  min-width: 0;
-}
-.hm-mcap b {
-  font-family: var(--mono, 'Geist Mono', ui-monospace, monospace);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ok);
-  background: var(--ok-tint);
-  padding: 2px 7px;
-  border-radius: 4px;
-  flex: none;
-  margin-top: -1px;
-}
-.hm-mcap span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.hm-mcap strong {
-  font-weight: 550;
-  color: var(--text);
-}
-.hm-mcap.quiet {
+.hm-hd p {
+  margin: 0;
+  font-size: 16px;
   color: var(--muted);
 }
-/* Today at a glance (FEATURES-WOW §7): three headline numbers, the money chips and caption, then one
-   card per shipment that needs attention with its route line. */
-.hm-glance {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 18px 22px 20px;
-  margin-top: 16px;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.hm-gnums {
+.hm-doors {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 14px;
-}
-.hm-gn {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 0 24px;
-  min-width: 0;
-  color: inherit;
-}
-.hm-gn:first-child {
-  padding-left: 0;
-}
-.hm-gn + .hm-gn {
-  border-left: 1px solid var(--line);
-}
-.hm-gl {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-}
-.hm-gn b {
-  font-size: 52px;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.05em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  margin-left: -2px;
-}
-.hm-gn b small {
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--muted);
-  margin-left: 8px;
-}
-.hm-gn b small.hm-cur {
-  margin: 0 8px 0 0;
-}
-.hm-gs {
-  font-size: 13px;
-  color: var(--text-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hm-gn.need b {
-  color: var(--accent-text);
-}
-.hm-gn.money b {
-  color: var(--ok);
-}
-a.hm-gn:hover .hm-gl {
-  color: var(--text);
-}
-.hm-gfoot {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  min-width: 0;
-}
-.hm-mchips {
-  display: flex;
-  gap: 8px;
-  flex: none;
-}
-.hm-mchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  font-size: 12px;
-  color: var(--text-2);
-  white-space: nowrap;
-}
-.hm-mchip i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex: none;
-}
-.hm-mchip b {
-  font-weight: 550;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.hm-gfoot .hm-capwrap {
-  flex: 1;
-  min-width: 0;
-}
-.hm-gfoot .hm-mcap {
-  margin: 0;
-  min-height: 0;
-  align-items: center;
-}
-.hm-gfoot .hm-mcap b {
-  margin-top: 0;
-}
-.hm-gfoot .hm-mcap span {
-  -webkit-line-clamp: 1;
-}
-.hm-bhead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 18px 0 10px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-}
-.hm-bcards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.hm-bcards > li,
-.hm-pcards > li {
-  display: flex;
-  min-width: 0;
-}
-.hm-bcards .hm-bcard {
-  flex: 1;
-}
-.hm-bcard {
+.hm-door {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 14px 14px 12px;
+  height: 256px;
+  padding: 22px 24px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--subtle);
-  min-width: 0;
+  border-radius: 16px;
+  background: var(--surface);
   color: inherit;
+  overflow: hidden;
+  isolation: isolate;
   transition:
-    border-color 0.2s ease,
-    transform 0.2s ease;
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
 }
-.hm-bcard:hover {
-  border-color: var(--line-2);
-  transform: translateY(-1px);
+.hm-door:hover {
+  color: inherit;
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  box-shadow:
+    0 26px 60px -28px var(--door-orb),
+    0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
 }
-.hm-bc1 {
+.hm-door::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 340px;
+  height: 340px;
+  right: -140px;
+  top: -170px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--door-orb), transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.hm-door:hover::before,
+.hm-door:focus-visible::before {
+  opacity: 1;
+}
+.hm-dtop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
 }
-.hm-bref {
-  display: inline-flex;
+.hm-dtag {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--mono, 'Geist Mono', ui-monospace, monospace);
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text);
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-2);
+  letter-spacing: 0.01em;
 }
-.hm-bref i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-  background: var(--tone);
-}
-.hm-bmode {
-  font-size: 11.5px;
+.hm-dtag svg {
   color: var(--muted);
 }
-.hm-broute {
-  font-size: 15px;
-  font-weight: 550;
+.hm-darr {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition:
+    transform 0.35s ease,
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
+}
+.hm-door:hover .hm-darr {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+  transform: translateX(2px);
+}
+.hm-dvis {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.hm-dnum {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 56px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hm-dnum small {
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--muted);
   letter-spacing: -0.01em;
+}
+.hm-dnum small.cur {
+  margin-right: -2px;
+}
+.hm-dnum.words {
+  font-size: 34px;
+  letter-spacing: -0.035em;
+}
+.hm-door.acc .hm-dnum {
+  color: var(--accent-text);
+}
+.hm-door.ok .hm-dnum {
+  color: var(--ok);
+}
+.hm-door.quiet .hm-dnum {
+  color: var(--text);
+}
+/* Nothing caught today: "AED 0" in a quiet colour. */
+.hm-door.ok .hm-dnum.zero {
+  color: var(--muted);
+}
+.hm-dlbl {
+  margin-top: 10px;
+  font-size: 14.5px;
+  color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.hm-broute .arr {
+.hm-dlbl span {
   color: var(--muted);
-  font-weight: 400;
 }
-.hm-rt {
+/* Decide: a small stack of papers, the top one floating. */
+.hm-papers {
   position: relative;
-  height: 2px;
-  margin: 12px 6px 0;
-  background: var(--line-2);
-  border-radius: 2px;
+  width: 150px;
+  height: 96px;
+  transform: scale(0.88);
 }
-.hm-rt.dashed {
-  background: repeating-linear-gradient(90deg, var(--line-2) 0 5px, transparent 5px 9px);
-}
-/* The travelled part grows with scaleX, so a change never moves the layout. */
-.hm-rfill {
+.hm-papers i {
   position: absolute;
-  inset: 0;
-  background: var(--tone);
-  border-radius: 2px;
-  opacity: 0.85;
-  transform-origin: left center;
+  left: 50%;
+  width: 132px;
+  height: 80px;
+  margin-left: -66px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
 }
-.hm-rend {
+.hm-papers i:nth-child(1) {
+  top: 16px;
+  transform: rotate(-7deg) translateX(-8px);
+  opacity: 0.55;
+}
+.hm-papers i:nth-child(2) {
+  top: 8px;
+  transform: rotate(4deg) translateX(6px);
+  opacity: 0.8;
+}
+.hm-papers i:nth-child(3) {
+  top: 0;
+  animation: hm-float 5s ease-in-out infinite alternate;
+}
+.hm-papers i:nth-child(3)::before {
+  content: '';
   position: absolute;
-  top: -3px;
+  left: 14px;
+  top: 16px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--subtle);
-  border: 1.5px solid var(--line-2);
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
 }
-.hm-rend.a {
-  left: -4px;
-}
-.hm-rend.b {
-  right: -4px;
-}
-.hm-rglyph {
+.hm-papers i:nth-child(3)::after {
+  content: '';
   position: absolute;
-  top: -12px;
-  width: 24px;
-  height: 24px;
-  margin-left: -12px;
+  left: 30px;
+  right: 16px;
+  top: 17px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-2);
+  box-shadow:
+    -16px 18px 0 0 var(--line),
+    -16px 32px 0 0 var(--line);
+}
+@keyframes hm-float {
+  to {
+    transform: translateY(-6px);
+  }
+}
+/* The quiet doors: a check that settles in. */
+.hm-check {
+  width: 88px;
+  height: 88px;
+  color: var(--ok);
+  animation: hm-settle 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes hm-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+/* Watch: the most urgent shipment's line, the glyph gliding to where it is. */
+.hm-route {
+  position: relative;
+  width: 100%;
+  max-width: 250px;
+  height: 60px;
+}
+.hm-route .ln {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 30px;
+  border-top: 2px dashed var(--line-2);
+}
+.hm-route .track {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 29px;
+  height: 2px;
+  pointer-events: none;
+}
+.hm-route .done {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--accent));
+  transform-origin: left center;
+  animation: hm-grow 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+}
+@keyframes hm-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.hm-route .pt {
+  position: absolute;
+  top: 24px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--line-2);
+  background: var(--surface);
+}
+.hm-route .pt.a {
+  left: 4px;
+}
+.hm-route .pt.b {
+  right: 4px;
+  border-color: var(--accent);
+}
+/* The mover spans the track, so translateX(p × 100 %) puts its left edge (the glyph) at p of the way. */
+.hm-route .mover {
+  position: absolute;
+  inset: 0;
+  animation: hm-glide 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.5s both;
+}
+@keyframes hm-glide {
+  from {
+    transform: translateX(0);
+  }
+}
+.hm-route .shp {
+  position: absolute;
+  top: -16px;
+  left: -17px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: var(--surface);
   border: 1px solid var(--line-2);
-  color: var(--tone);
-  display: inline-flex;
+  color: var(--accent-text);
+  display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 0 4px var(--subtle);
+  box-shadow:
+    0 0 0 5px var(--surface),
+    0 8px 18px -8px var(--door-orb);
 }
-.hm-rglyph::after {
+.hm-route .shp::after {
   content: '';
   position: absolute;
   inset: -1px;
   border-radius: 50%;
-  border: 1px solid var(--tone);
-  animation: mk-gpulse 3.2s ease-out infinite;
+  border: 1px solid var(--accent);
+  opacity: 0;
+  animation: hm-ring 3.2s ease-out 3s infinite;
 }
-@keyframes mk-gpulse {
+@keyframes hm-ring {
   0% {
     transform: scale(1);
-    opacity: 0.7;
+    opacity: 0.6;
   }
   70%,
   100% {
-    transform: scale(1.7);
+    transform: scale(1.6);
     opacity: 0;
   }
 }
-.hm-rlab {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 8px;
+.hm-route .lab {
+  position: absolute;
+  top: 46px;
+  max-width: 50%;
   font-size: 11.5px;
   color: var(--muted);
   white-space: nowrap;
-}
-.hm-rlab > span {
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.hm-biss {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.35;
-  color: var(--tone);
-  min-height: 35px;
+.hm-route .lab.a {
+  left: 0;
 }
-.hm-bwho {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 9px;
-  border-top: 1px solid var(--line);
-  font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
+.hm-route .lab.b {
+  right: 0;
 }
-.hm-bwho > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hm-bopen {
-  color: var(--accent-text);
-  font-weight: 500;
-}
-.hm-t-crit {
-  --tone: var(--crit);
-}
-.hm-t-warn {
-  --tone: var(--warn);
-}
-.hm-t-info {
-  --tone: var(--info);
-}
-.hm-mini {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 20px;
-}
-.hm-mini > div {
-  padding: 0 18px;
-  border-left: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.hm-mini > div:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-.hm-mini b {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.hm-mini span {
-  font-size: 12.5px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hm-sec {
-  padding: 26px 36px 4px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.hm-sec-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.hm-sec-head > div {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.hm-crew {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.hm-cm {
+/* Protected: the month so far, drawn once left to right (two counter-moving layers: transform only). */
+.hm-spark {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
+  width: 100%;
+  max-width: 250px;
+  aspect-ratio: 250 / 92;
 }
-a.hm-cm:hover {
-  border-color: var(--line-2);
-}
-.hm-cm.need {
-  box-shadow: 0 0 0 1px var(--accent-ring) inset;
-  border-color: transparent;
-}
-.hm-cm-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.hm-av {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--hover);
-  color: var(--text-2);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-}
-.hm-cm.need .hm-av,
-.hm-cm.work .hm-av {
-  background: var(--accent-tint);
-  color: var(--accent-text);
-}
-.hm-nm {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  font-weight: 550;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hm-ln {
-  font-size: 12.5px;
-  color: var(--text-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  line-height: 1.35;
-}
-.hm-cm.idle .hm-ln {
-  color: var(--muted);
-}
-.hm-foot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 20px;
-}
-.hm-foot > .meta {
-  margin-left: auto;
-  font-size: 11.5px;
-  white-space: nowrap;
-}
-.hm-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 4px;
-  font-size: 11.5px;
-  font-weight: 500;
-  white-space: nowrap;
-  flex: none;
-}
-.hm-chip i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  position: relative;
-}
-.hm-chip.need {
-  background: var(--accent-tint);
-  color: var(--accent-text);
-}
-.hm-chip.work {
-  background: var(--ok-tint);
-  color: var(--ok);
-}
-.hm-chip.work i::after {
-  content: '';
+.hm-spark svg {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: var(--ok);
-  animation: mk-dotring 1.8s ease-out infinite;
-}
-.hm-chip.idle {
-  background: var(--hover);
-  color: var(--muted);
-}
-.hm-pbar {
-  flex: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--hover);
-  overflow: hidden;
-}
-.hm-pbar span {
-  display: block;
+  width: 100%;
   height: 100%;
-  background: var(--ok);
-  border-radius: 2px;
-  transform-origin: left;
-  transition: transform 1s linear;
+  overflow: visible;
 }
-.hm-lower {
-  padding: 26px 36px 36px;
+.hm-spark .wipe {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: hm-wipe-out 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.4s both;
+}
+.hm-spark .wipe > div {
+  position: absolute;
+  inset: 0;
+  animation: hm-wipe-in 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.4s both;
+}
+@keyframes hm-wipe-out {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes hm-wipe-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+.hm-spark .ar {
+  fill: var(--ok);
+  opacity: 0.12;
+}
+.hm-spark .lnp {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.hm-spark .tip {
+  animation: hm-fade 0.4s ease 1.9s both;
+}
+.hm-spark .end {
+  fill: var(--ok);
+}
+.hm-spark .endr {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hm-pulse 2.6s ease-out 2.3s infinite;
+  opacity: 0;
+}
+@keyframes hm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hm-pulse {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+/* Coming up and Just finished. */
+.hm-below {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
 }
-.hm-lower > section {
+.hm-panel {
+  min-width: 0;
+  padding: 18px 22px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.hm-sec-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.hm-sec-h h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.hm-sec-h .m {
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.hm-lst {
   display: flex;
   flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Room for four rows, so a task sliding in never moves the page. */
+.hm-lst.jf {
+  min-height: 176px;
+}
+.hm-li {
+  position: relative;
+  display: flex;
+  align-items: center;
   gap: 12px;
+  min-height: 44px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--text-2);
   min-width: 0;
 }
-.hm-jf {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-  line-height: 1.4;
+.hm-lst > li:first-child > .hm-li,
+.hm-lst > .hm-li:first-child {
+  border-top: 0;
+}
+a.hm-li:hover {
   color: var(--text-2);
 }
-.hm-jf:last-child {
-  border-bottom: 0;
+a.hm-li:hover .x strong {
+  text-decoration: underline;
 }
-.hm-jf .t {
-  font-family: var(--mono, 'Geist Mono', ui-monospace, monospace);
+.hm-li .t {
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 12px;
   color: var(--muted);
-  width: 38px;
   flex: none;
-  padding-top: 1px;
+  width: 40px;
 }
-.hm-jf strong {
+.hm-li .d {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+.hm-li .d.crit {
+  background: var(--crit);
+}
+.hm-li .d.warn {
+  background: var(--warn);
+}
+.hm-li .d.info {
+  background: var(--info);
+}
+.hm-li .x {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hm-li .x strong {
   font-weight: 550;
   color: var(--text);
 }
-.hm-jf a {
-  color: inherit;
-}
-.hm-qrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-}
-.hm-qrow:last-child {
-  border-bottom: 0;
-}
-.hm-qrow > span:nth-child(2) {
-  flex: 1;
-  min-width: 0;
-}
-.hm-warn-text {
-  color: var(--warn);
-}
-.hm-crit-text {
-  color: var(--crit);
-}
-@media (max-width: 1180px) {
-  .hm-crew,
-  .hm-bcards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .hm-gfoot {
-    flex-wrap: wrap;
-  }
-}
-@media (max-width: 980px) {
-  .hm-lower {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .hm-dbar {
-    flex-wrap: wrap;
-  }
-}
-/* Phone */
-.hm-pcard {
-  padding: 14px 14px 12px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.hm-pcard .hm-thead a {
-  font-size: 13px;
-  color: var(--accent-text);
-  font-weight: 500;
-}
-/* PhoneHome's rhythm: 16 px from the top bar, 12 px between blocks. */
-.mob-body.hm-pbody {
-  padding-top: 16px;
-  gap: 12px;
-}
-/* The glance card's three numbers in one row, and the attention cards as a swipe row. */
-.hm-g3 {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.25fr;
-  margin: 10px 0 4px;
-}
-.hm-g3 .hm-gn {
-  gap: 3px;
-  padding: 0 12px;
-}
-.hm-g3 .hm-gn:first-child {
-  padding-left: 0;
-}
-.hm-g3 .hm-gn b {
-  font-size: 34px;
-  letter-spacing: -0.045em;
-  margin-left: 0;
-}
-.hm-g3 .hm-gn b small.hm-cur {
-  font-size: 13px;
-  letter-spacing: 0;
-  margin: 0 4px 0 0;
-}
-.hm-g3 .hm-gs {
-  font-size: 12.5px;
-  overflow: visible;
-}
-.hm-g3.owner {
-  grid-template-columns: 1.25fr 1fr 1fr;
-}
-.hm-pcards {
-  display: flex;
-  gap: 10px;
-  list-style: none;
-  overflow-x: auto;
-  margin: 0 -16px 0 0;
-  padding: 2px 16px 6px 0;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.hm-pcards::-webkit-scrollbar {
-  display: none;
-}
-.hm-pcards > li {
-  flex: 0 0 264px;
-  scroll-snap-align: start;
-}
-.hm-pcards .hm-bcard {
-  flex: 1;
-  scroll-snap-align: start;
-  background: var(--surface);
-}
-.hm-pcards .hm-rend {
-  background: var(--surface);
-}
-.hm-pcards .hm-rglyph {
-  box-shadow: 0 0 0 4px var(--surface);
-}
-.hm-pcap {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 8px;
-  padding-top: 9px;
-  border-top: 1px solid var(--line);
-  font-size: 12.5px;
-  color: var(--text-2);
-  min-width: 0;
-}
-.hm-pcap b {
-  font-family: var(--mono, 'Geist Mono', ui-monospace, monospace);
-  font-size: 11.5px;
-  font-weight: 500;
-  color: var(--ok);
-  background: var(--ok-tint);
-  padding: 1px 6px;
-  border-radius: 4px;
-  flex: none;
-}
-.hm-pcap span {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  line-height: 1.4;
-}
-.hm-pr {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 12px;
-  border-bottom: 1px solid var(--line);
-  color: inherit;
-}
-.hm-pr:last-child {
-  border-bottom: 0;
-}
-.hm-pr .hm-av {
-  border: 1px solid var(--line);
-  font-size: 10.5px;
-}
-.hm-pr.need .hm-av,
-.hm-pr.work .hm-av {
-  background: var(--accent-tint);
-  color: var(--accent-text);
-}
-.hm-pr .tx {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-.hm-pr .nm {
-  font-size: 13.5px;
-  font-weight: 550;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hm-pr .ln {
+.hm-li .w {
   font-size: 12.5px;
   color: var(--muted);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-.hm-review {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 46px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: var(--on-ink);
-  font-size: 15px;
+.hm-li .w.o {
+  color: var(--warn);
   font-weight: 550;
 }
-
-/* The sidebar's Live entry: a green pulse while a crew member is working (FEATURES-WOW navigation). */
-.nav-pulse {
-  margin-left: auto;
+.hm-li.quiet {
+  color: var(--muted);
 }
-
-.hm-more {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 0 14px;
-  border-top: 1px solid var(--line);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* A task the crew just finished slides in from above with a short green wash (opacity only). */
+.hm-li.fresh {
+  isolation: isolate;
+  animation: hm-drop 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
-.hm-pitem {
-  display: flex;
+.hm-li.fresh::before {
+  content: '';
+  position: absolute;
+  inset: 0 -22px;
+  background: var(--ok-tint);
+  opacity: 0;
+  animation: mk-soft 1.6s ease-out;
+  pointer-events: none;
+  z-index: -1;
+}
+@keyframes hm-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.hm-qdot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  margin-right: 8px;
+  position: relative;
+  vertical-align: 1px;
+}
+.hm-qdot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ok);
+  animation: hm-qring 2.6s ease-out infinite;
+}
+.hm-qdot.still {
+  background: var(--muted);
+}
+.hm-qdot.still::after {
+  display: none;
+}
+@keyframes hm-qring {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+/* The page settles in once: each block rises a little after the one above. */
+.hm-rise {
+  animation: hm-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.hm-r1 {
+  animation-delay: 0.08s;
+}
+.hm-r2 {
+  animation-delay: 0.18s;
+}
+.hm-r3 {
+  animation-delay: 0.3s;
+}
+.hm-r4 {
+  animation-delay: 0.44s;
+}
+.hm-r5 {
+  animation-delay: 0.6s;
+}
+.hm-r6 {
+  animation-delay: 0.68s;
+}
+@keyframes hm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (max-width: 1180px) {
+  .main-panel.home {
+    padding: 40px 36px 36px;
+  }
+  .hm-door {
+    padding: 20px;
+  }
+  .hm-dnum {
+    font-size: 48px;
+  }
+}
+@media (max-width: 980px) {
+  .hm-below {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Phone (PhoneHome): the doors stacked as compact cards, words left and the visual right. */
+.mob-body.hm-pbody {
+  padding-top: 16px;
+  gap: 16px;
+}
+.hm-pbody .hm-hd {
+  gap: 3px;
+}
+.hm-pbody .hm-date {
+  font-size: 12.5px;
+  letter-spacing: 0;
+}
+.hm-pbody .hm-hd h1 {
+  font-size: 22px;
+  letter-spacing: -0.025em;
+}
+.hm-pbody .hm-hd p {
+  margin-top: 2px;
+  font-size: 13.5px;
+}
+.hm-pbody .hm-doors {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.hm-pbody .hm-door {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px;
   align-items: center;
   gap: 12px;
-  min-height: 64px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
-  color: inherit;
+  height: auto;
+  min-height: 104px;
+  padding: 14px 14px 14px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
 }
-.hm-pitem:last-child {
-  border-bottom: 0;
+.hm-pbody .hm-door:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--line);
 }
-.hm-pitem .tx {
-  flex: 1;
-  min-width: 0;
+.hm-pbody .hm-door::before {
+  width: 220px;
+  height: 220px;
+  right: -90px;
+  top: -120px;
+  opacity: 0.55;
+}
+.hm-pbody .hm-dtx {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
+  min-width: 0;
 }
-.hm-pitem .nm {
-  font-size: 15px;
-  font-weight: 550;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.hm-pbody .hm-dtag {
+  font-size: 12.5px;
+  letter-spacing: 0;
 }
-.hm-pitem .meta {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.hm-pbody .hm-dnum {
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 34px;
+  letter-spacing: -0.045em;
+}
+.hm-pbody .hm-dnum small {
+  font-size: 14px;
+}
+.hm-pbody .hm-dnum.words {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.hm-pbody .hm-dlbl {
+  margin-top: 5px;
+  font-size: 12.5px;
+}
+.hm-pbody .hm-dvis {
+  height: 72px;
+}
+.hm-pbody .hm-papers {
+  width: 92px;
+  height: 62px;
+  transform: none;
+}
+.hm-pbody .hm-papers i {
+  width: 82px;
+  height: 50px;
+  margin-left: -41px;
+  border-radius: 8px;
+}
+.hm-pbody .hm-papers i:nth-child(1) {
+  top: 11px;
+  transform: rotate(-7deg) translateX(-5px);
+}
+.hm-pbody .hm-papers i:nth-child(2) {
+  top: 6px;
+  transform: rotate(4deg) translateX(4px);
+}
+.hm-pbody .hm-papers i:nth-child(3)::before {
+  left: 10px;
+  top: 11px;
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 10px var(--accent);
+}
+.hm-pbody .hm-papers i:nth-child(3)::after {
+  left: 22px;
+  right: 10px;
+  top: 12px;
+  height: 4px;
+  border-radius: 2px;
+  box-shadow:
+    -12px 12px 0 0 var(--line),
+    -12px 22px 0 0 var(--line);
+}
+.hm-pbody .hm-check {
+  width: 56px;
+  height: 56px;
+}
+.hm-pbody .hm-route {
+  width: 108px;
+  height: 48px;
+}
+.hm-pbody .hm-route .ln {
+  left: 6px;
+  right: 6px;
+  top: 22px;
+}
+.hm-pbody .hm-route .track {
+  left: 6px;
+  right: 6px;
+  top: 21px;
+}
+.hm-pbody .hm-route .pt {
+  top: 17px;
+  width: 10px;
+  height: 10px;
+}
+.hm-pbody .hm-route .pt.a {
+  left: 1px;
+}
+.hm-pbody .hm-route .pt.b {
+  right: 1px;
+}
+.hm-pbody .hm-route .shp {
+  top: -12px;
+  left: -13px;
+  width: 26px;
+  height: 26px;
+  box-shadow: 0 0 0 4px var(--surface);
+}
+.hm-pbody .hm-route .lab {
+  top: 34px;
+  max-width: none;
+  font-size: 10px;
+  overflow: visible;
+}
+.hm-pbody .hm-route .lab.a {
+  left: -4px;
+}
+.hm-pbody .hm-route .lab.b {
+  right: -6px;
+}
+.hm-pbody .hm-spark {
+  width: 108px;
+  aspect-ratio: 108 / 56;
+}
+.hm-pbody .hm-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hm-pbody .hm-sec-h {
+  gap: 10px;
+  margin: 0;
+}
+.hm-pbody .hm-panel {
+  padding: 2px 14px;
+  border-radius: 12px;
+}
+.hm-pbody .hm-lst.jf {
+  min-height: 0;
+}
+.hm-pbody .hm-li {
+  gap: 10px;
+  min-height: 46px;
+}
+.hm-pbody .hm-li .t {
+  font-size: 11.5px;
+  width: 36px;
+  align-self: flex-start;
+  padding-top: 2px;
+}
+.hm-pbody .hm-li.jf .x {
+  white-space: normal;
+  line-height: 1.35;
+}
+.hm-pbody .hm-li.fresh::before {
+  inset: 0 -14px;
+}
+.hm-pbody .hm-qdot {
+  margin-right: 6px;
 }
 
 /* ---------- Results (FEATURES-WOW §4, design/screens/Results, PhoneResults) ---------- */
@@ -13653,7 +13382,7 @@ a.hm-cm:hover {
   min-width: 46px;
   text-align: center;
   font-size: 12px;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, monospace;
   color: var(--text-2);
   border-left: 1px solid var(--line);
   border-right: 1px solid var(--line);
