@@ -10,15 +10,19 @@ import type { SeedMessage, SeedShipment } from './types';
 // §1.4, §1.6): updates, documents and bookings from customers, shippers and carriers, each already
 // linked to a background shipment by its reference. Canonical shipments keep their own emails.
 
-const KINDS: Array<{ subject: (ref: string) => string; classification: MessageClassification }> = [
-  { subject: (ref) => `${ref} – vessel schedule update`, classification: 'shipment_update' },
-  { subject: (ref) => `Re: ${ref} delivery appointment`, classification: 'shipment_update' },
-  { subject: (ref) => `Documents for ${ref}`, classification: 'document_submission' },
-  { subject: (ref) => `${ref} pre-alert`, classification: 'shipment_update' },
-  { subject: (ref) => `Re: ${ref} customs clearance`, classification: 'shipment_update' },
-  { subject: (ref) => `${ref} booking confirmation`, classification: 'booking' },
-  { subject: (ref) => `Re: ${ref} cargo ready date`, classification: 'customer_query' },
-  { subject: (ref) => `${ref} arrival notice`, classification: 'document_submission' },
+const KINDS: Array<{ subject: (s: SeedShipment) => string; classification: MessageClassification }> = [
+  {
+    subject: (s) =>
+      `${s.ref} – ${s.mode === 'air' ? 'flight' : s.mode === 'road' ? 'transit' : 'vessel'} schedule update`,
+    classification: 'shipment_update',
+  },
+  { subject: (s) => `Re: ${s.ref} delivery appointment`, classification: 'shipment_update' },
+  { subject: (s) => `Documents for ${s.ref}`, classification: 'document_submission' },
+  { subject: (s) => `${s.ref} pre-alert`, classification: 'shipment_update' },
+  { subject: (s) => `Re: ${s.ref} customs clearance`, classification: 'shipment_update' },
+  { subject: (s) => `${s.ref} booking confirmation`, classification: 'booking' },
+  { subject: (s) => `Re: ${s.ref} cargo ready date`, classification: 'customer_query' },
+  { subject: (s) => `${s.ref} arrival notice`, classification: 'document_submission' },
 ];
 
 const OPERATIONS_START = 7 * 60;
@@ -52,7 +56,7 @@ export function addBackgroundEmails(
     const party = rng.pick([shipment.customer, shipment.shipper, shipment.consignee, shipment.carrier]);
     const org = ALL_DEMO_ORGANIZATIONS.find((o) => o.key === (party ?? shipment.customer))!;
     const message: SeedMessage = {
-      subject: kind.subject(shipment.ref),
+      subject: kind.subject(shipment),
       fromName: org.name,
       fromAddress: org.emails?.[0] ?? `ops@${org.key}.example`,
       mailbox: 'operations',

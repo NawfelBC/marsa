@@ -297,4 +297,22 @@ describe('the brief and the weekly report (09 §1.5 Owner brief, Reports)', () =
       byAction.set(task.action, (byAction.get(task.action) ?? 0) + 1);
     expect([...byAction.values()].reduce((a, b) => a + b, 0)).toBe(3412);
   });
+
+  it('gives every email its text, and says "attached" only when a document came with it', () => {
+    const emails = [
+      ...data.shipments.flatMap((s) => s.messages.map((m) => ({ s, m }))),
+      ...data.quotes.flatMap((q) => [q.request, ...(q.replies ?? [])].map((m) => ({ s: null, m }))),
+    ];
+    expect(emails.filter(({ m }) => !m.bodyText?.trim()).map(({ m }) => m.subject)).toEqual([]);
+    const carried = new Set(
+      data.shipments.flatMap((s) =>
+        allDocuments([s]).flatMap(({ document: d }) => (d.message ? [`${s.ref}/${d.message}`] : [])),
+      ),
+    );
+    const claims = emails.filter(({ m }) => /\battach/i.test(m.bodyText ?? ''));
+    expect(claims.length).toBeGreaterThan(0);
+    expect(
+      claims.filter(({ s, m }) => !s || !carried.has(`${s.ref}/${m.key}`)).map(({ m }) => m.subject),
+    ).toEqual([]);
+  });
 });

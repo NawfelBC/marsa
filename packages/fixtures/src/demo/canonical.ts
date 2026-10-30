@@ -22,6 +22,8 @@ function emailOf(name: string): string {
 
 const MSC = { name: 'MSC', address: 'documentation.jea@msc.example' };
 const HENGDA = { name: 'Ningbo Hengda Export Co.', address: 'chen@hengda-ningbo.cn' };
+const SINO_BRIDGE = { name: 'Sino Bridge Logistics', address: 'ops@sinobridge.cn' };
+const AL_NOOR = { name: 'Al Noor Trading LLC', address: 'imports@alnoortrading.ae' };
 
 function email(
   subject: string,
@@ -41,59 +43,302 @@ function email(
   };
 }
 
+/** An email's text, one argument per line. */
+const text = (...lines: string[]) => lines.join('\n');
+
+const SIGN = {
+  msc: (desk: string) => ['', 'Regards,', desk, 'MSC'],
+  chen: ['', 'Best regards,', 'Ms. Chen', 'Export documentation', 'Ningbo Hengda Export Co.'],
+  sinoBridge: ['', 'Best regards,', 'Operations', 'Sino Bridge Logistics'],
+  omar: ['', 'Thanks,', 'Omar Siddiqui', 'Import manager', 'Al Noor Trading LLC'],
+  rajesh: ['', 'Regards,', 'Rajesh Menon', 'Gulf Steel Works LLC'],
+  alSahra: ['', 'Regards,', 'Dispatch', 'Al Sahra Transport'],
+};
+
 /** KCS-10318: 23 linked emails; the latest are the arrival notice, the packing list + CoO and the B/L. */
 function kcs10318Emails(): SeedMessage[] {
   const named: SeedMessage[] = [
-    email(
-      'Arrival notice MSCU6612083 / MEDU7724519',
-      MSC,
-      when(0, '08:12'),
-      'document_submission',
-      'arrival',
-    ),
-    email(
-      'Packing list and certificate of origin received',
+    {
+      ...email(
+        'Arrival notice MSCU6612083 / MEDU7724519',
+        MSC,
+        when(0, '08:12'),
+        'document_submission',
+        'arrival',
+      ),
+      bodyText: text(
+        'Dear Customer,',
+        '',
+        'Please find attached the arrival notice for:',
+        '',
+        'B/L: MEDU7724519',
+        'Vessel: MSC AMBRA',
+        'Port of loading: Ningbo',
+        'Port of discharge: Jebel Ali',
+        'Container: MSCU6612083 / 40HC / seal MSC4471203',
+        'Packages: 1,240 cartons, 18,900 kg, 67.5 cbm',
+        'Description: household goods',
+        '',
+        'The vessel is expected at Jebel Ali within 48 hours. To collect the delivery order, please surrender the original B/L (or confirm telex release) and settle the local charges. Free time and demurrage are as printed on the notice.',
+        ...SIGN.msc('Import Documentation'),
+      ),
+    },
+    {
+      ...email(
+        'Packing list and certificate of origin received',
+        HENGDA,
+        when(-13, '11:20'),
+        'document_submission',
+        'pl_coo',
+      ),
+      bodyText: text(
+        'Dear Kanzara team,',
+        '',
+        'Attached are the packing list and certificate of origin for Al Noor order 4471 (B/L MEDU7724519, container MSCU6612083).',
+        '',
+        'The commercial invoice will follow once Al Noor confirms the final unit prices.',
+        ...SIGN.chen,
+      ),
+    },
+    {
+      ...email('Bill of Lading issued MEDU7724519', MSC, when(-14, '16:05'), 'document_submission', 'bl'),
+      bodyText: text(
+        'Dear Customer,',
+        '',
+        'Attached is a copy of Bill of Lading MEDU7724519, shipped on board MSC AMBRA at Ningbo for Jebel Ali, container MSCU6612083 (40HC).',
+        '',
+        'The originals are held at origin until the shipper instructs us to release them.',
+        ...SIGN.msc('Export Documentation'),
+      ),
+    },
+    {
+      ...email('Booking confirmed MEDU7724519', MSC, when(-25, '10:00'), 'booking', 'booking'),
+      bodyText: text(
+        'Dear Customer,',
+        '',
+        'We confirm booking MEDU7724519:',
+        '',
+        'Port of loading: Ningbo',
+        'Port of discharge: Jebel Ali',
+        'Equipment: 1 x 40HC',
+        'Commodity: household goods',
+        'Vessel: MSC AMBRA',
+        '',
+        'The confirmation with the cut-off times is attached. The empty release goes to the shipper’s agent at origin.',
+        ...SIGN.msc('Booking Desk'),
+      ),
+    },
+    {
+      ...email(
+        'Insurance certificate for Al Noor order 4471',
+        AL_NOOR,
+        when(-15, '09:30'),
+        'document_submission',
+        'insurance',
+      ),
+      bodyText: text(
+        'Hi team,',
+        '',
+        'Attached is the insurance certificate for our order 4471 from Ningbo Hengda (container MSCU6612083). Hengda arranged the cover under the CIF terms; please keep it on file for customs.',
+        ...SIGN.omar,
+      ),
+    },
+  ];
+  // Before the B/L was issued, in order: pickup at origin, loading, cut-offs and the draft B/L.
+  const fillers: Array<[subject: string, from: { name: string; address: string }, body: string]> = [
+    [
+      'Pickup schedule Ningbo warehouse',
+      SINO_BRIDGE,
+      text(
+        'Dear Kanzara team,',
+        '',
+        'For Al Noor order 4471 (shipper Ningbo Hengda Export Co.) we plan to send the empty 40HC to the Hengda warehouse for loading in three days. Please ask Hengda to confirm the loading time and the gate address.',
+        ...SIGN.sinoBridge,
+      ),
+    ],
+    [
+      'Re: Pickup schedule Ningbo warehouse',
       HENGDA,
-      when(-13, '11:20'),
-      'document_submission',
-      'pl_coo',
-    ),
-    email('Bill of Lading issued MEDU7724519', MSC, when(-14, '16:05'), 'document_submission', 'bl'),
-    email('Booking confirmed MEDU7724519', MSC, when(-25, '10:00'), 'booking', 'booking'),
-    email(
-      'Insurance certificate for Al Noor order 4471',
-      { name: 'Al Noor Trading LLC', address: 'imports@alnoortrading.ae' },
-      when(-15, '09:30'),
-      'document_submission',
-      'insurance',
-    ),
+      text(
+        'Dear all,',
+        '',
+        'Loading can start at 09:00 on the agreed day at our Beilun warehouse, gate 3. All 1,240 cartons are packed and labelled.',
+        ...SIGN.chen,
+      ),
+    ],
+    [
+      'Re: Order 4471 shipping marks',
+      HENGDA,
+      text(
+        'Dear Kanzara team,',
+        '',
+        'As Al Noor asked, every carton is marked "AL NOOR TRADING / DUBAI / ORDER 4471" with its carton number and gross weight. Photos of the marks will come with the loading photos.',
+        ...SIGN.chen,
+      ),
+    ],
+    [
+      'Cargo ready date confirmed',
+      HENGDA,
+      text(
+        'Dear Kanzara team,',
+        '',
+        'We confirm the goods for order 4471 are ready for loading from tomorrow: 1,240 cartons of household goods, 18,900 kg, 67.5 cbm.',
+        ...SIGN.chen,
+      ),
+    ],
+    [
+      'Vessel schedule MSC Ambra',
+      MSC,
+      text(
+        'Dear Customer,',
+        '',
+        'Schedule for booking MEDU7724519:',
+        '',
+        'Vessel: MSC AMBRA',
+        'Departure Ningbo: in 7 days',
+        'Transit to Jebel Ali: about 17 days',
+        'CY cut-off: 1 day before departure',
+        'SI and VGM cut-off: 2 days before departure',
+        ...SIGN.msc('Customer Service'),
+      ),
+    ],
+    [
+      'Re: Insurance value',
+      HENGDA,
+      text(
+        'Dear Kanzara team,',
+        '',
+        'The cargo is insured under our CIF terms at invoice value plus 10%. The certificate is issued once the goods are on board, and we will send it to Al Noor directly.',
+        ...SIGN.chen,
+      ),
+    ],
+    [
+      'Loading photos',
+      SINO_BRIDGE,
+      text(
+        'Dear Kanzara team,',
+        '',
+        'Loading at the Hengda warehouse finished this morning. Container MSCU6612083 is sealed with MSC4471203. Photos of the empty container, the loading, the shipping marks and the seal are on our portal under order 4471.',
+        ...SIGN.sinoBridge,
+      ),
+    ],
+    [
+      'Container MSCU6612083 gated in',
+      MSC,
+      text(
+        'Dear Customer,',
+        '',
+        'Container MSCU6612083 (40HC) has gated in full at Ningbo Beilun terminal for booking MEDU7724519, vessel MSC AMBRA.',
+        ...SIGN.msc('Customer Service'),
+      ),
+    ],
+    [
+      'Seal number MSCU6612083',
+      SINO_BRIDGE,
+      text(
+        'Dear Kanzara team,',
+        '',
+        'For your records: container MSCU6612083, seal MSC4471203. Please check that the same seal number is on the draft B/L.',
+        ...SIGN.sinoBridge,
+      ),
+    ],
+    [
+      'VGM submission MSCU6612083',
+      SINO_BRIDGE,
+      text(
+        'Dear Kanzara team,',
+        '',
+        'VGM for MSCU6612083 submitted to MSC: 22,800 kg (18,900 kg cargo plus 3,900 kg tare).',
+        ...SIGN.sinoBridge,
+      ),
+    ],
+    [
+      'Shipping instructions MEDU7724519',
+      SINO_BRIDGE,
+      text(
+        'Dear Kanzara team,',
+        '',
+        'Shipping instructions for MEDU7724519 are with MSC: consignee Al Noor Trading LLC, Dubai; notify party Kanzara Cargo Services. Please check the draft B/L when it comes in.',
+        ...SIGN.sinoBridge,
+      ),
+    ],
+    [
+      'Re: Documents for customs',
+      HENGDA,
+      text(
+        'Dear Kanzara team,',
+        '',
+        'Noted that Dubai customs needs the commercial invoice, packing list and certificate of origin. We will send the packing list and certificate of origin once the vessel sails. The invoice depends on Al Noor’s final price confirmation.',
+        ...SIGN.chen,
+      ),
+    ],
+    [
+      'Draft B/L MEDU7724519',
+      MSC,
+      text(
+        'Dear Customer,',
+        '',
+        'The draft B/L for MEDU7724519 is ready for checking. Please reply with any corrections within 24 hours; after that the B/L will be issued as drafted.',
+        ...SIGN.msc('Export Documentation'),
+      ),
+    ],
+    [
+      'Re: Draft B/L MEDU7724519',
+      SINO_BRIDGE,
+      text(
+        'Dear MSC,',
+        '',
+        'We checked the draft against the shipping instructions: consignee, notify party, marks and seal MSC4471203 are correct. Please issue it as drafted.',
+        ...SIGN.sinoBridge,
+      ),
+    ],
+    [
+      'Re: ETA Jebel Ali',
+      MSC,
+      text(
+        'Dear Customer,',
+        '',
+        'MSC AMBRA is scheduled to sail from Ningbo in 2 days, with an estimated 17 days to Jebel Ali. We will send the arrival notice before the vessel berths.',
+        ...SIGN.msc('Customer Service'),
+      ),
+    ],
+    [
+      'Re: Delivery to Al Quoz',
+      AL_NOOR,
+      text(
+        'Hi team,',
+        '',
+        'When the container arrives, please deliver it to our Al Quoz warehouse (Al Quoz Industrial Area 3). We receive Monday to Friday, 08:00 to 16:00. Please ask the driver to call the store 30 minutes before arrival.',
+        ...SIGN.omar,
+      ),
+    ],
+    [
+      'CY cut-off MSC Ambra',
+      MSC,
+      text(
+        'Dear Customer,',
+        '',
+        'Reminder: the CY cut-off for MSC AMBRA at Ningbo is today at 18:00. Container MSCU6612083 has already gated in, so nothing more is needed for booking MEDU7724519.',
+        ...SIGN.msc('Customer Service'),
+      ),
+    ],
+    [
+      'Local charges MEDU7724519',
+      MSC,
+      text(
+        'Dear Customer,',
+        '',
+        'For B/L MEDU7724519, the destination charges at Jebel Ali (terminal handling, delivery order and documentation) follow the current tariff. The final invoice comes with the arrival notice.',
+        ...SIGN.msc('Import Documentation'),
+      ),
+    ],
   ];
-  const fillers = [
-    'Pickup schedule Ningbo warehouse',
-    'Re: Pickup schedule Ningbo warehouse',
-    'Cargo ready date confirmed',
-    'Container MSCU6612083 gated in',
-    'VGM submission MSCU6612083',
-    'Vessel schedule MSC Ambra',
-    'Re: Order 4471 shipping marks',
-    'Loading photos',
-    'Seal number MSCU6612083',
-    'Re: Insurance value',
-    'Departure notice Ningbo',
-    'Re: Departure notice Ningbo',
-    'Transhipment update',
-    'Re: ETA Jebel Ali',
-    'Vessel position update',
-    'Re: Documents for customs',
-    'Freight invoice MEDU7724519',
-    'Re: Delivery to Al Quoz',
-  ];
-  const senders = [HENGDA, MSC, { name: 'Sino Bridge Logistics', address: 'ops@sinobridge.cn' }];
   return [
     ...named,
-    ...fillers.map((subject, i) =>
-      email(subject, senders[i % senders.length]!, when(-24 + Math.floor(i / 2), i % 2 ? '14:10' : '10:40')),
-    ),
+    ...fillers.map(([subject, from, bodyText], i) => ({
+      ...email(subject, from, when(-24 + Math.floor(i / 2), i % 2 ? '14:10' : '10:40')),
+      bodyText,
+    })),
   ];
 }
 
@@ -325,8 +570,31 @@ export function canonicalShipments(): SeedShipment[] {
           'kcs10342_draft_bl',
         ),
         organization: 'msc',
+        bodyText: text(
+          'Dear Customer,',
+          '',
+          'Please find attached the draft B/L for booking MEDU8810342, Jebel Ali to Mundra, container MSKU4821930.',
+          '',
+          'Kindly check it and confirm, or send your corrections, by 12:00 tomorrow. After that the B/L will be issued as drafted.',
+          ...SIGN.msc('Export Documentation'),
+        ),
       },
-      email('Booking confirmation MEDU8810342', MSC, when(-10, '11:30'), 'booking'),
+      {
+        ...email('Booking confirmation MEDU8810342', MSC, when(-10, '11:30'), 'booking'),
+        bodyText: text(
+          'Dear Customer,',
+          '',
+          'We confirm booking MEDU8810342:',
+          '',
+          'Port of loading: Jebel Ali',
+          'Port of discharge: Mundra',
+          'Equipment: 1 x 40GP',
+          'Commodity: welded steel pipes',
+          '',
+          'Departure is planned in 13 days. The SI and VGM cut-off is 2 days before departure.',
+          ...SIGN.msc('Booking Desk'),
+        ),
+      },
       {
         ...email(
           'Commercial invoice and packing list',
@@ -336,6 +604,14 @@ export function canonicalShipments(): SeedShipment[] {
           'kcs10342_ci_pl',
         ),
         organization: 'gulf_steel',
+        bodyText: text(
+          'Hi team,',
+          '',
+          'Attached are the commercial invoice and packing list for our shipment to Mundra Pipe Traders (booking MEDU8810342): 42 bundles of galvanised welded steel pipes, 18,040 kg gross.',
+          '',
+          'Please use these for the B/L and the export declaration.',
+          ...SIGN.rajesh,
+        ),
       },
     ],
     financials: { billedMinor: 980_000, costMinor: 812_000 },
@@ -465,11 +741,21 @@ export function canonicalShipments(): SeedShipment[] {
       },
     ],
     messages: [
-      email(
-        'Truck at Batha border, customs query',
-        { name: 'Al Sahra Transport', address: 'dispatch@alsahratransport.example' },
-        when(-1, '13:35'),
-      ),
+      {
+        ...email(
+          'Truck at Batha border, customs query',
+          { name: 'Al Sahra Transport', address: 'dispatch@alsahratransport.example' },
+          when(-1, '13:35'),
+        ),
+        bodyText: text(
+          'Dear Kanzara team,',
+          '',
+          'Our truck with KCS-10291 (Bluewave Textiles, 18 pallets of cotton fabric rolls for Riyadh Fashion Outlets) reached the Batha border this morning. Saudi customs is holding the clearance and asks for the attested certificate of origin.',
+          '',
+          'Please send the attested copy as soon as you can. The driver is waiting at the border; waiting charges apply after 24 hours.',
+          ...SIGN.alSahra,
+        ),
+      },
     ],
     financials: { billedMinor: 640_000, costMinor: 515_000 },
   };
@@ -522,7 +808,7 @@ export function canonicalShipments(): SeedShipment[] {
         packing_list: { status: 'verified', document: doc('packing_list', when(-21, '09:01')) },
         arrival_notice: {
           status: 'received',
-          document: doc('arrival_notice', when(0, '09:39'), { verified: false }),
+          document: doc('arrival_notice', when(0, '09:39'), { verified: false, message: 'kcs10301_arrival' }),
         },
         insurance_certificate: {
           status: 'verified',
@@ -547,12 +833,33 @@ export function canonicalShipments(): SeedShipment[] {
       },
     ],
     messages: [
-      email(
-        'Arrival notice MAEU2201846',
-        { name: 'Maersk', address: 'jea.import@maersk.example' },
-        when(0, '09:39'),
-        'document_submission',
-      ),
+      {
+        ...email(
+          'Arrival notice MAEU2201846',
+          { name: 'Maersk', address: 'jea.import@maersk.example' },
+          when(0, '09:39'),
+          'document_submission',
+          'kcs10301_arrival',
+        ),
+        bodyText: text(
+          'Dear Customer,',
+          '',
+          'Please find attached the arrival notice for:',
+          '',
+          'B/L: MAEU2201846',
+          'Port of loading: Santos',
+          'Port of discharge: Jebel Ali',
+          'Container: MNBU3041223 / 40RF',
+          'Packages: 2,200 cartons, 24,800 kg',
+          'Description: frozen poultry',
+          '',
+          'The vessel is expected at Jebel Ali in 6 days. The reefer is set at -18 °C. Please arrange the delivery order and terminal plug-in in advance; reefer monitoring is charged from discharge.',
+          '',
+          'Regards,',
+          'Import Services',
+          'Maersk',
+        ),
+      },
     ],
     financials: { billedMinor: 1_860_000, costMinor: 1_540_000 },
   };
@@ -596,7 +903,10 @@ export function canonicalShipments(): SeedShipment[] {
         packing_list: { status: 'verified', document: doc('packing_list', when(-2, '10:01')) },
         arrival_notice: {
           status: 'received',
-          document: doc('arrival_notice', when(0, '09:38'), { verified: false }),
+          document: doc('arrival_notice', when(0, '09:38'), {
+            verified: false,
+            message: 'kcs10310_prealert',
+          }),
         },
       },
     ),
@@ -616,12 +926,31 @@ export function canonicalShipments(): SeedShipment[] {
       },
     ],
     messages: [
-      email(
-        'Pre-alert AWB 176-12345675',
-        { name: 'Pearl River Pacific Logistics', address: emailOf('Pearl River Pacific Logistics') },
-        when(0, '09:38'),
-        'document_submission',
-      ),
+      {
+        ...email(
+          'Pre-alert AWB 176-12345675',
+          { name: 'Pearl River Pacific Logistics', address: emailOf('Pearl River Pacific Logistics') },
+          when(0, '09:38'),
+          'document_submission',
+          'kcs10310_prealert',
+        ),
+        bodyText: text(
+          'Dear Kanzara team,',
+          '',
+          'Pre-alert for your consignee Zenith Electronics:',
+          '',
+          'MAWB: 176-12345675',
+          'Route: Shenzhen to Dubai, Emirates SkyCargo',
+          'Pieces: 26 cartons, 1,180 kg',
+          'Commodity: LED panels',
+          '',
+          'The flight left Shenzhen this morning and lands in Dubai tomorrow. The flight details are attached; the AWB, invoice and packing list are the copies you already have.',
+          '',
+          'Best regards,',
+          'Air Export',
+          'Pearl River Pacific Logistics',
+        ),
+      },
     ],
   };
 
@@ -671,7 +1000,11 @@ export function canonicalShipments(): SeedShipment[] {
         },
         'bill_of_lading:draft': {
           status: 'received',
-          document: doc('bill_of_lading', when(0, '09:37'), { verified: false, isDraft: true }),
+          document: doc('bill_of_lading', when(0, '09:37'), {
+            verified: false,
+            isDraft: true,
+            message: 'kcs10322_draft_bl',
+          }),
         },
         export_declaration: { status: 'waived', waivedReason: "Filed by the customer's own broker" },
       },
@@ -692,12 +1025,26 @@ export function canonicalShipments(): SeedShipment[] {
       },
     ],
     messages: [
-      email(
-        'Draft HBL CMDU5532210',
-        { name: 'CMA CGM', address: 'export.jea@cmacgm.example' },
-        when(0, '09:37'),
-        'document_submission',
-      ),
+      {
+        ...email(
+          'Draft HBL CMDU5532210',
+          { name: 'CMA CGM', address: 'export.jea@cmacgm.example' },
+          when(0, '09:37'),
+          'document_submission',
+          'kcs10322_draft_bl',
+        ),
+        bodyText: text(
+          'Dear Customer,',
+          '',
+          'Attached is the draft B/L for booking CMDU5532210: Jebel Ali to Mombasa, LCL, 64 cartons of kitchenware, 2,140 kg, 11.4 cbm.',
+          '',
+          'Please confirm or send corrections by 12:00 tomorrow so the B/L can be issued before the vessel sails in 4 days.',
+          '',
+          'Regards,',
+          'Export Documentation',
+          'CMA CGM',
+        ),
+      },
     ],
   };
 
@@ -738,7 +1085,7 @@ export function canonicalShipments(): SeedShipment[] {
         packing_list: { status: 'verified', document: doc('packing_list', when(-1, '11:01')) },
         air_waybill: {
           status: 'received',
-          document: doc('air_waybill', when(0, '09:36'), { verified: false }),
+          document: doc('air_waybill', when(0, '09:36'), { verified: false, message: 'kcs10330_awb' }),
         },
         booking_confirmation: { status: 'waived', waivedReason: 'Booked by the customer with the airline' },
         shipping_instructions: { status: 'waived', waivedReason: 'Booked by the customer with the airline' },
@@ -761,12 +1108,26 @@ export function canonicalShipments(): SeedShipment[] {
       },
     ],
     messages: [
-      email(
-        'AWB 235-98765432 issued',
-        { name: 'Turkish Cargo', address: 'dxb.export@turkishcargo.example' },
-        when(0, '09:36'),
-        'document_submission',
-      ),
+      {
+        ...email(
+          'AWB 235-98765432 issued',
+          { name: 'Turkish Cargo', address: 'dxb.export@turkishcargo.example' },
+          when(0, '09:36'),
+          'document_submission',
+          'kcs10330_awb',
+        ),
+        bodyText: text(
+          'Dear Customer,',
+          '',
+          'AWB 235-98765432 is issued for your shipment from Dubai to Almaty: 40 cartons of cosmetics (non-hazardous), 610 kg. A copy is attached.',
+          '',
+          'The cargo is booked on tomorrow’s flight. Please deliver it to our DXB cargo terminal no later than 4 hours before departure.',
+          '',
+          'Regards,',
+          'Export Operations',
+          'Turkish Cargo',
+        ),
+      },
     ],
   };
 
@@ -809,7 +1170,10 @@ export function canonicalShipments(): SeedShipment[] {
         },
         shipping_instructions: {
           status: 'received',
-          document: doc('shipping_instructions', when(0, '09:35'), { verified: false }),
+          document: doc('shipping_instructions', when(0, '09:35'), {
+            verified: false,
+            message: 'kcs10336_si',
+          }),
         },
         commercial_invoice: { status: 'missing', lastChased: when(-1, '11:00'), chaseCount: 1 },
         packing_list: { status: 'missing', lastChased: when(-1, '11:00'), chaseCount: 1 },
@@ -838,12 +1202,23 @@ export function canonicalShipments(): SeedShipment[] {
       },
     ],
     messages: [
-      email(
-        'Shipping instructions HLCU7736100',
-        { name: 'Gulf Steel Works LLC', address: 'logistics@gulfsteelworks.ae' },
-        when(0, '09:35'),
-        'document_submission',
-      ),
+      {
+        ...email(
+          'Shipping instructions HLCU7736100',
+          { name: 'Gulf Steel Works LLC', address: 'logistics@gulfsteelworks.ae' },
+          when(0, '09:35'),
+          'document_submission',
+          'kcs10336_si',
+        ),
+        bodyText: text(
+          'Hi team,',
+          '',
+          'Attached are our shipping instructions for booking HLCU7736100: 12 steel beams, breakbulk, Jebel Ali to Dammam, consignee Dammam Steel Fabricators.',
+          '',
+          'The commercial invoice and packing list will follow once the beams are weighed at the yard.',
+          ...SIGN.rajesh,
+        ),
+      },
     ],
   };
 
@@ -916,11 +1291,21 @@ export function canonicalShipments(): SeedShipment[] {
       },
     ],
     messages: [
-      email(
-        'POD Muscat delivery',
-        { name: 'Al Sahra Transport', address: 'dispatch@alsahratransport.example' },
-        when(0, '09:34'),
-      ),
+      {
+        ...email(
+          'POD Muscat delivery',
+          { name: 'Al Sahra Transport', address: 'dispatch@alsahratransport.example' },
+          when(0, '09:34'),
+        ),
+        bodyText: text(
+          'Dear Kanzara team,',
+          '',
+          'KCS-10341 was delivered this morning at 08:30 to Muscat Trading House, Ghala: 30 pallets of air conditioners, received in good order with no remarks.',
+          '',
+          'The consignee signed and stamped the CMR. The driver will drop the original at our Jebel Ali office tomorrow.',
+          ...SIGN.alSahra,
+        ),
+      },
     ],
     financials: { billedMinor: 520_000, costMinor: 438_000 },
   };
@@ -967,6 +1352,7 @@ export function canonicalShipments(): SeedShipment[] {
           document: doc('commercial_invoice', when(0, '08:30'), {
             verified: false,
             fields: { packages: 46 },
+            message: 'kcs10349_ci_pl',
           }),
         },
         packing_list: {
@@ -974,6 +1360,7 @@ export function canonicalShipments(): SeedShipment[] {
           document: doc('packing_list', when(0, '08:31'), {
             verified: false,
             fields: { packages: 64, packageUnit: 'cartons' },
+            message: 'kcs10349_ci_pl',
           }),
         },
       },
@@ -994,12 +1381,26 @@ export function canonicalShipments(): SeedShipment[] {
       },
     ],
     messages: [
-      email(
-        'Invoice and packing list for booking ONEYJEA8834900',
-        { name: 'Golden Sands Textiles', address: emailOf('Golden Sands Textiles') },
-        when(0, '08:30'),
-        'document_submission',
-      ),
+      {
+        ...email(
+          'Invoice and packing list for booking ONEYJEA8834900',
+          { name: 'Golden Sands Textiles', address: emailOf('Golden Sands Textiles') },
+          when(0, '08:30'),
+          'document_submission',
+          'kcs10349_ci_pl',
+        ),
+        bodyText: text(
+          'Dear team,',
+          '',
+          'Attached are the commercial invoice and packing list for booking ONEYJEA8834900: polyester yarn for Nhava Sheva Imports, container TGHU8841201.',
+          '',
+          'Please go ahead with the shipping instructions and the export declaration.',
+          '',
+          'Best regards,',
+          'Fatima Noor',
+          'Golden Sands Textiles',
+        ),
+      },
     ],
   };
 
