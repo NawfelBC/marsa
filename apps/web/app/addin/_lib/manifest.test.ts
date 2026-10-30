@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { manifestXml } from '../_lib/manifest';
+import { manifestVersion, manifestXml } from '../_lib/manifest';
 
 describe('Outlook add-in manifest', () => {
   it('points every URL at the app and opens the pane on read messages', () => {
@@ -12,6 +12,23 @@ describe('Outlook add-in manifest', () => {
     expect(xml.match(/https:\/\/app\.marsa\.example\/brand\/icon-\d+\.png/g)?.length).toBeGreaterThanOrEqual(
       5,
     );
+  });
+});
+
+describe('the manifest version', () => {
+  it.each([
+    ['1.2', '1.2.0.0'],
+    ['1.2.3.4', '1.2.3.4'],
+    [' 2.0.1 ', '2.0.1.0'],
+    // Deployments set MARSA_VERSION to the image tag, a git SHA.
+    ['0ed83d85cae4afb67c74cfeea089b6034af878dd', '1.0.0.0'],
+    ['0ed83d85', '1.0.0.0'],
+    ['1.2.3.4.5', '1.0.0.0'],
+    ['123456.0', '1.0.0.0'],
+    ['', '1.0.0.0'],
+    [undefined, '1.0.0.0'],
+  ])('%j becomes %s', (raw, expected) => {
+    expect(manifestVersion(raw)).toBe(expected);
   });
 });
 

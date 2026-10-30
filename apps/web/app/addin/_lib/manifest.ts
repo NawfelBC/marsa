@@ -3,6 +3,14 @@
 // fixed: a new id would install a second add-in.
 const ADDIN_ID = '6f1d7c2e-4b8a-4f3e-9d2a-7c5b1e0a9f41';
 
+// Office accepts only one to four numbers of up to five digits. Deployments set MARSA_VERSION to the
+// image tag (a git SHA), which Outlook refuses, so anything else becomes 1.0.0.0.
+export function manifestVersion(raw: string | undefined): string {
+  const v = raw?.trim() ?? '';
+  if (!/^\d{1,5}(\.\d{1,5}){0,3}$/.test(v)) return '1.0.0.0';
+  return v.split('.').concat(['0', '0', '0']).slice(0, 4).join('.');
+}
+
 const escape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
