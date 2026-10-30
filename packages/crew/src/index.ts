@@ -133,3 +133,4 @@ export {
   type HistoryOutcome,
 } from './rate-memory/history';
 export { observeRates, type ObserveDeps, type ObserveOutcome } from './rate-memory/observe';
+export { shadowReportPdf, type ShadowReportInput } from './rate-memory/shadow-pdf';

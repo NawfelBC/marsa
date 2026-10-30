@@ -622,17 +622,19 @@ const PRICE =
   /\b(USD|AED|EUR|SAR|GBP|CNY|RMB|INR|OMR|QAR|KWD|BHD|JPY|DHS?)\s?\d|\d[\d,.]*\s?(USD|AED|EUR|SAR|GBP|INR|OMR|QAR|KWD|BHD)\b|[$€£]\s?\d|درهم|دولار|ريال/i;
 const SHEET = /\.(xlsx|xls|csv)$/i;
 const QUOTE_FILE = /\.(pdf|xlsx|xls|csv|docx)$/i;
-/** Classes whose emails never carry a price list: a customer asking, booking, paying or complaining. */
+/**
+ * Classes whose emails never carry a partner's price: a request, a booking, a status, documents, an invoice,
+ * a complaint or a payment. A "customer query" is not among them: from a sender Marsa does not know yet (a
+ * first import), a partner's rate reply can read like one, and the extractor tells them apart.
+ */
 const NO_PRICES = new Set([
   'quote_request',
   'booking',
   'shipment_update',
   'document_submission',
   'supplier_invoice',
-  'customer_query',
   'complaint',
   'payment',
-  'internal',
 ]);
 
 /**

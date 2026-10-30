@@ -667,3 +667,56 @@ export async function observedMessageIds(scope: TenantDb, messageIds: string[]):
     .limit(messageIds.length);
   return new Set(rows.map((r) => r.id));
 }
+
+// ---------- Shadow run ----------
+
+/** The past quote requests (history or upload, inbound, classified `quote_request`), oldest first. */
+export async function historyQuoteRequests(scope: TenantDb, input: { importId?: string | null } = {}) {
+  return unwrap(scope)
+    .select({
+      id: messages.id,
+      receivedAt: messages.receivedAt,
+      createdAt: messages.createdAt,
+      threadId: messages.threadId,
+      fromName: messages.fromName,
+      fromAddress: messages.fromAddress,
+      organizationName: party.name,
+    })
+    .from(messages)
+    .leftJoin(party, and(eq(party.id, messages.organizationId), eq(party.tenantId, messages.tenantId)))
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        inArray(messages.source, ['history', 'upload']),
+        eq(messages.direction, 'inbound'),
+        eq(messages.classification, 'quote_request'),
+        eq(messages.status, 'processed'),
+        input.importId ? eq(messages.importId, input.importId) : undefined,
+      ),
+    )
+    .orderBy(messages.receivedAt, messages.id)
+    .limit(5_000);
+}
+
+/**
+ * The forwarder's own quote for a request: the first sent email in the same thread after it that carries a
+ * sold price (its observation), or null.
+ */
+export async function soldInThread(
+  scope: TenantDb,
+  input: { threadId: string | null; after: Date; timeZone: string },
+): Promise<(ObservationListRow & { sentAt: Date }) | null> {
+  if (!input.threadId) return null;
+  const rows = await baseQuery(
+    scope,
+    eq(messages.threadId, input.threadId),
+    eq(messages.direction, 'outbound'),
+    eq(rateObservations.kind, 'sold'),
+    gte(messages.receivedAt, input.after),
+  )
+    .orderBy(messages.receivedAt, rateObservations.priceMinor)
+    .limit(1);
+  const r = rows[0];
+  return r ? { ...toRow(r, input.timeZone), sentAt: r.observedAt } : null;
+}

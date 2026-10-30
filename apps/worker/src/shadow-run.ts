@@ -1,0 +1,196 @@
+import { createHash, randomUUID } from 'node:crypto';
+import type { AiRuntime } from '@marsa/ai';
+import type { Clock } from '@marsa/core/clock';
+import { shortDay, type ObservationRow } from '@marsa/core/rate-memory';
+import { rateBook, shadowRows, shadowSummary, type ShadowRequest } from '@marsa/core/shadow';
+import { localDateString } from '@marsa/core/time';
+import { newTraceId } from '@marsa/core/trace';
+import { dryRunQuote, shadowReportPdf } from '@marsa/crew';
+import {
+  filesRepo,
+  forTenant,
+  rateMemoryRepo,
+  systemContext,
+  tenantsRepo,
+  type Db,
+  type TenantDb,
+} from '@marsa/db';
+import type { FileStorage, Notifier } from '@marsa/integrations';
+import type { JobName } from '@marsa/jobs';
+import type { Logger } from '@marsa/observability';
+import { runWithContext } from '@marsa/observability';
+import type { Job } from 'pg-boss';
+import { messageReceivedJob } from './jobs/message-received';
+import { HISTORY_IMPORT_JOB, historyImportJob, OBSERVE_JOB, ratesObserveJob } from './jobs/rate-memory';
+
+// The shadow run (M14 §5, the sales tool): a forwarder's export is imported as `upload` history, read for
+// rate memory, and every past quote request is priced in a dry run, as Marsa would have on the day it
+// arrived. One PDF comes out: their rate book, what Marsa would have quoted next to what they sent, and a
+// plain summary. Runs in-process on the worker's own handlers (the CLI and the /ops job); nothing is sent,
+// and the dry runs write nothing but their ai_calls.
+
+export interface ShadowDeps {
+  db: Db;
+  ai: AiRuntime;
+  storage: FileStorage;
+  clock: Clock;
+  log: Logger;
+  /** AI calls at once (the AI is the slow part): AI_MAX_CONCURRENCY. */
+  concurrency?: number;
+}
+
+const MODE: Record<string, string> = { air: 'Air', sea_fcl: 'Sea FCL', sea_lcl: 'Sea LCL', road: 'Road' };
+const noNotices: Notifier = { notify: async () => ({ emailed: [], notified: [] }) };
+
+/** The import's queue, run in this process: the same handlers as the worker, up to `concurrency` at once. */
+async function drain(deps: ShadowDeps, first: { name: JobName; data: Record<string, unknown> }) {
+  const pending: Array<{ name: JobName; data: Record<string, unknown> }> = [first];
+  const send = async (name: JobName, data: Record<string, unknown>) => {
+    pending.push({ name, data });
+  };
+  const jobDeps = { db: deps.db, ai: deps.ai, storage: deps.storage, clock: deps.clock, log: deps.log, send };
+  const handlers: Partial<Record<JobName, (job: Job<unknown>) => Promise<void>>> = {
+    [HISTORY_IMPORT_JOB]: historyImportJob(jobDeps),
+    [OBSERVE_JOB]: ratesObserveJob(jobDeps),
+    'message.received': messageReceivedJob({
+      db: deps.db,
+      ai: deps.ai,
+      notifier: noNotices,
+      clock: deps.clock,
+      log: deps.log,
+      retryLimit: 3,
+      send: (name, payload, parent) => send(name, { ...payload, tenantId: parent.tenantId, traceId: parent.traceId }),
+    }),
+  };
+  const width = Math.max(1, deps.concurrency ?? 4);
+  while (pending.length > 0) {
+    const name = pending[0]!.name;
+    const batch: typeof pending = [];
+    while (batch.length < width && pending[0]?.name === name) batch.push(pending.shift()!);
+    await Promise.all(
+      batch.map(async (j) => {
+        const handler = handlers[j.name];
+        // Past mail may queue nothing else; were it to, it would be dropped here, never run.
+        if (!handler) {
+          deps.log.warn({ event: 'shadow.dropped_job', job: j.name });
+          return;
+        }
+        await handler({ id: randomUUID(), data: j.data, retryCount: 0 } as unknown as Job<unknown>);
+      }),
+    );
+  }
+}
+
+/** An export imported and read for rate memory, in this process (the CLI). */
+export async function importExport(
+  deps: ShadowDeps,
+  scope: TenantDb,
+  input: { bytes: Uint8Array; filename: string; days: number },
+): Promise<string> {
+  const storageKey = `tenants/${scope.tenantId}/imports/${randomUUID()}-${input.filename.replace(/[^A-Za-z0-9._-]+/g, '-')}`;
+  await deps.storage.put(storageKey, input.bytes, 'application/octet-stream');
+  const fileId = await filesRepo.createUpload(scope, {
+    storageKey,
+    filename: input.filename,
+    mimeType: input.filename.endsWith('.mbox') ? 'application/mbox' : 'application/zip',
+    sizeBytes: input.bytes.byteLength,
+    sha256: createHash('sha256').update(input.bytes).digest('hex'),
+  });
+  const imp = await rateMemoryRepo.createImport(scope, {
+    source: 'upload',
+    connectionId: await rateMemoryRepo.importConnection(scope),
+    fileId,
+    filename: input.filename,
+    days: input.days,
+    now: deps.clock.now(),
+  });
+  await drain(deps, {
+    name: HISTORY_IMPORT_JOB,
+    data: { tenantId: scope.tenantId, traceId: scope.ctx.traceId, importId: imp.id },
+  });
+  return imp.id;
+}
+
+export interface ShadowResult {
+  pdf: Uint8Array;
+  summary: ReturnType<typeof shadowSummary>;
+  rows: ReturnType<typeof shadowRows>;
+  observations: ObservationRow[];
+  requests: ShadowRequest[];
+}
+
+/** Every past quote request priced in a dry run, then the report. */
+export async function shadowReport(
+  deps: ShadowDeps,
+  scope: TenantDb,
+  input: { importId?: string | null },
+): Promise<ShadowResult> {
+  const [tenant, rules] = await Promise.all([tenantsRepo.getTenant(scope), tenantsRepo.getRules(scope)]);
+  const tz = tenant.timezone;
+  const { rows: observations } = await rateMemoryRepo.listObservations(scope, { timeZone: tz, limit: 5_000 });
+  const live = observations.filter((o) => o.status !== 'dismissed');
+  const asked = await rateMemoryRepo.historyQuoteRequests(scope, { importId: input.importId ?? null });
+  const requests: ShadowRequest[] = [];
+  const width = Math.max(1, deps.concurrency ?? 4);
+  for (let i = 0; i < asked.length; i += width) {
+    const batch = await Promise.all(
+      asked.slice(i, i + width).map(async (m) => {
+        const at = m.receivedAt ?? m.createdAt;
+        const started = Date.now();
+        const result = await dryRunQuote({ scope, ai: deps.ai, rules, timeZone: tz, storage: deps.storage }, { messageId: m.id });
+        const draftMs = Date.now() - started;
+        if (!('lane' in result)) return null;
+        const sent = await rateMemoryRepo.soldInThread(scope, { threadId: m.threadId, after: at, timeZone: tz });
+        const lane = result.lane && result.lane.originCode && result.lane.destinationCode ? result.lane : null;
+        const request: ShadowRequest = {
+          messageId: m.id,
+          receivedAt: at,
+          customer: m.organizationName ?? m.fromName ?? m.fromAddress ?? 'Unknown',
+          lane,
+          laneText: lane
+            ? `${MODE[lane.mode] ?? lane.mode} ${lane.originCode.slice(2)} → ${lane.destinationCode.slice(2)}`
+            : 'Lane not clear',
+          outcome: result.kind,
+          marsa:
+            result.kind === 'priced'
+              ? {
+                  totalMinor: result.recommended.totalMinor,
+                  currency: result.recommended.currency,
+                  fromMemory: result.source === 'rate_memory',
+                }
+              : null,
+          quantity: result.kind === 'priced' ? result.quantity : null,
+          sent: sent
+            ? { priceMinor: sent.priceMinor, currency: sent.currency, unit: sent.unit, equipment: sent.equipment, sentAt: sent.sentAt }
+            : null,
+          draftMs,
+        };
+        return request;
+      }),
+    );
+    requests.push(...batch.filter((r): r is ShadowRequest => r !== null));
+  }
+  const rows = shadowRows(requests, rules.invoices.fx, tz);
+  const shadowObs = live.map((o) => ({ ...o, party: o.organizationName ?? o.carrierName }));
+  const summary = shadowSummary(requests, shadowObs, rows);
+  const days = [...asked.map((m) => localDateString(m.receivedAt ?? m.createdAt, tz)), ...live.map((o) => o.observedOn)].sort();
+  const pdf = await shadowReportPdf({
+    company: tenant.name,
+    periodText: days.length ? `${shortDay(days[0]!)} to ${shortDay(days.at(-1)!)} ${days.at(-1)!.slice(0, 4)}` : 'no emails',
+    generatedText: `Prepared ${shortDay(localDateString(deps.clock.now(), tz))} by Marsa`,
+    summary,
+    book: rateBook(shadowObs),
+    rows,
+  });
+  return { pdf, summary, rows, observations: live, requests };
+}
+
+/** A tenant scope for the shadow run, in its own trace. */
+export function shadowScope(db: Db, tenantId: string): TenantDb {
+  return forTenant(db, systemContext(tenantId, newTraceId(), 'pricing_officer'));
+}
+
+/** Runs `fn` inside a job context, as the queue and the AI calls expect. */
+export function inShadowContext<T>(tenantId: string, traceId: string, fn: () => Promise<T>): Promise<T> {
+  return runWithContext({ traceId, tenantId }, fn);
+}

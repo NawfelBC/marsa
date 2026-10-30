@@ -552,6 +552,16 @@ describe('observeCandidate', () => {
     ],
     ['Arabic amounts', { direction: 'outbound' as const, text: '١٢ درهم للكيلو' }, true],
     [
+      'an unknown "customer query" with a rate',
+      { direction: 'inbound' as const, classification: 'customer_query', text: 'USD 2,840 per 40HC' },
+      true,
+    ],
+    [
+      'a supplier invoice',
+      { direction: 'inbound' as const, classification: 'supplier_invoice', text: 'Amount due AED 1,250' },
+      false,
+    ],
+    [
       'an unknown "we will revert"',
       { direction: 'inbound' as const, classification: 'rate_reply', text: 'we will revert' },
       false,
