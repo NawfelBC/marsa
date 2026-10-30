@@ -46,25 +46,17 @@ const q1194Approval = async () => {
   }
 };
 
-test.describe('Home: the control room', () => {
-  // The glance panel has its own spec (home.spec.ts); here what sits around it.
-  test('decisions, coming up and the way to Live', async ({ page }, info) => {
+test.describe('Home: the way to Live', () => {
+  // Home has its own spec (home.spec.ts); here the link out to Live.
+  test('Watch live opens the crew at work', async ({ page }, info) => {
     await signedIn(page, DEMO.faisal, '/app');
     const m = main(page);
-    if (desktop(info.project.name)) {
-      await expect(m.getByText('decisions waiting for you')).toBeVisible();
-      await expect(m.getByRole('region', { name: 'Today at a glance' })).toContainText('138of 142');
-      // Two free days left is "coming up", named by its container (B180).
-      const coming = m.locator('.hm-qrow', { hasText: 'free time ends' });
-      await expect(coming).toContainText('MAEU8731518');
-      await expect(coming).toContainText('in 2 days');
-      await m.getByRole('link', { name: 'Watch live' }).first().click();
-      await page.waitForURL('**/app/live');
-    } else {
-      await expect(m.getByRole('link', { name: 'Review 7 decisions' })).toBeVisible();
-      await expect(m).toContainText('138');
-      await fitsThePhone(page);
-    }
+    await m
+      .getByRole('region', { name: 'Just finished' })
+      .getByRole('link', { name: desktop(info.project.name) ? 'Watch live →' : 'Live' })
+      .click();
+    await page.waitForURL('**/app/live');
+    if (!desktop(info.project.name)) await fitsThePhone(page);
   });
 });
 

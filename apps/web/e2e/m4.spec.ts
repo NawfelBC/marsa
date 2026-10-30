@@ -402,10 +402,15 @@ test.describe('Review fixes (M4)', () => {
     await c.failCheck('Below the 10% minimum margin');
     const id = await c.create('Quote with a thin margin', 100_000, 'send_quote');
     await signedIn(page, c.owner.email, '/app', c.password);
-    // The company's only approval, on Home: its one action opens the decision.
-    const row = main(page).getByRole('region', { name: 'Waiting for you' });
-    await expect(row).toContainText('Quote with a thin margin');
-    await row.getByRole('link', { name: 'Review quote' }).click();
+    // The company's only approval: Home's Decide door, then the decision in the queue.
+    await main(page)
+      .getByRole('link', { name: /^Decide/ })
+      .click();
+    await page.waitForURL('**/app/approvals');
+    await main(page)
+      .getByRole('link', { name: /Quote with a thin margin/ })
+      .first()
+      .click();
     await expect(page).toHaveURL(new RegExp(id));
     await main(page).getByRole('button', { name: 'Approve & send' }).click();
     const dialog = page.getByRole('dialog', { name: 'Approve anyway?' });

@@ -6,23 +6,26 @@ import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 import { DEMO, signedIn } from './helpers';
 
-// Home's glance panel against the design's reference renders (design/reference/Main and PhoneHome, drawn
-// at the final animation frame by `pnpm design:render`), pixel by pixel at 1440 and 390 in both themes.
-// The app is shot with reduced motion, so its counters and captions sit at their final values too.
+// Home against the design's reference renders (design/reference/Main and PhoneHome, drawn at the final
+// animation frame by `pnpm design:render`), pixel by pixel at 1440 and 390 in both themes: the main panel on a
+// desktop, from the greeting to the end of the reference on a phone. The app is shot with reduced motion,
+// so its figures and lines sit at their final state too.
 //
-// What may still differ is data the design drew by hand: where each badge sits on its route line (the app
-// places it from the real dates), the split of today's catches between the chips, "Left Sun 25"
-// (the seeded departure) and "Weight mismatch on B/L". LIMIT leaves room for those and nothing more.
+// What may still differ is data the design drew by hand: where the ship sits on the Watch line (the app
+// places it from the real dates), the month's sparkline, "MAEU8731518" (the container whose free time
+// really ends; the design reused KCS-10342's), the words of the crew's last tasks, and the palette and
+// logo the app moved on to. LIMIT leaves room for those and nothing more.
 
 const REFERENCE = fileURLToPath(new URL('../../../design/reference/', import.meta.url));
-const LIMIT: Record<string, number> = { desktop: 1, mobile: 1.5 };
+const LIMIT: Record<string, number> = { desktop: 1, mobile: 2 };
 
 async function region(page: Page, phone: boolean) {
   const main = page.locator('main:visible');
-  const top = await main.getByRole('region', { name: 'Today at a glance' }).boundingBox();
-  const last = phone ? await main.getByRole('region', { name: 'Need you today' }).boundingBox() : top;
-  if (!top || !last) throw new Error('glance panel not found');
-  return { x: top.x, y: top.y, width: top.width, height: last.y + last.height - top.y };
+  const box = phone ? await main.locator('.hm-hd').boundingBox() : await main.boundingBox();
+  if (!box) throw new Error('Home not found');
+  if (!phone) return box;
+  const end = await main.getByRole('region', { name: 'Just finished' }).boundingBox();
+  return { x: 0, y: box.y, width: 390, height: end!.y + end!.height - box.y };
 }
 
 function crop(png: PNG, r: { x: number; y: number; width: number; height: number }, scale: number) {
@@ -36,7 +39,7 @@ function crop(png: PNG, r: { x: number; y: number; width: number; height: number
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`the glance panel matches the design, ${theme}`, async ({ page, baseURL }, info) => {
+  test(`Home matches the design, ${theme}`, async ({ page, baseURL }, info) => {
     const phone = info.project.name === 'mobile';
     const scale = phone ? 2 : 1;
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -51,9 +54,10 @@ for (const theme of ['light', 'dark'] as const) {
     );
     const r = await region(page, phone);
     const a = crop(shot, r, scale);
-    // The panel is compared where it best lines up (within 24 px): the phone's shared top bar is 12 px taller than PhoneHome's.
+    // Compared where it best lines up (within 24 px): the phone's shared top bar is 12 px taller than PhoneHome's.
     let best = { percent: 100, dy: 0, diff: new PNG({ width: 1, height: 1 }) };
     for (let dy = -24; dy <= 24; dy += 1) {
+      if (r.y + dy < 0) continue;
       const b = crop(reference, { ...r, y: r.y + dy }, scale);
       const width = Math.min(a.width, b.width);
       const height = Math.min(a.height, b.height);
@@ -68,7 +72,7 @@ for (const theme of ['light', 'dark'] as const) {
     const { percent, dy } = best;
     await info.attach(`diff-${theme}.png`, { body: PNG.sync.write(best.diff), contentType: 'image/png' });
     const result = `${percent.toFixed(2)}% differ at ${dy} px`;
-    info.annotations.push({ type: 'glance diff', description: result });
+    info.annotations.push({ type: 'home diff', description: result });
     expect(percent, result).toBeLessThan(LIMIT[info.project.name]!);
   });
 }
