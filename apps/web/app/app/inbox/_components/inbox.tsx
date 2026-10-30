@@ -7,7 +7,7 @@ import { sanitizeEmailHtml } from '@marsa/integrations';
 import { Badge, Button, EmptyState, Notice, type Tone } from '@marsa/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Check, FileText, Inbox, Link2, Mail, MessageCircle, TriangleAlert } from 'lucide-react';
+import { Check, FileText, History, Inbox, Link2, Mail, MessageCircle, TriangleAlert } from 'lucide-react';
 import { dotTone } from '../../_components/tones';
 import { StartTenderButton } from '../../tenders/forms';
 import { DismissEmailButton, LinkEmailForm, RelinkButton, RetryEmailButton } from '../[id]/forms';
@@ -338,6 +338,7 @@ export function MessagePane({
   tenders,
   actingAs,
   justLinked,
+  evidence = [],
 }: {
   data: MessageData;
   query: InboxQuery;
@@ -349,6 +350,8 @@ export function MessagePane({
   /** The operator's name while they act for the tenant. */
   actingAs: string | null;
   justLinked: boolean;
+  /** Rate memory's source link (M14): the quoted spans of one observation, highlighted in the text. */
+  evidence?: string[];
 }) {
   const { m, facts, work, shipment } = data;
   const title = messageTitle(m);
@@ -374,7 +377,8 @@ export function MessagePane({
     view: query.view,
     candidates,
   };
-  const html = sanitizeEmailHtml(m.bodyHtmlSanitized);
+  // Evidence spans are marked in the plain text, so the text is shown even when the email has HTML.
+  const html = evidence.length > 0 ? null : sanitizeEmailHtml(m.bodyHtmlSanitized);
   const forwarded = forwardedSenderNote(m);
   const from = m.fromName ? `${m.fromName} <${m.fromAddress ?? ''}>` : (m.fromAddress ?? 'unknown sender');
   const by = m.linkMethod === 'manual' ? 'by a person' : 'by Operations Coordinator';
@@ -425,6 +429,18 @@ export function MessagePane({
         </div>
       </header>
 
+      {m.source !== 'live' ? (
+        <Notice
+          tone="info"
+          icon={<History size={15} strokeWidth={1.8} />}
+          title="A past email, read for rate memory only"
+        >
+          {m.source === 'upload'
+            ? 'Imported from a file of past emails: the sender is not verified.'
+            : 'Read from the mailbox history.'}{' '}
+          The crew does not act on it.
+        </Notice>
+      ) : null}
       {justLinked ? (
         <Notice tone="ok" icon={<Check size={15} strokeWidth={2} />} title="Linked.">
           The crew will remember this for {m.organizationName ?? 'this sender'}.
@@ -439,7 +455,7 @@ export function MessagePane({
               <div dir="auto" className="inb-mail-html" dangerouslySetInnerHTML={{ __html: html }} />
             ) : (
               <p dir="auto" className="inb-mail-text">
-                {markValues(m.bodyText ?? '', data.values).map((p, i) =>
+                {markValues(m.bodyText ?? '', [...data.values, ...evidence]).map((p, i) =>
                   p.mark ? <mark key={i}>{p.text}</mark> : p.text,
                 )}
                 {!m.bodyText?.trim() ? <span className="meta">The email has no text.</span> : null}

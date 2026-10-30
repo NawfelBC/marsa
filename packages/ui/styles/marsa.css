@@ -14109,3 +14109,86 @@ a.hm-li:hover .x strong {
     display: none;
   }
 }
+
+/* M14 rate memory: the approval's banner sits above the draft; the context lines are a quiet list. */
+.ap-memory {
+  margin: 0 0 12px;
+}
+.ap-memory .notice-actions {
+  align-items: center;
+}
+.ap-memory-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.rm-tabs {
+  margin: 0 0 16px;
+}
+.rm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rm-search {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 560px;
+}
+.rm-search .inp {
+  flex: 1;
+  min-width: 0;
+}
+.rm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rm-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.rm-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rm-status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.rm-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+.rm-card {
+  border-bottom: 1px solid var(--line);
+}
+.rm-card:last-child {
+  border-bottom: 0;
+}
+.rm-card .item {
+  border-bottom: 0;
+}
+.rm-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 0 16px 12px;
+}
+.rm-pages {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}

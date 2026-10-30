@@ -1,0 +1,203 @@
+'use client';
+
+import { Badge, Button, DataTable, MobileList, MobileListItem, StatusDot } from '@marsa/ui';
+import { useActionState, useState } from 'react';
+import { confirmObservationsAction, dismissObservationsAction, type MemoryState } from './memory-actions';
+
+// Rates › Rate memory (M14): the prices read from past emails, each with the email it came from. A table
+// on a desktop and cards on a phone; ticked rows are confirmed together. Plain data in, nothing computed.
+
+export interface MemoryRow {
+  id: string;
+  lane: string;
+  laneCodes: string;
+  mode: string;
+  price: string;
+  kind: 'Sold' | 'Bought';
+  party: string;
+  date: string;
+  validity: string;
+  sourceHref: string;
+  sourceLabel: string;
+  status: 'observed' | 'confirmed' | 'dismissed';
+  /** Below "accepted": shown, never used for pricing (06 §8.3). */
+  low: boolean;
+}
+
+const STATUS = {
+  observed: { tone: 'info', label: 'Observed' },
+  confirmed: { tone: 'ok', label: 'Confirmed' },
+  dismissed: { tone: 'muted', label: 'Dismissed' },
+} as const;
+
+function Status({ row }: { row: MemoryRow }) {
+  const s = STATUS[row.status];
+  return (
+    <span className="rm-status">
+      <StatusDot tone={s.tone}>{s.label}</StatusDot>
+      {row.low && row.status === 'observed' ? <Badge tone="warn">Low confidence</Badge> : null}
+    </span>
+  );
+}
+
+export function MemoryList({
+  rows,
+  canEdit,
+  actingAs,
+}: {
+  rows: MemoryRow[];
+  canEdit: boolean;
+  actingAs: string | null;
+}) {
+  const [picked, setPicked] = useState<string[]>([]);
+  const [confirmState, confirm, confirming] = useActionState<MemoryState, FormData>(
+    confirmObservationsAction,
+    {
+      error: null,
+    },
+  );
+  const [dismissState, dismiss, dismissing] = useActionState<MemoryState, FormData>(
+    dismissObservationsAction,
+    {
+      error: null,
+    },
+  );
+  const open = (r: MemoryRow) => canEdit && r.status === 'observed';
+  const toggle = (id: string, on: boolean) => setPicked((p) => (on ? [...p, id] : p.filter((x) => x !== id)));
+  const tick = (r: MemoryRow) =>
+    open(r) ? (
+      <input
+        type="checkbox"
+        name="id"
+        value={r.id}
+        checked={picked.includes(r.id)}
+        onChange={(e) => toggle(r.id, e.target.checked)}
+        aria-label={`Select ${r.lane} ${r.price}`}
+      />
+    ) : null;
+  const rowActions = (r: MemoryRow) =>
+    open(r) ? (
+      <span className="rm-actions">
+        <Button
+          type="submit"
+          size="sm"
+          variant="secondary"
+          name="one"
+          value={r.id}
+          formAction={confirm}
+          loading={confirming}
+        >
+          Confirm
+        </Button>
+        <Button
+          type="submit"
+          size="sm"
+          variant="ghost"
+          name="one"
+          value={r.id}
+          formAction={dismiss}
+          loading={dismissing}
+        >
+          Dismiss
+        </Button>
+      </span>
+    ) : null;
+  const message = confirmState.error ?? dismissState.error;
+  const done = confirmState.done ?? dismissState.done;
+  return (
+    <form action={confirm} className="rm-form">
+      {actingAs ? (
+        <label className="check">
+          <input type="checkbox" name="operatorConfirmed" value="true" required />
+          <span>I am deciding as {actingAs}</span>
+        </label>
+      ) : null}
+      {message ? (
+        <p className="ap-err" role="alert">
+          {message}
+        </p>
+      ) : null}
+      {done ? (
+        <p className="meta" role="status">
+          {done}
+        </p>
+      ) : null}
+      {canEdit ? (
+        <div className="rm-bulk">
+          <Button type="submit" size="sm" disabled={picked.length === 0} loading={confirming}>
+            {picked.length > 0 ? `Confirm ${picked.length} selected` : 'Confirm selected'}
+          </Button>
+          <span className="meta">
+            A confirmed rate is added to the sheet “Rate memory (confirmed)” and priced like any rate.
+          </span>
+        </div>
+      ) : null}
+      <div className="only-desktop">
+        <div className="panel">
+          <DataTable
+            caption="Rate memory"
+            density="compact"
+            rows={rows}
+            rowKey={(r) => r.id}
+            columns={[
+              ...(canEdit
+                ? [{ key: 'pick', header: <span className="sr-only">Select</span>, render: tick }]
+                : []),
+              {
+                key: 'lane',
+                header: 'Lane',
+                strong: true,
+                render: (r) => (
+                  <span className="rm-lane">
+                    {r.lane}
+                    <span className="meta mono">{r.laneCodes}</span>
+                  </span>
+                ),
+              },
+              { key: 'mode', header: 'Mode / equipment', render: (r) => r.mode },
+              { key: 'price', header: 'Price', align: 'right', render: (r) => r.price },
+              { key: 'kind', header: 'Kind', render: (r) => r.kind },
+              { key: 'party', header: 'Partner or customer', render: (r) => r.party, hideBelow: 1200 },
+              { key: 'date', header: 'Date', render: (r) => r.date },
+              { key: 'validity', header: 'Validity', render: (r) => r.validity, hideBelow: 1200 },
+              {
+                key: 'source',
+                header: 'Source',
+                render: (r) => (
+                  <a className="lnk" href={r.sourceHref}>
+                    {r.sourceLabel}
+                  </a>
+                ),
+              },
+              { key: 'status', header: 'Status', render: (r) => <Status row={r} /> },
+              ...(canEdit
+                ? [{ key: 'act', header: <span className="sr-only">Actions</span>, render: rowActions }]
+                : []),
+            ]}
+          />
+        </div>
+      </div>
+      <div className="only-mobile">
+        <MobileList label="Rate memory">
+          {rows.map((r) => (
+            <div key={r.id} className="rm-card" role="listitem">
+              <MobileListItem
+                tile={tick(r)}
+                title={`${r.lane} · ${r.price}`}
+                meta={`${r.kind} · ${r.mode} · ${r.party} · ${r.date}`}
+                aside={<Status row={r} />}
+              />
+              <div className="rm-card-foot">
+                <span className="meta">{r.validity}</span>
+                <a className="lnk" href={r.sourceHref}>
+                  {r.sourceLabel}
+                </a>
+                {rowActions(r)}
+              </div>
+            </div>
+          ))}
+        </MobileList>
+      </div>
+    </form>
+  );
+}

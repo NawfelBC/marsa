@@ -78,7 +78,8 @@ export async function storeHistoryEmail(
       direction = 'inbound';
     }
   }
-  const notes = [...(stored.notes ?? []), ...(target.source === 'upload' ? [UPLOAD_NOTE] : [])];
+  // An uploaded file is not authenticated: the email page says so from `source = 'upload'` (UPLOAD_NOTE).
+  const notes = stored.notes ?? [];
   return ingestEmail(
     deps,
     {

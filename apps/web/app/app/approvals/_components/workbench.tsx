@@ -1,10 +1,29 @@
 'use client';
 
 import type { MessageDraft } from '@marsa/core/approval-kinds';
-import { Badge, Button, Dialog, Input, Kbd, Label, StatusDot, StickyActionBar, Textarea } from '@marsa/ui';
-import { Mail, MessageCircle } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Dialog,
+  Input,
+  Kbd,
+  Label,
+  Notice,
+  StatusDot,
+  StickyActionBar,
+  Textarea,
+} from '@marsa/ui';
+import { History, Mail, MessageCircle } from 'lucide-react';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
-import { approveAction, markSentAction, rejectAction, retryAction, type DecisionState } from '../actions';
+import {
+  approveAction,
+  askPartnersAction,
+  markSentAction,
+  rejectAction,
+  retryAction,
+  type AskPartnersState,
+  type DecisionState,
+} from '../actions';
 import { keepHyphenatedWords } from '../../../../lib/text';
 import { keepListScroll } from '../../_components/list-scroll';
 
@@ -19,6 +38,8 @@ const REASONS = [
   { key: 'handle_myself', label: 'Will handle myself' },
   { key: 'other', label: 'Other' },
 ] as const;
+/** A quote priced from rate memory can also be turned down because the remembered rate is wrong (M14). */
+const MEMORY_REASON = { key: 'wrong_rate', label: 'Wrong rate (dismiss it from rate memory)' } as const;
 
 export interface WorkbenchProps {
   id: string;
@@ -69,6 +90,11 @@ export interface WorkbenchProps {
   extraActions?: ReactNode;
   /** A warning for the decider (the customer wrote again since the draft). */
   notice?: string | null;
+  /**
+   * M14: a quote priced from rate memory. Approving needs "I confirm this rate" (the server refuses it
+   * otherwise); "Ask partners for fresh rates" keeps the draft and asks the Procurement Officer.
+   */
+  rateMemory?: { banner: string; quoteId: string } | null;
   /** Phone: secondary actions under the draft (the sticky bar keeps Edit and Approve only). */
   mobileExtraActions?: ReactNode;
   /** Open failed checks the user confirms with "Approve anyway?" (02 §2.5.2). */
@@ -121,6 +147,11 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
   const [checking, setChecking] = useState(false);
   const [sending, setSending] = useState(false);
   const [kept, setKept] = useState<string[]>(props.batch?.map((i) => i.id) ?? []);
+  const [rateOk, setRateOk] = useState(false);
+  const [askState, askPartners, asking] = useActionState<AskPartnersState, FormData>(askPartnersAction, {
+    error: null,
+  });
+  const rateMissing = Boolean(props.rateMemory) && !rateOk;
   const [chosen, setChosen] = useState<string | null>(
     typeof props.payload?.chosenShipmentId === 'string' ? props.payload.chosenShipmentId : null,
   );
@@ -238,14 +269,16 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       variant="primary"
       aria-keyshortcuts="a"
       loading={approving}
-      disabled={!props.decidable || needsChoice || emptyBatch}
+      disabled={!props.decidable || needsChoice || emptyBatch || rateMissing}
       disabledReason={
         props.blockedReason ??
         (needsChoice
           ? 'Pick the shipment this email belongs to.'
           : emptyBatch
             ? 'Keep at least one invoice, or reject the batch.'
-            : undefined)
+            : rateMissing
+              ? 'Tick "I confirm this rate" first.'
+              : undefined)
       }
       onClick={onPrimary}
       className={props.variant === 'mobile' ? 'bar-main' : undefined}
@@ -343,8 +376,51 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     retryState.confirmChecks,
     sentState.error,
   ].filter(Boolean);
+  const memoryNotice =
+    props.rateMemory && pending ? (
+      <Notice
+        icon={<History size={14} aria-hidden="true" />}
+        tone="warn"
+        title="Price from rate memory"
+        className="ap-memory"
+        actions={
+          <>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={rateOk}
+                onChange={(e) => setRateOk(e.target.checked)}
+                disabled={!props.decidable}
+              />
+              <span>I confirm this rate</span>
+            </label>
+            <form action={askPartners}>
+              <input type="hidden" name="quoteId" value={props.rateMemory.quoteId} />
+              <Button
+                type="submit"
+                variant="secondary"
+                size="sm"
+                loading={asking}
+                disabled={!props.decidable}
+              >
+                Ask partners for fresh rates
+              </Button>
+            </form>
+          </>
+        }
+      >
+        {props.rateMemory.banner.replace(/^Price from rate memory: /, '')}
+        {askState.done ? <span className="meta"> {askState.done}</span> : null}
+      </Notice>
+    ) : null;
   const problems = (
     <>
+      {memoryNotice}
+      {askState.error ? (
+        <p className="ap-err" role="alert">
+          {askState.error}
+        </p>
+      ) : null}
       {props.notice ? (
         <p role="status" className="ap-note">
           <StatusDot tone="warn">{props.notice}</StatusDot>
@@ -517,6 +593,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         <input type="hidden" name="editedPayload" value={editedPayload} />
         <input ref={confirmed} type="hidden" name="operatorConfirmed" value="false" />
         <input ref={checksConfirmed} type="hidden" name="checksConfirmed" value="false" />
+        <input type="hidden" name="rateConfirmed" value={rateOk ? 'true' : 'false'} />
       </form>
       <Dialog
         open={checksOpen}
@@ -575,7 +652,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
           {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="deciding" /> : null}
           <fieldset className="ap-fieldset" style={{ margin: '0 0 12px' }}>
             <legend className="sr-only">Reason</legend>
-            {REASONS.map((r) => (
+            {(props.rateMemory ? [MEMORY_REASON, ...REASONS] : REASONS).map((r) => (
               <label key={r.key} className="check">
                 <input
                   type="radio"

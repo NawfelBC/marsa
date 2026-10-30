@@ -23,7 +23,7 @@ import { and, eq, gte, inArray, like, ne, notInArray, or, sql, type SQL } from '
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { writeAudit } from '../audit';
-import { confirmFromApproval, dismissObservation } from './rate-memory';
+import { confirmRemembered, dismissObservation } from './rate-memory';
 import { clearMismatchFlag } from './check-details';
 import { isForwardingOnly } from './forwarding';
 import { getRules, getTenant } from './tenants';
@@ -638,7 +638,7 @@ export async function approveApproval(
       await markQuoteSent(tx, payload.quoteId, input.now);
     // Confirmed: the remembered price becomes a rate on the tenant's "Rate memory (confirmed)" sheet.
     if (memory)
-      await confirmFromApproval(tx, memory.observationId, {
+      await confirmRemembered(tx, memory.observationId, {
         userId: input.user.id,
         now: input.now,
         timeZone: input.timeZone,

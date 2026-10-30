@@ -1,6 +1,6 @@
 'use server';
 
-import { REJECT_REASONS } from '@marsa/core/approval-kinds';
+import { rateMemoryOf, REJECT_REASONS } from '@marsa/core/approval-kinds';
 import { askCustomerAboutQuote } from '@marsa/crew';
 import { approvalsRepo, tenantsRepo } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
@@ -80,6 +80,7 @@ export const approveAction = tracedAction(
       editedPayload: edited,
       checksConfirmed: formData.get('checksConfirmed') === 'true',
       quick: formData.get('quick') === 'true',
+      rateConfirmed: formData.get('rateConfirmed') === 'true',
     });
     if (!result.ok) {
       if (result.code === 'confirm_checks') return { error: null, confirmChecks: result.message };
@@ -222,6 +223,34 @@ export const retryAction = tracedAction(
     }
     await execute(id.data);
     redirect(`/app/approvals/${id.data}`);
+  },
+);
+
+export interface AskPartnersState {
+  error: string | null;
+  done?: string;
+}
+
+/**
+ * "Ask partners for fresh rates" on a quote priced from rate memory (02 §3.6b): the Procurement Officer
+ * drafts the usual rate requests (one approval); the memory draft stays until their rates arrive.
+ */
+export const askPartnersAction = tracedAction(
+  async (_prev: AskPartnersState, formData: FormData): Promise<AskPartnersState> => {
+    const quoteId = z.uuid().safeParse(formData.get('quoteId'));
+    if (!quoteId.success) return { error: 'This quote no longer exists.' };
+    const d = await decider();
+    const pending = await approvalsRepo.pendingForSubject(d.scope, {
+      subjectType: 'quote',
+      subjectId: quoteId.data,
+      kind: 'send_quote',
+    });
+    if (!pending || !rateMemoryOf(pending.payload)) return { error: 'This quote is not priced from rate memory.' };
+    if ((await tenantsRepo.crewMode(d.scope, 'procurement_officer')) !== 'normal')
+      return { error: 'The Procurement Officer is not working for your company: ask partners yourself.' };
+    await queue().send('rates.request', { quoteId: quoteId.data });
+    revalidatePath(`/app/approvals/${pending.id}`);
+    return { error: null, done: 'Asked: the partners\' request waits in Approvals.' };
   },
 );
 

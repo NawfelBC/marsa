@@ -701,6 +701,7 @@ export async function messageDetail(scope: TenantDb, id: string) {
       subject: messages.subject,
       fromName: messages.fromName,
       forwardedByName: messages.forwardedByName,
+      source: messages.source,
       forwardedByAddress: messages.forwardedByAddress,
       fromAddress: messages.fromAddress,
       to: messages.to,
