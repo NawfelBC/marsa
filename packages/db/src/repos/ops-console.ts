@@ -1211,7 +1211,7 @@ export async function qualitySignals(
       db.execute<{ classification: string | null; processed: number; needs_review: number }>(
         sql`select classification, count(*)::int as processed,
               count(*) filter (where status = 'needs_review')::int as needs_review
-            from messages where direction = 'inbound' and status in ('processed', 'needs_review')
+            from messages where direction = 'inbound' and source = 'live' and status in ('processed', 'needs_review')
               and ${range('received_at')} ${t('tenant_id')}
             group by 1 order by 2 desc`,
       ),

@@ -9,6 +9,9 @@ import * as s from '../schema';
 type TenantTable = PgTable & { tenantId: PgColumn };
 
 const ORDER: TenantTable[] = [
+  // M14: observations point at messages, files and rates; imports are unlinked from messages first.
+  s.rateObservations,
+  s.imports,
   // FEATURES-WOW: the crew's live traces and the tracking rows (they point at approvals, messages, documents).
   s.crewEvents,
   s.taskSteps,
@@ -79,6 +82,8 @@ export async function deleteTenantData(tx: Database, tenantId: string): Promise<
     sql`delete from eval_results where run_id in (select id from eval_runs where tenant_id = ${tenantId})`,
   );
   await tx.delete(s.evalRuns).where(eq(s.evalRuns.tenantId, tenantId));
+  // messages → imports → files → messages: the one cycle, broken before deleting in order.
+  await tx.update(s.messages).set({ importId: null }).where(eq(s.messages.tenantId, tenantId));
   for (const table of ORDER) await tx.delete(table).where(eq(table.tenantId, tenantId));
   await tx.execute(sql`set local marsa.allow_audit_delete = 'on'`);
   await tx.delete(s.auditLog).where(eq(s.auditLog.tenantId, tenantId));
