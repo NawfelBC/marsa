@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from './cx';
+import { SidePanel } from './side-panel';
 
 // The desktop frame (design/screens/Main, Ops): a 236 px sidebar on --bg and the page in one bordered
 // main panel. One route renders both layouts; CSS shows the desktop one from 768 px (DesktopOnly /
@@ -137,9 +138,7 @@ export function AppShell({
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <aside className="side" aria-label="Sidebar">
-        {sidebar}
-      </aside>
+      <SidePanel>{sidebar}</SidePanel>
       <main id="main" className={cx('main-panel', mainClassName)}>
         {children}
       </main>
