@@ -604,15 +604,17 @@ export async function earlierSameLane(
   return row ?? null;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** Quote numbers by id ("Q-1194"), for wording that names the quote; ids that are not uuids are skipped. */
-export async function quoteNumbers(scope: TenantDb, candidates: string[]): Promise<Map<string, string>> {
-  const ids = candidates.filter((id) => UUID.test(id));
-  if (ids.length === 0) return new Map();
+/** The newest quote of each shipment ("Q-1194"), for lines that name the quote (Home's Coming up). */
+export async function latestQuoteByShipment(
+  scope: TenantDb,
+  shipmentIds: string[],
+): Promise<Map<string, { id: string; number: string }>> {
+  if (shipmentIds.length === 0) return new Map();
   const rows = await unwrap(scope)
-    .select({ id: quotes.id, number: quotes.number })
+    .select({ id: quotes.id, number: quotes.number, shipmentId: quotes.shipmentId })
     .from(quotes)
-    .where(tenantWhere(scope, quotes.tenantId, inArray(quotes.id, ids)));
-  return new Map(rows.map((r) => [r.id, r.number]));
+    .where(tenantWhere(scope, quotes.tenantId, inArray(quotes.shipmentId, shipmentIds)))
+    .orderBy(asc(quotes.createdAt));
+  // Ascending, so the newest quote of a shipment is the one left in the map.
+  return new Map(rows.map((r) => [r.shipmentId!, { id: r.id, number: r.number }]));
 }

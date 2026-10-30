@@ -5,14 +5,16 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { TEST_DATABASE_URL } from '../test/db';
 import { createDb } from './client';
 import { verifyPassword } from './passwords';
-import { shipmentViewsRepo, tenantsRepo } from './repos';
+import { quotesRepo, shipmentViewsRepo, tenantsRepo } from './repos';
+import * as metrics from './metrics';
 import { forTenant } from './scope';
 import { fromHandle } from './scope';
 import * as s from './schema';
 import { seedDemo } from './seed';
 import { verifyDemoSeed } from './seed/verify';
 import { newTraceId } from '@marsa/core/trace';
-import { needYou, needYouText, onTrack } from '@marsa/core/home';
+import { comingUp, moneyProtected, onTrack, watchDoor } from '@marsa/core/home';
+import { localDateString, zonedTime } from '@marsa/core/time';
 import { needsAttention } from '@marsa/core/shipments';
 
 const handle = createDb(TEST_DATABASE_URL, { max: 2 });
@@ -220,7 +222,7 @@ describe('shipment views on the demo', () => {
     expect(all.attention).toBeGreaterThan(0);
   });
 
-  it('Home\'s "on track" and "need you" agree with the Needs attention tab (FEATURES-WOW §7)', async () => {
+  it("Home's Watch door agrees with the Needs attention tab, and the seed draws the design (FEATURES-WOW §7)", async () => {
     const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
     const scope = forTenant(fromHandle(handle), {
       tenantId: result.tenantId,
@@ -231,8 +233,7 @@ describe('shipment views on the demo', () => {
     const timeZone = DEMO_TENANT.timezone;
     // Home's computation, as its loader does it: the rows of every active shipment, the tab's own rule.
     const rows = await shipmentViewsRepo.allRows(scope, { now, timeZone });
-    const track = onTrack(rows.map((r) => ({ needsAttention: needsAttention(r.state) })));
-    const split = needYou(rows.map((r) => r.state));
+    const track = onTrack(rows.map((r) => r.state));
     const tab = await shipmentViewsRepo.listRows(scope, {
       filter: { attention: true },
       pageSize: 1000,
@@ -243,17 +244,51 @@ describe('shipment views on the demo', () => {
     expect(track.attention).toBe(counts.attention);
     expect(track.attention).toBe(tab.total);
     expect(track.active).toBe(counts.active);
-    expect(split.total).toBe(tab.total);
     expect(
       rows
         .filter((r) => needsAttention(r.state))
         .map((r) => r.ref)
         .sort(),
     ).toEqual(tab.rows.map((r) => r.ref).sort());
-    // The demo's canonical state (09 §Home): 138 of 142, the four shipments, 1 urgent · 2 to check · 1 waiting.
-    expect(track).toEqual({ active: 142, onTrack: 138, attention: 4 });
+    // The demo's canonical state (09 §Home): "4 of 142 · 138 on track", Ningbo → Jebel Ali the most urgent.
+    expect(watchDoor(track)).toMatchObject({ value: '4', unit: 'of 142', sub: '138 on track' });
     expect(tab.rows.map((r) => r.ref).sort()).toEqual(['KCS-10291', 'KCS-10318', 'KCS-10342', 'KCS-10377']);
-    expect(needYouText(split)).toBe('1 urgent · 2 to check · 1 waiting on you');
+    expect(tab.rows[0]).toMatchObject({
+      ref: 'KCS-10318',
+      originName: 'Ningbo',
+      destinationName: 'Jebel Ali',
+    });
+
+    // Protected: AED 3,120 today, AED 18,640 this month, each the sum of its linked catches.
+    const monthStart = zonedTime(`${localDateString(now, timeZone).slice(0, 7)}-01`, '00:00', timeZone);
+    const money = moneyProtected(
+      await metrics.moneyCatches(scope, { start: monthStart, end: now }),
+      now,
+      timeZone,
+    );
+    expect([money.today, money.month]).toEqual([312_000, 1_864_000]);
+    expect(money.items.every((i) => /^\/app\/(invoices|shipments)\//.test(i.href))).toBe(true);
+
+    // Coming up: the design's four lines, in its order.
+    const quotes = await quotesRepo.latestQuoteByShipment(
+      scope,
+      rows.filter((r) => r.keyDate.kind === 'ready').map((r) => r.id),
+    );
+    const coming = comingUp(
+      rows.map((r) => {
+        const q = quotes.get(r.id);
+        return { ...r, quote: q ? { number: q.number, href: `/app/quotes/${q.id}` } : null };
+      }),
+      now,
+      timeZone,
+    );
+    expect(coming.map((c) => `${c.subject} ${c.text} · ${c.when}`)).toEqual([
+      'KCS-10318 arrives Jebel Ali · Thu 29',
+      'MSKU4821930 free time ends · in 2 days',
+      'KCS-10342 sails to Mundra · Fri 30',
+      'Q-1194 Al Majid cargo ready · Thu 29',
+    ]);
+    expect(coming.map((c) => c.tone)).toEqual(['crit', 'warn', 'info', 'info']);
   });
 });
 

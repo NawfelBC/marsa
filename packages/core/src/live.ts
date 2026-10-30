@@ -73,6 +73,8 @@ export const CrewEventSchema = z.discriminatedUnion('type', [
   z.object({
     ...task,
     type: z.literal('task.done'),
+    /** The task kind ("quote.draft"), for the code-built "drafted …" line; absent on older events. */
+    kind: z.string().optional(),
     title: z.string(),
     summary: z.string(),
     href: z.string().nullable(),
@@ -80,6 +82,7 @@ export const CrewEventSchema = z.discriminatedUnion('type', [
   z.object({
     ...task,
     type: z.literal('task.waiting_approval'),
+    kind: z.string().optional(),
     title: z.string(),
     summary: z.string(),
     approvalId: z.string(),

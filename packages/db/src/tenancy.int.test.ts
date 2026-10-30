@@ -904,13 +904,20 @@ const CASES: Record<string, Record<string, Case>> = {
           excludeId: crypto.randomUUID(),
         }),
       ).toBeNull(),
-    quoteNumbers: async () => {
+    latestQuoteByShipment: async () => {
       const [q] = await unwrap(db)
         .insert(quotes)
-        .values({ tenantId: a.id, number: `QN-${crypto.randomUUID().slice(0, 6)}`, status: 'needs_rates' })
+        .values({
+          tenantId: a.id,
+          shipmentId: aShipmentId,
+          number: `QN-${crypto.randomUUID().slice(0, 6)}`,
+          status: 'needs_rates',
+        })
         .returning({ id: quotes.id, number: quotes.number });
-      expect((await repos.quotesRepo.quoteNumbers(b.scope, [q!.id])).size).toBe(0);
-      expect((await repos.quotesRepo.quoteNumbers(a.scope, [q!.id])).get(q!.id)).toBe(q!.number);
+      expect((await repos.quotesRepo.latestQuoteByShipment(b.scope, [aShipmentId])).size).toBe(0);
+      expect((await repos.quotesRepo.latestQuoteByShipment(a.scope, [aShipmentId])).get(aShipmentId)).toEqual(
+        q,
+      );
     },
     claimForPricing: async () => {
       const [q] = await unwrap(db)
@@ -4725,6 +4732,12 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.liveRepo.finishedSince(b.scope, since, 500)).map((t) => t.taskId)).not.toContain(
         id,
       );
+    },
+    lastFinishedAt: async () => {
+      await liveTaskOfA();
+      const ofA = await repos.liveRepo.lastFinishedAt(a.scope);
+      expect(ofA).not.toBeNull();
+      expect(await repos.liveRepo.lastFinishedAt(b.scope)).not.toEqual(ofA);
     },
     finishTimes: async () => {
       await liveTaskOfA();

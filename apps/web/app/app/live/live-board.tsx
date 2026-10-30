@@ -90,6 +90,7 @@ export function LiveBoard({
             {
               taskId: e.taskId,
               roleKey: e.roleKey,
+              kind: e.kind ?? '',
               title: e.title,
               summary: e.summary,
               href: e.href,

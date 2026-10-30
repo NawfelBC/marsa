@@ -104,3 +104,13 @@ export function displayOrganizationName(name: string): string {
   for (let i = 0; i < 3 && LEGAL_SUFFIX.test(out); i++) out = out.replace(LEGAL_SUFFIX, '').trim();
   return out || name.trim();
 }
+
+// Words that describe the business rather than name it ("Al Majid Trading" is "Al Majid" in a short line).
+const GENERIC_TAIL = /\s+(General Trading|Trading|Group|Enterprises|Industries|International)$/i;
+
+/** The name a busy line uses: no legal suffix, no generic tail, never less than two words. */
+export function shortOrganizationName(name: string): string {
+  const display = displayOrganizationName(name);
+  const short = display.replace(GENERIC_TAIL, '').trim();
+  return short.split(/\s+/).length >= 2 ? short : display;
+}

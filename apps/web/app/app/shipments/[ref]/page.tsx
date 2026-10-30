@@ -42,7 +42,7 @@ import {
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { approvalHref } from '../../_components/decisions';
+import { approvalHref } from '../../_components/approval-href';
 import { dotTone } from '../../_components/tones';
 import { shellData } from '../../_shell/data';
 import { QuickApprove } from '../../approvals/_components/quick-approve';
