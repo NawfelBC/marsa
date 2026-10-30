@@ -68,6 +68,8 @@ import {
   QuoteReplyDraft,
   QuoteReplyInput,
   QuoteRequestExtraction,
+  RateObservationsExtraction,
+  RateObservationsInput,
   RateReplyInput,
   RateReplyParse,
   RateRequestDraft,
@@ -234,6 +236,12 @@ export const PROMPTS = {
     inputName: 'RateReplyInput',
     output: RateReplyParse,
     outputName: 'RateReplyParse',
+  },
+  'rates.extract_observations': {
+    input: RateObservationsInput,
+    inputName: 'RateObservationsInput',
+    output: RateObservationsExtraction,
+    outputName: 'RateObservationsExtraction',
   },
   'followup.draft': {
     input: FollowupDraftInput,

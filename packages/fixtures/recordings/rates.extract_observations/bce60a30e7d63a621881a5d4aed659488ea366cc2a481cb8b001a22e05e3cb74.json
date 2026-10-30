@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "bce60a30e7d63a621881a5d4aed659488ea366cc2a481cb8b001a22e05e3cb74",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Fatima, Thank you for your enquiry. Please find our offer Q-1180: Sea freight FCL, Shanghai to Jebel Ali, 1 x 40HC Ocean freight all-in: USD 3,250 per 40HC Transit time: about 18 days Valid until 31 Oct 2026 Excluding duties and customs inspection. Best regar",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL, Shanghai to Jebel Ali, 1 x 40HC",
+              "page": null
+            }
+          },
+          "originLocode": "CNSHA",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL, Shanghai to Jebel Ali, 1 x 40HC",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 3250,
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight all-in: USD 3,250 per 40HC",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight all-in: USD 3,250 per 40HC",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 18,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-31",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 31 Oct 2026",
+              "page": null
+            }
+          },
+          "party": "Al Noor Trading",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL, Shanghai to Jebel Ali, 1 x 40HC\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNSHA\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL, Shanghai to Jebel Ali, 1 x 40HC\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 3250,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight all-in: USD 3,250 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight all-in: USD 3,250 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 18,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-31\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 31 Oct 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Al Noor Trading\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1576,
+    "outputTokens": 505
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-30T23:20:24.792Z",
+  "latencyMs": 2030,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Fatima, Thank you for your enquiry. Please find our offer Q-1180: Sea freight FCL, Shanghai to Jebel Ali, 1 x 40HC Ocean freight all-in: USD 3,250 per 40HC Transit time: about 18 days Valid until 31 Oct 2026 Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales",
+    "counterpart": {
+      "name": "Al Noor Trading",
+      "role": "customer"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-09",
+    "subject": "RE: Rate request 1x40HC Shanghai - Jebel Ali | Q-1180"
+  }
+}

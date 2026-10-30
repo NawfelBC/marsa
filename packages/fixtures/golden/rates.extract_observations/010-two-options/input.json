@@ -1,0 +1,15 @@
+{
+  "direction": "outbound",
+  "counterpart": {
+    "role": "customer",
+    "name": "Desert Rose Electronics"
+  },
+  "from": {
+    "address": "sales@kanzara-cargo.example",
+    "name": "Kanzara Cargo Sales"
+  },
+  "subject": "Q-1188 options Jebel Ali to Mombasa",
+  "bodyText": "Dear Omar,\n\nFor 1 x 20GP Jebel Ali to Mombasa we can offer:\nOption A, direct service, 12 days: USD 1,480 per 20GP\nOption B, via Salalah, 16 days: USD 1,320 per 20GP\nBoth valid until 4 Nov 2026.\n\nRegards,\nKanzara Cargo Sales",
+  "attachmentsText": null,
+  "messageDate": "2026-10-21"
+}

@@ -167,3 +167,81 @@ export const RateReplyParse = z.object({
   confidence: z.number().min(0).max(1),
 });
 export type RateReplyParse = z.infer<typeof RateReplyParse>;
+
+/** rates.extract_observations input (M14): one past email, read for the prices in it. */
+export const RateObservationsInput = z.object({
+  /** outbound: the forwarder sent it (a quote to a customer); inbound: a partner, carrier or customer did. */
+  direction: z.enum(['inbound', 'outbound']),
+  /** Who code knows the other side to be (from Organizations), or unknown. */
+  counterpart: z.object({
+    role: z.enum(['customer', 'partner', 'carrier', 'unknown']),
+    name: z.string().nullable(),
+  }),
+  from: z.object({ address: z.string().nullable(), name: z.string().nullable() }),
+  subject: z.string().nullable(),
+  /** The new text of the email (quoted history removed), at most 12,000 characters. */
+  bodyText: z.string().max(12_000),
+  /** Text of the attachments (a PDF quotation, an Excel rate sheet), if any. */
+  attachmentsText: z.string().nullable(),
+  /** YYYY-MM-DD: the email's date, for "valid this month" and "until Friday". */
+  messageDate: z.string(),
+});
+export type RateObservationsInput = z.infer<typeof RateObservationsInput>;
+
+const SurchargeBasis = z.enum([
+  'per_kg',
+  'per_cbm',
+  'per_wm',
+  'per_container',
+  'per_shipment',
+  'percent_of_freight',
+  'unknown',
+]);
+
+export const RateObservation = z.object({
+  /** sold: a price the forwarder gave a customer; bought: a price a partner or carrier gave the forwarder. */
+  kind: z.enum(['sold', 'bought']),
+  /** Where the price was read: the email body, or an attached quote or rate sheet. */
+  foundIn: z.enum(['body', 'attachment']),
+  mode: z.enum(['sea_fcl', 'sea_lcl', 'air', 'road']),
+  // The fields pricing depends on carry their evidence (06 §8.1); the others are plain values.
+  origin: F(z.string()),
+  /** A UN/LOCODE suggestion for the origin when sure (code checks it); otherwise null. */
+  originLocode: z.string().nullable(),
+  destination: F(z.string()),
+  destinationLocode: z.string().nullable(),
+  via: z.string().nullable(),
+  /** FCL container type as written ("40HC", "20'GP"). */
+  equipment: z.string().nullable(),
+  unit: z.enum(['per_kg', 'per_cbm', 'per_wm', 'per_20', 'per_40', 'per_40hc', 'per_shipment']).nullable(),
+  /** The price as a number exactly as written (2,840.00 → 2840): per unit, or the all-in total. */
+  price: F(z.number()),
+  currency: F(z.string()),
+  minCharge: z.number().nullable(),
+  transitDays: z.number().int().nullable(),
+  /** YYYY-MM-DD. */
+  validFrom: z.string().nullable(),
+  validTo: F(z.string()),
+  /** The customer (sold) or the partner or carrier (bought), as written. */
+  party: z.string().nullable(),
+  surcharges: z.array(
+    z.object({
+      name: z.string(),
+      amount: z.number(),
+      currency: z.string().nullable(),
+      basis: SurchargeBasis,
+    }),
+  ),
+  confidence: z.number().min(0).max(1),
+});
+export type RateObservation = z.infer<typeof RateObservation>;
+
+export const RateObservationsExtraction = z.object({
+  /** False when the email gives no price at all ("we will revert", a question, a booking). */
+  hasPrices: z.boolean(),
+  // No maxItems: Gemini refuses it in a response schema (400); code keeps the first 40.
+  observations: z.array(RateObservation),
+  confidence: z.number().min(0).max(1),
+  notes: z.string().nullable(),
+});
+export type RateObservationsExtraction = z.infer<typeof RateObservationsExtraction>;

@@ -8,6 +8,8 @@ import type {
   QuoteReplyDraft,
   QuoteReplyInput,
   QuoteRequestExtraction,
+  RateObservationsExtraction,
+  RateObservationsInput,
   RateReplyInput,
   RateReplyParse,
   RateRequestDraft,
@@ -261,6 +263,42 @@ export function checkRateReply(
   }
   const confidence = copy.quoted
     ? Math.min(copy.confidence, copy.total.value === null ? 0.5 : copy.total.confidence)
+    : copy.confidence;
+  return { data: copy, confidence: Math.round(confidence * 1000) / 1000 };
+}
+
+/**
+ * rates.extract_observations (M14): every price, place, currency and date is checked against the email and
+ * its attachments (06 §8.2). An observation keeps the lowest confidence of the fields pricing needs, so an
+ * ungrounded price drops below "accepted" and is shown but never used. Out-of-office text and an answer
+ * that says there are no prices carry no observations. The call's confidence is the lowest observation's.
+ */
+export function checkRateObservations(
+  data: z.infer<typeof RateObservationsExtraction>,
+  input: z.input<typeof RateObservationsInput>,
+  now: Date,
+): { data: z.infer<typeof RateObservationsExtraction>; confidence: number } {
+  const copy = structuredClone(data);
+  const sourceText = [input.subject ?? '', input.bodyText, input.attachmentsText ?? ''].join('\n');
+  copy.observations = copy.hasPrices ? copy.observations.slice(0, 40) : [];
+  for (const o of copy.observations) {
+    for (const key of ['price', 'currency', 'origin', 'destination'] as const)
+      if (o[key].value !== null) o[key].confidence = checkField(o[key], { sourceText, now }).confidence;
+    if (o.validTo.value !== null)
+      o.validTo.confidence = checkField(o.validTo, { sourceText: null, validator: 'date', now }).confidence;
+    o.confidence =
+      Math.round(
+        Math.min(
+          o.confidence,
+          o.price.confidence,
+          o.currency.confidence,
+          o.origin.confidence,
+          o.destination.confidence,
+        ) * 1000,
+      ) / 1000;
+  }
+  const confidence = copy.observations.length
+    ? Math.min(copy.confidence, ...copy.observations.map((o) => o.confidence))
     : copy.confidence;
   return { data: copy, confidence: Math.round(confidence * 1000) / 1000 };
 }

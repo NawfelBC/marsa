@@ -1,0 +1,15 @@
+{
+  "direction": "inbound",
+  "counterpart": {
+    "role": "partner",
+    "name": "Sino Bridge Logistics"
+  },
+  "from": {
+    "address": "rates@sinobridge-logistics.example",
+    "name": "Sino Bridge Logistics"
+  },
+  "subject": "November FCL rates China - Jebel Ali",
+  "bodyText": "Dear partner,\n\nPlease find attached our FCL rates for November.\n\nBest regards,\nWendy Zhao\nSino Bridge Logistics",
+  "attachmentsText": "--- SinoBridge_FCL_Nov2026.xlsx ---\nSino Bridge Logistics - FCL rates to Jebel Ali\nCurrency: USD\nValid 1 Nov 2026 to 30 Nov 2026\n\nPOL\tPOD\t20GP\t40GP\t40HC\tTransit days\nShanghai\tJebel Ali\t1650\t2700\t2840\t18\nNingbo\tJebel Ali\t1600\t2650\t2790\t19",
+  "messageDate": "2026-10-15"
+}

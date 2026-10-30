@@ -1,0 +1,15 @@
+{
+  "direction": "inbound",
+  "counterpart": {
+    "role": "carrier",
+    "name": "Orient Line"
+  },
+  "from": {
+    "address": "pricing@orientline.example",
+    "name": "Orient Line"
+  },
+  "subject": "Orient Line rate bulletin: Jebel Ali - Nhava Sheva",
+  "bodyText": "Dear valued customer,\n\nJebel Ali to Nhava Sheva, effective 20 Oct 2026 until 30 Nov 2026:\n20GP USD 450, 40HC USD 780\nBAF USD 120 per container, THC at origin AED 650 per container.\n\nOrient Line pricing desk",
+  "attachmentsText": null,
+  "messageDate": "2026-10-16"
+}

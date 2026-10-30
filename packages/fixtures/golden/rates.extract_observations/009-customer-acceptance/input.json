@@ -1,0 +1,15 @@
+{
+  "direction": "inbound",
+  "counterpart": {
+    "role": "customer",
+    "name": "Al Noor Trading"
+  },
+  "from": {
+    "address": "fatima@alnoor-trading.example",
+    "name": "Fatima Al Noor"
+  },
+  "subject": "RE: Rate request 1x40HC Shanghai - Jebel Ali | Q-1180",
+  "bodyText": "Hi,\n\nUSD 3,250 is fine, please go ahead and book.\n\nFatima",
+  "attachmentsText": null,
+  "messageDate": "2026-10-10"
+}

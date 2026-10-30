@@ -1,0 +1,15 @@
+{
+  "direction": "outbound",
+  "counterpart": {
+    "role": "customer",
+    "name": "Horizon Foods"
+  },
+  "from": {
+    "address": "sales@kanzara-cargo.example",
+    "name": "Kanzara Cargo Sales"
+  },
+  "subject": "Quotation Q-1184 air freight Dubai to Frankfurt",
+  "bodyText": "Dear team,\n\nPlease find attached our quotation Q-1184 as requested.\n\nKind regards,\nKanzara Cargo Sales",
+  "attachmentsText": "--- Q-1184.pdf ---\nQuotation Q-1184\nCustomer: Horizon Foods\nService: Air freight, Dubai (DXB) to Frankfurt (FRA)\nCargo: 3 pallets, chargeable weight 480 kg\nAir freight rate: AED 9.50 per kg\nTotal all-in: AED 4,560\nValid until: 6 Nov 2026",
+  "messageDate": "2026-10-14"
+}

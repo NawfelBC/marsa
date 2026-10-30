@@ -1,0 +1,33 @@
+{
+  "fields": {
+    "hasPrices": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "observations.*.price": {
+      "value": [2.1],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "observations.*.currency": {
+      "value": ["EUR"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "observations.*.kind": {
+      "value": ["bought"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "observations.*.mode": {
+      "value": ["air"],
+      "scorer": "setMatch"
+    },
+    "observations.*.validTo": {
+      "value": ["2026-11-15"],
+      "scorer": "setMatch"
+    }
+  },
+  "tags": ["bought", "eur"]
+}

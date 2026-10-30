@@ -1,0 +1,15 @@
+{
+  "direction": "inbound",
+  "counterpart": {
+    "role": "partner",
+    "name": "Euro Air Partners"
+  },
+  "from": {
+    "address": "quotes@euroairpartners.example",
+    "name": "Euro Air Partners"
+  },
+  "subject": "RE: Air rate Frankfurt - Dubai",
+  "bodyText": "Hello Imran,\n\nFrankfurt (FRA) to Dubai (DXB) general cargo: EUR 2.10 per kg, minimum EUR 95. Fuel and security included. Valid until 15 Nov 2026.\n\nBest,\nKlaus",
+  "attachmentsText": null,
+  "messageDate": "2026-10-23"
+}

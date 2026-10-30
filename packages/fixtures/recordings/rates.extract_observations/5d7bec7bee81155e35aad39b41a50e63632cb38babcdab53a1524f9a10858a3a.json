@@ -1,0 +1,37 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "5d7bec7bee81155e35aad39b41a50e63632cb38babcdab53a1524f9a10858a3a",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Hi,\\n\\nUSD 3,250 is fine, please go ahead and book.\\n\\nFatima\",\"counterpart\":{\"name\":\"Al Noor Trading\",\"role\":\"customer\"},\"direction\":\"inbound\",\"from\":{\"address\":\"fatima@alnoor-trading.example\",\"name\":\"Fatima Al Noor\"},\"messageDate\":\"2026-10-10\",\"subject\":\"RE: Rat",
+  "response": {
+    "data": {
+      "hasPrices": false,
+      "observations": [],
+      "confidence": 1,
+      "notes": "The inbound email from a customer is a booking confirmation, so it contains no new observational prices."
+    },
+    "rawText": "{\n  \"hasPrices\": false,\n  \"observations\": [],\n  \"confidence\": 1,\n  \"notes\": \"The inbound email from a customer is a booking confirmation, so it contains no new observational prices.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1492,
+    "outputTokens": 50
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-30T23:20:44.863Z",
+  "latencyMs": 981,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Hi,\n\nUSD 3,250 is fine, please go ahead and book.\n\nFatima",
+    "counterpart": {
+      "name": "Al Noor Trading",
+      "role": "customer"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "fatima@alnoor-trading.example",
+      "name": "Fatima Al Noor"
+    },
+    "messageDate": "2026-10-10",
+    "subject": "RE: Rate request 1x40HC Shanghai - Jebel Ali | Q-1180"
+  }
+}
