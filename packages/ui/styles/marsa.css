@@ -1678,8 +1678,11 @@ button.side-user-row:hover {
   right: 0;
   bottom: 0;
   z-index: 20;
-  height: calc(56px + max(28px, env(safe-area-inset-bottom)));
-  padding: 0 8px max(28px, env(safe-area-inset-bottom));
+  /* Only the real inset: iOS reports 0 while Safari's toolbar sits below the
+     page and ~34px (home indicator) once it collapses, so a fixed floor here
+     leaves an empty strip under the tabs. */
+  height: calc(56px + env(safe-area-inset-bottom, 0px));
+  padding: 0 8px env(safe-area-inset-bottom, 0px);
   display: flex;
   background: var(--surface);
   border-top: 1px solid var(--line);
@@ -1728,7 +1731,7 @@ button.side-user-row:hover {
   right: 0;
   bottom: 0;
   z-index: 20;
-  padding: 12px 16px max(30px, env(safe-area-inset-bottom));
+  padding: 12px 16px max(12px, env(safe-area-inset-bottom));
   display: flex;
   gap: 10px;
   background: var(--surface);
@@ -7318,7 +7321,7 @@ a.nt-row:hover {
     right: 0;
     bottom: 0;
     z-index: 20;
-    padding: 12px 16px max(30px, env(safe-area-inset-bottom));
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
     justify-content: flex-end;
     background: var(--surface);
     border-top: 1px solid var(--line);
