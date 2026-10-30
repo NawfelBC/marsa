@@ -8,6 +8,7 @@ import {
   MobileShell,
   MobileTopBar,
   SideNav,
+  SidePanel,
   SideUser,
   StickyActionBar,
   TAB_ICON_PROPS,
@@ -300,9 +301,7 @@ export async function AppScreen(
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <aside className="side" aria-label="Sidebar">
-          {sidebar}
-        </aside>
+        <SidePanel>{sidebar}</SidePanel>
         <div style={{ flex: 1, minWidth: 0 }}>
           <MobileOnly>{mobileTop}</MobileOnly>
           <main id="main" className={['main-panel', props.mainClassName].filter(Boolean).join(' ')}>
