@@ -2,6 +2,40 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## M14 — Rate memory, history import and the shadow run (started 2026-10-31, on `main`)
+
+Spec: the M14 brief (11-milestones M14, 02 §3.6 steps 6–7 and §3.6b). Decisions B189+ in DECISIONS.md.
+
+Plan (tasks → files → tests):
+1. [ ] Core, test first: `core/src/rate-memory.ts` (dedupe key, location normalisation, age/validity filter,
+   preference order, currency, observation → rate row, context lines, history invariant, dry-run guard),
+   enums (`MESSAGE_SOURCES`, observation kinds/statuses/source kinds, import sources), `rules.pricing.rateMemory`,
+   answer-key scoring (precision/recall per source kind). → `rate-memory.test.ts`.
+2. [ ] DB: migration (messages.source + index, `rate_observations`, `imports`, `rate_sheets.system_key`,
+   connection kind `mail_import`), `rateMemoryRepo` + `importsRepo`, history excluded from inbox lists and
+   counts, `messages.recover` and the coordinator route by source. → cross-tenant + repo int tests.
+3. [ ] Integrations: Graph `listHistory` (inbox + sentitems, `$filter` on date, nextLink cursor), Gmail
+   `listHistory` (`q=after:` + INBOX/SENT labels), archive reader (`.zip` of `.eml` with folders, `.mbox`;
+   size caps, zip guard, 25 attachments) with direction inference. → unit tests.
+4. [ ] AI: prompt `rates.extract_observations` v1 (schema, evidence), golden fixtures + eval suite,
+   recordings. → eval + replay.
+5. [ ] Worker/crew: `mail.backfill`, `history.import` (upload), history processing (classify, attachment text,
+   queue `rates.observe`), `rates.observe` (extract → normalise → dedupe → store; rate sheets via the import
+   when a template matches), "Re-run extraction". → int tests incl. "history creates nothing".
+6. [ ] Pricing Officer: memory lookup, evidence context lines, pricing from memory (`source: 'rate_memory'`),
+   banner + required confirmation (server-enforced), confirm → `rates` row in "Rate memory (confirmed)",
+   reject "wrong rate" → dismissed, "Ask partners for fresh rates", edge case 9 via memory, dry run.
+7. [ ] Screens: Rates › Rate memory tab (search, table/cards, confirm/dismiss/bulk, source viewer with spans),
+   crew "What it learned" line, approval banner/checkbox, Settings › Connections import + list, /ops imports,
+   re-run, shadow run, onboarding step. → Playwright 1440/390 both themes.
+8. [ ] Shadow run: `pnpm shadow-run` + /ops trigger, PDF report. `pnpm fixtures:export` (zip + mbox + answer
+   key), `pnpm shadow-run:check` (precision/recall thresholds in 10-testing).
+9. [ ] Seed: ~40 observations for Kanzara Cargo, Q-1197 priced from rate memory, demo:check scenario,
+   seed:verify unchanged.
+10. [ ] Docs: 02, 05, 06, 09, 10, 11, LEARN-MARSA, DECISIONS. Review ritual + independent reviewer. Gate.
+
+Next concrete step: task 1 (core, test first).
+
 ## Home: three doors (2026-10-30, on `main`)
 
 Contract: `design/screens/Main.dc.html` + `PhoneHome.dc.html`, FEATURES-WOW §7 (with §0 pacing, §9 glow, no
