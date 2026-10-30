@@ -169,3 +169,15 @@ Every milestone's gate includes these standing requirements, which are not repea
 - Run the 20-minute demo script from `09-demo.md` end to end three times (live mode) and once fully offline, on desktop and on a phone, and record any glitch as a bug to fix.
 
 **Gate (final):** everything above passes; `docs/PROGRESS.md` contains a final verification report; known limitations listed honestly; the demo can be given without touching a terminal.
+
+## M14 — Rate memory, history import and the shadow run
+
+**Scope**
+- History import: `mail.backfill` reads Inbox and Sent Items of a connected mailbox for `pricing.rateMemory.backfillDays` (default 90, max 365) through the Graph and Gmail adapters, with the live sync's cursor and idempotency discipline; "Import past emails" (a .zip of .eml files, or an .mbox) in Settings › Connections and on the /ops tenant page; `messages.source` (`live` | `history` | `upload`); an `imports` table with progress; onboarding step "Past emails imported (90 days)".
+- Imported history never triggers crew actions: it is classified, its attachments read, and its prices extracted into rate memory, nothing else.
+- Rate observations: `rate_observations`, job `rates.observe`, prompt `rates.extract_observations` (evidence spans and per-field confidence), code normalises places, keeps the original currency, deduplicates, and keeps low-confidence items visible but unused. Attached rate sheets go through the rate-sheet import when a mapping template matches.
+- Pricing Officer: rate memory as a second source in step 6 (bought observations as cost, same lane, confident, fresh, not expired), context lines in the approval evidence when a sheet rate exists, and a priced draft from memory instead of `needs_rates` with a banner and a server-enforced "I confirm this rate"; confirming writes a `rates` row into the system sheet "Rate memory (confirmed)", rejecting as "wrong rate" dismisses the observation; a dry-run mode that writes nothing.
+- Screens (built in the kit, no mockup): Rates › Rate memory tab, the Pricing Officer's "What it learned" line, the approval banner and checkbox, /ops imports, "Re-run extraction" and "Shadow run".
+- Shadow run: `pnpm shadow-run` (and /ops) imports a forwarder's export, observes rates, prices every historical request in dry run and renders one PDF (rate book, what Marsa would have quoted, summary); `pnpm fixtures:export` generates a deterministic 30-day Kanzara Cargo export (.zip of .eml in Inbox/Sent Items, .mbox, answer key); `pnpm shadow-run:check` scores the extraction against the answer key.
+
+**Gate:** `pnpm lint typecheck test test:integration build e2e demo:check seed:verify shadow-run:check` all green (shadow-run:check at ≥ 90% precision and ≥ 80% recall per 10-testing); `pnpm fixtures:export` then `pnpm shadow-run` on the generated zip produces a PDF offline in under 5 minutes; a historical quote request creates no quote, approval, task, notification or memory proposal (tested); approving a memory-priced quote without the confirmation is refused by the server (tested); the review ritual is done, including the independent reviewer subagent.
