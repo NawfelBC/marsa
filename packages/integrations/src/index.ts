@@ -37,6 +37,21 @@ export {
 export { createSubscription, renewSubscription, SUBSCRIPTION_LIFETIME_MS } from './inbound/graph';
 export { ingestEmail, type IngestDeps, type IngestTarget } from './inbound/ingest';
 export {
+  archiveKind,
+  folderOf,
+  readArchivePage,
+  MAX_ARCHIVE_BYTES,
+  type ArchiveKind,
+  type ArchiveIssue,
+} from './inbound/archive';
+export {
+  importArchivePage,
+  storeHistoryEmail,
+  UPLOAD_NOTE,
+  type HistoryTarget,
+  type OwnAddresses,
+} from './inbound/history';
+export {
   forwardExternalId,
   MSG_NOTE,
   NOT_UNWRAPPED_NOTE,

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { LOCATION_GROUPS } from './locations';
 import {
   dedupeMaterial,
+  historyDirection,
+  threadRootOf,
   equipmentCode,
   isUsable,
   laneObservations,
@@ -470,5 +472,28 @@ describe('scoreObservations', () => {
 
   it('a price off by more than 0.5% is a miss', () => {
     expect(scoreObservations([k()], [k({ priceMinor: 290_000 })]).overall.matched).toBe(0);
+  });
+});
+
+describe('historyDirection', () => {
+  const own = { ownAddresses: new Set(['sales@kanzara.example']), ownDomains: new Set(['kanzara.example']) };
+  it.each([
+    ['a Sent folder', { folder: 'sent' as const, fromAddress: 'someone@else.example' }, 'outbound'],
+    ['an Inbox', { folder: 'inbox' as const, fromAddress: 'sales@kanzara.example' }, 'inbound'],
+    ['no folder, own address', { folder: null, fromAddress: 'Sales@Kanzara.example' }, 'outbound'],
+    ['no folder, own domain', { folder: null, fromAddress: 'imran@kanzara.example' }, 'outbound'],
+    ['no folder, a customer', { folder: null, fromAddress: 'buyer@customer.example' }, 'inbound'],
+    ['no sender', { folder: null, fromAddress: null }, 'inbound'],
+  ])('%s → %s', (_, input, direction) => {
+    expect(historyDirection({ ...own, ...input })).toBe(direction);
+  });
+});
+
+describe('threadRootOf', () => {
+  it('takes the root of References, then In-Reply-To, then the own id', () => {
+    expect(threadRootOf({ references: '<A@x> <B@x>', inReplyTo: '<B@x>', messageId: '<C@x>' })).toBe('<a@x>');
+    expect(threadRootOf({ inReplyTo: '<B@x>', messageId: '<C@x>' })).toBe('<b@x>');
+    expect(threadRootOf({ messageId: '<C@x>' })).toBe('<c@x>');
+    expect(threadRootOf({ references: 'garbage' })).toBeNull();
   });
 });
