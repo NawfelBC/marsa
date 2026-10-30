@@ -7,24 +7,43 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 Contract: `design/screens/Main.dc.html` + `PhoneHome.dc.html`, FEATURES-WOW §7 (with §0 pacing, §9 glow, no
 grid). Replaces "Today at a glance" entirely.
 
-Plan:
-- [x] Commit the design update on its own (`bcc01c3c`, `f6aca99b`; the later "fix" copy rolled 60 screens back
-  to the grid version, so only its new Main was taken). Renderer: `<sc-for>` lists were dropped, now repeated
-  (`2c7e2226`); references re-rendered.
-- [ ] Core (test first, `packages/core/src/home.ts`): `doorOrder(role)`, `comingUp()` (ordering + words),
-  `monthSpark()` (cumulative month-to-date line), `crewQuiet()`, `finishedLine()` (code-built verbs per task
-  kind), `shortOrganizationName()` (names.ts); delete `decisionSplit` groups, `needYou*`, `attentionIssue`.
-- [ ] Loader `_home/load.ts`: decisions (count, oldest), attention (same `needsAttention` rows as the tab;
-  most urgent = the tab's first row + `routeBadge`), money (today, month, spark), Coming up, Just finished
-  (4), tasks today, crew quiet.
-- [ ] UI: greeting, three doors (owner: Protected first), Coming up, Just finished (paced slide-in),
-  quiet states; phone stacked doors. CSS replaces the `hm-` block in `marsa.css`. Delete the decision bar,
-  glance panel, attention cards, stats row, crew cards, Waiting for you, period switch, LIVE tag.
-- [ ] Tests: core units; integration "Home and the Needs attention tab agree"; e2e `home.spec.ts` (1440/390,
-  both themes, reduced motion, quiet states on a fresh tenant, live slide-in) and `home-design.spec.ts`
-  (whole page vs references); update wow/m* specs that read the old Home.
-- [ ] Seed/09-demo: canonical Home values; `seed:verify`.
-- [ ] Checks: lint typecheck test test:integration build e2e, `TZ=UTC pnpm demo:check`; independent review.
+Done:
+- [x] Design update committed on its own (`bcc01c3c`, `f6aca99b`; a later copy of the folder rolled 60 screens
+  back to the grid version, so only its new Main was taken). Renderer: `<sc-for>` lists were dropped, now
+  repeated (`2c7e2226`); references re-rendered.
+- [x] Core (test first, `home.ts`): `doorOrder`, `decideDoor` / `watchDoor` (quiet states), `comingUp`
+  (order and words), `monthSpark`, `crewQuiet`, `finishedLine`; `shortOrganizationName` (names.ts). Removed
+  `decisionSplit` groups, `needYou*`, `attentionIssue`; repo `quoteNumbers` became `latestQuoteByShipment`,
+  `liveRepo.lastFinishedAt` added (both cross-tenant tested).
+- [x] UI (`82d1e7bd`): greeting, three doors (owner: Protected first), Coming up, Just finished (paced),
+  quiet states, phone stacked. Deleted the decision bar, glance panel, attention cards, stats row, crew
+  cards, Waiting for you, period switch, R shortcut, LIVE tag, `decisions.tsx`, `key-shortcut.tsx`,
+  `attention.tsx`, Home's send-all-chases row and ~1,000 lines of dead CSS (plus older dead Home rules).
+- [x] Tests (`b7892b77`): `home.spec.ts`, `home-design.spec.ts` (whole page), m2/m4/m6/wow/approvals-batch
+  and the demo walk updated; 09-demo Home row and script step rewritten.
+- [x] Independent review: 19 findings. Fixed (`57838c51`): money dropped by the pacer's collapse, catches and
+  tasks counted twice across the read/stream boundary (catches now carry a `source`), stale live state after a
+  server refresh, overlapping animations (gap 1.7 s), the quiet line never coming back, failed tasks missing
+  live, catches after a pinned business clock vanishing on reload, a second attention query, "free time ends
+  · 3 days over", today's ready dates dropping, quote tie-break, currency of live catches, quiet Watch link,
+  colour-only urgency, non-transform transitions on hover, phone list shift, dead `.slide-in`. Kept: the
+  tasks-today counter can still drift by one in the same race (counter events carry no id), "tasks today"
+  from the workday start (D11), owner order as a per-role constant (B184/B185).
+- [x] B186: light `--warn` darkened to pass AA on its tint (the kit's axe check failed since `a3d19ae8`).
+
+Verified (2026-10-30, on `57838c51`): `pnpm lint` ✓, `typecheck` ✓, `test` ✓ (core 1,760 incl. 50 Home),
+`test:integration` ✓ (db 664 incl. "Watch agrees with the Needs attention tab": 4 of 142, the same refs, the
+first row KCS-10318, AED 3,120 / 18,640, the four Coming up lines; the first full run timed out in `seedDemo`
+while an e2e worker from a spec rerun held the database, the rerun alone passed), `build` ✓, `e2e` ✓ (349
+passed; Home at 1440/390 in both themes, reduced motion, quiet states and live changes on a company of its
+own, one catch delivered twice counted once, desktop fits 1440 × 900), pixel comparison vs references:
+0.67% desktop, 1.15–1.29% phone (limits 1% / 2%), `TZ=UTC pnpm demo:check` ✓ (7).
+
+Still differs from the design (data or shell, B185): "MAEU8731518" not "MSKU4821930"; the Just finished
+lines are the real tasks in code's words; the ship sits at the real position (near 90%); the sparkline is
+the real month; the phone top bar is ~10 px taller and shows the full tenant name.
+
+Next concrete step: none for Home. Continue with "Before the first pilot" under "Needs Nawfel".
 
 ## Home: "Today at a glance" (2026-10-30, merged into `redesign-v2` at `f771295b`)
 
