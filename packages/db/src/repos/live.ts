@@ -202,6 +202,8 @@ export async function emitCatch(
     currency: string;
     caption: string;
     href: string;
+    /** What was caught ("invoice:<id>", "approval:<id>"), matching `metrics.moneyCatches`. */
+    source?: string;
     at?: Date;
   },
 ): Promise<void> {

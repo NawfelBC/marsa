@@ -132,6 +132,8 @@ export interface Catch {
   at: Date;
   /** Where the catch is: the invoice or the shipment. */
   href: string;
+  /** What was caught ("invoice:<id>", "approval:<id>"): the live stream never counts it twice. */
+  source: string;
   /** "Accounts Payable Officer flagged INV-20931 · Gulf Line Haulage" (code's words). */
   caption: string;
   /** For the Results list: what was caught, from whom, and where it stands now. */
@@ -159,8 +161,10 @@ export function moneyProtected(catches: Catch[], now: Date, timeZone: string): M
   let monthTotal = 0;
   const items: Catch[] = [];
   for (const c of catches) {
-    const date = localDateString(c.at, timeZone);
-    if (date.slice(0, 7) !== month || date > today) continue;
+    // A catch after the business clock's now (a demo clock behind real time) happened today.
+    const local = localDateString(c.at, timeZone);
+    const date = local > today ? today : local;
+    if (date.slice(0, 7) !== month) continue;
     perDay.set(date, (perDay.get(date) ?? 0) + c.amountMinor);
     monthTotal += c.amountMinor;
     if (date === today) {
@@ -260,6 +264,7 @@ export function comingUp(
   { limit = 4, horizonDays = 7 }: { limit?: number; horizonDays?: number } = {},
 ): ComingItem[] {
   const horizon = now.getTime() + horizonDays * DAY_MS;
+  const today = localDateString(now, timeZone);
   const ranked: Array<ComingItem & { rank: number; at: number }> = [];
   for (const r of rows) {
     const href = `/app/shipments/${r.ref}`;
@@ -270,7 +275,7 @@ export function comingUp(
         key: `ft-${r.id}`,
         tone: ft.tone,
         subject: ft.container ?? r.ref,
-        text: 'free time ends',
+        text: days !== null && days < 0 ? 'free time ended' : 'free time ends',
         when: days !== null ? freeTimeEnds(days) : ft.label,
         deadline: true,
         href,
@@ -279,7 +284,10 @@ export function comingUp(
       });
     }
     const at = r.keyDate.at?.getTime();
-    if (at === undefined || at < now.getTime() || at >= horizon) continue;
+    if (at === undefined || at >= horizon) continue;
+    // A cargo-ready date is a day, still coming up all that day; arrivals and sailings are moments.
+    if (r.keyDate.kind === 'ready' ? localDateString(r.keyDate.at!, timeZone) < today : at < now.getTime())
+      continue;
     const when = nearDay(r.keyDate.at!, now, timeZone);
     if (r.keyDate.kind === 'ready') {
       const customer = r.customerName ? `${shortOrganizationName(r.customerName)} ` : '';

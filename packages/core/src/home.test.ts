@@ -125,6 +125,7 @@ describe('Protected: sums of linked catches, nothing estimated', () => {
     amountMinor,
     at,
     href,
+    source: `${kind}:${amountMinor}`,
     caption: 'x',
   });
   const catches = [
@@ -135,9 +136,8 @@ describe('Protected: sums of linked catches, nothing estimated', () => {
     c('overcharge', 50_000, zonedTime('2026-10-26', '23:30', TZ)),
     // The 1st of the month at 00:10 Dubai (still September in UTC): this month.
     c('unbilled', 20_000, zonedTime('2026-10-01', '00:10', TZ)),
-    // Last month and tomorrow: neither.
+    // Last month: neither.
     c('unbilled', 99_000, zonedTime('2026-09-30', '12:00', TZ)),
-    c('overcharge', 1_000, zonedTime('2026-10-28', '08:00', TZ)),
   ];
 
   it('today and the month are plain sums; every item of today keeps its link', () => {
@@ -165,6 +165,12 @@ describe('Protected: sums of linked catches, nothing estimated', () => {
     const m = moneyProtected([c('overcharge', 50_000, zonedTime('2026-10-26', '10:00', TZ))], now, TZ);
     expect([m.today, m.month, m.items]).toEqual([0, 50_000, []]);
     expect(moneyProtected([], now, TZ)).toMatchObject({ today: 0, month: 0, items: [] });
+  });
+
+  it("a catch after the business clock's now (a demo clock behind real time) counts as today", () => {
+    const m = moneyProtected([c('overcharge', 1_000, zonedTime('2026-10-28', '08:00', TZ))], now, TZ);
+    expect([m.today, m.month, m.items.length]).toEqual([1_000, 1_000, 1]);
+    expect(m.daily.at(-1)).toEqual({ date: '2026-10-27', amountMinor: 1_000 });
   });
 
   it('free-time fees count only as linked catches, never for a warning on its own', () => {
@@ -364,6 +370,44 @@ describe('Coming up: edge cases', () => {
       TZ,
     );
     expect(item).toMatchObject({ subject: 'KCS-1', when: 'Last free day', deadline: true });
+  });
+
+  it('free time already over reads "ended"', () => {
+    const [item] = comingUp(
+      [
+        {
+          ...base,
+          id: 'x',
+          ref: 'KCS-1',
+          keyDate: { kind: 'none', at: null },
+          destinationName: null,
+          freeTime: { label: '3 days over', tone: 'crit', container: 'TGHU1234567', daysLeft: -3 },
+        },
+      ],
+      now,
+      TZ,
+    );
+    expect(`${item!.subject} ${item!.text} · ${item!.when}`).toBe(
+      'TGHU1234567 free time ended · 3 days over',
+    );
+  });
+
+  it("a cargo-ready date earlier today is still coming up; yesterday's is not", () => {
+    const ready = (ref: string, when: Date) => ({
+      ...base,
+      id: ref,
+      ref,
+      stage: 'quoted' as const,
+      keyDate: { kind: 'ready' as const, at: when },
+      destinationName: null,
+      freeTime: null,
+    });
+    const items = comingUp(
+      [ready('TODAY', at('2026-10-27', '08:00')), ready('YESTERDAY', at('2026-10-26', '17:00'))],
+      now,
+      TZ,
+    );
+    expect(items.map((i) => `${i.subject} · ${i.when}`)).toEqual(['TODAY · Tue 27']);
   });
 
   it('no destination: just the verb; same time: by ref', () => {

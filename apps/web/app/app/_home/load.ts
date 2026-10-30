@@ -3,7 +3,6 @@ import type { CrewRoleKey } from '@marsa/core/crew';
 import { routeBadge, type RouteGlyph } from '@marsa/core/geo';
 import {
   comingUp,
-  crewQuiet,
   decideDoor,
   doorOrder,
   finishedLine,
@@ -14,6 +13,7 @@ import {
   watchDoor,
 } from '@marsa/core/home';
 import { localDay, periodSoFar, untilReal } from '@marsa/core/metrics';
+import { needsAttention } from '@marsa/core/shipments';
 import { localDateString, zonedTime } from '@marsa/core/time';
 import { liveRepo, metrics, quotesRepo, shipmentViewsRepo, trackingRepo } from '@marsa/db';
 import { clock } from '@/lib/server';
@@ -48,10 +48,9 @@ export async function loadHome(shell: ShellData) {
   const realNow = clock.now();
   const day = untilReal(localDay(now, tz), realNow);
   const monthStart = zonedTime(`${localDateString(now, tz).slice(0, 7)}-01`, '00:00', tz);
-  const [rows, first, catches, tasksToday, finished, afterEventId] = await Promise.all([
+  const [rows, catches, tasksToday, finished, afterEventId] = await Promise.all([
+    // In the Shipments list's own order, so the first that needs attention is the tab's first row.
     shipmentViewsRepo.allRows(scope, { now, timeZone: tz }),
-    // The tab's own list and order: its first row is the most urgent shipment.
-    shipmentViewsRepo.listRows(scope, { filter: { attention: true }, pageSize: 1, now, timeZone: tz }),
     metrics.moneyCatches(scope, { start: monthStart, end: realNow }),
     metrics.tasksHandled(
       scope,
@@ -64,7 +63,12 @@ export async function loadHome(shell: ShellData) {
   const track = onTrack(rows.map((r) => r.state));
   const quoted = rows.filter((r) => r.keyDate.kind === 'ready').map((r) => r.id);
   const [urgent, quotes, lastTask] = await Promise.all([
-    urgentRoute(scope, first.rows[0], now, tz),
+    urgentRoute(
+      scope,
+      rows.find((r) => needsAttention(r.state)),
+      now,
+      tz,
+    ),
     quotesRepo.latestQuoteByShipment(scope, quoted),
     finished[0] ? Promise.resolve(finished[0].finishedAt) : liveRepo.lastFinishedAt(scope),
   ]);
@@ -81,6 +85,8 @@ export async function loadHome(shell: ShellData) {
     active: track.active,
     urgent,
     money: { today: money.today, month: money.month },
+    /** The catches today's figure already holds: the stream never adds them twice. */
+    counted: money.items.map((i) => i.source),
     spark: { desktop: monthSpark(money.daily), phone: monthSpark(money.daily, PHONE_SPARK_BOX) },
     coming: comingUp(comingRows, now, tz, { limit: 4 }),
     finished: finished.map((f): FinishedItem => ({
@@ -90,8 +96,8 @@ export async function loadHome(shell: ShellData) {
       line: finishedLine(f),
       href: f.href,
     })),
-    quiet: crewQuiet(lastTask, now),
     lastTaskAt: lastTask?.toISOString() ?? null,
+    now: now.toISOString(),
     tasksToday,
     afterEventId,
     currency: rules.invoices.fx.base,

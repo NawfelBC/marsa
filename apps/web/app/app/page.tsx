@@ -156,9 +156,12 @@ export default async function HomePage() {
     <HomeLive
       afterEventId={home.afterEventId}
       money={home.money}
+      counted={home.counted}
+      currency={home.currency}
       finished={home.finished.map((f) => ({ ...f, fresh: false }))}
       tasksToday={home.tasksToday}
-      quiet={home.quiet}
+      now={home.now}
+      lastTaskAt={home.lastTaskAt}
     >
       <AppScreen
         active="home"

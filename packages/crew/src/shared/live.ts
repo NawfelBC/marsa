@@ -95,6 +95,8 @@ export type CrewEventInput =
       currency: string;
       caption: string;
       href: string;
+      /** What was caught ("invoice:<id>", "approval:<id>"), matching `moneyCatches`. */
+      source: string;
     };
 
 /** Streams a counter tick or a money catch (best effort, like the trace). */

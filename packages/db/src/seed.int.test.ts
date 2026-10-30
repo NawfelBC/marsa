@@ -258,6 +258,8 @@ describe('shipment views on the demo', () => {
       originName: 'Ningbo',
       destinationName: 'Jebel Ali',
     });
+    // Home takes the first row that needs attention in the list's own order: the tab's first row.
+    expect(rows.find((r) => needsAttention(r.state))?.ref).toBe(tab.rows[0]!.ref);
 
     // Protected: AED 3,120 today, AED 18,640 this month, each the sum of its linked catches.
     const monthStart = zonedTime(`${localDateString(now, timeZone).slice(0, 7)}-01`, '00:00', timeZone);

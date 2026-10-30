@@ -10444,12 +10444,6 @@ a.ops-ob:hover {
     transform: translateY(8px);
   }
 }
-@keyframes mk-slidein {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-}
 @keyframes mk-fadein {
   from {
     opacity: 0;
@@ -10619,9 +10613,6 @@ a.ops-ob:hover {
   animation: mk-soft 1.6s ease-out;
   pointer-events: none;
 }
-.slide-in {
-  animation: mk-slidein 0.45s ease both;
-}
 .fade-up {
   animation: mk-fadeup 0.45s ease both;
 }
@@ -10708,18 +10699,29 @@ a.ops-ob:hover {
   color: inherit;
   overflow: hidden;
   isolation: isolate;
-  transition:
-    transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-    border-color 0.35s ease,
-    box-shadow 0.35s ease;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .hm-door:hover {
   color: inherit;
   transform: translateY(-4px);
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+/* The accent edge and soft shadow under the pointer: a layer that fades in (opacity only). */
+.hm-door::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
   box-shadow:
     0 26px 60px -28px var(--door-orb),
     0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.hm-door:hover::after,
+.hm-door:focus-visible::after {
+  opacity: 1;
 }
 .hm-door::before {
   content: '';
@@ -10757,6 +10759,8 @@ a.ops-ob:hover {
   color: var(--muted);
 }
 .hm-darr {
+  position: relative;
+  isolation: isolate;
   width: 30px;
   height: 30px;
   border-radius: 50%;
@@ -10765,17 +10769,25 @@ a.ops-ob:hover {
   align-items: center;
   justify-content: center;
   color: var(--muted);
-  transition:
-    transform 0.35s ease,
-    background-color 0.35s ease,
-    border-color 0.35s ease,
-    color 0.35s ease;
+  transition: transform 0.35s ease;
+}
+/* The ink disc behind the arrow fades in under the pointer. */
+.hm-darr::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 0.35s ease;
 }
 .hm-door:hover .hm-darr {
-  background: var(--ink);
-  border-color: var(--ink);
   color: var(--on-ink);
   transform: translateX(2px);
+}
+.hm-door:hover .hm-darr::before {
+  opacity: 1;
 }
 .hm-dvis {
   flex: 1;
@@ -11337,8 +11349,9 @@ a.hm-li:hover .x strong {
 }
 .hm-pbody .hm-door:hover {
   transform: none;
-  box-shadow: none;
-  border-color: var(--line);
+}
+.hm-pbody .hm-door::after {
+  display: none;
 }
 .hm-pbody .hm-door::before {
   width: 220px;
@@ -11479,7 +11492,8 @@ a.hm-li:hover .x strong {
   border-radius: 12px;
 }
 .hm-pbody .hm-lst.jf {
-  min-height: 0;
+  /* Room for three rows, so a task sliding in does not push the page. */
+  min-height: 138px;
 }
 .hm-pbody .hm-li {
   gap: 10px;
