@@ -89,6 +89,36 @@ The apps read secrets as environment variables with underscores (`GEMINI_API_KEY
 in `secret_names` in the tfvars. `GHCR-TOKEN` is the exception: only the registry reads it, never the
 apps.
 
+### Microsoft 365 mail and sign-in (B50, B189)
+
+One multi-tenant app registration in our own Entra directory serves Microsoft sign-in and every client's
+mailbox connection. Nothing is published to Microsoft: each client's administrator approves the app for
+their own directory from Settings › Connections. The demo's app is "Marsa" in Default Directory
+(`nawfelusemarsa.onmicrosoft.com`).
+
+```sh
+az ad app create --display-name "Marsa" --sign-in-audience AzureADMultipleOrgs \
+  --web-redirect-uris "$APP_URL/api/connect/microsoft/callback" "$APP_URL/api/auth/callback/microsoft-entra-id" \
+  --required-resource-accesses @perms.json
+```
+
+`perms.json` asks Microsoft Graph (`00000003-0000-0000-c000-000000000000`) for the application
+permissions `Mail.ReadWrite`, `Mail.Send` and `Organization.Read.All` (the connect callback reads the
+client's verified domains from `/organization` with an app-only token, and gets a 403 without it), and the
+delegated `openid`, `profile` and `email` for sign-in. Look the ids up with
+`az ad sp show --id 00000003-0000-0000-c000-000000000000 --query "appRoles[?value=='Mail.Send']"`.
+
+| Variable | Value | Where |
+|---|---|---|
+| `MS_CLIENT_ID` | the app's application (client) id | `plain_settings` |
+| `MS_TENANT` | our directory's id (sign-in accepts only its users) | `plain_settings` |
+| `MS_CLIENT_SECRET` | `az ad app credential reset --id <appId> --years 2` | Key Vault `MS-CLIENT-SECRET`, and `"MS_CLIENT_SECRET"` in `secret_names` |
+
+The secret expires after two years (the demo's on 2028-10-30): make a new one before then. Store it
+without a trailing newline (`--value`, not a here-string). Before real clients, verify the publisher (free,
+through the Microsoft AI Cloud Partner Program with usemarsa.com verified in the directory), or each
+client's consent screen shows Marsa as "unverified".
+
 The demo sends no real email. `MAILER_DRIVER=fake` keeps every message in the outbox, so it needs no
 SMTP password. The demo tenant's connections (email, WhatsApp, accounting, TMS) are the demo adapters
 the seed creates. The AI is real Gemini. To run it from recordings instead, set `AI_PROVIDER = "fake"` and

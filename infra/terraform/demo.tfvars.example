@@ -30,9 +30,12 @@ plain_settings = {
   FORWARDING_IMAP_HOST = "mail.spacemail.com"
   FORWARDING_IMAP_PORT = "993"
   FORWARDING_IMAP_USER = "pilot@usemarsa.com"
+  # Microsoft 365 mail and sign-in (B189): the Entra app's id and our directory's id. Its secret is below.
+  # MS_CLIENT_ID = "<application (client) id>"
+  # MS_TENANT    = "<directory (tenant) id>"
 }
 # GHCR-TOKEN is set by hand too (see docs/DEPLOY.md) but is not listed here: only the registry reads it.
-secret_names = ["GEMINI_API_KEY", "DEMO_PASSWORD", "DEMO_LOGIN_KEY", "FORWARDING_IMAP_PASSWORD"]
+secret_names = ["GEMINI_API_KEY", "DEMO_PASSWORD", "DEMO_LOGIN_KEY", "FORWARDING_IMAP_PASSWORD"] # + "MS_CLIENT_SECRET" with Microsoft 365
 
 # Object ids allowed to write Key Vault secrets: you, and the deploy workflow's service principal.
 key_vault_secret_officers = ["<your object id>", "<deploy service principal object id>"]
