@@ -266,4 +266,32 @@ describe('internalNotify on WhatsApp (the owner brief, D25)', () => {
     expect(again.fallbacks).toEqual([{ userId: t.owner.id, reason: 'Template not approved yet' }]);
     expect(again.emailed).toEqual([t.owner.email]);
   });
+
+  it("holds a demo tenant user's email unless the mailer is local, and still notifies in the app", async () => {
+    const t = await createTestTenant(db, { isDemo: true });
+    const mailer = new FakeMailer();
+    const message = {
+      tenantId: t.id,
+      recipients: [{ userId: t.owner.id }, { operatorAlert: true as const }],
+      channels: ['email', 'in_app'] as const,
+      kind: 'system' as const,
+      title: 'Your invitation',
+      traceId: newTraceId(),
+    };
+    const held = await internalNotify(
+      { db, mailer, operatorAlertEmail: 'alerts@marsa.example' },
+      { ...message, channels: [...message.channels] },
+    );
+    expect(held.heldDemo).toEqual([t.owner.id]);
+    expect(held.emailed).toEqual(['alerts@marsa.example']);
+    expect(held.notified).toEqual([t.owner.id]);
+    expect(mailer.lastTo(t.owner.email)).toBeUndefined();
+
+    const local = await internalNotify(
+      { db, mailer, operatorAlertEmail: 'alerts@marsa.example', deliverDemoEmail: true },
+      { ...message, channels: [...message.channels], traceId: newTraceId() },
+    );
+    expect(local.heldDemo).toBeUndefined();
+    expect(mailer.lastTo(t.owner.email)?.mail.subject).toBe('Your invitation');
+  });
 });

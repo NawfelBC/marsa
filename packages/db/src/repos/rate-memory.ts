@@ -1,6 +1,6 @@
 import type { ImportSource, Mode, ObservationKind, ObservationStatus } from '@marsa/core/enums';
 import type { ObservationRow } from '@marsa/core/rate-memory';
-import { localDateString } from '@marsa/core/time';
+import { addDays, localDateString } from '@marsa/core/time';
 import { and, desc, eq, gte, ilike, inArray, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
@@ -614,6 +614,26 @@ export async function confirmObservation(
       .set({ rowCount: sql`${rateSheets.rowCount} + 1` })
       .where(tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.id, sheetId)));
     return { ok: true, rateId: rate!.id, alreadyConfirmed: false };
+  });
+}
+
+/**
+ * A memory-priced quote approved with "I confirm this rate": the observation is confirmed with its own
+ * validity, or from the day it was seen until it is too old to use when it stated none.
+ */
+export async function confirmFromApproval(
+  tx: TenantDb,
+  observationId: string,
+  input: { userId: string | null; now: Date; timeZone: string; maxAgeDays: number },
+): Promise<ConfirmResult> {
+  const o = await getObservation(tx, observationId, input.timeZone);
+  if (!o) return { ok: false, reason: 'not_found' };
+  return confirmObservation(tx, {
+    id: o.id,
+    userId: input.userId,
+    now: input.now,
+    validFrom: o.validFrom ?? o.observedOn,
+    validTo: o.validTo ?? addDays(o.observedOn, input.maxAgeDays),
   });
 }
 

@@ -28,6 +28,7 @@ export {
   asSystem,
   forTenant,
   inTransaction,
+  readOnlyTransaction,
   systemContext,
   type Actor,
   type Db,

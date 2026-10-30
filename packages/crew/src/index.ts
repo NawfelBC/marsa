@@ -42,6 +42,10 @@ export {
 export { composeReport, sendReportToOwner, type ReportDeps } from './chief-of-staff/report';
 export {
   priceQuoteRequest,
+  dryRunQuote,
+  priceLane,
+  type DryRunResult,
+  type LanePricing,
   askCustomerAboutQuote,
   chargeableFor,
   dayText,

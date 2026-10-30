@@ -1,5 +1,6 @@
 import type { Env } from '@marsa/core/env';
 import { messagesRepo, type TenantDb } from '@marsa/db';
+import { isLocalSmtp } from '../mailer/factory';
 import { SmtpMailer } from '../mailer/smtp';
 import { decryptCredentials } from '../secrets';
 import { DemoEmailAdapter, WhatsAppSimulatorAdapter } from './demo';
@@ -24,15 +25,13 @@ export type OutboundEnv = Pick<
   | 'MAIL_FROM'
 >;
 
-const LOCAL_SMTP = /^(localhost|127\.0\.0\.1|mailpit|::1)$/;
-
 /** Mailpit forwarding for demo emails: development only, and only to a local catcher. */
 function mailpit(env: OutboundEnv): SmtpMailer | null {
   if (
     !env.EMAIL_DEMO_FORWARD ||
     env.APP_ENV === 'production' ||
     !env.SMTP_HOST ||
-    !LOCAL_SMTP.test(env.SMTP_HOST)
+    !isLocalSmtp(env.SMTP_HOST)
   ) {
     return null;
   }

@@ -2,7 +2,7 @@ import type { CrewRoleKey } from '@marsa/core/crew';
 import type { AuditActorType, Role } from '@marsa/core/enums';
 import { newTraceId } from '@marsa/core/trace';
 import { getContext } from '@marsa/observability';
-import { and, eq, type SQL } from 'drizzle-orm';
+import { and, eq, sql, type SQL } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import type { Database, DbHandle } from './client';
 
@@ -139,6 +139,19 @@ export async function inTransaction<T>(scope: TenantDb, fn: (tx: TenantDb) => Pr
   return unwrap(scope).transaction(async (tx) =>
     fn(wrap({ ctx: scope.ctx, tenantId: scope.tenantId } as unknown as TenantDb, tx as unknown as Database)),
   );
+}
+
+/**
+ * A read-only transaction (M14 dry run): Postgres refuses every write inside it, so code run here can
+ * read the tenant's data but can never create a quote, approval, task or memory, whatever it tries.
+ */
+export async function readOnlyTransaction<T>(scope: TenantDb, fn: (tx: TenantDb) => Promise<T>): Promise<T> {
+  return unwrap(scope).transaction(async (tx) => {
+    await tx.execute(sql`set transaction read only`);
+    return fn(
+      wrap({ ctx: scope.ctx, tenantId: scope.tenantId } as unknown as TenantDb, tx as unknown as Database),
+    );
+  });
 }
 
 /** `tenant_id = scope.tenantId AND …`: every tenant query's WHERE clause starts here. */

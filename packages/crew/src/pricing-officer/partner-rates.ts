@@ -1,3 +1,4 @@
+import { rateMemoryOf } from '@marsa/core/approval-kinds';
 import { draftLanguage } from '@marsa/core/drafts';
 import {
   applyMargin,
@@ -16,6 +17,7 @@ import {
 import { currencyExponent, formatMoney } from '@marsa/core/format';
 import { localDateString } from '@marsa/core/time';
 import {
+  approvalsRepo,
   inboxRepo,
   organizationsRepo,
   pricingRepo,
@@ -37,6 +39,20 @@ export async function priceFromPartnerRates(
   const quote = await quotesRepo.getQuoteDetail(scope, input.quoteId);
   if (!quote || !quote.mode || !quote.originCode || !quote.destinationCode)
     return { kind: 'not_found', quoteId: input.quoteId };
+  // "Ask partners for fresh rates" on a quote priced from rate memory (02 §3.6b): its draft waited for
+  // them; now that they answered, it is withdrawn and the quote priced again from their rates.
+  if (quote.status === 'pending_approval') {
+    const pending = await approvalsRepo.pendingForSubject(scope, {
+      subjectType: 'quote',
+      subjectId: quote.id,
+      kind: 'send_quote',
+    });
+    if (pending && rateMemoryOf(pending.payload)) {
+      await approvalsRepo.cancelApproval(scope, pending.id, 'Replaced by fresh partner rates', now);
+      await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'needs_rates', now });
+      quote.status = 'needs_rates';
+    }
+  }
   if (!['needs_rates', 'draft', 'pricing'].includes(quote.status))
     return { kind: 'exists', quoteId: quote.id };
   const request = await rateRequestsRepo.requestByRef(

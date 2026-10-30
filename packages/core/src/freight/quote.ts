@@ -85,6 +85,9 @@ export interface QuoteOption {
   /** The break-point rule charged the next band. */
   pivot: boolean;
   recommended: boolean;
+  /** M14: priced from a remembered price (a rate observation), not a rate sheet. */
+  source?: 'rate_memory';
+  observationId?: string;
 }
 
 /** Which sides' local charges a quote carries (03 §7): ours, plus the far side when the terms include it. */

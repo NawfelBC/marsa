@@ -349,11 +349,11 @@ export function isUsable(o: ObservationRow, q: Omit<MemoryQuery, 'originCode' | 
  * The observations that fit a lane (02 §3.6 step 6, second source): exact codes first, then location
  * groups (only when nothing exact fits), each usable, ranked by `rankObservations`.
  */
-export function laneObservations(
-  rows: ObservationRow[],
+export function laneObservations<T extends ObservationRow>(
+  rows: T[],
   q: MemoryQuery,
   groups: LocationGroups = {},
-): ObservationRow[] {
+): T[] {
   const usable = rows.filter((o) => isUsable(o, q));
   const exact = usable.filter(
     (o) => o.originCode === q.originCode && o.destinationCode === q.destinationCode,
@@ -373,7 +373,7 @@ export function laneObservations(
  * Bought before sold (a partner's price is a cost; a sent quote already carries a margin), newest first,
  * then the partner the tenant used most on the lane, then the id so the order never wobbles.
  */
-export function rankObservations(rows: ObservationRow[]): ObservationRow[] {
+export function rankObservations<T extends ObservationRow>(rows: T[]): T[] {
   const uses = new Map<string, number>();
   for (const o of rows)
     if (o.organizationId) uses.set(o.organizationId, (uses.get(o.organizationId) ?? 0) + 1);
@@ -390,7 +390,7 @@ export function rankObservations(rows: ObservationRow[]): ObservationRow[] {
  * The observation a quote may be priced from: only a bought price is a cost. A sold price is what the
  * forwarder charged, margin included, so pricing on it would add a second margin (B190): it is context only.
  */
-export function pricingObservation(ranked: ObservationRow[]): ObservationRow | null {
+export function pricingObservation<T extends ObservationRow>(ranked: T[]): T | null {
   return ranked.find((o) => o.kind === 'bought') ?? null;
 }
 

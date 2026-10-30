@@ -6,6 +6,7 @@ import {
   parsePayload,
   payloadDiff,
   priorityFor,
+  rateMemoryOf,
   REJECT_REASONS,
   type PriorityContext,
   type RejectReason,
@@ -22,6 +23,7 @@ import { and, eq, gte, inArray, like, ne, notInArray, or, sql, type SQL } from '
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { writeAudit } from '../audit';
+import { confirmFromApproval, dismissObservation } from './rate-memory';
 import { clearMismatchFlag } from './check-details';
 import { isForwardingOnly } from './forwarding';
 import { getRules, getTenant } from './tenants';
@@ -363,7 +365,8 @@ export type DecisionResult =
         | 'changed'
         | 'reason_required'
         | 'rates_expired'
-        | 'confirm_checks';
+        | 'confirm_checks'
+        | 'confirm_rate';
       message: string;
       errors?: Array<{ path: string; message: string }>;
     };
@@ -501,6 +504,8 @@ export async function approveApproval(
      * "copied", and nothing is sent by Marsa.
      */
     asCopy?: boolean;
+    /** M14: the person ticked "I confirm this rate" on a quote priced from rate memory. */
+    rateConfirmed?: boolean;
   },
 ): Promise<DecisionResult> {
   return inTransaction(scope, async (tx) => {
@@ -554,6 +559,16 @@ export async function approveApproval(
     }
     let payload = a.payload;
     let diff: Array<{ path: string; before: unknown; after: unknown }> = [];
+    // A price remembered from a past email is evidence until a person says it still holds (02 §3.6b):
+    // from the drafted payload, so an edit can never remove the question.
+    const memory = a.kind === 'send_quote' ? rateMemoryOf(a.payload) : null;
+    if (memory && !input.rateConfirmed) {
+      return {
+        ok: false,
+        code: 'confirm_rate',
+        message: 'Tick "I confirm this rate" first: the price comes from rate memory and must be checked.',
+      };
+    }
     if (input.editedPayload !== undefined) {
       const merged = mergeEdit(a.kind, a.payload, input.editedPayload);
       if (!merged.ok)
@@ -621,6 +636,14 @@ export async function approveApproval(
     // One sent from the client's own mailbox counts from when they mark it sent.
     if (!handSend && status === 'copied' && a.kind === 'send_quote' && typeof payload.quoteId === 'string')
       await markQuoteSent(tx, payload.quoteId, input.now);
+    // Confirmed: the remembered price becomes a rate on the tenant's "Rate memory (confirmed)" sheet.
+    if (memory)
+      await confirmFromApproval(tx, memory.observationId, {
+        userId: input.user.id,
+        now: input.now,
+        timeZone: input.timeZone,
+        maxAgeDays: input.rules.pricing.rateMemory.maxAgeDays,
+      });
     if (diff.length > 0) {
       await recordMemoryCandidate(tx, a, {
         title: `Edited “${a.title}”`,
@@ -774,6 +797,9 @@ export async function rejectApproval(
     await releaseInvoices(tx, a.kind, invoiceIdsOf(a.payload), input.now);
     await releaseQuote(tx, a.kind, a.payload, input.now);
     if (a.kind === 'send_rate_requests') await rateRequestsTurnedDown(tx, a.payload, input.now);
+    // "Wrong rate" on a quote priced from rate memory: that price is never used again.
+    const memory = a.kind === 'send_quote' ? rateMemoryOf(a.payload) : null;
+    if (memory && input.reason === 'wrong_rate') await dismissObservation(tx, memory.observationId);
     if (REJECT_REASONS.find((r) => r.key === input.reason)?.wrong) {
       await recordMemoryCandidate(tx, a, {
         title: `Rejected “${a.title}”: ${label}`,
@@ -881,6 +907,28 @@ export async function escalateApproval(
 }
 
 /** The crew withdraws a pending approval whose reason disappeared (D10): the document arrived, the invoice was paid. */
+/** The pending approval of a kind for a subject (a quote's `send_quote` draft), if any. */
+export async function pendingForSubject(
+  scope: TenantDb,
+  input: { subjectType: string; subjectId: string; kind: ApprovalKind },
+) {
+  const [row] = await unwrap(scope)
+    .select({ id: approvals.id, payload: approvals.payload })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.subjectType, input.subjectType),
+        eq(approvals.subjectId, input.subjectId),
+        eq(approvals.kind, input.kind),
+        eq(approvals.status, 'pending'),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
 export async function cancelApproval(scope: TenantDb, id: string, note: string, now: Date): Promise<boolean> {
   return inTransaction(scope, async (tx) => {
     const rows = await unwrap(tx)
