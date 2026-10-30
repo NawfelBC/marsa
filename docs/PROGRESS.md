@@ -1344,6 +1344,7 @@ Nawfel chose to decide the pilot environment later. When deciding:
 
 - [ ] **Choose the environment.** Either upgrade `demo` (worker app on, web min 1 replica, SMTP through Spacemail, `use_acr = true` so no GHCR token can expire), or deploy the `production` Terraform, whose validations already require the worker and one replica. See DEPLOY.md › "Upgrade path".
 - [ ] **Upgrade the Azure Free Trial to pay-as-you-go before about 2026-11-20.** Azure disables everything when the trial ends, the marketing site included.
+- [ ] **Marsa's own emails (B190, prepared 2026-10-31):** the tfvars already point at Spacemail SMTP. Left: create the mailbox `no-reply@usemarsa.com` in Spacemail, put its password in Key Vault `SMTP-PASSWORD`, add the `_dmarc` TXT record at Spaceship, deploy, then send yourself a password reset to check (DEPLOY.md › "Marsa's own emails"). Do not deploy before the secret exists: the apply fails.
 - [ ] **Postgres:** turn storage auto-grow on (a full disk makes the server read-only), set a maintenance window outside Gulf hours, add a `CanNotDelete` lock, and do one test restore. The 14-day point-in-time restore is already on.
 - [ ] **Monitoring:** an availability test on `/api/health/ready`, plus alerts on restarts, failed image pulls and Postgres storage, CPU and connections, sent to email or SMS. Set `OPERATOR_ALERT_EMAIL`.
 - [ ] **Gemini:** confirm billing on the AI Studio project, then turn on "Gemini paid tier" on `/ops` (or set `GEMINI_PAID_TIER_CONFIRMED=true`). Since B130 a pilot's AI calls are refused on `demo` too until then.
