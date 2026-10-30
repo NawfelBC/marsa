@@ -618,10 +618,11 @@ export async function confirmObservation(
 }
 
 /**
- * A memory-priced quote approved with "I confirm this rate": the observation is confirmed with its own
+ * A remembered price confirmed (the Rate memory tab, or a memory-priced quote approved with "I confirm
+ * this rate"): the observation is confirmed with its own
  * validity, or from the day it was seen until it is too old to use when it stated none.
  */
-export async function confirmFromApproval(
+export async function confirmRemembered(
   tx: TenantDb,
   observationId: string,
   input: { userId: string | null; now: Date; timeZone: string; maxAgeDays: number },

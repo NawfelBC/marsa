@@ -1,7 +1,7 @@
 import { draftSegments, tracedCount } from '@marsa/core/evidence-trace';
 import { elapsedLabel } from '@marsa/core/live';
 import { agoLabel, clockTime } from '@marsa/core/metrics';
-import { Button } from '@marsa/ui';
+import { Button, Panel, Section } from '@marsa/ui';
 import { Play } from 'lucide-react';
 import { EvidenceBoard } from './evidence-board';
 import { AskCustomer } from './ask-customer';
@@ -281,6 +281,7 @@ export function ApprovalDetail({
               }))
             : undefined
         }
+        rateMemory={isQuote ? memoryOf(approval.evidence.rateMemory, quote.id) : null}
         notice={
           [
             approval.status === 'pending' && detail.forwardingOnly
@@ -313,6 +314,7 @@ export function ApprovalDetail({
               {made}
               {whenApproved}
               <PriceBreakdown detail={detail} timeZone={tz} />
+              <MemoryContext lines={approval.evidence.memoryContext} />
             </>
           ) : (
             <KindFacts detail={detail} timeZone={tz} />
@@ -335,6 +337,7 @@ export function ApprovalDetail({
               <QuoteFields detail={detail} compact />
               {board('phone')}
               <PriceBreakdown detail={detail} timeZone={tz} variant="mobile" />
+              <MemoryContext lines={approval.evidence.memoryContext} />
             </>
           ) : (
             <KindFacts detail={detail} timeZone={tz} />
@@ -359,4 +362,32 @@ function repeatNotice(repeat: unknown): string | null {
   return r.samePrice
     ? `Same lane and price as ${r.number}, sent this week; the reply refers to it.`
     : `Same lane as ${r.number}, sent this week, at a different price; the reply says rates changed.`;
+}
+
+/** The banner of a quote priced from rate memory (02 §3.6b), from the approval's evidence. */
+function memoryOf(evidence: unknown, quoteId: string): { banner: string; quoteId: string } | null {
+  if (!evidence || typeof evidence !== 'object') return null;
+  const banner = (evidence as { banner?: unknown }).banner;
+  return typeof banner === 'string' ? { banner, quoteId } : null;
+}
+
+/** What rate memory knows about the lane when a sheet rate priced it: context only, the price unchanged. */
+function MemoryContext({ lines }: { lines: unknown }) {
+  const list = Array.isArray(lines) ? lines.filter((l): l is string => typeof l === 'string') : [];
+  if (list.length === 0) return null;
+  return (
+    <Section
+      title="Rate memory"
+      level="h3"
+      action={<span className="meta">From past emails · price unchanged</span>}
+    >
+      <Panel padded as="div">
+        <ul className="ap-memory-lines">
+          {list.map((l) => (
+            <li key={l}>{l}</li>
+          ))}
+        </ul>
+      </Panel>
+    </Section>
+  );
 }

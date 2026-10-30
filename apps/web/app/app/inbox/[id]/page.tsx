@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { rateMemoryRepo } from '@marsa/db';
 import { z } from 'zod';
 import { AppScreen } from '../../_shell/screen';
 import { InboxDesktop, MessagePane, messageTitle } from '../_components/inbox';
@@ -26,6 +27,17 @@ export default async function MessagePage({
   const p = await inboxPage(`/app/inbox/${id}`, search);
   const message = await loadMessage(p.scope, id, p.now, p.timeZone);
   if (!message) notFound();
+  // Opened from Rates › Rate memory: the observation's quoted spans are highlighted (M14).
+  const observationId = z.uuid().safeParse(search.evidence);
+  const observation = observationId.success
+    ? await rateMemoryRepo.getObservation(p.scope, observationId.data, p.timeZone)
+    : null;
+  const evidence =
+    observation && observation.sourceMessageId === id
+      ? Object.values(observation.evidence.fields)
+          .map((f) => f.quote)
+          .filter((q): q is string => typeof q === 'string' && q.length >= 3)
+      : [];
   const pane = (
     <MessagePane
       data={message}
@@ -36,6 +48,7 @@ export default async function MessagePage({
       tenders={p.tenders}
       actingAs={p.actingAs}
       justLinked={search.linked === '1'}
+      evidence={evidence}
     />
   );
   return (
