@@ -15,8 +15,14 @@ export const MessageClassifyInput = z.object({
 });
 export type MessageClassifyInput = z.infer<typeof MessageClassifyInput>;
 
+/** What the model may answer: `quote_sent` is set by code for outbound history (M14), never by the model. */
+const INBOUND_CLASSES = MESSAGE_CLASSIFICATIONS.filter((c) => c !== 'quote_sent') as [
+  Exclude<(typeof MESSAGE_CLASSIFICATIONS)[number], 'quote_sent'>,
+  ...Array<Exclude<(typeof MESSAGE_CLASSIFICATIONS)[number], 'quote_sent'>>,
+];
+
 export const MessageClassification = z.object({
-  classification: z.enum(MESSAGE_CLASSIFICATIONS),
+  classification: z.enum(INBOUND_CLASSES),
   confidence: z.number().min(0).max(1),
   language: Lang,
   isAutoReply: z.boolean(),

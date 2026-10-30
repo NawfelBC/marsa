@@ -36,6 +36,8 @@ export const CONNECTION_KINDS = [
   'whatsapp_simulator',
   // Emails forwarded by the client's staff to their alias on Marsa's shared mailbox (B102).
   'forwarding',
+  // Past emails uploaded as a .zip of .eml files or an .mbox (M14): holds `upload` messages, never sends.
+  'mail_import',
 ] as const;
 export type ConnectionKind = (typeof CONNECTION_KINDS)[number];
 export const CONNECTION_STATUSES = ['connected', 'error', 'disconnected'] as const;
@@ -73,10 +75,18 @@ export const MESSAGE_CLASSIFICATIONS = [
   'internal',
   'marketing',
   'other',
+  // An outbound email that is a priced quote the forwarder sent (rate memory, M14); never for live mail.
+  'quote_sent',
 ] as const;
 export type MessageClassification = (typeof MESSAGE_CLASSIFICATIONS)[number];
 export const LINK_METHODS = ['reference_match', 'thread', 'ai', 'manual'] as const;
 export type LinkMethod = (typeof LINK_METHODS)[number];
+/**
+ * Where a stored message came from (M14): the live sync, a mailbox backfill, or an uploaded export.
+ * Only `live` messages reach the crew; the others are read for rate memory only.
+ */
+export const MESSAGE_SOURCES = ['live', 'history', 'upload'] as const;
+export type MessageSource = (typeof MESSAGE_SOURCES)[number];
 export const MESSAGE_STATUSES = ['new', 'processed', 'needs_review', 'ignored', 'failed'] as const;
 export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
 export const CONVERSATION_STATES = ['open', 'needs_review', 'handed_over', 'closed'] as const;
@@ -258,6 +268,22 @@ export const RATE_UNITS = [
   'per_shipment',
 ] as const;
 export type RateUnit = (typeof RATE_UNITS)[number];
+export const OBSERVATION_KINDS = ['sold', 'bought'] as const;
+export type ObservationKind = (typeof OBSERVATION_KINDS)[number];
+export const OBSERVATION_STATUSES = ['observed', 'confirmed', 'dismissed'] as const;
+export type ObservationStatus = (typeof OBSERVATION_STATUSES)[number];
+export const OBSERVATION_SOURCE_KINDS = [
+  'sent_quote_email',
+  'sent_quote_attachment',
+  'partner_reply',
+  'carrier_offer',
+  'rate_sheet_attachment',
+] as const;
+export type ObservationSourceKind = (typeof OBSERVATION_SOURCE_KINDS)[number];
+export const IMPORT_SOURCES = ['outlook', 'gmail', 'upload'] as const;
+export type ImportSource = (typeof IMPORT_SOURCES)[number];
+export const IMPORT_STATUSES = ['running', 'done', 'failed'] as const;
+export type ImportStatus = (typeof IMPORT_STATUSES)[number];
 export const CHARGE_BASES = ['per_shipment', 'per_container', 'per_kg', 'per_cbm', 'per_document'] as const;
 export type ChargeBasis = (typeof CHARGE_BASES)[number];
 export const VAT_CATEGORIES = ['standard', 'zero', 'exempt', 'out_of_scope'] as const;

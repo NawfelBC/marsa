@@ -65,6 +65,7 @@
     "./home": "./src/home.ts",
     "./results": "./src/results.ts",
     "./evidence-trace": "./src/evidence-trace.ts",
+    "./rate-memory": "./src/rate-memory.ts",
     "./xray": "./src/xray.ts"
   },
   "scripts": {

@@ -163,6 +163,16 @@ export const RulesSchema = z.strictObject({
             .prefault({}),
         })
         .prefault({}),
+      /** Rate memory (M14): prices read from past emails, used only once a person confirms them. */
+      rateMemory: z
+        .strictObject({
+          enabled: z.boolean().default(true),
+          /** How far back a history import reads, in days. */
+          backfillDays: z.number().int().min(1).max(365).default(90),
+          /** An observation older than this is not used for pricing. */
+          maxAgeDays: z.number().int().min(1).max(365).default(60),
+        })
+        .prefault({}),
     })
     .prefault({}),
   procurement: z
