@@ -10047,6 +10047,7 @@ a.ops-ob:hover {
   color: var(--text);
 }
 .site-clip {
+  position: relative;
   margin-top: 20px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
@@ -10059,6 +10060,22 @@ a.ops-ob:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* No player: the whole clip is its pause switch, with the ring on the frame (it clips its content). */
+.site-clip-toggle {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.site-clip-toggle:focus-visible {
+  outline: none;
+}
+.site-clip:has(.site-clip-toggle:focus-visible) {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
 }
 
 /* Packages */
