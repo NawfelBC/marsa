@@ -239,6 +239,7 @@ export async function reviewShipment(deps: CostDeps, shipmentId: string): Promis
           currency: review.currency,
           caption: `Cost Controller found ${u.description.toLowerCase()} not billed on ${shipment.ref}`,
           href: `/app/shipments/${shipment.ref}`,
+          source: `approval:${result.id}`,
         },
         deps.log,
       );

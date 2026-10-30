@@ -195,15 +195,19 @@ test.describe('a company of its own', () => {
     try {
       const money = door(page, 'Protected');
       await expect(money).toContainText('AED0');
-      // After the page's first read: the stream delivers these as live changes, paced.
-      await liveRepo.emitCatch(scope, {
-        roleKey: 'accounts_payable_officer',
-        kind: 'unbilled',
+      // After the page's first read: the stream delivers these as live changes, paced. The same catch
+      // twice (a retried job) counts once.
+      const caught = {
+        roleKey: 'accounts_payable_officer' as const,
+        kind: 'unbilled' as const,
         amountMinor: 41_000,
         currency: 'AED',
         caption: 'Accounts Payable Officer found an unbilled storage charge on KCS-90001',
         href: '/app/shipments/KCS-90001',
-      });
+        source: `approval:${randomUUID()}`,
+      };
+      await liveRepo.emitCatch(scope, caught);
+      await liveRepo.emitCatch(scope, caught);
       const taskId = await liveRepo.startTask(scope, {
         roleKey: 'accounts_payable_officer',
         kind: 'invoice.check',
@@ -213,6 +217,9 @@ test.describe('a company of its own', () => {
       await liveRepo.finishTask(scope, taskId, { status: 'done', summary: 'Ready to post', href: null });
       await expect(money).toContainText('AED410');
       await expect(money).toContainText('AED 410 this month');
+      // Longer than the money channel's 3 s pace: a second count would have shown by now.
+      await page.waitForTimeout(3_500);
+      await expect(money).toContainText('AED410');
       const finished = main(page).getByRole('region', { name: 'Just finished' });
       await expect(finished.getByRole('listitem').first()).toContainText(
         'Accounts Payable Officer checked supplier invoice · INV-77 · Test Haulage',

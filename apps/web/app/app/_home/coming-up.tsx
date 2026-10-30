@@ -15,6 +15,7 @@ export function ComingUp({ items }: { items: ComingItem[] }) {
             <a href={c.href} className="hm-li">
               <span className={cx('d', c.tone)} aria-hidden="true" />
               <span className="x">
+                {c.tone === 'crit' ? <span className="sr-only">Urgent: </span> : null}
                 <strong>{c.subject}</strong> {c.text}
               </span>
               <span className={cx('w', c.deadline && 'o')}>{c.when}</span>

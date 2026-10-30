@@ -88,7 +88,7 @@ export const CrewEventSchema = z.discriminatedUnion('type', [
     approvalId: z.string(),
     href: z.string(),
   }),
-  z.object({ ...task, type: z.literal('task.failed'), title: z.string() }),
+  z.object({ ...task, type: z.literal('task.failed'), kind: z.string().optional(), title: z.string() }),
   z.object({
     ...base,
     type: z.literal('counter'),
@@ -104,6 +104,8 @@ export const CrewEventSchema = z.discriminatedUnion('type', [
     currency: z.string(),
     caption: z.string(),
     href: z.string(),
+    /** What was caught ("invoice:<id>", "approval:<id>"), so Home never counts it twice; absent on older events. */
+    source: z.string().optional(),
   }),
 ]);
 export type CrewEvent = z.infer<typeof CrewEventSchema>;

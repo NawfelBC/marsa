@@ -167,7 +167,8 @@ export function Doors({ home, phone }: { home: HomeData; phone: boolean }) {
     ),
     watch: (rise) => (
       <Door
-        href="/app/shipments?attention=1"
+        // Nothing needs attention: the whole list, not an empty tab.
+        href={home.watch.quiet ? '/app/shipments' : '/app/shipments?attention=1'}
         tag="Watch"
         quiet={home.watch.quiet}
         phone={phone}

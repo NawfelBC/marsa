@@ -133,7 +133,7 @@ export async function quotesForMessage(scope: TenantDb, messageId: string) {
     .select({ id: quotes.id, number: quotes.number, status: quotes.status })
     .from(quotes)
     .where(tenantWhere(scope, quotes.tenantId, eq(quotes.requestMessageId, messageId)))
-    .orderBy(asc(quotes.createdAt));
+    .orderBy(asc(quotes.createdAt), asc(quotes.number));
 }
 
 /** A new quote for a request (02 §3.6 step 1): its number from the tenant's counter, status `extracting`. */

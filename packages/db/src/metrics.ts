@@ -706,6 +706,7 @@ export async function moneyCatches(scope: TenantDb, period: Period): Promise<Cat
       ),
     database
       .select({
+        id: approvals.id,
         amount: approvals.amountMinor,
         at: approvals.createdAt,
         payload: approvals.payload,
@@ -734,6 +735,7 @@ export async function moneyCatches(scope: TenantDb, period: Period): Promise<Cat
       amountMinor: Number(r.amount),
       at: r.at,
       href: `/app/invoices/${r.id}`,
+      source: `invoice:${r.id}`,
       caption: `Accounts Payable Officer flagged ${r.number ?? 'an invoice'} · ${r.supplier ?? ISSUE_WORDS[r.kind] ?? 'an overcharge'}`,
     })),
     ...unbilled
@@ -743,6 +745,7 @@ export async function moneyCatches(scope: TenantDb, period: Period): Promise<Cat
         amountMinor: Number(r.amount),
         at: r.at,
         href: r.ref ? `/app/shipments/${r.ref}` : '/app/approvals',
+        source: `approval:${r.id}`,
         caption: `Cost Controller found ${String((r.payload as { description?: unknown }).description ?? 'a cost').toLowerCase()} not billed${r.ref ? ` on ${r.ref}` : ''}`,
       })),
   ].sort((a, b) => b.at.getTime() - a.at.getTime());
