@@ -406,17 +406,18 @@ function drafts(o: BackgroundOptions): Draft[] {
   return out;
 }
 
+// From the customer, so each reads as the customer's side of the thread.
 const SUBJECTS = [
   'Booking request',
   'Re: Booking request',
   'Cargo ready date',
-  'Pre-alert',
-  'Documents attached',
+  'Re: Pre-alert',
+  'Documents for customs',
   'Re: Delivery appointment',
-  'Vessel schedule update',
+  'Re: Schedule update',
   'Customs clearance status',
-  'Re: Documents attached',
-  'Freight invoice',
+  'Re: Documents for customs',
+  'Re: Freight invoice',
 ];
 
 function messagesFor(
