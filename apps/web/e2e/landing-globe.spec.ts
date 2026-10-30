@@ -22,7 +22,7 @@ for (const theme of ['light', 'dark'] as const) {
       await context.addCookies([{ name: 'marsa-theme', value: theme, url: baseURL! }]);
     });
 
-    test('the globe turns behind the hero, decorative, without widening the page', async ({ page }) => {
+    test('the globe sits behind the hero, decorative, without widening the page', async ({ page }) => {
       await page.goto('/');
       await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
       await expect(heroHeading(page)).toBeVisible();
@@ -34,7 +34,7 @@ for (const theme of ['light', 'dark'] as const) {
       const box = await globe(page).boundingBox();
       expect(box?.width).toBeGreaterThan(400);
       await expect(globe(page)).toHaveAttribute('data-state', 'running');
-      // It moves: two frames half a second apart differ.
+      // Ships and planes move (the globe itself does not turn): two frames half a second apart differ.
       const first = await frame(page);
       await expect.poll(() => frame(page), { timeout: 3000 }).not.toBe(first);
       // The cards over it are frosted glass.
