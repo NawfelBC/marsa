@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input, Label, Select } from '@marsa/ui';
+import { Button, DateInput, Input, Label, Select } from '@marsa/ui';
 import { useActionState } from 'react';
 import { createShipmentAction, type NewShipmentState } from './actions';
 
@@ -78,10 +78,10 @@ export function NewShipmentForm({ customers }: { customers: Array<{ value: strin
           <legend>Dates</legend>
           <div className="grid2">
             <Label label="ETD" error={e.etd}>
-              <Input name="etd" defaultValue={v('etd')} type="date" />
+              <DateInput name="etd" defaultValue={v('etd')} />
             </Label>
             <Label label="ETA" error={e.eta}>
-              <Input name="eta" defaultValue={v('eta')} type="date" />
+              <DateInput name="eta" defaultValue={v('eta')} />
             </Label>
           </div>
         </fieldset>

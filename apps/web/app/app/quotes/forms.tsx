@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog, Input, Label, Select, StatusDot, Textarea } from '@marsa/ui';
+import { Button, DateInput, Dialog, Input, Label, Select, StatusDot, Textarea } from '@marsa/ui';
 import { useActionState, useState } from 'react';
 import { LOST_REASON_LABEL, LOST_REASONS } from './_lib/outcome';
 import {
@@ -285,7 +285,7 @@ export function NewQuoteForm({
           <legend>Dates</legend>
           <div className="grid2">
             <Label label="Cargo ready" error={err('readyDate')} help="Optional">
-              <Input type="date" name="readyDate" defaultValue={typed('readyDate')} />
+              <DateInput name="readyDate" defaultValue={typed('readyDate')} />
             </Label>
           </div>
         </fieldset>

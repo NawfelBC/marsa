@@ -1,5 +1,5 @@
 import { opsConsoleRepo } from '@marsa/db';
-import { Button, DataTable, FilterMenu, Panel, StatusDot } from '@marsa/ui';
+import { Button, DataTable, DateInput, FilterMenu, Panel, StatusDot } from '@marsa/ui';
 import { OpsHead } from '../_components/ops-head';
 import type { Metadata } from 'next';
 import { dateParam, numberParam, opsContext, param, withParams, type SearchParams } from '../_lib/context';
@@ -71,11 +71,11 @@ export default async function RequestsPage({ searchParams }: { searchParams: Sea
             </label>
             <label className="flbl">
               <span>From</span>
-              <input className="inp" name="from" type="date" defaultValue={value('from')} />
+              <DateInput name="from" defaultValue={value('from')} />
             </label>
             <label className="flbl">
               <span>To</span>
-              <input className="inp" name="to" type="date" defaultValue={value('to')} />
+              <DateInput name="to" defaultValue={value('to')} />
             </label>
             <Button type="submit" variant="secondary" size="sm">
               Filter

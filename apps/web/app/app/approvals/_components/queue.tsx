@@ -2,8 +2,9 @@ import { CREW } from '@marsa/core/crew';
 import { ageLabel } from '@marsa/core/metrics';
 import { EmptyState, FilterChips, Kbd } from '@marsa/ui';
 import { Lock } from 'lucide-react';
+import Link from 'next/link';
+import { ListScroll } from '../../_components/list-scroll';
 import { queueHref, shownFilters, type Queue, type QueueItem } from '../_lib/load';
-import { QueueScroll } from './workbench';
 
 // The queue (02 §2.5.1, design/screens/Approvals and PhoneApprovals): the team filter with counts, one row
 // per approval, the open one highlighted, and the ones this person cannot decide shown locked with who can.
@@ -82,9 +83,12 @@ export function QueueList({ queue, selectedId }: { queue: Queue; selectedId: str
           queue.visible.map((a) => {
             const on = a.id === selectedId;
             return (
-              <a
+              // A client-side navigation, so the queue stays put while the detail beside it changes.
+              <Link
                 key={a.id}
                 href={queueHref(queue.dept, a.id)}
+                prefetch={false}
+                scroll={false}
                 className={on ? 'q on' : 'q'}
                 aria-current={on ? 'true' : undefined}
               >
@@ -97,12 +101,12 @@ export function QueueList({ queue, selectedId }: { queue: Queue; selectedId: str
                   {a.summary ? <span className="meta">{a.summary}</span> : null}
                   <span className="meta">{who(a)}</span>
                 </span>
-              </a>
+              </Link>
             );
           })
         )}
       </div>
-      <QueueScroll />
+      <ListScroll listId="approval-queue-list" rowSelector="a.q" />
       <p className="ap-keys" aria-hidden="true">
         <span>
           <Kbd>J</Kbd>

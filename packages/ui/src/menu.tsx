@@ -14,10 +14,20 @@ export interface MenuProps {
   label: string;
   /** Where the panel opens: under the trigger (default) or above it (sidebar footer). */
   placement?: 'below' | 'above';
+  /** Which edge of the trigger the panel lines up with: `end` for a trigger at the right of a row, so the
+   *  panel opens leftwards and stays inside the page. */
+  align?: 'start' | 'end';
   className?: string;
 }
 
-export function Menu({ trigger, children, label, placement = 'below', className }: MenuProps) {
+export function Menu({
+  trigger,
+  children,
+  label,
+  placement = 'below',
+  align = 'start',
+  className,
+}: MenuProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -45,7 +55,7 @@ export function Menu({ trigger, children, label, placement = 'below', className 
       {trigger({ 'aria-expanded': open, 'aria-controls': id, onClick: () => setOpen((v) => !v) })}
       <div
         id={id}
-        className={cx('menu-panel', placement === 'above' && 'above')}
+        className={cx('menu-panel', placement === 'above' && 'above', align === 'end' && 'end')}
         role="region"
         aria-label={label}
         hidden={!open}

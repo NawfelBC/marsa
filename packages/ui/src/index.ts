@@ -15,6 +15,7 @@ export * from './segmented';
 export * from './select';
 export * from './shell';
 export * from './side-panel';
+export * from './date-input';
 export * from './states';
 export * from './status';
 export * from './surfaces';

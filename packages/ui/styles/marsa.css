@@ -1144,6 +1144,178 @@ pre.code {
   top: auto;
   bottom: calc(100% + 4px);
 }
+/* ---------- date field (DateInput) ---------- */
+.dp {
+  position: relative;
+  width: 100%;
+}
+.dp .dp-text {
+  padding-right: 36px;
+}
+.dp-btn {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.dp-btn:hover,
+.dp-btn[aria-expanded='true'] {
+  background: var(--hover);
+  color: var(--text);
+}
+.dp-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.dp-btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.dp-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 272px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  box-shadow: var(--pop);
+}
+.dp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.dp-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.dp-nav {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.dp-nav:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.dp-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.dp-wd {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.dp-day {
+  width: 100%;
+  height: 34px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.dp-day:hover {
+  background: var(--hover);
+}
+.dp-day:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.dp-day.out {
+  color: var(--muted);
+}
+.dp-day.today {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.dp-day.on,
+.dp-day.on:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.dp-day:disabled {
+  color: var(--muted);
+  opacity: 0.4;
+  cursor: default;
+  background: transparent;
+}
+.dp-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.dp-link {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.dp-link:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+@media (max-width: 767px) {
+  .dp-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .dp .dp-text {
+    padding-right: 44px;
+  }
+  .dp-panel {
+    width: 100%;
+    max-width: 360px;
+  }
+  .dp-day {
+    height: 40px;
+    font-size: 15px;
+  }
+}
+.menu-panel.end {
+  left: auto;
+  right: 0;
+}
 .menu-panel[hidden] {
   display: none;
 }
@@ -3122,6 +3294,28 @@ button.side-user-row:hover {
   display: flex;
   flex-direction: column;
 }
+/* Wide screens: a list-and-detail page (the inbox, the approval queue) fills the viewport and the list and
+   the open item scroll on their own, so a long list never pushes the page far down. */
+@media (min-width: 1180px) {
+  .main-panel.fit {
+    height: calc(100vh - 16px - var(--sticky-top, 0px));
+    min-height: 0;
+  }
+  .main-panel.fit :is(.inb-split, .aq-split) {
+    flex-wrap: nowrap;
+  }
+  .main-panel.fit .aq-col {
+    min-height: 0;
+  }
+  .main-panel.fit :is(.inb-list, .inb-read, .aq-list, .ap-pane) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .main-panel.fit .aq-list {
+    flex: 1;
+    min-height: 0;
+  }
+}
 .app a.q {
   display: flex;
   gap: 12px;
@@ -3605,6 +3799,13 @@ button.side-user-row:hover {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  /* Its width, not the window's, decides which columns fit beside the side panel. */
+  container: list-main / inline-size;
+}
+@container list-main (max-width: 999px) {
+  .tbl .hide-narrow {
+    display: none;
+  }
 }
 .list-aside {
   flex: 1 1 300px;
@@ -5510,22 +5711,6 @@ ul.plain-list {
 }
 .inb-list-empty {
   padding: 24px 16px;
-}
-/* Wide screens: the inbox fills the viewport and the list and the open message scroll on their own,
-   so a long list never pushes the page (and the reading pane) far down. */
-@media (min-width: 1180px) {
-  .main-panel.inbox {
-    height: calc(100vh - 16px - var(--sticky-top, 0px));
-    min-height: 0;
-  }
-  .main-panel.inbox .inb-split {
-    flex-wrap: nowrap;
-  }
-  .main-panel.inbox .inb-list,
-  .main-panel.inbox .inb-read {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
 }
 .inb-row {
   display: flex;

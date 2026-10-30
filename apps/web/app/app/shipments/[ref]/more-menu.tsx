@@ -8,6 +8,7 @@ export function ShipmentMoreMenu({ activityHref }: { activityHref: string }) {
   return (
     <Menu
       label="More actions"
+      align="end"
       trigger={(props) => (
         <IconButton
           label="More actions"

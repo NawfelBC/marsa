@@ -2,7 +2,7 @@
 
 import type { Mode } from '@marsa/core/enums';
 import type { TenderMapping } from '@marsa/core/tender';
-import { Button, Dialog, FileDrop, IconTile, Input, Label, Select } from '@marsa/ui';
+import { Button, DateInput, Dialog, FileDrop, IconTile, Input, Label, Select } from '@marsa/ui';
 import { Sheet, Upload } from 'lucide-react';
 import { useActionState, useRef, useState } from 'react';
 import {
@@ -107,7 +107,7 @@ function UploadTenderDialog({
           />
         </Label>
         <Label label="Deadline" help="Optional: the day the customer wants it back">
-          <Input type="date" name="deadline" />
+          <DateInput name="deadline" />
         </Label>
         <OperatorConfirm name={actingAs} />
         {rejected ? (

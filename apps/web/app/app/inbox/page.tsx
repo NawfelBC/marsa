@@ -25,7 +25,7 @@ export default async function InboxPage({
   return (
     <AppScreen
       active="inbox"
-      mainClassName="flush inbox"
+      mainClassName="flush fit"
       desktop={
         <InboxDesktop data={p.data} query={p.query} message={message} now={p.now} timeZone={p.timeZone}>
           {message ? (
