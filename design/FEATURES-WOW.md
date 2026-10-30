@@ -12,7 +12,7 @@ Five new visual features that make Marsa feel alive instead of like an inbox, th
 | 6 | Tracking data: milestones and free time (no new screen) | existing `ShipmentDetail`, `Shipments`, `Approvals`, `Notifications` | n/a |
 | 7 | Home, redesigned ("control room") | `Main`, `PhoneHome` | `/app` |
 | 8 | Approvals, redesigned ("where every number came from") | `Approvals`, `PhoneApproval` | `/app/approvals` |
-| 9 | Page background (grid + warm glow) on every app page | all app screens (class `pg`) | all |
+| 9 | Page background (warm glow, no grid) on every app page | all app screens (class `pg`) | all |
 | 10 | Landing hero globe | `Landing` | `/` |
 
 Feature 6 is the engine under the map, and it gives the crew real value: "where is my container?" replies, delay warnings to customers, and demurrage/detention warnings before the free days run out. Marsa is **not** a tracking product and must not become one. It consumes milestone data and acts on it.
@@ -56,7 +56,7 @@ The designs **simulate** live behaviour with timers so they play on the canvas. 
    - CSS transitions only on transform and opacity.
    - Every motion respects `prefers-reduced-motion` and shows final values instantly.
    - No animation library unless one is already in the repo; prefer CSS plus small hooks.
-4. **Atmosphere styles.** The faint grid and warm glow (`.grid-layer` / `.glow` from `Landing.dc.html`) become `HeroBackdrop`, used only on Live, Results and the map. Both themes.
+4. **Atmosphere styles.** No separate hero backdrop: the page background of §9 (warm glow, no grid) is the only atmosphere. Do not add grid layers anywhere.
 
 ---
 
@@ -245,21 +245,20 @@ Match the redesign's tokens and spacing. Status colours follow IMPLEMENTATION.md
 
 ## 7. Home, redesigned — `/app` (`Main.dc.html`, `PhoneHome.dc.html`)
 
-Replaces the current home. The idea: an operations manager manages by exception, so the first thing Faisal sees is how many shipments are fine, which few are not, and how much money Marsa protected — then what needs his decision.
+Replaces the current home. Home is a calm overview, **not** a dashboard: it shows three things that matter today and links out; it does not repeat lists that live on other pages (no approvals list, no shipments table, no crew cards, no stats row). It fits one laptop screen.
 
-- **Decision bar** (top, full width): "7 decisions waiting · oldest waiting 1 h", the split by type, and "Start reviewing".
-- **Today at a glance** (one panel under the decision bar):
-  - **Three headline numbers side by side**, separated by thin dividers: "138 of 142" shipments on track (with "38 arriving this week"), "4 shipments need you today" in the accent colour (with the split, e.g. "1 urgent · 2 to check · 1 waiting on you", linking to the Shipments "Needs attention" tab), and "AED 3,120" money protected today in the success colour (with "AED 18,640 this month").
-  - "On track" = active shipments whose status flag is ok (no open requirement past due, no mismatch, no free-time warning, ETA not slipped beyond the threshold) — computed in `packages/core`, same rule as the Shipments "Needs attention" tab, so the numbers always agree.
-  - Money protected = the sum of concrete, linked catches: overcharges caught on supplier invoices, charges found that weren't billed to customers, free-time fees avoided (§6; only where the per-day rate is known). Shown as three small chips under the numbers. When a catch happens (crew event) the number counts up and one caption appears beside the chips ("+AED 410 · Accounts Payable Officer found an unbilled storage charge on KCS-10301"). Nothing estimated; on a day with nothing caught show "AED 0" quietly.
-  - **One card per shipment that needs attention** (up to 4, then "All n →"): ref, mode, route, a thin route line with a ship / plane / truck badge at the current position (from §6 milestones + schedule estimate), the departure and arrival labels, the issue in its status colour, the crew member handling it, and "Open →".
-  - No dot field, no long sentence.
-- **Role-based order:** the owner role sees money protected as the first headline number. Store as a per-role preference; no separate page.
-- **Small stats row:** quote requests answered today, median first reply to quotes, drafts approved without edits, documents checked.
-- **Your crew right now:** one calm card per hired crew member: state (Needs you / Working / Idle), the current **task** (not every step), a slow progress bar and "for 2 min". Needs-you first, linking to the approval. A card changes only when its task changes, with a short soft highlight. No rotating step text.
-- **Bottom:** Waiting for you (top 4); Just finished (last 5, one slides in per event, paced); Coming up (arrivals, sailings, free-time warnings from §6).
-- **Pacing:** never two animated changes at the same moment; the hero caption, Just finished and crew cards share the pacing queue from §0.
-- **Phone:** "Review 7 decisions" button, a "Today at a glance" card with the three numbers in a row and the money caption, the attention cards as a horizontal swipe row, crew right now (top 4), waiting for you (top 3).
+- **Greeting:** date, "Good morning, Faisal", and one quiet line ("Three things matter today. Everything else is handled.").
+- **Three doors** (three large cards in a row, the whole card is the link):
+  1. **Decide** → Approvals: number of decisions waiting (accent colour), "decisions for you · oldest 1 h", a small stacked-paper visual.
+  2. **Watch** → Shipments "Needs attention" tab: "4 of 142" shipments need attention, "· 138 on track", a small route line (origin → destination of the most urgent one) with a moving ship / plane / truck glyph. "Needs attention" uses exactly the same rule and function as the Shipments tab, so the numbers always agree.
+  3. **Protected** → Results: money protected today (success colour), "· AED 18,640 this month", a small sparkline of the month. Money protected = the sum of concrete, linked catches (supplier overcharges, unbilled rebillable charges, free-time fees avoided where the per-day rate is known). Nothing estimated; "AED 0" quietly on a day with nothing caught.
+  - Hover lifts the card slightly with a soft accent glow. Visuals animate gently (ship glides, sparkline draws once).
+- **Coming up** (left panel, up to 4 items, link to Shipments): the next arrivals and sailings from schedules / §6 milestones, quote ready dates, and free-time warnings (§6) in orange ("MSKU4821930 free time ends · in 2 days").
+- **Just finished** (right panel, last 4 crew tasks with time, link "Watch live" → `/app/live`): header "Your crew · 571 tasks today". New tasks slide in one at a time through the pacing queue (§0); never two animated changes at once.
+- **Role-based:** the owner role sees Protected as the first door. Store as a per-role preference; no separate page.
+- **Phone:** greeting, the three doors stacked as compact cards, Coming up (3), Just finished (3, sliding in calmly), tab bar.
+- **Empty and quiet states:** 0 decisions → Decide card shows "All caught up" with a check; 0 attention → "All 142 on track"; nothing caught today → "AED 0 today" with the month figure; no events in the last hour → "Your crew is quiet right now · last task 08:55".
+- No hours / time-saved figures, no time estimates.
 
 ## 8. Approvals, redesigned — `/app/approvals` (`Approvals.dc.html`, `PhoneApproval.dc.html`)
 
@@ -273,7 +272,7 @@ The approval detail shows the draft in the middle and its sources on the right (
 
 ## 9. Page background — every app page
 
-The main content area of every app screen (and the phone screen background) gets a faint 40 px grid with a warm orange glow in the top-right corner that fades out downwards (32 px grid on phone). It is the `.pg` class in the design files (tokens `--pg-grid`, `--pg-glow`, both themes). Cards and tables keep their solid surfaces on top. Implement once as a layout-level style in `packages/ui` (not per page); the map page keeps its own map background. No images, pure CSS, and it must not scroll-jank or repaint on scroll.
+The main content area of every app screen (and the phone screen background) gets a soft warm orange glow in the top-right corner on the plain surface colour. **No grid lines** (Nawfel removed them; the landing hero has no grid either). It is the `.pg` class in the design files (token `--pg-glow`, both themes). Cards and tables keep their solid surfaces on top. Implement once as a layout-level style in `packages/ui` (not per page); the map page keeps its own map background. Pure CSS, no images, no repaint on scroll.
 
 ---
 
@@ -318,9 +317,9 @@ Commit after each coherent step and keep every check green: `pnpm lint typecheck
 
 ## 11. Landing hero globe (`Landing.dc.html`)
 
-The landing page hero gets a slowly turning dotted globe behind the product card: land as dots, Jebel Ali as a pulsing orange hub, dotted arcs to the lanes Gulf forwarders run (Ningbo, Singapore, Mundra, Mombasa, Rotterdam, Santos by sea; Frankfurt, Shenzhen, New York, Almaty by air), small glowing ships (orange) and planes (blue) moving along them. One turn takes about 140 s; the product card and WhatsApp card become frosted glass so the globe shows through.
+The landing page hero gets a slowly turning dotted globe behind the product card: land as dots, Jebel Ali as a pulsing orange hub, dotted arcs to the lanes Gulf forwarders run (Ningbo, Singapore, Mundra, Mombasa, Rotterdam, Santos by sea; Frankfurt, Shenzhen, New York, Almaty by air), small glowing ships (orange) and planes (blue) moving along them. One turn takes about 140 s; the product card and WhatsApp card become slightly translucent so the globe shows through (no backdrop blur, it is expensive over moving content).
 
-- The design file builds it with CSS 3D (one element per dot) so it plays on the canvas. **Do not ship it that way.** In the site, draw it on a single `<canvas>` (2D context, orthographic projection, ~4–5k land points at about 1.5° generated at build time from public-domain land data, the same source as the map in §5), redrawn with `requestAnimationFrame`. No WebGL/globe library unless one is already in the repo.
+- The design file shows a still globe (one SVG path of land dots, centred on the Gulf) with ships and planes moving along the routes, kept light so the design canvas stays fast. **The real site spins the globe** as described here. In the site, draw it on a single `<canvas>` (2D context, orthographic projection, ~4–5k land points at about 1.5° generated at build time from public-domain land data, the same source as the map in §5), redrawn with `requestAnimationFrame`. No WebGL/globe library unless one is already in the repo.
 - Only draw the front hemisphere; arcs are great circles raised slightly above the surface (planes higher than ships); markers fade in/out at the ends of each route.
 - Colours from the landing tokens in both themes; sized for devicePixelRatio; pauses when off-screen (IntersectionObserver) or the tab is hidden; `prefers-reduced-motion` draws one still frame centred on the Gulf with no markers.
 - It is decoration: `aria-hidden`, no layout shift, the hero text and card stay readable on top, and it must not hurt Lighthouse performance on the marketing page (lazy-start after first paint; keep the canvas off the LCP path).

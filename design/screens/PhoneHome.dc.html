@@ -29,107 +29,81 @@ a:hover{color:inherit}
 
 .light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
 .dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
-.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
-.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),var(--pg-base)}
 .pg.pg-root{--pg-base:var(--bg)}
 .pg .grid-layer,.pg .glow{display:none}
 
-.light{--done-tint:rgba(22,121,74,.08)}
-.dark{--done-tint:rgba(95,211,154,.08)}
-@keyframes capA{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@keyframes capB{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@keyframes ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.8);opacity:0}}
-.hcard{padding:14px 14px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;gap:2px}
-.hcard .lbl{font-size:12.5px;color:var(--text-2);font-weight:500}
-.hcard .lbl em{font-style:normal;color:var(--muted);font-weight:400}
-.pbig{font-size:46px;line-height:1;font-weight:600;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:6px 0 2px -2px;white-space:nowrap}
-.pbig small{font-size:22px;font-weight:500;letter-spacing:-.02em;color:var(--text-2);margin:0 10px 0 3px}
-.pbig small:last-child{margin-right:0}
-.psub{margin:0;font-size:13.5px;line-height:1.4;color:var(--text-2)}
-.pcap{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:9px;border-top:1px solid var(--line);font-size:12.5px;color:var(--text-2);min-width:0}
-.pcap b{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;font-weight:500;color:var(--ok);background:var(--ok-tint);padding:1px 6px;border-radius:4px;flex:none}
-.pcap span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pcap strong{font-weight:550;color:var(--text)}
-.pcap.ka{animation:capA .7s cubic-bezier(.2,.7,.2,1) both}.pcap.kb{animation:capB .7s cubic-bezier(.2,.7,.2,1) both}
-.pr{display:flex;align-items:center;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line);transition:background .6s ease}
-.pr:last-child{border-bottom:0}
-.pr.done{background:var(--done-tint)}
-.pav{width:28px;height:28px;border-radius:50%;background:var(--hover);border:1px solid var(--line);color:var(--text-2);font-size:10.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
-.pr.need .pav,.pr.work .pav{background:var(--accent-tint);color:var(--accent-text)}
-.pr .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.pr .nm{font-size:13.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pr .ln{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap;flex:none}
-.chip i{width:6px;height:6px;border-radius:50%;background:currentColor;position:relative}
-.ch-need{background:var(--accent-tint);color:var(--accent-text)}
-.ch-work{background:var(--ok-tint);color:var(--ok)}
-.ch-work i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--ok);animation:ring 1.8s ease-out infinite}
-.ch-idle{background:var(--hover);color:var(--muted)}
-.ch-done{background:var(--ok-tint);color:var(--ok)}
-@media (prefers-reduced-motion: reduce){.app *,.app *::before,.app *::after{animation:none!important;transition:none!important}}
-
-.light{--dot:#DEDCD6;--dot-2:#B9B7B0;--accent-tint:#FDF0E9;--ok-tint:#EAF6EF;--info:#1F5BC4;--info-tint:#EDF3FE}
-.dark{--dot:#2B2D32;--dot-2:#4C4F57;--accent-tint:#2B1B13;--ok-tint:#13251C;--info:#8FB4FF;--info-tint:#152034}
-.thd{display:flex;align-items:center;justify-content:space-between}
-.tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:4px;background:var(--hover);color:var(--muted);font-size:11px;font-weight:500;margin-left:6px}
-.pbig small.of{font-size:20px;color:var(--muted);margin-left:8px}
-.pbig .cur{font-size:20px;font-weight:500;color:var(--muted);margin-right:7px;letter-spacing:-.01em}
-.pdots{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:5px;margin:12px 0 2px}
-.pdots i{display:block;aspect-ratio:1/1;border-radius:50%;background:var(--dot);position:relative}
-.pdots i.a{background:var(--dot-2)}
-.pdots i.p{transform:scale(1.2)}
-.pdots i.p::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:ring 2.4s ease-out infinite}
-.pdots i.crit{background:var(--crit)}.pdots i.warn{background:var(--warn)}.pdots i.info{background:var(--info)}
-.pdots i.sel{outline:2px solid var(--text);outline-offset:2px}
-.pchips{display:flex;gap:6px;overflow:hidden;margin-top:10px}
-.pchip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--subtle);font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--text-2);white-space:nowrap;cursor:pointer}
-.pchip i{width:7px;height:7px;border-radius:50%}
-.pchip.on{border-color:var(--text-2);color:var(--text)}
-.piss{margin-top:8px;font-size:12.5px;line-height:1.4;color:var(--text-2)}
-.piss b{font-weight:500}
-.iss-crit{color:var(--crit)}.iss-warn{color:var(--warn)}.iss-info{color:var(--info)}
-.pcap span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
-.pcap{align-items:flex-start}
-
-.bcard{display:flex;flex-direction:column;gap:9px;padding:14px 14px 12px;border:1px solid var(--line);border-radius:10px;background:var(--subtle);min-width:0;transition:border-color .2s ease,transform .2s ease}
-.bcard:hover{border-color:var(--line-2);transform:translateY(-1px)}
-.bc1{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.bref{display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:600;color:var(--text)}
-.bref .sd{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--tone)}
-.bmode{font-size:11.5px;color:var(--muted)}
-.broute{font-size:15px;font-weight:550;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.broute .arr{color:var(--muted);font-weight:400}
-.rt{position:relative;height:2px;margin:12px 6px 0;background:var(--line-2);border-radius:2px}
-.rt.dashed{background:repeating-linear-gradient(90deg,var(--line-2) 0 5px,transparent 5px 9px)}
-.rfill{position:absolute;left:0;top:0;bottom:0;background:var(--tone);border-radius:2px;opacity:.85}
-.rend{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--subtle);border:1.5px solid var(--line-2)}
-.rglyph{position:absolute;top:-12px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);color:var(--tone);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px var(--subtle)}
-.rglyph::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--tone);animation:gpulse 3.2s ease-out infinite}
-.rlab{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:11.5px;color:var(--muted);white-space:nowrap}
-.biss{font-size:13px;font-weight:500;line-height:1.35;color:var(--tone-t);min-height:35px}
-.bwho{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
-.bwho>span:first-child{overflow:hidden;text-overflow:ellipsis}
-.bopen{color:var(--accent-text);font-weight:500}
-.t-crit{--tone:var(--crit);--tone-t:var(--crit)}
-.t-warn{--tone:var(--warn);--tone-t:var(--warn)}
-.t-info{--tone:var(--info);--tone-t:var(--info)}
-.pcards{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 0 0;padding:2px 16px 6px 0;scroll-snap-type:x mandatory;scrollbar-width:none}
-.pcards::-webkit-scrollbar{display:none}
-.pcards .bcard{flex:0 0 264px;scroll-snap-align:start;background:var(--surface)}
-.pcards .rend{background:var(--surface)}
-.pcards .rglyph{box-shadow:0 0 0 4px var(--surface)}
-.g3{display:grid;grid-template-columns:1fr 1fr 1.25fr;margin:10px 0 4px}
-.g3 .g{display:flex;flex-direction:column;gap:3px;padding:0 12px;min-width:0;color:inherit}
-.g3 .g:first-child{padding-left:0}
-.g3 .g+.g{border-left:1px solid var(--line)}
-.g3 b{font-size:34px;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.g3 b small{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin-right:4px}
-.g3 span{font-size:12.5px;color:var(--text-2);white-space:nowrap}
-.g3 .need b{color:var(--accent-text)}
-.g3 .money b{color:var(--ok)}
-@keyframes gpulse{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.7);opacity:0}}
-@media (prefers-reduced-motion:reduce){.rglyph::after{animation:none}}
-
+.light{--accent-tint:#FDF0E9;--ok-tint:#EAF6EF;--info:#1F5BC4;--orb:rgba(238,106,53,.16);--glass:rgba(255,255,255,.78);--done-tint:rgba(22,121,74,.08)}
+.dark{--accent-tint:#2B1B13;--ok-tint:#13251C;--info:#8FB4FF;--orb:rgba(242,117,63,.20);--glass:rgba(24,25,28,.72);--done-tint:rgba(95,211,154,.08)}
+.lnk{color:var(--accent-text);font-size:13px;font-weight:500}
+.hd{display:flex;flex-direction:column;gap:3px}
+.hd .dt{font-size:12.5px;color:var(--muted)}
+.hd h1{margin:0;font-size:22px;font-weight:600;letter-spacing:-.025em}
+.hd p{margin:2px 0 0;font-size:13.5px;color:var(--muted)}
+.doors{display:flex;flex-direction:column;gap:10px}
+.door{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:center;gap:12px;min-height:104px;padding:14px 14px 14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:inherit;overflow:hidden}
+.door::before{content:"";position:absolute;width:220px;height:220px;right:-90px;top:-120px;border-radius:50%;background:radial-gradient(closest-side,var(--orb),transparent);opacity:.55;pointer-events:none}
+.door .tx{display:flex;flex-direction:column;gap:2px;min-width:0;position:relative}
+.dtag{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:550;color:var(--text-2)}
+.dtag svg{color:var(--muted)}
+.dnum{display:flex;align-items:baseline;gap:6px;margin-top:4px;font-size:34px;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dnum small{font-size:14px;font-weight:500;color:var(--muted);letter-spacing:-.01em}
+.dlbl{margin-top:5px;font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dlbl span{color:var(--muted)}
+.d-acc .dnum{color:var(--accent-text)}
+.d-ok .dnum{color:var(--ok)}
+.dvis{position:relative;height:72px;display:flex;align-items:center;justify-content:center}
+.papers{position:relative;width:92px;height:62px}
+.papers i{position:absolute;left:50%;width:82px;height:50px;margin-left:-41px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface)}
+.papers i:nth-child(1){top:11px;transform:rotate(-7deg) translateX(-5px);opacity:.55}
+.papers i:nth-child(2){top:6px;transform:rotate(4deg) translateX(4px);opacity:.8}
+.papers i:nth-child(3){top:0;animation:pfloat 5s ease-in-out infinite alternate}
+.papers i:nth-child(3)::before{content:"";position:absolute;left:10px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.papers i:nth-child(3)::after{content:"";position:absolute;left:22px;right:10px;top:12px;height:4px;border-radius:2px;background:var(--line-2);box-shadow:-12px 12px 0 0 var(--line),-12px 22px 0 0 var(--line)}
+@keyframes pfloat{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.route{position:relative;width:108px;height:48px}
+.route .ln{position:absolute;left:6px;right:6px;top:22px;border-top:2px dashed var(--line-2)}
+.route .done{position:absolute;left:6px;top:21px;height:2px;width:0;background:linear-gradient(90deg,transparent,var(--accent));animation:rdone 14s linear infinite}
+.route .pt{position:absolute;top:17px;width:10px;height:10px;border-radius:50%;border:2px solid var(--line-2);background:var(--surface)}
+.route .pt.a{left:1px}.route .pt.b{right:1px;border-color:var(--accent)}
+.route .shp{position:absolute;top:9px;left:6px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);color:var(--accent-text);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px var(--glass);animation:rship 14s linear infinite}
+.route .lab{position:absolute;top:34px;font-size:10px;color:var(--muted);white-space:nowrap}
+@keyframes rship{from{left:6px}to{left:calc(100% - 6px)}}
+@keyframes rdone{from{width:0}to{width:calc(100% - 12px)}}
+.spark{width:108px;height:56px;overflow:visible}
+.spark .ar{fill:url(#psg)}
+.spark .lnp{fill:none;stroke:var(--ok);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:220;stroke-dashoffset:220;animation:draw 1.6s .4s cubic-bezier(.65,0,.35,1) forwards}
+.spark .end{fill:var(--ok)}
+.spark .endr{fill:none;stroke:var(--ok);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:pr 2.6s ease-out infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pr{0%{transform:scale(.5);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+.chev{position:absolute;right:10px;top:12px;color:var(--muted)}
+.sec{display:flex;flex-direction:column;gap:6px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sec-h h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.sec-h .m{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:2px 14px}
+.li{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--text-2);min-width:0;transition:background 1.2s ease}
+.li:first-child{border-top:0}
+.li .d{width:7px;height:7px;border-radius:50%;flex:none}
+.li .t{font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--muted);flex:none;width:36px;align-self:flex-start;padding-top:2px}
+.li .x{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li.jf .x{white-space:normal;line-height:1.35}
+.li .x strong{font-weight:550;color:var(--text)}
+.li .w{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.li .w.o{color:var(--warn);font-weight:550}
+.qdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;position:relative;vertical-align:1px}
+.qdot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--ok);animation:qring 2.6s ease-out infinite}
+@keyframes qring{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.fa{animation:fa .7s cubic-bezier(.2,.7,.2,1) both;background:var(--done-tint)}
+.fb{animation:fb .7s cubic-bezier(.2,.7,.2,1) both;background:var(--done-tint)}
+@keyframes fa{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes fb{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+.r1{animation-delay:.05s}.r2{animation-delay:.12s}.r3{animation-delay:.19s}.r4{animation-delay:.26s}.r5{animation-delay:.33s}.r6{animation-delay:.4s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{animation:none !important;transition:none !important}.spark .lnp{stroke-dashoffset:0}}
 </style>
 </helmet>
 <div class="{{themeClass}} pg pg-phone" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
@@ -145,91 +119,41 @@ a:hover{color:inherit}
     </div>
   </header>
 
-  <div style="flex: 1; padding: 16px 16px 100px; display: flex; flex-direction: column; gap: 12px">
-    <div style="display: flex; align-items: baseline; justify-content: space-between">
-      <h1 style="margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em">Good morning, Faisal</h1>
-      <span class="meta">Tue 27 Oct</span>
+  <div style="flex: 1; padding: 16px 16px 100px; display: flex; flex-direction: column; gap: 16px">
+    <div class="hd rise r1">
+      <span class="dt">Tuesday, 27 October</span>
+      <h1>Good morning, Faisal</h1>
+      <p>Three things matter today. Everything else is handled.</p>
     </div>
 
-    <a href="PhoneApprovals.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font-size: 15px; font-weight: 550">Review 7 decisions</a>
-
-    <div class="hcard">
-      <div class="thd"><span class="lbl">Today at a glance</span><a href="PhoneMap.dc.html" style="font-size: 13px; color: var(--accent-text); font-weight: 500">Map</a></div>
-      <div class="g3">
-        <div class="g"><b>138</b><span>of 142 on track</span></div>
-        <a href="PhoneShipments.dc.html" class="g need"><b>4</b><span>need you</span></a>
-        <a href="PhoneResults.dc.html" class="g money"><b><small>AED</small>{{money}}</b><span>protected today</span></a>
-      </div>
-      <div class="{{mCls}}"><b>{{mAmt}}</b><span><strong>{{mWho}}</strong> {{mWhat}}</span></div>
+    <div class="doors">
+      <a href="PhoneApprovals.dc.html" class="door d-acc rise r2">
+        <div class="tx"><span class="dtag">Decide<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="dnum">7<small>waiting</small></span><span class="dlbl">decisions for you <span>· oldest 1 h</span></span></div>
+        <div class="dvis" aria-hidden="true"><div class="papers"><i></i><i></i><i></i></div></div>
+      </a>
+      <a href="PhoneShipments.dc.html" class="door rise r3">
+        <div class="tx"><span class="dtag">Watch<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="dnum">4<small>of 142</small></span><span class="dlbl">need attention <span>· 138 on track</span></span></div>
+        <div class="dvis" aria-hidden="true"><div class="route"><span class="ln"></span><span class="done"></span><span class="pt a"></span><span class="pt b"></span><span class="shp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h18l-2.5 5.5h-13z"></path><path d="M6 14V9.5h8.5L17.5 14"></path><path d="M9 9.5V6.5h3"></path></svg></span><span class="lab" style="left: -4px">Ningbo</span><span class="lab" style="right: -6px">Jebel Ali</span></div></div>
+      </a>
+      <a href="PhoneResults.dc.html" class="door d-ok rise r4">
+        <div class="tx"><span class="dtag">Protected<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span><span class="dnum"><small style="margin-right: -2px">AED</small>3,120</span><span class="dlbl">today <span>· AED 18,640 this month</span></span></div>
+        <div class="dvis" aria-hidden="true"><svg class="spark" viewBox="0 0 108 56"><defs><linearGradient id="psg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--ok)" stop-opacity=".22"></stop><stop offset="1" stop-color="var(--ok)" stop-opacity="0"></stop></linearGradient></defs><path class="ar" d="M2 50 L14 47 L26 48 L38 42 L50 43 L62 36 L74 37 L86 27 L96 23 L104 8 L104 56 L2 56 Z"></path><path class="lnp" d="M2 50 L14 47 L26 48 L38 42 L50 43 L62 36 L74 37 L86 27 L96 23 L104 8"></path><circle class="endr" cx="104" cy="8" r="5"></circle><circle class="end" cx="104" cy="8" r="3.2"></circle></svg></div>
+      </a>
     </div>
 
-    <section style="display: flex; flex-direction: column; gap: 8px">
-      <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Need you today</h2><a href="PhoneShipments.dc.html" style="font-size: 14px; color: var(--accent-text); font-weight: 500">All 4</a></div>
-      <div class="pcards" role="list">
-        <a href="PhoneShipmentDetail.dc.html" class="bcard t-crit">
-          <span class="bc1"><span class="bref"><i class="sd"></i>KCS-10318</span><span class="bmode">Sea FCL</span></span>
-          <span class="broute">Ningbo <span class="arr">→</span> Jebel Ali</span>
-          <span class="rt"><span class="rfill" style="width: 72%"></span><span class="rend a"></span><span class="rend b"></span><span class="rglyph" style="left: 72%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h18l-2.5 5.5h-13z"></path><path d="M6 14V9.5h8.5L17.5 14"></path><path d="M9 9.5V6.5h3"></path></svg></span></span>
-          <span class="rlab"><span>Sailed 12 Oct</span><span>Arrives Thu 29</span></span>
-          <span class="biss">Commercial invoice missing</span>
-          <span class="bwho"><span>Shipment Controller</span><span class="bopen">Open →</span></span>
-        </a><a href="PhoneShipmentDetail.dc.html" class="bcard t-warn">
-          <span class="bc1"><span class="bref"><i class="sd"></i>KCS-10342</span><span class="bmode">Sea FCL</span></span>
-          <span class="broute">Jebel Ali <span class="arr">→</span> Mundra</span>
-          <span class="rt"><span class="rfill" style="width: 4%"></span><span class="rend a"></span><span class="rend b"></span><span class="rglyph" style="left: 4%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h18l-2.5 5.5h-13z"></path><path d="M6 14V9.5h8.5L17.5 14"></path><path d="M9 9.5V6.5h3"></path></svg></span></span>
-          <span class="rlab"><span>Loading</span><span>Sails Fri 30</span></span>
-          <span class="biss">Weight mismatch on the draft B/L</span>
-          <span class="bwho"><span>Documentation Officer</span><span class="bopen">Open →</span></span>
-        </a><a href="PhoneShipmentDetail.dc.html" class="bcard t-info">
-          <span class="bc1"><span class="bref"><i class="sd"></i>KCS-10377</span><span class="bmode">Air</span></span>
-          <span class="broute">Dubai <span class="arr">→</span> Frankfurt</span>
-          <span class="rt dashed"><span class="rfill" style="width: 0%"></span><span class="rend a"></span><span class="rend b"></span><span class="rglyph" style="left: 0%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path></svg></span></span>
-          <span class="rlab"><span>Ready Thu 29</span><span>Not booked yet</span></span>
-          <span class="biss">Quote Q-1194 waiting for your approval</span>
-          <span class="bwho"><span>Pricing Officer</span><span class="bopen">Open →</span></span>
-        </a><a href="PhoneShipmentDetail.dc.html" class="bcard t-warn">
-          <span class="bc1"><span class="bref"><i class="sd"></i>KCS-10291</span><span class="bmode">Road</span></span>
-          <span class="broute">Jebel Ali <span class="arr">→</span> Riyadh</span>
-          <span class="rt"><span class="rfill" style="width: 42%"></span><span class="rend a"></span><span class="rend b"></span><span class="rglyph" style="left: 42%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"></path><path d="M14 9.5h4.5L22 13v3h-8"></path><circle cx="6" cy="17.5" r="1.8"></circle><circle cx="17.5" cy="17.5" r="1.8"></circle></svg></span></span>
-          <span class="rlab"><span>Left Mon 26</span><span>At Batha border</span></span>
-          <span class="biss">Customs papers requested</span>
-          <span class="bwho"><span>Shipment Controller</span><span class="bopen">Open →</span></span>
-        </a>
+    <section class="sec rise r5" aria-label="Coming up">
+      <div class="sec-h"><h2>Coming up</h2><a href="PhoneShipments.dc.html" class="lnk">Shipments</a></div>
+      <div class="box">
+        <div class="li"><span class="d" style="background: var(--crit)"></span><span class="x"><strong>KCS-10318</strong> arrives Jebel Ali</span><span class="w">Thu 29</span></div>
+        <div class="li"><span class="d" style="background: var(--warn)"></span><span class="x"><strong>MSKU4821930</strong> free time ends</span><span class="w o">in 2 days</span></div>
+        <div class="li"><span class="d" style="background: var(--info)"></span><span class="x"><strong>KCS-10342</strong> sails to Mundra</span><span class="w">Fri 30</span></div>
       </div>
     </section>
 
-    <section style="display: flex; flex-direction: column; gap: 8px">
-      <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Your crew right now</h2><a href="PhoneCrewLive.dc.html" style="font-size: 14px; color: var(--accent-text); font-weight: 500">Watch live</a></div>
-      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden">
-        <sc-for list="{{crew}}" as="m" hint-placeholder-count="4">
-          <a href="{{m.href}}" class="{{m.cls}}">
-            <span class="pav">{{m.ini}}</span>
-            <span class="tx"><span class="nm">{{m.name}}</span><span class="ln">{{m.line}}</span></span>
-            <span class="{{m.chipCls}}"><i></i>{{m.chip}}</span>
-          </a>
-        </sc-for>
-        <a href="PhoneCrew.dc.html" style="display: flex; align-items: center; justify-content: center; height: 34px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted)">4 more · 3 need you</a>
-      </div>
-    </section>
-
-    <section style="display: flex; flex-direction: column; gap: 8px">
-      <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Waiting for you</h2><a href="PhoneApprovals.dc.html" style="font-size: 14px; color: var(--accent-text); font-weight: 500">See all 7</a></div>
-      <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 12px">
-        <a href="PhoneApproval.dc.html" class="item">
-          <span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg></span>
-          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 550">Quote ready: Air DXB → FRA</span><span class="meta">Al Majid Trading · <span class="num">AED 5,816</span></span></span>
-          <span class="meta num">4 min</span>
-        </a>
-        <a href="PhoneDocumentCheck.dc.html" class="item">
-          <span class="ico warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M12 12v3M12 18h.01"></path></svg></span>
-          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 550">Weight mismatch on B/L</span><span class="meta num">KCS-10342 · 18,400 vs 18,040 kg</span></span>
-          <span class="meta num">12 min</span>
-        </a>
-        <a href="PhoneInvoiceDetail.dc.html" class="item">
-          <span class="ico warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"></path><path d="M9 8h6M9 12h6"></path></svg></span>
-          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 550">Invoice total too high</span><span class="meta">Gulf Line Haulage · <span class="num">AED 2,150</span></span></span>
-          <span class="meta num">25 min</span>
-        </a>
+    <section class="sec rise r6" aria-label="Just finished">
+      <div class="sec-h"><h2>Just finished</h2><span class="m"><span class="qdot"></span>571 tasks today · <a href="PhoneCrewLive.dc.html" class="lnk">Live</a></span></div>
+      <div class="box">
+        <sc-for list="{{list}}" as="it" hint-placeholder-count="3"><div class="{{it.cls}}"><span class="t">{{it.t}}</span><span class="x"><strong>{{it.w}}</strong> {{it.x}}</span></div></sc-for>
       </div>
     </section>
   </div>
@@ -247,163 +171,30 @@ a:hover{color:inherit}
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { dark: null, tick: 0, sel: null };
+    this.state = { dark: null, n: 0 };
   }
   componentDidMount() {
-    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce) this.timer = setInterval(() => this.setState((s) => ({ tick: ((s && s.tick) || 0) + 1 })), 250);
+    let reduce = false;
+    try { reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+    if (!reduce) this.timer = setInterval(() => this.setState((s) => ({ n: ((s && s.n) || 0) + 1 })), 7000);
   }
-  componentWillUnmount() {
-    if (this.timer) clearInterval(this.timer);
-  }
+  componentWillUnmount() { if (this.timer) clearInterval(this.timer); }
   renderVals() {
-    const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
-    const base = {
+    const dark = this.state && this.state.dark !== null && this.state.dark !== undefined ? this.state.dark : this.props.theme !== 'light';
+    const FEED = [{"t": "09:45", "w": "Documentation Officer", "x": "checked the packing list for KCS-10336"}, {"t": "09:42", "w": "Pricing Officer", "x": "drafted Q-1194 · Air DXB → FRA"}, {"t": "09:40", "w": "Operations Coordinator", "x": "linked 14 emails · 6 shipments updated"}];
+    const NEW = [{"t": "09:47", "w": "Customer Service Officer", "x": "drafted a tracking reply for Al Noor Trading"}, {"t": "09:48", "w": "Procurement Officer", "x": "received a partner rate · Nairobi door delivery"}, {"t": "09:50", "w": "Operations Coordinator", "x": "linked 3 emails · 2 shipments updated"}, {"t": "09:52", "w": "Accounts Payable Officer", "x": "matched 4 invoices to their jobs"}];
+    const n = (this.state && this.state.n) || 0;
+    const items = [];
+    for (let i = Math.min(n, NEW.length) - 1; i >= 0; i--) items.push(NEW[i]);
+    const list = items.concat(FEED).slice(0, 3).map((it, i) => Object.assign({}, it, { cls: 'li jf' + (i === 0 && n > 0 && n <= NEW.length ? (n % 2 ? ' fa' : ' fb') : '') }));
+    return {
       themeClass: 'app ' + (dark ? 'dark' : 'light'),
       isDark: dark,
       isLight: !dark,
       themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
-      toggleTheme: () => this.setState({ dark: !dark })
+      toggleTheme: () => this.setState({ dark: !dark }),
+      list: list
     };
-    const TICK = 250, FIRST = 20, EVERY = 28, FLASH = 6;
-    const BASE_MIN = 1870;
-    const members = [
-      { k: 'PO', name: 'Pricing Officer', need: 2, line: 'Q-1194 for Al Majid Trading · and 1 more quote', href: 'Approvals.dc.html' },
-      { k: 'DO', name: 'Documentation Officer', need: 1, line: 'Weight mismatch on the KCS-10342 draft B/L', href: 'Approvals.dc.html' },
-      { k: 'AP', name: 'Accounts Payable Officer', need: 2, line: 'INV-20931 is AED 2,150 above its lines · and 1 more', href: 'Approvals.dc.html' },
-      { k: 'SC', name: 'Shipment Controller', need: 1, line: 'Chase for the KCS-10318 commercial invoice', href: 'Approvals.dc.html' },
-      { k: 'SA', name: 'Sales Coordinator', need: 1, line: 'Follow-up to Bluewave Textiles · Q-1182', href: 'Approvals.dc.html' },
-      { k: 'OC', name: 'Operations Coordinator', need: 0, task: 'Linking 6 new emails to shipments', start: -8, mins: 2, href: 'CrewLive.dc.html' },
-      { k: 'CS', name: 'Customer Service Officer', need: 0, task: "Answering Reema's question on KCS-10301", start: -4, mins: 1, href: 'CrewLive.dc.html' },
-      { k: 'PR', name: 'Procurement Officer', need: 0, task: null, last: 'Requested 4 partner rates for Nairobi door', lastAt: '08:55', href: 'CrewLive.dc.html' }
-    ];
-    const names = {}; members.forEach((m) => { names[m.k] = m.name; });
-    const events = [
-      { k: 'DO', m: 6, what: 'checked the packing list for KCS-10336' },
-      { k: 'OC', m: 3, what: 'linked 6 emails to 4 shipments', next: 'Reading the arrival notice for KCS-10301' },
-      { k: 'CS', m: 4, what: "answered Reema's question on KCS-10301's ETA", next: null },
-      { k: 'AP', m: 5, what: 'matched INV-5530 to its quote · no differences' },
-      { k: 'PR', m: 4, what: "logged partner 3's rate for Nairobi door", next: 'Waiting on the last partner rate · Nairobi door' },
-      { k: 'OC', m: 2, what: "updated KCS-10301's ETA from the arrival notice", next: 'Reading a new email from Horizon Foods' },
-      { k: 'CS', m: 3, what: 'found the B/L copy Zenith Electronics asked about', next: 'Matching a WhatsApp question to KCS-10310' }
-    ];
-    const tick = (this.state && this.state.tick) || 0;
-    const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const nEv = reduce || tick < FIRST ? 0 : Math.floor((tick - FIRST) / EVERY) + 1;
-    const evAt = (i) => FIRST + i * EVERY;
-    const clock = (i) => { const t = 9 * 60 + 45 + i; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
-    let total = BASE_MIN, shown = BASE_MIN;
-    for (let i = 0; i < nEv; i++) {
-      const e = events[i % events.length];
-      if (i < nEv - 1) { total += e.m; shown = total; }
-      else {
-        const p = Math.min(1, (tick - evAt(i)) / 5);
-        const eased = 1 - Math.pow(1 - p, 3);
-        shown = total + Math.round(e.m * eased);
-        total += e.m;
-      }
-    }
-    const hh = Math.floor(shown / 60), mm = shown % 60;
-    // crew state
-    const state = {};
-    members.forEach((m) => { state[m.k] = { task: m.task, start: m.start || 0, mins: m.mins || 0, last: m.last, lastAt: m.lastAt, flash: -999, flashWhat: '' }; });
-    for (let i = 0; i < nEv; i++) {
-      const e = events[i % events.length], s = state[e.k];
-      s.flash = evAt(i); s.flashWhat = e.what;
-      if (Object.prototype.hasOwnProperty.call(e, 'next')) {
-        if (e.next) { s.task = e.next; s.start = evAt(i) + FLASH; s.mins = 0; }
-        else { s.task = null; s.last = e.what.charAt(0).toUpperCase() + e.what.slice(1); s.lastAt = clock(i); }
-      }
-    }
-    let nWorking = 0, nNeed = 0;
-    const crew = members.map((m) => {
-      const s = state[m.k];
-      const flashing = tick - s.flash < FLASH && tick >= s.flash;
-      let cls, chipCls, chip, line, foot = '', working = false, pct = 0;
-      if (flashing) {
-        cls = 'cm done'; chipCls = 'chip ch-done'; chip = 'Done'; line = s.flashWhat.charAt(0).toUpperCase() + s.flashWhat.slice(1); foot = 'just now';
-      } else if (m.need) {
-        cls = 'cm need'; chipCls = 'chip ch-need'; chip = 'Needs you' + (m.need > 1 ? ' · ' + m.need : ''); line = m.line; foot = 'Review';
-      } else if (s.task) {
-        cls = 'cm work'; chipCls = 'chip ch-work'; chip = 'Working'; line = s.task; working = true;
-        const el = Math.max(0, tick - s.start);
-        pct = Math.round(Math.min(92, 18 + el * 2.4));
-        foot = 'for ' + (s.mins + 1 + Math.floor(el / 240)) + ' min';
-      } else {
-        cls = 'cm idle'; chipCls = 'chip ch-idle'; chip = 'Idle'; line = 'Last: ' + s.last; foot = 'since ' + s.lastAt;
-      }
-      if (m.need) nNeed++;
-      if (s.task && !m.need) nWorking++;
-      return { ini: m.k, name: m.name, cls: cls, chipCls: chipCls, chip: chip, line: line, foot: foot, working: working, pct: pct, href: m.href };
-    });
-    // just finished
-    const seed = [
-      { t: '09:42', who: 'Pricing Officer', what: 'drafted Q-1194 · Air DXB → FRA', m: '+15 min' },
-      { t: '09:40', who: 'Operations Coordinator', what: 'linked 14 emails · 6 shipments updated', m: '+21 min' },
-      { t: '09:30', who: 'Documentation Officer', what: 'flagged a weight mismatch · KCS-10342', m: '+8 min' },
-      { t: '09:21', who: 'Accounts Payable Officer', what: 'flagged INV-20931 · AED 2,150 above its lines', m: '+6 min' },
-      { t: '09:15', who: 'Shipment Controller', what: 'drafted a chase · KCS-10318', m: '+5 min' }
-    ];
-    const recent = [];
-    for (let i = nEv - 1; i >= 0 && recent.length < 5; i--) {
-      const e = events[i % events.length];
-      recent.push({ t: clock(i), who: names[e.k], what: e.what, m: '+' + e.m + ' min' });
-    }
-    const done = recent.concat(seed).slice(0, 5).map((d, i) => {
-      const fresh = i === 0 && nEv > 0 && tick - evAt(nEv - 1) < 8;
-      return Object.assign({}, d, { cls: 'jf' + (fresh ? (nEv % 2 ? ' na' : ' nb') : '') });
-    });
-    const cap = nEv > 0
-      ? { min: '+' + events[(nEv - 1) % events.length].m + ' min', who: names[events[(nEv - 1) % events.length].k], what: events[(nEv - 1) % events.length].what, cls: 'cap ' + (nEv % 2 ? 'ka' : 'kb') }
-      : { min: '+15 min', who: 'Pricing Officer', what: 'drafted Q-1194 for Al Majid Trading · 09:42', cls: 'cap' };
-    const MFIRST = 34, MEVERY = 56;
-    const mev = [
-      { a: 410, who: 'Accounts Payable Officer', what: 'found an unbilled storage charge on KCS-10301' },
-      { a: 260, who: 'Accounts Payable Officer', what: 'caught a duplicate handling fee on INV-5534' },
-      { a: 180, who: 'Accounts Payable Officer', what: 'found truck waiting time not billed on KCS-10291' },
-      { a: 340, who: 'Accounts Payable Officer', what: 'caught a fuel surcharge above the agreed rate on INV-5537' }
-    ];
-    const nM = reduce || tick < MFIRST ? 0 : Math.min(mev.length, Math.floor((tick - MFIRST) / MEVERY) + 1);
-    let mAdded = 0;
-    for (let i = 0; i < nM; i++) {
-      const e = mev[i];
-      if (i < nM - 1) mAdded += e.a;
-      else { const p = Math.min(1, (tick - (MFIRST + i * MEVERY)) / 6); mAdded += Math.round(e.a * (1 - Math.pow(1 - p, 3))); }
-    }
-    const fmt = (n) => n.toLocaleString('en-US');
-    const lastM = nM > 0 ? mev[nM - 1] : null;
-    const mcap = lastM
-      ? { cls: 'pcap ' + (nM % 2 ? 'ka' : 'kb'), amt: '+AED ' + lastM.a, who: lastM.who, what: lastM.what }
-      : { cls: 'pcap', amt: '+AED 2,150', who: 'Accounts Payable Officer', what: 'flagged INV-20931 · Gulf Line Haulage' };
-    const probs = [
-      { tone: 'crit', issue: 'Commercial invoice missing', route: 'KCS-10318 · Ningbo → Jebel Ali · arrives Thu 29' },
-      { tone: 'warn', issue: 'Weight mismatch on the B/L', route: 'KCS-10342 · Jebel Ali → Mundra · sails Fri 30' },
-      { tone: 'info', issue: 'Quote waiting for you', route: 'KCS-10377 · Dubai → Frankfurt · air' },
-      { tone: 'warn', issue: 'Customs papers requested', route: 'KCS-10291 · at Batha border · road' }
-    ];
-    const pinned = this.state && typeof this.state.sel === 'number' ? this.state.sel : null;
-    const sel = pinned !== null ? pinned : (reduce ? 0 : Math.floor(tick / 16) % 4);
-    const pv = {};
-    probs.forEach((p, i) => {
-      pv['p' + i] = 'p ' + p.tone + (i === sel ? ' sel' : '');
-      pv['c' + i] = 'pchip' + (i === sel ? ' on' : '');
-      pv['pick' + i] = () => this.setState({ sel: i });
-    });
-    const pick = ['PO', 'DO', 'OC', 'CS'];
-    const short = { 'Pricing Officer': 'Pricing Officer', 'Documentation Officer': 'Documentation Officer', 'Operations Coordinator': 'Operations Coordinator', 'Customer Service Officer': 'Customer Service' };
-    const phoneCrew = crew.filter((m) => pick.indexOf(m.ini) >= 0).map((m) => Object.assign({}, m, {
-      cls: m.cls.replace('cm', 'pr'),
-      name: short[m.name] || m.name,
-      href: m.cls.indexOf('need') >= 0 ? 'PhoneApprovals.dc.html' : 'PhoneCrewLive.dc.html'
-    }));
-    return Object.assign(base, pv, {
-      hh: String(hh),
-      mm: String(mm).padStart(2, '0'),
-      money: fmt(3120 + mAdded), month: fmt(18640 + mAdded),
-      mCls: mcap.cls, mAmt: mcap.amt, mWho: mcap.who, mWhat: mcap.what,
-      sIssCls: 'iss-' + probs[sel].tone, sIssue: probs[sel].issue, sRoute: probs[sel].route,
-      crew: phoneCrew
-    });
   }
 }
 </script>
