@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { attachmentHandling, isNoiseAttachment } from '@marsa/core/inbound';
+import { threadRootOf } from '@marsa/core/rate-memory';
 import { inboxRepo, type TenantDb } from '@marsa/db';
 import type { FileStorage } from '../storage/types';
 import { parseMime } from './mime';
@@ -33,6 +34,8 @@ export interface IngestTarget {
   connectionId: string;
   mailboxId: string | null;
   channel?: 'email' | 'whatsapp';
+  /** A past email (M14): stored for rate memory only, never handed to the crew. */
+  history?: { source: 'history' | 'upload'; direction: 'inbound' | 'outbound'; importId: string };
 }
 
 export async function ingestEmail(
@@ -131,6 +134,19 @@ export async function ingestEmail(
       ingestNotes: notes,
       forwardedByAddress: email.forwardedBy?.address.toLowerCase() ?? null,
       forwardedByName: email.forwardedBy?.name ?? null,
+      ...(target.history
+        ? {
+            source: target.history.source,
+            direction: target.history.direction,
+            importId: target.history.importId,
+            // Past emails are threaded by their headers: a sent quote finds the request it answers.
+            threadId: threadRootOf({
+              references: email.headers['references'],
+              inReplyTo: email.headers['in-reply-to'],
+              messageId: email.internetMessageId,
+            }),
+          }
+        : {}),
     },
     stored,
   );

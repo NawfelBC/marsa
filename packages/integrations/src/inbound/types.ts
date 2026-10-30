@@ -59,6 +59,17 @@ export interface MailboxReader {
     messageExternalId: string,
     attachmentId: string,
   ): Promise<Result<Uint8Array, IntegrationError>>;
+  /**
+   * Past mail of one folder received on or after `since`, newest first, a bounded page at a time (M14
+   * history import). `cursor` is the provider's next page from the previous call (null to start); the page's
+   * `nextCursor` is the next one and `more` says whether one is left. Readers that cannot list history
+   * leave it out (the upload path then serves).
+   */
+  listHistory?(
+    folder: 'inbox' | 'sent',
+    cursor: string | null,
+    options: { since: Date; before?: Date },
+  ): Promise<Result<MailboxPage, IntegrationError>>;
 }
 
 /** The headers the rules read (02 §3.1 steps 2 and 4); everything else stays in the raw message. */

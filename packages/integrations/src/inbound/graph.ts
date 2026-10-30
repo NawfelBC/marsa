@@ -140,6 +140,34 @@ export class GraphMailboxReader implements MailboxReader {
     return this.read(ids, url, true);
   }
 
+  async listHistory(
+    folder: 'inbox' | 'sent',
+    cursor: string | null,
+    options: { since: Date; before?: Date },
+  ): Promise<Result<MailboxPage, IntegrationError>> {
+    // Sent Items is the well-known folder `sentitems`; Mail.ReadWrite (B50) reads it like the Inbox.
+    const range = [
+      `receivedDateTime ge ${options.since.toISOString()}`,
+      ...(options.before ? [`receivedDateTime lt ${options.before.toISOString()}`] : []),
+    ].join(' and ');
+    let url =
+      cursor ??
+      `${this.base}/users/${this.user}/mailFolders/${folder === 'sent' ? 'sentitems' : 'inbox'}/messages?$select=id&$top=50&$orderby=${encodeURIComponent('receivedDateTime desc')}&$filter=${encodeURIComponent(range)}`;
+    const ids: string[] = [];
+    const maxPages = this.config.maxPages ?? 2;
+    for (let page = 0; page < maxPages; page++) {
+      const r = await this.get(url);
+      if (!r.ok) return r;
+      if (!r.value.ok) return err(httpError('Microsoft Graph', r.value.status, await r.value.text()));
+      const body = (await r.value.json()) as { value?: Array<{ id: string }>; '@odata.nextLink'?: string };
+      for (const item of body.value ?? []) ids.push(item.id);
+      const next = body['@odata.nextLink'];
+      if (!next) return this.read(ids, '', false);
+      url = next;
+    }
+    return this.read(ids, url, true);
+  }
+
   private async read(
     ids: string[],
     nextCursor: string,

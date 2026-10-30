@@ -578,3 +578,40 @@ export function scoreObservations(expected: KeyObservation[], found: KeyObservat
     falsePositives: found.filter((_, i) => !matchedFound.has(i)),
   };
 }
+
+// ---------- Past emails: direction and threads ----------
+
+/**
+ * Whether a past email was sent by the forwarder or to them: the folder it was saved from decides (a Sent
+ * folder is outbound, an Inbox inbound); without one, a sender at one of the tenant's own addresses or
+ * domains sent it. A colleague's forward found in the Inbox stays inbound (it is unwrapped to the customer).
+ */
+export function historyDirection(input: {
+  folder: 'inbox' | 'sent' | null;
+  fromAddress: string | null;
+  ownAddresses: ReadonlySet<string>;
+  ownDomains: ReadonlySet<string>;
+}): 'inbound' | 'outbound' {
+  if (input.folder === 'sent') return 'outbound';
+  if (input.folder === 'inbox') return 'inbound';
+  const from = input.fromAddress?.trim().toLowerCase() ?? '';
+  if (!from) return 'inbound';
+  if (input.ownAddresses.has(from)) return 'outbound';
+  const domain = from.split('@')[1] ?? '';
+  return input.ownDomains.has(domain) ? 'outbound' : 'inbound';
+}
+
+const firstId = (value: string | null | undefined) =>
+  /<[^<>\s]+>/.exec(value ?? '')?.[0]?.toLowerCase() ?? null;
+
+/**
+ * One id for a whole conversation of past emails: the first Message-ID in References (the thread's
+ * root), else In-Reply-To, else the message's own id. A reply and the request it answers then share it.
+ */
+export function threadRootOf(input: {
+  references?: string | null;
+  inReplyTo?: string | null;
+  messageId?: string | null;
+}): string | null {
+  return firstId(input.references) ?? firstId(input.inReplyTo) ?? firstId(input.messageId);
+}

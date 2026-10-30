@@ -123,6 +123,21 @@ export class GmailMailboxReader implements MailboxReader {
       pageToken = body.nextPageToken;
       if (!pageToken) break;
     }
+    const read = await this.readRaw(ids);
+    if (!read.ok) return read;
+    const messages = read.value;
+    // Pages left over (a very busy mailbox): the next run continues from the next page, never from the start.
+    return ok({
+      messages,
+      nextCursor: pageToken ? `${startHistoryId}|${pageToken}` : historyId,
+      more: Boolean(pageToken),
+    });
+  }
+
+  /** Each message read raw and parsed like any RFC 5322 message; one deleted meanwhile is skipped. */
+  private async readRaw(
+    ids: Array<{ id: string; threadId: string | null }>,
+  ): Promise<Result<InboundEmail[], IntegrationError>> {
     const messages: InboundEmail[] = [];
     for (const { id, threadId } of ids) {
       const r = await this.get(`/messages/${encodeURIComponent(id)}?format=raw`);
@@ -139,11 +154,40 @@ export class GmailMailboxReader implements MailboxReader {
       }
       messages.push(parsed);
     }
-    // Pages left over (a very busy mailbox): the next run continues from the next page, never from the start.
+    return ok(messages);
+  }
+
+  /** Past mail by query (M14): `after:`/`before:` in seconds, the INBOX or SENT label, 50 a page. */
+  async listHistory(
+    folder: 'inbox' | 'sent',
+    cursor: string | null,
+    options: { since: Date; before?: Date },
+  ): Promise<Result<MailboxPage, IntegrationError>> {
+    const q = [
+      `after:${Math.floor(options.since.getTime() / 1000)}`,
+      ...(options.before ? [`before:${Math.floor(options.before.getTime() / 1000)}`] : []),
+    ].join(' ');
+    const params = new URLSearchParams({
+      q,
+      labelIds: folder === 'sent' ? 'SENT' : 'INBOX',
+      maxResults: '50',
+    });
+    if (cursor) params.set('pageToken', cursor);
+    const r = await this.get(`/messages?${params}`);
+    if (!r.ok) return r;
+    if (!r.value.ok) return err(httpError('Gmail', r.value.status, await r.value.text()));
+    const body = (await r.value.json()) as {
+      messages?: Array<{ id: string; threadId?: string }>;
+      nextPageToken?: string;
+    };
+    const read = await this.readRaw(
+      (body.messages ?? []).map((m) => ({ id: m.id, threadId: m.threadId ?? null })),
+    );
+    if (!read.ok) return read;
     return ok({
-      messages,
-      nextCursor: pageToken ? `${startHistoryId}|${pageToken}` : historyId,
-      more: Boolean(pageToken),
+      messages: read.value,
+      nextCursor: body.nextPageToken ?? '',
+      more: Boolean(body.nextPageToken),
     });
   }
 
