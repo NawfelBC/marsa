@@ -19,10 +19,10 @@ Plan (tasks → files → tests):
    size caps, zip guard, 25 attachments) with direction inference. → unit tests.
 4. [x] AI: prompt `rates.extract_observations` v1 (schema, evidence), golden fixtures + eval suite,
    recordings. → eval + replay.
-5. [ ] Worker/crew: `mail.backfill`, `history.import` (upload), history processing (classify, attachment text,
+5. [x] Worker/crew: `mail.backfill`, `history.import` (upload), history processing (classify, attachment text,
    queue `rates.observe`), `rates.observe` (extract → normalise → dedupe → store; rate sheets via the import
    when a template matches), "Re-run extraction". → int tests incl. "history creates nothing".
-6. [ ] Pricing Officer: memory lookup, evidence context lines, pricing from memory (`source: 'rate_memory'`),
+6. [x] Pricing Officer: memory lookup, evidence context lines, pricing from memory (`source: 'rate_memory'`),
    banner + required confirmation (server-enforced), confirm → `rates` row in "Rate memory (confirmed)",
    reject "wrong rate" → dismissed, "Ask partners for fresh rates", edge case 9 via memory, dry run.
 7. [ ] Screens: Rates › Rate memory tab (search, table/cards, confirm/dismiss/bulk, source viewer with spans),
@@ -37,7 +37,7 @@ Plan (tasks → files → tests):
 Notes: migration `0028_rate_memory`; Gemini refuses `maxItems` in a response schema (400), so the list is
 capped in code; eval 12/12 live (docs/evals/2026-10-31-rates.extract_observations.md), recorded.
 
-Next concrete step: task 5 (worker/crew: history processing, `rates.observe`, `mail.backfill`, upload import).
+Next concrete step: task 7 (screens), starting with the approve action's `rateConfirmed` and the banner.
 
 ## Home: three doors (2026-10-30, on `main`)
 
