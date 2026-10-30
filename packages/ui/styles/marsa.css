@@ -10913,7 +10913,7 @@ a.ops-ob:hover {
   max-width: 250px;
   height: 60px;
 }
-.hm-route .ln {
+.hm-route .dash {
   position: absolute;
   left: 10px;
   right: 10px;
@@ -11055,10 +11055,6 @@ a.ops-ob:hover {
     transform: translateX(100%);
   }
 }
-.hm-spark .ar {
-  fill: var(--ok);
-  opacity: 0.12;
-}
 .hm-spark .lnp {
   fill: none;
   stroke: var(--ok);
@@ -11080,7 +11076,6 @@ a.ops-ob:hover {
   transform-box: fill-box;
   transform-origin: center;
   animation: hm-pulse 2.6s ease-out 2.3s infinite;
-  opacity: 0;
 }
 @keyframes hm-fade {
   from {
@@ -11426,7 +11421,7 @@ a.hm-li:hover .x strong {
   width: 108px;
   height: 48px;
 }
-.hm-pbody .hm-route .ln {
+.hm-pbody .hm-route .dash {
   left: 6px;
   right: 6px;
   top: 22px;

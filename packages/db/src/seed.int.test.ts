@@ -284,7 +284,7 @@ describe('shipment views on the demo', () => {
     );
     expect(coming.map((c) => `${c.subject} ${c.text} · ${c.when}`)).toEqual([
       'KCS-10318 arrives Jebel Ali · Thu 29',
-      'MSKU4821930 free time ends · in 2 days',
+      'MAEU8731518 free time ends · in 2 days',
       'KCS-10342 sails to Mundra · Fri 30',
       'Q-1194 Al Majid cargo ready · Thu 29',
     ]);

@@ -168,7 +168,7 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
 test('the phone (09 §5 #6): Home, approvals, a decision, the tab bar', async ({ browser }) => {
   const phone = await as(browser, DEMO.faisal, '/app', true);
   const main = phone.locator('main:visible');
-  await expect(main).toContainText(/Review \d+ decisions?/);
+  await expect(main.getByRole('link', { name: /^Decide/ })).toContainText(/\d+waiting/);
   await phone
     .getByRole('link', { name: /Approvals/ })
     .first()

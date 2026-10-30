@@ -6,10 +6,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { animationsSettled, DEMO, signedIn, uniqueEmail } from './helpers';
 
 // Home (FEATURES-WOW §7, design/screens/Main and PhoneHome) on the seeded demo at 1440 and 390, in both
-// themes and with reduced motion, then a live catch on a company of its own (the demo's figures stay put).
+// themes and with reduced motion, then the quiet states and live changes on a company of its own (the
+// demo's figures stay put).
 
 const main = (page: Page) => page.locator('main:visible');
 const desktop = (name: string) => name === 'desktop';
+const door = (page: Page, name: 'Decide' | 'Watch' | 'Protected') =>
+  main(page)
+    .getByRole('list', { name: 'Today' })
+    .getByRole('link', { name: new RegExp(`^${name}`) });
 
 async function theme(page: Page, value: 'light' | 'dark', baseURL: string | undefined) {
   await page.context().addCookies([{ name: 'marsa-theme', value, url: baseURL! }]);
@@ -23,159 +28,132 @@ async function noSeriousAxe(page: Page) {
   ).toEqual([]);
 }
 
-/** The four cards, in the Needs attention tab's order, with the words either side of their route line. */
-const CARDS = [
-  [
-    'KCS-10318',
-    'Sea FCL',
-    'Ningbo',
-    'Sailed 12 Oct',
-    'Arrives Thu 29',
-    'Commercial invoice missing',
-    'Shipment Controller',
-  ],
-  [
-    'KCS-10342',
-    'Sea FCL',
-    'Mundra',
-    'Loading',
-    'Sails Fri 30',
-    'Weight mismatch on B/L',
-    'Documentation Officer',
-  ],
-  [
-    'KCS-10377',
-    'Air',
-    'Frankfurt',
-    'Ready Thu 29',
-    'Not booked yet',
-    'Quote Q-1194 waiting for your approval',
-    'Pricing Officer',
-  ],
-  [
-    'KCS-10291',
-    'Road',
-    'Riyadh',
-    'Left Sun 25',
-    'At Batha border',
-    'Customs papers requested',
-    'Shipment Controller',
-  ],
+/** Coming up on the demo, in order (core `comingUp`; the phone shows the first three). */
+const COMING = [
+  ['KCS-10318 arrives Jebel Ali', 'Thu 29', '/app/shipments/KCS-10318'],
+  ['MAEU8731518 free time ends', 'in 2 days', '/app/shipments/KCS-10232'],
+  ['KCS-10342 sails to Mundra', 'Fri 30', '/app/shipments/KCS-10342'],
+  ['Q-1194 Al Majid cargo ready', 'Thu 29', /^\/app\/quotes\//],
+] as const;
+
+/** The crew's last tasks on the demo, newest first (fixtures traces.ts), in the code's own words. */
+const FINISHED = [
+  ['09:42', 'Pricing Officer drafted Q-1194 · Al Majid Trading · Air DXB → FRA'],
+  ['09:34', 'Documentation Officer checked KCS-10342 · 3 documents'],
+  ['09:24', 'Operations Coordinator read draft B/L MEDU8810342 for approval from MSC · 1 attachment'],
+  ['09:21', 'Accounts Payable Officer checked supplier invoice · INV-20931 · Gulf Line Haulage'],
 ] as const;
 
 for (const scheme of ['light', 'dark'] as const) {
-  test.describe(`Home, ${scheme}`, () => {
-    test('today at a glance: on track, need you, money protected and the four cards', async ({
-      page,
-      baseURL,
-    }, info) => {
-      await theme(page, scheme, baseURL);
-      await signedIn(page, DEMO.faisal, '/app');
-      const m = main(page);
-      const glance = m.getByRole('region', { name: 'Today at a glance' });
-      await expect(glance).toBeVisible();
-      // The cards sit in the panel on a desktop and in their own swipe row on a phone.
-      const cards = (
-        desktop(info.project.name) ? glance : m.getByRole('region', { name: 'Need you today' })
-      ).getByRole('listitem');
-      await expect(cards).toHaveCount(4);
-      for (const [i, [ref, mode, to, from, until, issue, who]] of CARDS.entries()) {
-        const card = cards.nth(i);
-        await expect(card.getByRole('link')).toHaveAttribute('href', `/app/shipments/${ref}`);
-        for (const words of [ref, mode, to, from, until, issue, who, 'Open →'])
-          await expect(card).toContainText(words);
-      }
-      // The badge says where its position comes from; nothing reads as live tracking.
-      await expect(cards.first().locator('.hm-rt')).toHaveAttribute('title', /estimated position$/);
-      await expect(cards.nth(2).locator('.hm-rt')).toHaveClass(/dashed/);
-      // The money caption: the latest linked catch.
-      const caption = glance.getByRole('link', { name: /Accounts Payable Officer flagged INV-20931/ });
-      await expect(caption).toContainText('+AED 2,150');
-      await expect(caption).toContainText('Gulf Line Haulage');
-      await expect(caption).toHaveAttribute('href', /^\/app\/invoices\//);
-      if (desktop(info.project.name)) {
-        await expect(glance).toContainText('Shipments on track');
-        await expect(glance).toContainText('138of 142');
-        await expect(glance).toContainText('38 arriving this week');
-        const need = glance.getByRole('link', { name: /Need you today/ });
-        await expect(need).toHaveAttribute('href', '/app/shipments?attention=1');
-        await expect(need).toContainText('4shipments');
-        await expect(need).toContainText('1 urgent · 2 to check · 1 waiting on you');
-        const money = glance.getByRole('link', { name: /Money protected today/ });
-        await expect(money).toContainText('AED3,120');
-        await expect(money).toContainText('AED 18,640 this month');
-        const chips = glance.getByRole('group', { name: 'Money protected today by kind' });
-        await expect(chips).toContainText('Overcharges caughtAED 3,120');
-        await expect(chips).toContainText('Not billed to customersAED 0');
-        await expect(chips).toContainText('Free-time fees avoidedAED 0');
-        await expect(glance.getByRole('link', { name: 'All 4 →' })).toHaveAttribute(
-          'href',
-          '/app/shipments?attention=1',
-        );
-        // The stats row under the panel; no hours or time saved anywhere (B175).
-        await expect(m).toContainText('21quote requests answered today');
-        await expect(m).toContainText('12 minmedian first reply to quotes');
-        await expect(m).toContainText('86%drafts approved without edits');
-        await expect(m).toContainText('227documents checked');
-      } else {
-        await expect(m.getByRole('link', { name: 'Review 7 decisions' })).toHaveAttribute(
-          'href',
-          '/app/approvals',
-        );
-        await expect(glance).toContainText('138of 142 on track');
-        await expect(glance.getByRole('link', { name: /need you/ })).toContainText('4need you');
-        await expect(glance.getByRole('link', { name: /protected today/ })).toContainText('AED3,120');
-        // The cards swipe sideways inside their row; the page itself never scrolls sideways.
-        const row = m.getByRole('region', { name: 'Need you today' });
-        await expect(row.getByRole('listitem')).toHaveCount(4);
-        await expect(row.getByRole('link', { name: 'All 4' })).toBeVisible();
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-        expect(overflow).toBeLessThanOrEqual(0);
-      }
-      await expect(m).not.toContainText(/hours? saved|time saved/i);
-      await noSeriousAxe(page);
-    });
+  test(`Home, ${scheme}: greeting, three doors, coming up and just finished`, async ({
+    page,
+    baseURL,
+  }, info) => {
+    const phone = !desktop(info.project.name);
+    await theme(page, scheme, baseURL);
+    await signedIn(page, DEMO.faisal, '/app');
+    const m = main(page);
+    await expect(m).toContainText('Tuesday, 27 October');
+    await expect(m.getByRole('heading', { level: 1 })).toHaveText('Good morning, Faisal');
+    await expect(m).toContainText('Three things matter today. Everything else is handled.');
+
+    // The doors in a manager's order, each one whole link.
+    const doors = m.getByRole('list', { name: 'Today' }).getByRole('link');
+    await expect(doors).toHaveCount(3);
+    await expect(doors.nth(0)).toHaveAccessibleName(/^Decide/);
+    await expect(doors.nth(1)).toHaveAccessibleName(/^Watch/);
+    await expect(doors.nth(2)).toHaveAccessibleName(/^Protected/);
+    const decide = door(page, 'Decide');
+    await expect(decide).toHaveAttribute('href', '/app/approvals');
+    await expect(decide).toContainText('7waiting');
+    await expect(decide).toContainText('decisions for you · oldest 1 h');
+    const watch = door(page, 'Watch');
+    await expect(watch).toHaveAttribute('href', '/app/shipments?attention=1');
+    await expect(watch).toContainText('4of 142');
+    await expect(watch).toContainText(`${phone ? 'need' : 'shipments need'} attention · 138 on track`);
+    // The most urgent shipment's line: its ends, and where its position comes from.
+    await expect(watch).toContainText('Ningbo');
+    await expect(watch).toContainText('Jebel Ali');
+    await expect(watch).toHaveAccessibleName(/Most urgent: KCS-10318 · Ningbo → Jebel Ali/);
+    const money = door(page, 'Protected');
+    await expect(money).toHaveAttribute('href', '/app/results');
+    await expect(money).toContainText('AED3,120');
+    await expect(money).toContainText(`${phone ? 'today' : 'protected today'} · AED 18,640 this month`);
+
+    const coming = m.getByRole('region', { name: 'Coming up' });
+    const rows = coming.getByRole('link');
+    const shown = phone ? COMING.slice(0, 3) : COMING;
+    await expect(rows).toHaveCount(shown.length + 1);
+    await expect(coming.getByRole('link', { name: /^Shipments/ })).toHaveAttribute('href', '/app/shipments');
+    for (const [i, [words, when, href]] of shown.entries()) {
+      const row = coming.getByRole('listitem').nth(i).getByRole('link');
+      await expect(row).toContainText(words);
+      await expect(row).toContainText(when);
+      await expect(row).toHaveAttribute('href', href);
+    }
+
+    const finished = m.getByRole('region', { name: 'Just finished' });
+    await expect(finished).toContainText(/\d+ tasks today/);
+    await expect(finished.getByRole('link', { name: phone ? 'Live' : 'Watch live →' })).toHaveAttribute(
+      'href',
+      '/app/live',
+    );
+    const tasks = finished.getByRole('listitem');
+    await expect(tasks).toHaveCount(phone ? 3 : 4);
+    for (const [i, [at, line]] of FINISHED.slice(0, phone ? 3 : 4).entries())
+      await expect(tasks.nth(i)).toHaveText(`${at}${line}`);
+
+    // What Home no longer has (§7): no decision bar, glance panel, stats, crew cards or hours.
+    for (const gone of ['Today at a glance', 'Waiting for you', 'Your crew right now', 'Start reviewing'])
+      await expect(m).not.toContainText(gone);
+    await expect(m).not.toContainText(/hours? saved|time saved|median first reply/i);
+
+    if (phone) {
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+    } else {
+      // The whole page fits one 1440 × 900 screen.
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const extra = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+      expect(extra).toBeLessThanOrEqual(0);
+    }
+    await noSeriousAxe(page);
   });
 }
 
-test('the "need you" number opens the Needs attention tab, which lists the same four', async ({
-  page,
-}, info) => {
-  test.skip(!desktop(info.project.name), 'the desktop link');
+test('Watch opens the Needs attention tab, which counts the same four', async ({ page }) => {
   await signedIn(page, DEMO.faisal, '/app');
-  await main(page)
-    .getByRole('link', { name: /Need you today/ })
-    .click();
+  await door(page, 'Watch').click();
   await page.waitForURL('**/app/shipments?attention=1');
   const m = main(page);
   await expect(m.getByRole('link', { name: /Needs attention/ })).toContainText('4');
-  for (const [ref] of CARDS) await expect(m).toContainText(ref);
+  for (const ref of ['KCS-10318', 'KCS-10342', 'KCS-10377', 'KCS-10291']) await expect(m).toContainText(ref);
 });
 
-test('reduced motion: the final values at once, nothing pulses', async ({ page, baseURL }) => {
+test('reduced motion: the final values at once, nothing moves', async ({ page, baseURL }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await theme(page, 'dark', baseURL);
   await signedIn(page, DEMO.faisal, '/app');
-  const glance = main(page).getByRole('region', { name: 'Today at a glance' });
-  await expect(glance).toContainText('3,120');
+  await expect(door(page, 'Protected')).toContainText('AED3,120');
+  await expect(door(page, 'Decide')).toBeVisible();
   const running = await page.evaluate(
     () => document.getAnimations().filter((a) => a.playState === 'running').length,
   );
   expect(running).toBe(0);
+  // Everything is fully shown: no block left transparent by an animation that never ran.
+  const hidden = await page.evaluate(
+    () =>
+      [...document.querySelectorAll('main .hm-rise, main .hm-door, main .hm-spark .tip')].filter(
+        (el) => el.checkVisibility() && Number(getComputedStyle(el).opacity) < 1,
+      ).length,
+  );
+  expect(hidden).toBe(0);
 });
 
-test.describe('live', () => {
+test.describe('a company of its own', () => {
   const password = 'home-live-password-1';
-  const catchOf410 = {
-    roleKey: 'accounts_payable_officer' as const,
-    kind: 'unbilled' as const,
-    amountMinor: 41_000,
-    currency: 'AED',
-    caption: 'Accounts Payable Officer found an unbilled storage charge on KCS-90001',
-    href: '/app/shipments/KCS-90001',
-  };
 
-  /** A company of its own, its owner signed in on Home: a quiet day, nothing caught yet. */
+  /** Its owner signed in on Home: nothing waiting, no shipments, nothing caught, the crew quiet. */
   async function quietCompany(page: Page) {
     const db = testDb();
     const t = await createTestTenant(db, { name: 'Glance Freight', package: 'full' });
@@ -186,29 +164,60 @@ test.describe('live', () => {
     return { db, scope };
   }
 
-  test('a catch counts the figure up and shows one caption; the owner sees money first', async ({
+  test('the quiet states, and the owner sees Protected first', async ({ page }, info) => {
+    const { db } = await quietCompany(page);
+    try {
+      const m = main(page);
+      const doors = m.getByRole('list', { name: 'Today' }).getByRole('link');
+      await expect(doors.nth(0)).toHaveAccessibleName(/^Protected/);
+      await expect(doors.nth(1)).toHaveAccessibleName(/^Decide/);
+      await expect(door(page, 'Protected')).toContainText('AED0');
+      await expect(door(page, 'Protected')).toContainText('AED 0 this month');
+      await expect(door(page, 'Decide')).toContainText('All caught up');
+      await expect(door(page, 'Watch')).toContainText('0shipments');
+      await expect(m.getByRole('region', { name: 'Coming up' })).toContainText(
+        'No arrivals, sailings or free-time deadlines this week.',
+      );
+      const finished = m.getByRole('region', { name: 'Just finished' });
+      await expect(finished).toContainText(
+        desktop(info.project.name) ? 'Your crew is quiet right now' : 'Quiet right now',
+      );
+      await expect(finished).toContainText('Nothing finished yet today.');
+    } finally {
+      await db.close();
+    }
+  });
+
+  test('a catch counts Protected up; a finished task slides in and wakes the crew line', async ({
     page,
   }, info) => {
     const { db, scope } = await quietCompany(page);
     try {
-      const glance = main(page).getByRole('region', { name: 'Today at a glance' });
-      // A quiet day: AED 0, said quietly; the owner's first number is money protected.
-      const numbers = glance.locator(desktop(info.project.name) ? '.hm-gnums > *' : '.hm-g3 > *');
-      await expect(numbers.first()).toContainText(
-        desktop(info.project.name) ? 'Money protected today' : 'protected today',
+      const money = door(page, 'Protected');
+      await expect(money).toContainText('AED0');
+      // After the page's first read: the stream delivers these as live changes, paced.
+      await liveRepo.emitCatch(scope, {
+        roleKey: 'accounts_payable_officer',
+        kind: 'unbilled',
+        amountMinor: 41_000,
+        currency: 'AED',
+        caption: 'Accounts Payable Officer found an unbilled storage charge on KCS-90001',
+        href: '/app/shipments/KCS-90001',
+      });
+      const taskId = await liveRepo.startTask(scope, {
+        roleKey: 'accounts_payable_officer',
+        kind: 'invoice.check',
+        title: 'Supplier invoice · INV-77 · Test Haulage',
+        planned: 6,
+      });
+      await liveRepo.finishTask(scope, taskId, { status: 'done', summary: 'Ready to post', href: null });
+      await expect(money).toContainText('AED410');
+      await expect(money).toContainText('AED 410 this month');
+      const finished = main(page).getByRole('region', { name: 'Just finished' });
+      await expect(finished.getByRole('listitem').first()).toContainText(
+        'Accounts Payable Officer checked supplier invoice · INV-77 · Test Haulage',
       );
-      await expect(numbers.first()).toContainText('AED0');
-      // After the page's first read: the stream delivers it (from the page's last event id) as a live change.
-      await liveRepo.emitCatch(scope, catchOf410);
-      await expect(numbers.first()).toContainText('AED410');
-      const caption = glance.getByRole('link', { name: /found an unbilled storage charge/ });
-      await expect(caption).toHaveCount(1);
-      await expect(caption).toContainText('+AED 410');
-      await expect(caption).toHaveAttribute('href', '/app/shipments/KCS-90001');
-      if (desktop(info.project.name))
-        await expect(glance.getByRole('group', { name: 'Money protected today by kind' })).toContainText(
-          'Not billed to customersAED 410',
-        );
+      await expect(finished).not.toContainText(desktop(info.project.name) ? 'quiet right now' : 'Quiet');
     } finally {
       await db.close();
     }
@@ -218,7 +227,7 @@ test.describe('live', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const { db, scope } = await quietCompany(page);
     try {
-      const shown = page.locator('main:visible .hm-gn.money .count-up-now');
+      const shown = door(page, 'Protected').locator('.count-up-now');
       await expect(shown).toHaveText('0');
       // Every value the visible figure takes, from here on.
       await shown.evaluate((el) => {
@@ -230,7 +239,14 @@ test.describe('live', () => {
           subtree: true,
         });
       });
-      await liveRepo.emitCatch(scope, catchOf410);
+      await liveRepo.emitCatch(scope, {
+        roleKey: 'accounts_payable_officer',
+        kind: 'unbilled',
+        amountMinor: 41_000,
+        currency: 'AED',
+        caption: 'Accounts Payable Officer found an unbilled storage charge on KCS-90001',
+        href: '/app/shipments/KCS-90001',
+      });
       await expect(shown).toHaveText('410');
       const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
       expect(new Set(seen)).toEqual(new Set(['410']));

@@ -102,7 +102,7 @@ function Papers() {
 function Route({ route, phone }: { route: NonNullable<HomeData['urgent']>; phone: boolean }) {
   return (
     <div className="hm-route">
-      <span className="ln" />
+      <span className="dash" />
       <span className="track">
         <span className="done" style={{ transform: `scaleX(${route.progress})` }} />
       </span>
@@ -124,12 +124,20 @@ function Route({ route, phone }: { route: NonNullable<HomeData['urgent']>; phone
 function Spark({ spark, phone }: { spark: HomeData['spark']; phone: boolean }) {
   const s = phone ? spark.phone : spark.desktop;
   const view = phone ? SPARK_VIEW.phone : SPARK_VIEW.desktop;
+  // Both layouts are in the page at once (CSS shows one), so each gradient has its own id.
+  const fill = phone ? 'hm-spark-fill-p' : 'hm-spark-fill-d';
   return (
     <div className="hm-spark">
       <div className="wipe">
         <div>
           <svg viewBox={view} aria-hidden="true">
-            <path className="ar" d={s.area} />
+            <defs>
+              <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="var(--ok)" stopOpacity="0.22" />
+                <stop offset="1" stopColor="var(--ok)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path className="ar" d={s.area} fill={`url(#${fill})`} />
             <path className="lnp" d={s.line} />
           </svg>
         </div>
