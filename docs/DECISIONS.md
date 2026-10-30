@@ -1139,3 +1139,50 @@ Format: date · decision · reason · how to reverse.
 - **Reason:** Nawfel wants new visitors and users to start in dark mode.
 - **To reverse:** give `themeFor` a path again and default `/`, `/privacy` and `/terms` to light (git history
   of `apps/web/lib/theme-core.ts`).
+
+## Home: three doors (2026-10-30)
+
+- **B185 (Home replaced by three doors, FEATURES-WOW §7).** Home is now a greeting, three doors (Decide →
+  Approvals, Watch → the Needs attention tab, Protected → Results), Coming up and Just finished. The decision
+  bar, the glance panel and its attention cards, the stats row, the crew cards, Waiting for you, the period
+  switch, the R shortcut and the LIVE tag are gone with their components and CSS (B184 is superseded).
+  - *Design files.* The design update was committed on its own (`bcc01c3c`). A later copy of the folder
+    brought the desktop `Main.dc.html` with the doors but also rolled 60 other screens back to the
+    grid background and the landing back to the CSS-3D globe; only its `Main.dc.html` was taken (`f6aca99b`).
+    The reference renderer never repeated `<sc-for>` lists (they rendered empty); it does now (`2c7e2226`).
+  - *Same rule as the tab.* Watch counts with `onTrack` over the Shipments rows' `needsAttention`, and its
+    route is the Needs attention tab's first row; `seed.int.test.ts` asserts Home, the tab list and the tab
+    count agree (4 of 142, the same four refs).
+  - *Owner first.* A per-role order in core (`doorOrder`): the owner sees Protected, Decide, Watch.
+  - *Quiet states* (core `decideDoor` / `watchDoor`, unit tested): "All caught up" with a check, "All 142 on
+    track" with a check, "AED 0" in the muted colour with the month figure, and "Your crew is quiet right now
+    · last task 08:55" when nothing finished in the last hour (`crewQuiet`; a task from another day reads
+    "last task Mon 26 16:10"). No active shipments at all reads "0 shipments · no active shipments".
+  - *Coming up order* (core `comingUp`): red first (free time over or on its last day, movements of a
+    shipment whose attention tone is red), then free time ending (orange), then movements of other shipments
+    that need attention, then cargo-ready dates of shipments still being quoted (named by their newest
+    quote, `latestQuoteByShipment`), then every other arrival or sailing; soonest first within each, by ref
+    on a tie; next 7 days only. This reproduces the design's four lines on the demo.
+  - *"MAEU8731518 free time ends"*, not the design's "MSKU4821930": that number is KCS-10342's export
+    container (D27, still at Jebel Ali), so it cannot be the one whose free time runs out; the seeded
+    clock is KCS-10232's MAEU8731518. *"Al Majid"*: `shortOrganizationName` drops a generic tail
+    ("Trading", "Group", …) when two words remain.
+  - *Just finished lines* are built by code from the task's kind and title (`finishedLine`: "drafted Q-1194 ·
+    Al Majid Trading · Air DXB → FRA", "checked supplier invoice · INV-20931 · Gulf Line Haulage"); the
+    finish events now carry the task `kind` (optional in the schema, so older events still parse). The
+    design's own example lines are not seeded: they would be invented work.
+  - *Motion, transform and opacity only.* The design glides the ship along the whole line for ever and draws
+    the sparkline with `stroke-dashoffset`; here the glyph glides once from the origin to the shipment's
+    real position (the Map's `mapPosition`) and then only its ring pulses, and the sparkline is revealed by
+    two counter-moving layers (`translateX`). The quiet check settles in (scale and opacity) instead of
+    drawing its stroke. Reduced motion shows the final state (the global rule stops every animation; the
+    resting styles are the final frame).
+  - *Sparkline:* the month to date as a running total, one point a day, scaled so today's point is the top.
+  - *Money protected:* unchanged sources (supplier overcharges, unbilled rebillable costs); free-time fees
+    avoided still only from linked catches, of which there are none (B178 stands).
+  - *Kept:* the "crew member needs attention" and "unsure about n emails" notices and "Connect a mailbox"
+    for a new company; they appear only when something is wrong or missing.
+  - *Not changed (shell, not Home):* the phone top bar is ~10 px taller than PhoneHome's and shows the
+    tenant's full name; the bell dot, the Live dot and the Invoices count follow real data.
+  - **To reverse:** restore `apps/web/app/app/page.tsx`, `_home/` and the Home block of `marsa.css` from
+    `8b5d3906`, and `home.ts` in core.
