@@ -36,7 +36,7 @@ the token blocks.
 | `--accent-text` | `#B9470F` | `#FF9466` | Links, accent text, focus ring |
 | `--accent-tint` | `#FBE8DD` | `#2B1B13` | Accent badge background |
 | `--crit` / `--crit-tint` | `#B42318` / `#F9E4E1` | `#F98A80` / `#2B1716` | Blocking problems |
-| `--warn` / `--warn-tint` | `#B54708` / `#FAE6D8` | `#FF9C5B` / `#2B1A10` | Needs a check (amber-orange, never yellow) |
+| `--warn` / `--warn-tint` | `#A9430A` / `#FAE6D8` | `#FF9C5B` / `#2B1A10` | Needs a check (amber-orange, never yellow) |
 | `--ok` / `--ok-tint` | `#16794A` / `#DFF0E6` | `#5FD39A` / `#13251C` | Done, passed |
 | `--info` / `--info-tint` | `#1F5BC4` / `#E2EBFA` | `#8FB4FF` / `#152034` | Waiting, neutral info |
 | `--mark` | `#F8D6C2` | `#4A2A1A` | `<mark>` evidence highlight |

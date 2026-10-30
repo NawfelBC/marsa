@@ -71,7 +71,7 @@ describe('marsa.css', () => {
   });
 
   it('keeps warnings amber-orange, never yellow', () => {
-    expect(css).toMatch(/--warn: #b54708;/);
+    expect(css).toMatch(/--warn: #a9430a;/);
     expect(css).toMatch(/--warn: #ff9c5b;/);
   });
 });

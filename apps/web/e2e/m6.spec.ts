@@ -110,7 +110,7 @@ test.describe('Document cross-check (KCS-10342)', () => {
     ).toEqual([]);
   });
 
-  test('a check row id opens the same view; the shipment and Mission Control lead to it', async ({
+  test('a check row id opens the same view; the shipment and its decision lead to it', async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
@@ -123,8 +123,9 @@ test.describe('Document cross-check (KCS-10342)', () => {
     const line = main(page).getByRole('link', { name: /Document cross-check: 11 of 12 fields match/ });
     await expect(line).toContainText('1 mismatch');
     await expect(line).toHaveAttribute('href', `/app/checks/${checkId}`);
-    await page.goto('/app');
-    await expect(main(page).getByRole('link', { name: 'Compare documents' }).first()).toHaveAttribute(
+    // Home no longer lists decisions (FEATURES-WOW §7); the decision itself links to the comparison.
+    await page.goto(`/app/approvals/${approvalId}`);
+    await expect(main(page).getByRole('link', { name: 'Compare all fields' }).first()).toHaveAttribute(
       'href',
       `/app/checks/${approvalId}`,
     );

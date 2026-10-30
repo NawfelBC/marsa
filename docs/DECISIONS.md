@@ -1186,3 +1186,8 @@ Format: date · decision · reason · how to reverse.
     tenant's full name; the bell dot, the Live dot and the Invoices count follow real data.
   - **To reverse:** restore `apps/web/app/app/page.tsx`, `_home/` and the Home block of `marsa.css` from
     `8b5d3906`, and `home.ts` in core.
+- **B186 (2026-10-30, light `--warn` #A9430A).** The warm light palette (`a3d19ae8`) left the warn badge at
+  4.49:1 on its tint (`#FAE6D8`), under WCAG AA; the /dev/kit axe check failed. `--warn` moves from
+  `#B54708` to `#A9430A` (4.97:1 on the tint, 5.56:1 on panels), still orange, never yellow. The landing's own
+  `.site` tokens keep theirs. To reverse: restore `#B54708` in `marsa.css`, `kit-css.test.ts`,
+  IMPLEMENTATION.md §4 and 08-design-system.md.
