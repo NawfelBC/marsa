@@ -7,17 +7,17 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 Spec: the M14 brief (11-milestones M14, 02 §3.6 steps 6–7 and §3.6b). Decisions B189+ in DECISIONS.md.
 
 Plan (tasks → files → tests):
-1. [ ] Core, test first: `core/src/rate-memory.ts` (dedupe key, location normalisation, age/validity filter,
+1. [x] Core, test first: `core/src/rate-memory.ts` (dedupe key, location normalisation, age/validity filter,
    preference order, currency, observation → rate row, context lines, history invariant, dry-run guard),
    enums (`MESSAGE_SOURCES`, observation kinds/statuses/source kinds, import sources), `rules.pricing.rateMemory`,
    answer-key scoring (precision/recall per source kind). → `rate-memory.test.ts`.
-2. [ ] DB: migration (messages.source + index, `rate_observations`, `imports`, `rate_sheets.system_key`,
+2. [x] DB: migration (messages.source + index, `rate_observations`, `imports`, `rate_sheets.system_key`,
    connection kind `mail_import`), `rateMemoryRepo` + `importsRepo`, history excluded from inbox lists and
    counts, `messages.recover` and the coordinator route by source. → cross-tenant + repo int tests.
-3. [ ] Integrations: Graph `listHistory` (inbox + sentitems, `$filter` on date, nextLink cursor), Gmail
+3. [x] Integrations: Graph `listHistory` (inbox + sentitems, `$filter` on date, nextLink cursor), Gmail
    `listHistory` (`q=after:` + INBOX/SENT labels), archive reader (`.zip` of `.eml` with folders, `.mbox`;
    size caps, zip guard, 25 attachments) with direction inference. → unit tests.
-4. [ ] AI: prompt `rates.extract_observations` v1 (schema, evidence), golden fixtures + eval suite,
+4. [x] AI: prompt `rates.extract_observations` v1 (schema, evidence), golden fixtures + eval suite,
    recordings. → eval + replay.
 5. [ ] Worker/crew: `mail.backfill`, `history.import` (upload), history processing (classify, attachment text,
    queue `rates.observe`), `rates.observe` (extract → normalise → dedupe → store; rate sheets via the import
@@ -34,7 +34,10 @@ Plan (tasks → files → tests):
    seed:verify unchanged.
 10. [ ] Docs: 02, 05, 06, 09, 10, 11, LEARN-MARSA, DECISIONS. Review ritual + independent reviewer. Gate.
 
-Next concrete step: task 1 (core, test first).
+Notes: migration `0028_rate_memory`; Gemini refuses `maxItems` in a response schema (400), so the list is
+capped in code; eval 12/12 live (docs/evals/2026-10-31-rates.extract_observations.md), recorded.
+
+Next concrete step: task 5 (worker/crew: history processing, `rates.observe`, `mail.backfill`, upload import).
 
 ## Home: three doors (2026-10-30, on `main`)
 
