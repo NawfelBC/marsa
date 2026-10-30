@@ -2,6 +2,30 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Home: three doors (2026-10-30, on `main`)
+
+Contract: `design/screens/Main.dc.html` + `PhoneHome.dc.html`, FEATURES-WOW §7 (with §0 pacing, §9 glow, no
+grid). Replaces "Today at a glance" entirely.
+
+Plan:
+- [x] Commit the design update on its own (`bcc01c3c`, `f6aca99b`; the later "fix" copy rolled 60 screens back
+  to the grid version, so only its new Main was taken). Renderer: `<sc-for>` lists were dropped, now repeated
+  (`2c7e2226`); references re-rendered.
+- [ ] Core (test first, `packages/core/src/home.ts`): `doorOrder(role)`, `comingUp()` (ordering + words),
+  `monthSpark()` (cumulative month-to-date line), `crewQuiet()`, `finishedLine()` (code-built verbs per task
+  kind), `shortOrganizationName()` (names.ts); delete `decisionSplit` groups, `needYou*`, `attentionIssue`.
+- [ ] Loader `_home/load.ts`: decisions (count, oldest), attention (same `needsAttention` rows as the tab;
+  most urgent = the tab's first row + `routeBadge`), money (today, month, spark), Coming up, Just finished
+  (4), tasks today, crew quiet.
+- [ ] UI: greeting, three doors (owner: Protected first), Coming up, Just finished (paced slide-in),
+  quiet states; phone stacked doors. CSS replaces the `hm-` block in `marsa.css`. Delete the decision bar,
+  glance panel, attention cards, stats row, crew cards, Waiting for you, period switch, LIVE tag.
+- [ ] Tests: core units; integration "Home and the Needs attention tab agree"; e2e `home.spec.ts` (1440/390,
+  both themes, reduced motion, quiet states on a fresh tenant, live slide-in) and `home-design.spec.ts`
+  (whole page vs references); update wow/m* specs that read the old Home.
+- [ ] Seed/09-demo: canonical Home values; `seed:verify`.
+- [ ] Checks: lint typecheck test test:integration build e2e, `TZ=UTC pnpm demo:check`; independent review.
+
 ## Home: "Today at a glance" (2026-10-30, merged into `redesign-v2` at `f771295b`)
 
 The design update (phone `PhoneHome` and FEATURES-WOW §7) replaced the dot field and the money tile with one
@@ -34,9 +58,8 @@ three drafts wait) not 23; "Weight mismatch on B/L" not "…on the draft B/L"; f
 AED 0 (no provable source yet). Shell-level, not Home: the phone top bar is 12 px taller than PhoneHome's; the
 LIVE pill reads "Crew quiet right now" when no seeded task is working.
 
-Needs Nawfel: a designer's desktop `Main.dc.html` for the glance panel (ours is derived), and whether to
-record the page-background grid removal (`c1bc5b1d`) in DECISIONS / FEATURES-WOW §9 (the references still
-draw the grid).
+(Superseded by "Home: three doors" above. The designer's desktop `Main.dc.html` now exists and the grid
+removal is in FEATURES-WOW §9.)
 
 ## Wow features (branch `redesign-v2`, started 2026-10-29)
 
