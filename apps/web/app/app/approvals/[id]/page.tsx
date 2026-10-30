@@ -33,7 +33,7 @@ export default async function ApprovalPage({
   return (
     <AppScreen
       active="approvals"
-      mainClassName="flush"
+      mainClassName="flush fit"
       desktop={
         <>
           <header className="ap-page-head">

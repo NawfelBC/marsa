@@ -19,6 +19,7 @@ import {
   Breadcrumbs,
   Button,
   DataTable,
+  DateInput,
   Fact,
   FactsStrip,
   Input,
@@ -372,10 +373,10 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                 <h3 className="h3">Diagnostic baseline (Reports › Before and after)</h3>
                 <div className="ops-fields">
                   <Label label="Measured from">
-                    <Input name="measuredFrom" type="date" defaultValue={rules.baseline.measuredFrom ?? ''} />
+                    <DateInput name="measuredFrom" defaultValue={rules.baseline.measuredFrom} />
                   </Label>
                   <Label label="Measured to">
-                    <Input name="measuredTo" type="date" defaultValue={rules.baseline.measuredTo ?? ''} />
+                    <DateInput name="measuredTo" defaultValue={rules.baseline.measuredTo} />
                   </Label>
                   <Label label="Median first reply (minutes)">
                     <Input

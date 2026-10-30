@@ -384,7 +384,7 @@ export default async function QuotesPage({
                   header: 'Status',
                   render: (c) => <StatusDot tone={tone(c)}>{c.stateLine}</StatusDot>,
                 },
-                { key: 'who', header: 'Handled by', hideBelow: 1200, render: (c) => c.handledBy },
+                { key: 'who', header: 'Handled by', hideNarrow: true, render: (c) => c.handledBy },
                 {
                   key: 'updated',
                   header: 'Last update',

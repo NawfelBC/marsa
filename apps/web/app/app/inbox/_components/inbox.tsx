@@ -11,7 +11,7 @@ import { Check, FileText, Inbox, Link2, Mail, MessageCircle, TriangleAlert } fro
 import { dotTone } from '../../_components/tones';
 import { StartTenderButton } from '../../tenders/forms';
 import { DismissEmailButton, LinkEmailForm, RelinkButton, RetryEmailButton } from '../[id]/forms';
-import { InboxListScroll } from './list-scroll';
+import { ListScroll } from '../../_components/list-scroll';
 import type { InboxData, MessageData } from '../_lib/load';
 import { rowFacts } from '../_lib/load';
 import { inboxHref, type InboxQuery, type InboxView } from '../_lib/list-query';
@@ -142,7 +142,7 @@ export function InboxList({
   const { list } = data;
   return (
     <section id="inbox-list" className="inb-list" aria-label="Messages">
-      <InboxListScroll listId="inbox-list" />
+      <ListScroll listId="inbox-list" rowSelector="a.inb-row" />
       {list.rows.length === 0 ? (
         <div className="inb-list-empty">{emptyFor(query.view)}</div>
       ) : (
@@ -151,7 +151,7 @@ export function InboxList({
           const on = r.id === selectedId;
           return (
             // A client-side navigation (no page load, no scroll to the top) so the list stays put
-            // while the message beside it changes; InboxListScroll covers the remount.
+            // while the message beside it changes; ListScroll covers the remount.
             <Link
               key={r.id}
               href={inboxHref(query, { id: r.id })}

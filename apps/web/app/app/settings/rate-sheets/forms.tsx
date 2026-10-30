@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge, Button, FileDrop, Input, Label, Select } from '@marsa/ui';
+import { Badge, Button, DateInput, FileDrop, Input, Label, Select } from '@marsa/ui';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useActionState, useState } from 'react';
 import { importRateSheetAction, uploadRateSheetAction, type ImportState, type UploadState } from './actions';
@@ -282,10 +282,10 @@ function WizardSteps({
           <Input name="currency" defaultValue={replacing?.currency ?? currency} maxLength={3} required />
         </Label>
         <Label label="Valid from">
-          <Input type="date" name="validFrom" defaultValue={today} required />
+          <DateInput name="validFrom" defaultValue={today} today={today} required />
         </Label>
         <Label label="Valid to">
-          <Input type="date" name="validTo" required />
+          <DateInput name="validTo" today={today} required />
         </Label>
       </div>
       <label className="check">

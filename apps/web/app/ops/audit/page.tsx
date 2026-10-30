@@ -1,6 +1,6 @@
 import { CREW } from '@marsa/core/crew';
 import { opsConsoleRepo } from '@marsa/db';
-import { Badge, Button, FilterMenu, Panel, SearchField, Segmented } from '@marsa/ui';
+import { Badge, Button, DateInput, FilterMenu, Panel, SearchField, Segmented } from '@marsa/ui';
 import { Download } from 'lucide-react';
 import type { Metadata } from 'next';
 import { OpsHead } from '../_components/ops-head';
@@ -118,11 +118,11 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
             </label>
             <label className="flbl">
               <span>From</span>
-              <input className="inp" name="from" type="date" defaultValue={value('from')} />
+              <DateInput name="from" defaultValue={value('from')} />
             </label>
             <label className="flbl">
               <span>To</span>
-              <input className="inp" name="to" type="date" defaultValue={value('to')} />
+              <DateInput name="to" defaultValue={value('to')} />
             </label>
             <Button type="submit" variant="secondary" size="sm">
               Filter

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton, StatusDot } from '@marsa/ui';
+import { Button, ConfirmButton, DateInput, StatusDot } from '@marsa/ui';
 import { useActionState, useState, type ReactNode } from 'react';
 import { clearOutboxAction, resetDemoAction, type DemoState, type ResetState } from './actions';
 
@@ -48,7 +48,7 @@ export function ResetDemo({ last }: { last: ReactNode }) {
             <span className="ops-btns">
               <label>
                 <span className="sr-only">Date</span>
-                <input className="inp" type="date" name="date" required />
+                <DateInput name="date" required />
               </label>
               <label>
                 <span className="sr-only">Time</span>

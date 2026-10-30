@@ -191,6 +191,8 @@ export interface Column<Row> {
   strong?: boolean;
   /** Hidden below this width (desktop tables that keep their key columns on narrow screens). */
   hideBelow?: 1200 | 1024;
+  /** Hidden while the list column it sits in is narrow (a list beside a side panel; see `.list-main`). */
+  hideNarrow?: boolean;
   /** Long text wraps instead of widening the table. */
   wrap?: boolean;
   /** Secondary text colour (a mode, a date). */
@@ -235,7 +237,8 @@ export function DataTable<Row>({
   density = 'default',
   className,
 }: DataTableProps<Row>) {
-  const hide = (col: Column<Row>) => (col.hideBelow ? `hide-lt-${col.hideBelow}` : undefined);
+  const hide = (col: Column<Row>) =>
+    cx(col.hideBelow && `hide-lt-${col.hideBelow}`, col.hideNarrow && 'hide-narrow') || undefined;
   return (
     // Focusable, so a table that scrolls sideways can be scrolled with the keyboard (WCAG 2.1.1).
     <div className={cx('tbl-wrap', className)} tabIndex={0}>

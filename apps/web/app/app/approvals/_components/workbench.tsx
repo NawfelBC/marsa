@@ -6,6 +6,7 @@ import { Mail, MessageCircle } from 'lucide-react';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { approveAction, markSentAction, rejectAction, retryAction, type DecisionState } from '../actions';
 import { keepHyphenatedWords } from '../../../../lib/text';
+import { keepListScroll } from '../../_components/list-scroll';
 
 // The decision area of one approval (02 §2.5.3): approve, edit then approve, reject with a reason, and
 // what happened after (sending, sent, failed with Retry). The server re-checks everything; this only
@@ -741,22 +742,6 @@ function editMessage(payload: Record<string, unknown>, message: MessageDraft): R
   return payload;
 }
 
-/** The open approval's row stays in sight inside the queue's own scroll, however far down it sits. */
-export function QueueScroll() {
-  useEffect(() => {
-    const list = document.getElementById('approval-queue-list');
-    const row = list?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (!list || !row) return;
-    // Only the part of the pane on screen counts: something above it can push its bottom off.
-    const box = list.getBoundingClientRect();
-    const shown = Math.max(0, Math.min(box.bottom, window.innerHeight) - box.top);
-    const above = row.offsetTop < list.scrollTop;
-    const below = row.offsetTop + row.offsetHeight > list.scrollTop + shown;
-    if (above || below) list.scrollTop = row.offsetTop - shown / 3;
-  }, []);
-  return null;
-}
-
 /** Desktop keyboard (02 §2.5.1): j/k move, a approve, e edit, r reject, / focuses the filter. */
 export function ApprovalKeys({ prevHref, nextHref }: { prevHref: string | null; nextHref: string | null }) {
   useEffect(() => {
@@ -767,12 +752,16 @@ export function ApprovalKeys({ prevHref, nextHref }: { prevHref: string | null; 
         return;
       if (document.querySelector('dialog[open]')) return;
       const click = (id: string) => (document.getElementById(id) as HTMLElement | null)?.click();
+      const go = (href: string) => {
+        keepListScroll('approval-queue-list', href);
+        window.location.assign(href);
+      };
       switch (event.key) {
         case 'j':
-          if (nextHref) window.location.assign(nextHref);
+          if (nextHref) go(nextHref);
           break;
         case 'k':
-          if (prevHref) window.location.assign(prevHref);
+          if (prevHref) go(prevHref);
           break;
         case 'a':
           click('approval-approve');

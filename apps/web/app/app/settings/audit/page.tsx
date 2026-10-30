@@ -1,6 +1,6 @@
 import { CREW, CREW_ROLE_KEYS, type CrewRoleKey } from '@marsa/core/crew';
 import { auditRepo, tenantsRepo, usersRepo } from '@marsa/db';
-import { Button, Input, Label, Select } from '@marsa/ui';
+import { Button, DateInput, Label, Select } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAppUser } from '@/lib/session';
@@ -96,10 +96,10 @@ export default async function AuditPage({
         >
           <div className="set-inset-fields">
             <Label label="From">
-              <Input type="date" name="from" defaultValue={q.from} />
+              <DateInput name="from" defaultValue={q.from} />
             </Label>
             <Label label="To">
-              <Input type="date" name="to" defaultValue={q.to} />
+              <DateInput name="to" defaultValue={q.to} />
             </Label>
             <Label label="Who">
               <Select

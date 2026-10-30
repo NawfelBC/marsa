@@ -4,14 +4,15 @@ import { addDays, localDateString } from '@marsa/core/time';
 import { opsConsoleRepo } from '@marsa/db';
 import {
   Button,
+  cx,
   DataTable,
+  DateInput,
   Fact,
   FactsStrip,
   FilterMenu,
   Panel,
   SearchField,
   StatusDot,
-  cx,
 } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { OpsHead } from '../_components/ops-head';
@@ -195,11 +196,11 @@ export default async function AiCallsPage({ searchParams }: { searchParams: Sear
             </label>
             <label className="flbl">
               <span>From</span>
-              <input className="inp" name="from" type="date" defaultValue={value('from')} />
+              <DateInput name="from" defaultValue={value('from')} />
             </label>
             <label className="flbl">
               <span>To</span>
-              <input className="inp" name="to" type="date" defaultValue={value('to')} />
+              <DateInput name="to" defaultValue={value('to')} />
             </label>
             <label className="flbl">
               <span>Subject type</span>
