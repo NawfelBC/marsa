@@ -7,6 +7,8 @@ import { isJobName, type JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
 import { z } from 'zod';
+import { mayQueueFor, reachesCrew } from '@marsa/core/rate-memory';
+import { readHistoryMessage } from './rate-memory';
 
 // message.received (02 §3.1): the Operations Coordinator processes one stored message. An AI outage
 // leaves the message `new` and the queue retries (5 times over about 30 minutes, edge case 13); after
@@ -39,6 +41,21 @@ export function messageReceivedJob(deps: MessageJobDeps) {
   return async (job: Job<unknown>): Promise<void> => {
     const data = Payload.parse(job.data);
     const scope = forTenant(deps.db, systemContext(data.tenantId, data.traceId, 'operations_coordinator'));
+    // A past email (M14 history import) is read for rate memory only, whatever the coordinator's mode.
+    const message = await inboxRepo.getForProcessing(scope, data.messageId);
+    if (message && !reachesCrew(message.source)) {
+      await readHistoryMessage(
+        {
+          ai: deps.ai,
+          log: deps.log,
+          send: (name, payload) =>
+            deps.send(name, payload, { tenantId: data.tenantId, traceId: data.traceId, jobId: job.id }),
+        },
+        forTenant(deps.db, systemContext(data.tenantId, data.traceId, 'pricing_officer')),
+        { ...data, jobId: job.id },
+      );
+      return;
+    }
     if ((await tenantsRepo.crewMode(scope, 'operations_coordinator')) === 'off') {
       // Visible, and picked up again by messages.recover once the coordinator is on (B52).
       await inboxRepo.applyProcessing(
@@ -82,7 +99,7 @@ export function messageReceivedJob(deps: MessageJobDeps) {
       throw error;
     }
     for (const d of downstream) {
-      if (!isJobName(d.job)) continue;
+      if (!isJobName(d.job) || !mayQueueFor(message?.source, d.job)) continue;
       await deps.send(d.job, d.payload, { tenantId: data.tenantId, traceId: data.traceId, jobId: job.id });
     }
   };

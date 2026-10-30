@@ -31,6 +31,9 @@ export interface ImportCursor {
   inbox?: string | null;
   sent?: string | null;
   done?: Array<'inbox' | 'sent'>;
+  /** Uploads: the next entry of the archive to read, and how many it holds. */
+  next?: number;
+  total?: number;
 }
 
 export interface ImportError {

@@ -122,3 +122,10 @@ export {
   type FreeTimeDeps,
   type FreeTimeOutcome,
 } from './tracking/free-time-scan';
+export {
+  processHistoryMessage,
+  counterpartOf,
+  type HistoryDeps,
+  type HistoryOutcome,
+} from './rate-memory/history';
+export { observeRates, type ObserveDeps, type ObserveOutcome } from './rate-memory/observe';

@@ -61,6 +61,16 @@ import {
   askSupplierJob,
 } from './jobs/invoices';
 import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
+import {
+  BACKFILL_JOB,
+  HISTORY_IMPORT_JOB,
+  historyImportJob,
+  mailBackfillJob,
+  OBSERVE_JOB,
+  ratesObserveJob,
+  ratesReextractJob,
+  REEXTRACT_JOB,
+} from './jobs/rate-memory';
 import { REQUIREMENTS_JOB, requirementsScanJob } from './jobs/requirements';
 import { FREE_TIME_JOB, freeTimeScanJob, TRACKING_READ_JOB, trackingReadJob } from './jobs/tracking';
 import { REPORTS_JOB, reportsJob } from './jobs/reports';
@@ -376,6 +386,32 @@ export function createWorker(options: WorkerOptions): Worker {
           runner,
           { retryLimit: JOBS[CHECK_JOB].retryLimit },
           checkDocumentsJob({ ...documents, retryLimit: JOBS[CHECK_JOB].retryLimit }),
+        );
+        // M14 rate memory: history imports and the prices read from past emails.
+        const memory = { ...documents, env: mail.env, graphTokens: mail.graphTokens };
+        handlers[HISTORY_IMPORT_JOB] = wrapHandler(
+          HISTORY_IMPORT_JOB,
+          runner,
+          { retryLimit: JOBS[HISTORY_IMPORT_JOB].retryLimit },
+          historyImportJob(memory),
+        );
+        handlers[BACKFILL_JOB] = wrapHandler(
+          BACKFILL_JOB,
+          runner,
+          { retryLimit: JOBS[BACKFILL_JOB].retryLimit },
+          mailBackfillJob(memory),
+        );
+        handlers[OBSERVE_JOB] = wrapHandler(
+          OBSERVE_JOB,
+          runner,
+          { retryLimit: JOBS[OBSERVE_JOB].retryLimit },
+          ratesObserveJob(memory),
+        );
+        handlers[REEXTRACT_JOB] = wrapHandler(
+          REEXTRACT_JOB,
+          runner,
+          { retryLimit: JOBS[REEXTRACT_JOB].retryLimit },
+          ratesReextractJob(memory),
         );
         const invoices = { ...documents, system };
         handlers[INVOICE_JOB] = wrapHandler(

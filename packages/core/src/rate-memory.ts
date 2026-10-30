@@ -615,3 +615,67 @@ export function threadRootOf(input: {
 }): string | null {
   return firstId(input.references) ?? firstId(input.inReplyTo) ?? firstId(input.messageId);
 }
+
+// ---------- Which past emails are read for prices ----------
+
+const PRICE =
+  /\b(USD|AED|EUR|SAR|GBP|CNY|RMB|INR|OMR|QAR|KWD|BHD|JPY|DHS?)\s?\d|\d[\d,.]*\s?(USD|AED|EUR|SAR|GBP|INR|OMR|QAR|KWD|BHD)\b|[$€£]\s?\d|درهم|دولار|ريال/i;
+const SHEET = /\.(xlsx|xls|csv)$/i;
+const QUOTE_FILE = /\.(pdf|xlsx|xls|csv|docx)$/i;
+/** Classes whose emails never carry a price list: a customer asking, booking, paying or complaining. */
+const NO_PRICES = new Set([
+  'quote_request',
+  'booking',
+  'shipment_update',
+  'document_submission',
+  'supplier_invoice',
+  'customer_query',
+  'complaint',
+  'payment',
+  'internal',
+]);
+
+/**
+ * Whether a past email is worth reading for prices (each read is an AI call): it shows a currency amount
+ * or carries a quote or rate file. Outbound, that is enough (a sent quote). Inbound, it must also come
+ * from a partner or carrier, or be classified as a rate reply or something unsorted, never as a
+ * customer's request, booking or query.
+ */
+export function observeCandidate(input: {
+  direction: 'inbound' | 'outbound';
+  classification: string | null;
+  senderKind: 'customer' | 'partner' | 'carrier' | 'unknown';
+  text: string;
+  attachmentNames: string[];
+}): boolean {
+  const priced = PRICE.test(input.text) || input.attachmentNames.some((n) => QUOTE_FILE.test(n));
+  if (!priced) return false;
+  if (input.direction === 'outbound') return true;
+  if (input.senderKind === 'partner' || input.senderKind === 'carrier') return true;
+  if (input.senderKind === 'customer') return false;
+  if (input.classification && NO_PRICES.has(input.classification))
+    return input.attachmentNames.some((n) => SHEET.test(n));
+  return true;
+}
+
+/**
+ * Where a price was seen, in code's words: a sent quote (body or attachment), a rate sheet attached by a
+ * partner or carrier, a reply to the forwarder's own request ("RE:" or In-Reply-To), or an offer they sent
+ * unasked (a co-loader's weekly service, a carrier's bulletin).
+ */
+export function sourceKindFor(input: {
+  kind: ObservationKind;
+  foundIn: 'body' | 'attachment';
+  attachmentIsSheet: boolean;
+  isReply: boolean;
+}): ObservationSourceKind {
+  if (input.kind === 'sold')
+    return input.foundIn === 'attachment' ? 'sent_quote_attachment' : 'sent_quote_email';
+  if (input.foundIn === 'attachment' && input.attachmentIsSheet) return 'rate_sheet_attachment';
+  return input.isReply ? 'partner_reply' : 'carrier_offer';
+}
+
+/** A reply: In-Reply-To set, or a subject that starts with RE:/AW:/رد: (forwards are not replies). */
+export function isReplyEmail(subject: string | null, inReplyTo: string | null | undefined): boolean {
+  return Boolean(inReplyTo?.trim()) || /^\s*(re|aw|sv|رد)\s*:/i.test(subject ?? '');
+}

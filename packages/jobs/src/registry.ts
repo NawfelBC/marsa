@@ -186,6 +186,33 @@ export const JOBS = {
     expireInSeconds: 600,
     crewRoleKey: 'procurement_officer',
   },
+  // M14 rate memory: past emails read for prices only. One reader per import at a time (`stately`, keyed by
+  // the import): each run reads one bounded page and queues the next.
+  'mail.backfill': {
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 900,
+    policy: 'stately',
+    crewRoleKey: 'pricing_officer',
+  },
+  'history.import': {
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 900,
+    policy: 'stately',
+    crewRoleKey: 'pricing_officer',
+  },
+  'rates.observe': {
+    retryLimit: 4,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    crewRoleKey: 'pricing_officer',
+  },
+  'rates.reextract': { retryLimit: 1, expireInSeconds: 900, crewRoleKey: 'pricing_officer' },
+  'shadow.run': { retryLimit: 0, expireInSeconds: 3600, crewRoleKey: 'pricing_officer' },
   'rates.parse_reply': {
     retryLimit: 4,
     retryDelay: 60,

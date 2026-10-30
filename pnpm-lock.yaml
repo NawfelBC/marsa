@@ -196,12 +196,18 @@ importers:
       '@marsa/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@marsa/fixtures':
+        specifier: workspace:*
+        version: link:../../packages/fixtures
       drizzle-orm:
         specifier: 0.45.4
         version: 0.45.4(@opentelemetry/api@1.10.0)(@types/pg@8.23.1)(pg@8.23.1)
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
+      fflate:
+        specifier: 0.8.2
+        version: 0.8.2
       pdf-lib:
         specifier: 1.17.1
         version: 1.17.1

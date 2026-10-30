@@ -3,6 +3,9 @@ import { LOCATION_GROUPS } from './locations';
 import {
   dedupeMaterial,
   historyDirection,
+  isReplyEmail,
+  observeCandidate,
+  sourceKindFor,
   threadRootOf,
   equipmentCode,
   isUsable,
@@ -495,5 +498,97 @@ describe('threadRootOf', () => {
     expect(threadRootOf({ inReplyTo: '<B@x>', messageId: '<C@x>' })).toBe('<b@x>');
     expect(threadRootOf({ messageId: '<C@x>' })).toBe('<c@x>');
     expect(threadRootOf({ references: 'garbage' })).toBeNull();
+  });
+});
+
+describe('observeCandidate', () => {
+  const base = { classification: null, senderKind: 'unknown' as const, attachmentNames: [] as string[] };
+  it.each([
+    ['a sent quote with a price', { direction: 'outbound' as const, text: 'USD 3,250 per 40HC' }, true],
+    [
+      'a sent quote as a PDF',
+      { direction: 'outbound' as const, text: 'attached', attachmentNames: ['Q-1184.pdf'] },
+      true,
+    ],
+    [
+      'a sent email without prices',
+      { direction: 'outbound' as const, text: 'Please send the dimensions' },
+      false,
+    ],
+    [
+      'a partner rate',
+      { direction: 'inbound' as const, senderKind: 'partner' as const, text: '2,840 USD' },
+      true,
+    ],
+    [
+      'a carrier sheet',
+      {
+        direction: 'inbound' as const,
+        senderKind: 'carrier' as const,
+        text: 'see file',
+        attachmentNames: ['rates.xlsx'],
+      },
+      true,
+    ],
+    [
+      'a customer echoing our price',
+      { direction: 'inbound' as const, senderKind: 'customer' as const, text: 'USD 3,250 is fine' },
+      false,
+    ],
+    [
+      'an unknown quote request',
+      { direction: 'inbound' as const, classification: 'quote_request', text: 'budget USD 2,000' },
+      false,
+    ],
+    [
+      'an unknown rate reply',
+      { direction: 'inbound' as const, classification: 'rate_reply', text: 'USD 38 per W/M' },
+      true,
+    ],
+    [
+      'an unsorted email with an amount',
+      { direction: 'inbound' as const, classification: 'other', text: '$ 450 per box' },
+      true,
+    ],
+    ['Arabic amounts', { direction: 'outbound' as const, text: '١٢ درهم للكيلو' }, true],
+    [
+      'an unknown "we will revert"',
+      { direction: 'inbound' as const, classification: 'rate_reply', text: 'we will revert' },
+      false,
+    ],
+  ])('%s → %s', (_, over, expected) => {
+    expect(observeCandidate({ ...base, ...over })).toBe(expected);
+  });
+});
+
+describe('sourceKindFor', () => {
+  it.each([
+    [
+      { kind: 'sold' as const, foundIn: 'body' as const, attachmentIsSheet: false, isReply: true },
+      'sent_quote_email',
+    ],
+    [
+      { kind: 'sold' as const, foundIn: 'attachment' as const, attachmentIsSheet: false, isReply: false },
+      'sent_quote_attachment',
+    ],
+    [
+      { kind: 'bought' as const, foundIn: 'attachment' as const, attachmentIsSheet: true, isReply: true },
+      'rate_sheet_attachment',
+    ],
+    [
+      { kind: 'bought' as const, foundIn: 'body' as const, attachmentIsSheet: false, isReply: true },
+      'partner_reply',
+    ],
+    [
+      { kind: 'bought' as const, foundIn: 'body' as const, attachmentIsSheet: false, isReply: false },
+      'carrier_offer',
+    ],
+  ])('%o → %s', (input, kind) => expect(sourceKindFor(input)).toBe(kind));
+
+  it('knows a reply', () => {
+    expect(isReplyEmail('RE: rates', null)).toBe(true);
+    expect(isReplyEmail('Weekly LCL', '<a@b>')).toBe(true);
+    expect(isReplyEmail('Fwd: rates', null)).toBe(false);
+    expect(isReplyEmail('Weekly LCL', null)).toBe(false);
   });
 });

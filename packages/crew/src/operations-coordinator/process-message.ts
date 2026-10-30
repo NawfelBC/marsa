@@ -29,6 +29,7 @@ import {
   type RefHit,
   type RefKind,
 } from '@marsa/core/ref-extract';
+import { reachesCrew } from '@marsa/core/rate-memory';
 import type { Rules } from '@marsa/core/rules';
 import { aiThresholds, confidenceBand } from '@marsa/core/thresholds';
 import {
@@ -90,7 +91,7 @@ const DOWNSTREAM_CREW: Record<Downstream['job'], string> = {
 };
 
 export type ProcessOutcome =
-  | { kind: 'skipped'; reason: 'not_found' | 'already_processed' }
+  | { kind: 'skipped'; reason: 'not_found' | 'already_processed' | 'history' }
   | { kind: 'ignored'; reason: string; shipmentId: string | null }
   | {
       kind: 'processed';
@@ -139,6 +140,8 @@ async function processOne(
   const { scope } = deps;
   const m = await inboxRepo.getForProcessing(scope, messageId);
   if (!m) return { kind: 'skipped', reason: 'not_found' };
+  // A past email (M14) is read for rate memory only: the coordinator never acts on it.
+  if (!reachesCrew(m.source)) return { kind: 'skipped', reason: 'history' };
   // Safe to run twice (02 §4.5): only a new message is processed.
   if (m.status !== 'new') return { kind: 'skipped', reason: 'already_processed' };
   const channel = m.channel === 'whatsapp' ? 'whatsapp' : 'email';
