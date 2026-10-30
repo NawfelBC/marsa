@@ -11,7 +11,6 @@ import {
   ErrorState,
   Label,
   LoadingRows,
-  LogoTile,
   Select,
   Textarea,
   ThemeToggle,
@@ -430,11 +429,8 @@ export function Pane({ theme }: { theme: Theme }) {
 
   return (
     <div className="app olk">
+      {/* Outlook already names the add-in above the pane, so the bar holds only the tools. */}
       <header className="olk-top">
-        <span className="olk-brand">
-          <LogoTile size={20} />
-          Marsa
-        </span>
         <span className="olk-tools">
           <ThemeToggle initial={theme} onChange={rememberTheme} persist={false} />
           <a
