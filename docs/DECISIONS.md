@@ -1212,3 +1212,12 @@ Format: date · decision · reason · how to reverse.
   scrolling away and back; reduced motion holds the poster until clicked. The poster is the frame a second
   in, once Home's doors have risen. To reverse: restore `controls` and the single files in `site-clip.tsx`,
   drop the theme suffix in `site-clips.spec.ts`, and re-record.
+
+## Outlook pane: Outlook's white, no second logo (2026-10-31)
+
+- **Nawfel's request.** In light mode the task pane now sits on white (`--bg #FFFFFF`, scoped to pages holding
+  `.olk`) so it matches Outlook around it, not the app's warm paper; the pane's own surfaces keep their light
+  tokens. The Marsa logo and name are gone from the pane's top bar, because Outlook already shows the add-in's
+  icon and name right above it; the bar keeps the theme toggle and "Open in Marsa", aligned right. This
+  departs from design/screens/OutlookPanel on purpose. To reverse: restore `.olk-brand` in `pane.tsx` and
+  `marsa.css` and drop the `:root[data-theme='light']:has(.olk)` rule.

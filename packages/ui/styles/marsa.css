@@ -7876,6 +7876,10 @@ a.nt-row:hover {
 }
 
 /* ---------- Outlook panel (design/screens/OutlookPanel: a 380 px task pane inside Outlook) ---------- */
+/* In light mode the pane sits on Outlook's white, not the app's warm paper, so it reads as part of Outlook. */
+:root[data-theme='light']:has(.olk) {
+  --bg: #ffffff;
+}
 .olk {
   min-height: 100vh;
   min-height: 100dvh;
@@ -7890,18 +7894,11 @@ a.nt-row:hover {
   flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   height: 48px;
-  padding: 0 8px 0 14px;
+  padding: 0 8px;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
-}
-.olk-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 600;
 }
 .olk-tools {
   display: flex;
