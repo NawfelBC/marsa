@@ -7,9 +7,12 @@ import { DEMO, signedIn } from './helpers';
 // The short clips on the landing page ("Inside Marsa"), recorded from the seeded demo so they never
 // drift from the product. Each one drives a real flow with a drawn cursor, captures the screen through
 // Chrome's screencast (sharper than Playwright's own video) and encodes a looping MP4 and a poster into
-// public/site/. Runs only with SITE_CLIPS=1, on a fresh build, and needs ffmpeg and cwebp:
-//   SITE_CLIPS=1 pnpm exec playwright test site-clips --project=desktop
+// public/site/, once per theme so the clip matches the page around it. Each run sends real approvals, so
+// a theme takes a run of its own (global setup reseeds). Needs a fresh build, ffmpeg and cwebp:
+//   SITE_CLIPS=dark pnpm exec playwright test site-clips --project=desktop
+//   SITE_CLIPS=light pnpm exec playwright test site-clips --project=desktop
 
+const THEME = process.env.SITE_CLIPS === 'light' ? 'light' : 'dark';
 const FRAMES = fileURLToPath(new URL('../test-results/site-clips/', import.meta.url));
 const PUBLIC = fileURLToPath(new URL('../public/site/', import.meta.url));
 
@@ -101,9 +104,13 @@ async function record(page: Page, name: string): Promise<Recorder> {
   };
 }
 
-/** Frames arrive only when the screen changes; each lasts until the next one. */
-function encode(name: string, frames: Array<{ file: string; at: number }>, width: number, hold = 1.5) {
+/**
+ * Frames arrive only when the screen changes; each lasts until the next one. The poster is taken a second
+ * in, once the page has settled (Home's doors are still rising on the first frame).
+ */
+function encode(clip: string, frames: Array<{ file: string; at: number }>, width: number, hold = 1.5) {
   expect(frames.length).toBeGreaterThan(10);
+  const name = `${clip}-${THEME}`;
   const list = frames
     .map((f, i) => {
       const next = frames[i + 1];
@@ -140,6 +147,7 @@ function encode(name: string, frames: Array<{ file: string; at: number }>, width
     '-an',
     `${PUBLIC}${name}.mp4`,
   ]);
+  const settled = frames.find((f) => f.at - frames[0]!.at >= 1) ?? frames.at(-1)!;
   // This ffmpeg has no WebP encoder; cwebp does the poster.
   execFileSync('cwebp', [
     '-quiet',
@@ -148,7 +156,7 @@ function encode(name: string, frames: Array<{ file: string; at: number }>, width
     '-resize',
     String(width),
     '0',
-    frames[0]!.file,
+    settled.file,
     '-o',
     `${PUBLIC}${name}.webp`,
   ]);
@@ -173,10 +181,11 @@ async function press(page: Page, target: Locator) {
 test.describe.configure({ mode: 'serial' });
 
 test.beforeEach(async ({ page }, info) => {
-  test.skip(!process.env.SITE_CLIPS, 'set SITE_CLIPS=1');
+  test.skip(!process.env.SITE_CLIPS, 'set SITE_CLIPS=dark or SITE_CLIPS=light');
   test.skip(info.project.name !== 'desktop', 'desktop only');
   test.setTimeout(120_000);
   await page.addInitScript(CURSOR);
+  await page.context().addCookies([{ name: 'marsa-theme', value: THEME, url: info.project.use.baseURL! }]);
 });
 
 async function signInAt(page: Page, width: number, height: number) {
@@ -197,13 +206,17 @@ test('clip: a quote from Home to sent', async ({ page }) => {
   const main = page.locator('main:visible');
   const rec = await record(page, 'clip-quote');
   await pause(page, 1200);
-  // The first decision on the seeded Home is the Air DXB → FRA quote.
-  await expect(main.getByText('Quote ready: Air DXB').first()).toBeVisible();
-  await press(page, main.getByRole('link', { name: 'Review quote', exact: true }).first());
-  await page.waitForURL(/\/app\/approvals\/./);
+  // The Decide door opens the queue on its first decision, the Air DXB → FRA quote.
+  const decide = main.getByRole('link', { name: /^Decide/ }).first();
+  // Rest on the door first so the click reads as a choice, not a cut.
+  await glide(page, decide);
+  await pause(page, 800);
+  await press(page, decide);
+  await page.waitForURL(/\/app\/approvals/);
+  await expect(main.getByRole('heading', { name: 'Air freight, Dubai → Frankfurt' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   await pause(page, 900);
-  await glide(page, main.locator('mark').first());
+  await glide(page, main.locator('.ev-mark').first());
   await pause(page, 900);
   await glide(page, main.getByRole('region', { name: 'Price breakdown' }).first());
   await pause(page, 1100);
@@ -240,7 +253,7 @@ test('clip: a B/L mismatch to a correction request', async ({ page }) => {
   await pause(page, 700);
   // End on the outcome at the top of the check, not on the button.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'smooth' }));
-  await pause(page, 2000);
+  await pause(page, 1300);
   encode('clip-check', await rec.stop(), 1344);
 });
 

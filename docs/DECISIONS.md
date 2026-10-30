@@ -1200,3 +1200,15 @@ Format: date · decision · reason · how to reverse.
   fixed on the Gulf (lon 55°, tilt 8°), so Jebel Ali and its lanes are always in view; the hub pulse, ships
   and planes still move, and reduced motion still draws one still frame. To reverse: restore `TURN_SECONDS`
   and `START_LON` in `globe-engine.ts` and the two values in `marsa.css`.
+
+## Landing clips: current UI, one per theme, no player (2026-10-31)
+
+- **B188 (Nawfel's request).** The "Inside Marsa" clips were recorded before the three-doors Home and the
+  dark default, so they showed a Home that no longer exists. They are re-recorded (the quote clip now opens
+  the queue through the Decide door) once per theme, `clip-<name>-dark|light.mp4` + `.webp`, and the page
+  shows the one matching its theme, switching with the toggle. The native controls are gone so the clip
+  reads as part of the page: it plays while on screen, and the whole clip is a transparent button that
+  pauses or resumes it (WCAG 2.2.2 still met; the focus ring sits on the frame). A visitor's pause survives
+  scrolling away and back; reduced motion holds the poster until clicked. The poster is the frame a second
+  in, once Home's doors have risen. To reverse: restore `controls` and the single files in `site-clip.tsx`,
+  drop the theme suffix in `site-clips.spec.ts`, and re-record.

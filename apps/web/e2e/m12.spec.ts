@@ -745,21 +745,55 @@ test.describe('Landing page: clips, theme, menu and widths (R6)', () => {
     await page.goto('/');
     const tabs = page.getByRole('tablist', { name: 'Clips' });
     const clip = page.getByRole('tabpanel').locator('video');
-    await expect(clip).toHaveAttribute('src', '/site/clip-quote.mp4');
-    await expect(clip).toHaveAttribute('controls', '');
+    await expect(clip).toHaveAttribute('src', '/site/clip-quote-dark.mp4');
     await tabs.getByRole('tab', { name: /^Document checks/ }).click();
     await expect(tabs.getByRole('tab', { name: /^Document checks/ })).toHaveAttribute(
       'aria-selected',
       'true',
     );
-    await expect(clip).toHaveAttribute('src', '/site/clip-check.mp4');
+    await expect(clip).toHaveAttribute('src', '/site/clip-check-dark.mp4');
     await page.keyboard.press('ArrowRight');
     await expect(tabs.getByRole('tab', { name: /^Supplier invoices/ })).toBeFocused();
-    await expect(clip).toHaveAttribute('src', '/site/clip-invoice.mp4');
+    await expect(clip).toHaveAttribute('src', '/site/clip-invoice-dark.mp4');
     await page.keyboard.press('ArrowRight');
-    await expect(clip).toHaveAttribute('src', '/site/clip-quote.mp4');
+    await expect(clip).toHaveAttribute('src', '/site/clip-quote-dark.mp4');
     // One tab in the tab order.
     await expect(tabs.locator('[tabindex="0"]')).toHaveCount(1);
+  });
+
+  test('the clip plays on screen without a player, pauses on a click and follows the theme', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const panel = page.getByRole('tabpanel');
+    const clip = panel.locator('video');
+    await clip.scrollIntoViewIfNeeded();
+    await expect(clip).not.toHaveAttribute('controls');
+    await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
+    await panel.getByRole('button', { name: 'Pause the clip' }).click();
+    await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    // Paused by the visitor: scrolling away and back does not restart it.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await clip.scrollIntoViewIfNeeded();
+    await expect(panel.getByRole('button', { name: 'Play the clip' })).toBeVisible();
+    expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await panel.getByRole('button', { name: 'Play the clip' }).click();
+    await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
+    await page.locator('header').getByRole('button', { name: 'Switch to light mode' }).click();
+    await expect(clip).toHaveAttribute('src', '/site/clip-quote-light.mp4');
+    await expect(clip).toHaveAttribute('poster', '/site/clip-quote-light.webp');
+  });
+
+  test('with reduced motion the clip waits on its poster until clicked', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const panel = page.getByRole('tabpanel');
+    const clip = panel.locator('video');
+    await clip.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    expect(await clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+    await panel.getByRole('button', { name: 'Play the clip' }).click();
+    await expect.poll(() => clip.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
   });
 
   test('the landing opens dark and its switch turns it light, kept on the next visit', async ({ page }) => {

@@ -1,5 +1,6 @@
 'use client';
 
+import type { Theme } from '@marsa/core/enums';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { SiteClip } from './site-clip';
 
@@ -9,7 +10,7 @@ export type Clip = { name: string; title: string; caption: string; label: string
  * "Inside Marsa" (design/screens/Landing): three tabs over one clip. Without JavaScript the first clip
  * shows. The tabs follow the ARIA tabs pattern (arrow keys move between them).
  */
-export function InsideClips({ clips }: { clips: Clip[] }) {
+export function InsideClips({ clips, theme }: { clips: Clip[]; theme: Theme }) {
   const [on, setOn] = useState(0);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const move = (e: KeyboardEvent, i: number) => {
@@ -48,7 +49,7 @@ export function InsideClips({ clips }: { clips: Clip[] }) {
         ))}
       </div>
       <div role="tabpanel" id="clip-panel" aria-labelledby={`tab-${clip.name}`} className="site-clip">
-        <SiteClip key={clip.name} name={clip.name} label={clip.label} />
+        <SiteClip key={clip.name} name={clip.name} label={clip.label} theme={theme} />
       </div>
     </>
   );

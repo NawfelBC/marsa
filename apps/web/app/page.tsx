@@ -2,6 +2,7 @@ import { Check, MessageCircle } from 'lucide-react';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { env } from '@/lib/server';
+import { requestTheme } from '@/lib/theme';
 import { HeroGlobe } from './_components/hero-globe';
 import { InsideClips, type Clip } from './_components/inside-clips';
 import { SiteFooter } from './_components/site-footer';
@@ -32,7 +33,7 @@ export function generateMetadata(): Metadata {
 // Rendered per request (no database): the contacts are runtime settings (SITE_*), not build-time ones.
 export const dynamic = 'force-dynamic';
 
-// Recorded on the seeded demo by e2e/site-clips.spec.ts, so they match the product.
+// Recorded on the seeded demo by e2e/site-clips.spec.ts, one per theme, so they match the product.
 const CLIPS: Clip[] = [
   {
     name: 'clip-quote',
@@ -191,8 +192,9 @@ function SectionHead({
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
   const e = env();
+  const theme = await requestTheme();
   const whatsappHref = e.SITE_WHATSAPP_NUMBER
     ? `https://wa.me/${e.SITE_WHATSAPP_NUMBER.replace(/\D/g, '')}?text=${encodeURIComponent(
         'Hello, I would like to book a 20-minute visit to see Marsa.',
@@ -466,7 +468,7 @@ export default function HomePage() {
         <div className="site-band">
           <section id="inside" className="site-wrap" aria-labelledby="inside-h">
             <SectionHead id="inside-h" eyebrow="Inside Marsa" title="What your team sees every day." />
-            <InsideClips clips={CLIPS} />
+            <InsideClips clips={CLIPS} theme={theme} />
           </section>
         </div>
 
