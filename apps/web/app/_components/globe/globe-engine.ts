@@ -5,7 +5,7 @@
 //
 // Loaded lazily by hero-globe.tsx after the page has painted, so none of this is on the LCP path. It
 // draws only while the globe is on screen and the tab is visible; with prefers-reduced-motion it draws
-// one still frame centred on the Gulf, without markers, and never loops.
+// one still frame, without markers, and never loops.
 import {
   angularDistance,
   greatCircle,
@@ -45,13 +45,10 @@ const LANES: readonly Lane[] = [
   { from: HUB, to: 'KZALA', mode: 'air', period: 9, offset: 2.7 },
 ];
 
-/** One full turn, as in the design. */
-const TURN_SECONDS = 140;
-/** The design's view: tilted 8° toward the north, starting over India and turning east to west. */
+/** The view: tilted 8° toward the north, the Gulf in the middle. The globe does not turn (B186): only the
+    hub, ships and planes move, so the lanes from Jebel Ali stay in view. */
 const TILT = 8;
-const START_LON = 80;
-/** The reduced-motion frame: the Gulf in the middle. */
-const STILL_LON = 55;
+const VIEW_LON = 55;
 /** The globe's radius is half its CSS box; the canvas is larger so raised lanes fit (hero-globe CSS). */
 const CANVAS_SCALE = 1.24;
 const FRAME_MS = 1000 / 30;
@@ -203,7 +200,7 @@ export function startGlobe(box: HTMLElement, canvas: HTMLCanvasElement, land: Fl
   function draw(seconds: number, still: boolean) {
     const c = size / 2;
     const view: GlobeView = {
-      lon: still ? STILL_LON : START_LON - (360 * seconds) / TURN_SECONDS,
+      lon: VIEW_LON,
       lat: TILT,
       radius,
     };

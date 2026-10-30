@@ -9545,7 +9545,7 @@ a.ops-ob:hover {
 }
 .site-hero-row {
   position: relative;
-  padding-top: 88px;
+  padding-top: 24px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -9590,14 +9590,14 @@ a.ops-ob:hover {
   padding-top: 300px;
   padding-bottom: 56px;
 }
-/* The turning globe behind the cards (design/FEATURES-WOW.md §11): CSS sizes the box and paints the sphere,
+/* The globe behind the cards (design/FEATURES-WOW.md §11): CSS sizes the box and paints the sphere,
    hero-globe.tsx draws land, lanes and markers on one canvas once the page has loaded. */
 .site-globe {
   position: absolute;
   width: 700px;
   height: 700px;
   left: 50%;
-  top: -84px;
+  top: -20px;
   margin-left: -350px;
   z-index: 0;
   pointer-events: none;

@@ -1191,3 +1191,12 @@ Format: date · decision · reason · how to reverse.
   `#B54708` to `#A9430A` (4.97:1 on the tint, 5.56:1 on panels), still orange, never yellow. The landing's own
   `.site` tokens keep theirs. To reverse: restore `#B54708` in `marsa.css`, `kit-css.test.ts`,
   IMPLEMENTATION.md §4 and 08-design-system.md.
+
+## Landing hero: higher, globe still (2026-10-31)
+
+- **B187 (Nawfel's request).** The hero copy sat too low on a laptop screen: `.site-hero-row` top padding
+  goes from 88 px to 24 px, and the globe's `top` from −84 px to −20 px so it stays just under the nav
+  instead of sliding behind it. The globe no longer turns (FEATURES-WOW §11 had a 140 s turn): the view is
+  fixed on the Gulf (lon 55°, tilt 8°), so Jebel Ali and its lanes are always in view; the hub pulse, ships
+  and planes still move, and reduced motion still draws one still frame. To reverse: restore `TURN_SECONDS`
+  and `START_LON` in `globe-engine.ts` and the two values in `marsa.css`.
