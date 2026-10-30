@@ -1,0 +1,474 @@
+import { describe, expect, it } from 'vitest';
+import { LOCATION_GROUPS } from './locations';
+import {
+  dedupeMaterial,
+  equipmentCode,
+  isUsable,
+  laneObservations,
+  mayQueueFor,
+  memoryBanner,
+  memoryContextLines,
+  normaliseObservation,
+  observationPrice,
+  observationRate,
+  placeCode,
+  pricingObservation,
+  quoteNumberIn,
+  rankObservations,
+  reachesCrew,
+  scoreObservations,
+  type ExtractedObservation,
+  type KeyObservation,
+  type ObservationRow,
+} from './rate-memory';
+
+const f = <T>(value: T | null, confidence = 0.95, quote: string | null = null) => ({
+  value,
+  confidence,
+  quote,
+});
+
+function extracted(over: Partial<ExtractedObservation> = {}): ExtractedObservation {
+  return {
+    kind: 'bought',
+    mode: f('sea_fcl' as const),
+    origin: f('Shanghai'),
+    originLocode: null,
+    destination: f('Jebel Ali'),
+    destinationLocode: null,
+    via: f<string>(null, 0),
+    unit: f<'per_40hc'>(null, 0),
+    equipment: f('40HC'),
+    price: f(2840, 0.95, 'USD 2,840 per 40HC'),
+    currency: f('USD'),
+    minCharge: f<number>(null, 0),
+    transitDays: f(18),
+    validFrom: f<string>(null, 0),
+    validTo: f('2026-10-31'),
+    party: f('Sino Bridge Logistics'),
+    surcharges: [],
+    confidence: 0.92,
+    ...over,
+  };
+}
+
+function row(over: Partial<ObservationRow> = {}): ObservationRow {
+  return {
+    id: 'o1',
+    kind: 'bought',
+    mode: 'sea_fcl',
+    originCode: 'CNSHA',
+    originText: 'Shanghai',
+    destinationCode: 'AEJEA',
+    destinationText: 'Jebel Ali',
+    viaCode: null,
+    unit: 'per_40hc',
+    equipment: '40HC',
+    priceMinor: 284_000,
+    currency: 'USD',
+    surcharges: [],
+    minChargeMinor: null,
+    transitDays: 18,
+    validFrom: null,
+    validTo: '2026-10-31',
+    organizationId: 'sino',
+    organizationName: 'Sino Bridge',
+    carrierName: null,
+    observedAt: new Date('2026-10-12T08:00:00Z'),
+    observedOn: '2026-10-12',
+    sourceMessageId: 'm1',
+    sourceSubject: 'RE: rates SHA-JEA',
+    sourceKind: 'partner_reply',
+    confidence: 0.92,
+    status: 'observed',
+    ...over,
+  };
+}
+
+const query = {
+  mode: 'sea_fcl' as const,
+  originCode: 'CNSHA',
+  destinationCode: 'AEJEA',
+  readyDate: '2026-10-29',
+  today: '2026-10-27',
+  maxAgeDays: 60,
+  accepted: 0.85,
+  unit: 'per_40hc' as const,
+};
+
+describe('history never acts', () => {
+  it.each([
+    ['live', 'quote.price', true],
+    [null, 'quote.price', true],
+    ['history', 'quote.price', false],
+    ['history', 'document.extract', false],
+    ['upload', 'rates.request', false],
+    ['upload', 'rates.observe', true],
+    ['history', 'rates.observe', true],
+  ] as const)('%s message may queue %s: %s', (source, job, allowed) => {
+    expect(mayQueueFor(source, job)).toBe(allowed);
+  });
+
+  it('only live mail reaches the crew', () => {
+    expect(reachesCrew('live')).toBe(true);
+    expect(reachesCrew(undefined)).toBe(true);
+    expect(reachesCrew('history')).toBe(false);
+    expect(reachesCrew('upload')).toBe(false);
+  });
+});
+
+describe('equipmentCode', () => {
+  it.each([
+    ['40HC', '40HC'],
+    ["40'HC", '40HC'],
+    ['40 hq', '40HC'],
+    ['1x40HQ', '40HC'],
+    ['20GP', '20GP'],
+    ['20', '20GP'],
+    ['40ft', '40GP'],
+    ['20DV', '20GP'],
+    ['reefer', null],
+    [null, null],
+  ])('%s → %s', (text, code) => expect(equipmentCode(text)).toBe(code));
+});
+
+describe('placeCode (location normalisation)', () => {
+  it('uses the pricing locations first', () => {
+    expect(placeCode('Jebel Ali', null, 'sea_fcl')).toBe('AEJEA');
+    expect(placeCode('Dubai', null, 'air')).toBe('AEDXB');
+    expect(placeCode('Frankfurt, Germany', null, 'air')).toBe('DEFRA');
+  });
+  it("accepts the model's code only when code's own candidates include it", () => {
+    expect(placeCode('Khor Fakkan', 'AEKLF', 'sea_fcl')).toBe('AEKLF');
+    // A real code that does not fit the words is not taken.
+    expect(placeCode('Somewhere Inland', 'DEHAM', 'sea_fcl')).toBeNull();
+    // A made-up code is never taken.
+    expect(placeCode('Atlantis', 'XXATL', 'sea_fcl')).toBeNull();
+  });
+  it('keeps no code for unknown words or no words', () => {
+    expect(placeCode('Warehouse 7', null, 'road')).toBeNull();
+    expect(placeCode(null, 'AEJEA', 'sea_fcl')).toBeNull();
+  });
+});
+
+describe('normaliseObservation', () => {
+  it('keeps a partner FCL rate with its original currency and the container unit', () => {
+    const r = normaliseObservation(extracted());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.observation).toMatchObject({
+      mode: 'sea_fcl',
+      originCode: 'CNSHA',
+      destinationCode: 'AEJEA',
+      unit: 'per_40hc',
+      equipment: '40HC',
+      priceMinor: 284_000,
+      currency: 'USD',
+      validTo: '2026-10-31',
+      validFrom: null,
+      transitDays: 18,
+      partyName: 'Sino Bridge Logistics',
+    });
+    expect(r.observation.evidence.price).toEqual({ quote: 'USD 2,840 per 40HC', confidence: 0.95 });
+    expect(r.observation.evidence.validFrom).toBeUndefined();
+  });
+
+  it('takes the lowest confidence of the fields pricing depends on', () => {
+    const r = normaliseObservation(extracted({ currency: f('USD', 0.5), confidence: 0.9 }));
+    expect(r.ok && r.observation.confidence).toBe(0.5);
+  });
+
+  it.each([
+    ['no price', { price: f<number>(null, 0) }, 'no_price'],
+    ['a zero price', { price: f(0) }, 'bad_price'],
+    ['no currency', { currency: f<string>(null, 0) }, 'no_currency'],
+    ['"dollars"', { currency: f('Dollars') }, 'no_currency'],
+    ['no destination', { destination: f<string>(null, 0) }, 'no_lane'],
+    ['no mode', { mode: f<'air'>(null, 0) }, 'no_mode'],
+    ['FCL without a container size', { equipment: f<string>(null, 0) }, 'no_unit'],
+  ] as const)('refuses %s', (_, over, reason) => {
+    const r = normaliseObservation(extracted(over as Partial<ExtractedObservation>));
+    expect(r).toEqual({ ok: false, reason });
+  });
+
+  it('air defaults to per kg; three-decimal currencies keep their exponent', () => {
+    const r = normaliseObservation(
+      extracted({
+        mode: f('air' as const),
+        origin: f('Dubai'),
+        destination: f('Kuwait'),
+        equipment: f<string>(null, 0),
+        price: f(1.25),
+        currency: f('KWD'),
+      }),
+    );
+    expect(r.ok && r.observation).toMatchObject({ unit: 'per_kg', priceMinor: 1250, currency: 'KWD' });
+  });
+
+  it('never invents: a malformed date and a non-integer transit are dropped', () => {
+    const r = normaliseObservation(extracted({ validTo: f('end of month'), transitDays: f(4.5) }));
+    expect(r.ok && r.observation.validTo).toBeNull();
+    expect(r.ok && r.observation.transitDays).toBeNull();
+  });
+
+  it('turns surcharges into the rate shape, dropping unknown bases', () => {
+    const r = normaliseObservation(
+      extracted({
+        surcharges: [
+          { name: 'BAF', amount: 120, currency: 'USD', basis: 'per_container' },
+          { name: 'Fuel', amount: 12.5, currency: null, basis: 'percent_of_freight' },
+          { name: 'Misc', amount: 10, currency: 'USD', basis: 'unknown' },
+        ],
+      }),
+    );
+    expect(r.ok && r.observation.surcharges).toEqual([
+      { code: 'BAF', name: 'BAF', basis: 'per_container', amountMinor: 12_000, currency: 'USD' },
+      {
+        code: 'FUEL',
+        name: 'Fuel',
+        basis: 'percent_of_freight',
+        amountMinor: 0,
+        percent: 12.5,
+        currency: 'USD',
+      },
+    ]);
+  });
+});
+
+describe('dedupeMaterial', () => {
+  const base = {
+    tenantId: 't1',
+    kind: 'bought' as const,
+    mode: 'sea_fcl' as const,
+    originCode: 'CNSHA',
+    originText: 'Shanghai',
+    destinationCode: 'AEJEA',
+    destinationText: 'Jebel Ali',
+    equipment: '40HC',
+    unit: 'per_40hc' as const,
+    priceMinor: 284_000,
+    currency: 'USD',
+    observedOn: '2026-10-12',
+    sourceRef: '<abc@sino.example>',
+  };
+  it('is the same for the same email read twice', () => {
+    expect(dedupeMaterial(base)).toBe(dedupeMaterial({ ...base, sourceRef: '<ABC@sino.example> ' }));
+  });
+  it.each([
+    ['price', { priceMinor: 284_100 }],
+    ['currency', { currency: 'EUR' }],
+    ['equipment', { equipment: '20GP', unit: 'per_20' as const }],
+    ['day', { observedOn: '2026-10-13' }],
+    ['email', { sourceRef: '<other@sino.example>' }],
+    ['kind', { kind: 'sold' as const }],
+    ['tenant', { tenantId: 't2' }],
+  ])('differs by %s', (_, over) => {
+    expect(dedupeMaterial({ ...base, ...over })).not.toBe(dedupeMaterial(base));
+  });
+  it('falls back to the folded text when a place has no code', () => {
+    const a = dedupeMaterial({ ...base, originCode: null, originText: 'Some Town,  ' });
+    const b = dedupeMaterial({ ...base, originCode: null, originText: 'some town' });
+    expect(a).toBe(b);
+  });
+});
+
+describe('isUsable (age, validity, confidence, status)', () => {
+  it.each([
+    ['a fresh partner rate', {}, true],
+    ['dismissed', { status: 'dismissed' as const }, false],
+    ['confirmed', { status: 'confirmed' as const }, true],
+    ['below accepted', { confidence: 0.84 }, false],
+    ['exactly accepted', { confidence: 0.85 }, true],
+    ['too old (61 days)', { observedOn: '2026-08-27' }, false],
+    ['exactly 60 days', { observedOn: '2026-08-28' }, true],
+    ['expired before the ready date', { validTo: '2026-10-28' }, false],
+    ['valid to the ready date', { validTo: '2026-10-29' }, true],
+    ['not valid yet', { validFrom: '2026-11-01' }, false],
+    ['no validity known', { validTo: null }, true],
+    ['another container size', { unit: 'per_20' as const, equipment: '20GP' }, false],
+    ['another mode', { mode: 'air' as const }, false],
+  ])('%s → %s', (_, over, usable) => {
+    expect(isUsable(row(over), query)).toBe(usable);
+  });
+});
+
+describe('laneObservations and the preference order', () => {
+  it('prefers exact codes, then location groups', () => {
+    const air = {
+      ...query,
+      mode: 'air' as const,
+      unit: undefined,
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+    };
+    const viaGroup = row({
+      id: 'g',
+      mode: 'air',
+      unit: 'per_kg',
+      equipment: null,
+      originCode: 'AEDWC',
+      destinationCode: 'DEFRA',
+    });
+    const exact = row({
+      id: 'e',
+      mode: 'air',
+      unit: 'per_kg',
+      equipment: null,
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+    });
+    expect(laneObservations([viaGroup, exact], air, LOCATION_GROUPS).map((o) => o.id)).toEqual(['e']);
+    expect(laneObservations([viaGroup], air, LOCATION_GROUPS).map((o) => o.id)).toEqual(['g']);
+    expect(laneObservations([viaGroup], air, {}).map((o) => o.id)).toEqual([]);
+  });
+
+  it('ranks bought before sold, newest first, then the partner used most', () => {
+    const rows = [
+      row({
+        id: 'sold-new',
+        kind: 'sold',
+        observedAt: new Date('2026-10-20T08:00:00Z'),
+        observedOn: '2026-10-20',
+      }),
+      row({
+        id: 'old',
+        organizationId: 'a',
+        observedAt: new Date('2026-10-01T08:00:00Z'),
+        observedOn: '2026-10-01',
+      }),
+      row({ id: 'b1', organizationId: 'b', observedAt: new Date('2026-10-12T08:00:00Z') }),
+      row({ id: 'c1', organizationId: 'c', observedAt: new Date('2026-10-12T08:00:00Z') }),
+      row({
+        id: 'c2',
+        organizationId: 'c',
+        observedAt: new Date('2026-10-02T08:00:00Z'),
+        observedOn: '2026-10-02',
+      }),
+    ];
+    expect(rankObservations(rows).map((o) => o.id)).toEqual(['c1', 'b1', 'c2', 'old', 'sold-new']);
+  });
+
+  it('prices only from a bought observation', () => {
+    const sold = row({ id: 's', kind: 'sold' });
+    expect(pricingObservation([sold])).toBeNull();
+    expect(pricingObservation([sold, row({ id: 'b' })])?.id).toBe('b');
+  });
+});
+
+describe('observationRate', () => {
+  it('is one band from 0 in the original currency, valid until the memory is too old', () => {
+    const rate = observationRate(row({ validTo: null }), 60);
+    expect(rate).toMatchObject({
+      id: 'o1',
+      unit: 'per_40hc',
+      breaks: [{ minQty: 0, priceMinor: 284_000 }],
+      currency: 'USD',
+      validFrom: '2026-10-12',
+      validTo: '2026-12-11',
+      carrierName: 'Sino Bridge',
+      sheetName: 'Rate memory',
+    });
+  });
+  it('keeps a stated validity', () => {
+    expect(observationRate(row({ validFrom: '2026-10-10' }), 60)).toMatchObject({
+      validFrom: '2026-10-10',
+      validTo: '2026-10-31',
+    });
+  });
+});
+
+describe('in words', () => {
+  it('prices per unit and sent quotes as totals', () => {
+    expect(observationPrice(row())).toBe('USD 2,840/40HC');
+    expect(observationPrice({ priceMinor: 410, currency: 'USD', unit: 'per_kg', equipment: null })).toBe(
+      'USD 4.10/kg',
+    );
+    expect(
+      observationPrice({ priceMinor: 581_600, currency: 'AED', unit: 'per_shipment', equipment: null }),
+    ).toBe('AED 5,816');
+  });
+
+  it('finds a quote number in a subject', () => {
+    expect(quoteNumberIn('Re: Q-1180 Air DXB → FRA')).toBe('Q-1180');
+    expect(quoteNumberIn('Rates please')).toBeNull();
+    expect(quoteNumberIn(null)).toBeNull();
+  });
+
+  it('writes the two context lines', () => {
+    const sold = row({
+      id: 's',
+      kind: 'sold',
+      organizationId: 'cust',
+      organizationName: 'Al Noor',
+      unit: 'per_shipment',
+      equipment: null,
+      priceMinor: 581_600,
+      currency: 'AED',
+      observedAt: new Date('2026-10-09T08:00:00Z'),
+      observedOn: '2026-10-09',
+      sourceSubject: 'Q-1180 Sea FCL Shanghai → Jebel Ali',
+    });
+    expect(memoryContextLines([row(), sold], 'cust')).toEqual([
+      'Last quoted to this customer: AED 5,816 on 9 Oct (Q-1180)',
+      'Last partner rate on this lane: Sino Bridge USD 2,840/40HC, emailed 12 Oct, valid to 31 Oct',
+    ]);
+    // Another customer's quote is not "this customer's".
+    expect(memoryContextLines([sold], 'other')).toEqual([]);
+  });
+
+  it('writes the banner', () => {
+    expect(memoryBanner(row())).toBe(
+      'Price from rate memory: Sino Bridge, 12 Oct, valid to 31 Oct. Confirm it is still valid before sending',
+    );
+    expect(memoryBanner(row({ validTo: null, organizationName: null }))).toBe(
+      'Price from rate memory: a partner, 12 Oct, no validity given. Confirm it is still valid before sending',
+    );
+  });
+});
+
+describe('scoreObservations', () => {
+  const k = (over: Partial<KeyObservation> = {}): KeyObservation => ({
+    kind: 'bought',
+    mode: 'sea_fcl',
+    originCode: 'CNSHA',
+    destinationCode: 'AEJEA',
+    equipment: '40HC',
+    unit: 'per_40hc',
+    priceMinor: 284_000,
+    currency: 'USD',
+    sourceMessageId: 'm1',
+    sourceKind: 'partner_reply',
+    ...over,
+  });
+
+  it('scores precision and recall per source kind, with misses and false positives', () => {
+    const expected = [
+      k(),
+      k({ sourceMessageId: 'm2' }),
+      k({ sourceKind: 'sent_quote_email', kind: 'sold', sourceMessageId: 'm3' }),
+    ];
+    const found = [
+      k({ priceMinor: 284_500 }), // within 0.5%
+      k({ sourceKind: 'sent_quote_email', kind: 'sold', sourceMessageId: 'm3' }),
+      k({ sourceMessageId: 'm9' }), // not in the key
+    ];
+    const s = scoreObservations(expected, found);
+    expect(s.overall).toEqual({ expected: 3, found: 3, matched: 2, precision: 2 / 3, recall: 2 / 3 });
+    expect(s.bySourceKind).toEqual([
+      { sourceKind: 'partner_reply', expected: 2, found: 2, matched: 1, precision: 0.5, recall: 0.5 },
+      { sourceKind: 'sent_quote_email', expected: 1, found: 1, matched: 1, precision: 1, recall: 1 },
+    ]);
+    expect(s.misses.map((m) => m.sourceMessageId)).toEqual(['m2']);
+    expect(s.falsePositives.map((m) => m.sourceMessageId)).toEqual(['m9']);
+  });
+
+  it('matches each expected item at most once', () => {
+    const s = scoreObservations([k()], [k(), k()]);
+    expect(s.overall.matched).toBe(1);
+    expect(s.falsePositives).toHaveLength(1);
+  });
+
+  it('a price off by more than 0.5% is a miss', () => {
+    expect(scoreObservations([k()], [k({ priceMinor: 290_000 })]).overall.matched).toBe(0);
+  });
+});
