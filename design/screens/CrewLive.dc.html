@@ -113,8 +113,8 @@ a:hover{color:inherit}
 
 .light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
 .dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
-.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
-.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),var(--pg-base)}
 .pg.pg-root{--pg-base:var(--bg)}
 .pg .grid-layer,.pg .glow{display:none}
 
@@ -176,7 +176,6 @@ a:hover{color:inherit}
 <main class="pg" style="flex: 999 1 560px; min-width: 0; margin: 8px 8px 8px 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
 
   <header class="hero">
-    <div class="grid-layer" aria-hidden="true"></div>
     <div class="glow" aria-hidden="true"></div>
     <div style="position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 20px">
       <div style="display: flex; flex-direction: column; gap: 6px">
