@@ -1,7 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 // Microsoft 365 for shared mailboxes (B50): a client's administrator grants Marsa's multi-tenant app the
-// Mail.ReadWrite and Mail.Send application permissions once (admin consent); Marsa then gets app-only
+// Mail.ReadWrite, Mail.Send and Organization.Read.All (for verifiedDomains) application permissions once
+// (admin consent); Marsa then gets app-only
 // tokens for that directory with the client-credentials grant. No user's password or refresh token is
 // stored, and shared mailboxes (quotes@, accounts@) work without a licence-holder signing in.
 
