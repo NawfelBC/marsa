@@ -1,3 +1,4 @@
+import type { RateUnit } from '@marsa/core/enums';
 import { afterGreeting, repeatLine } from '@marsa/core/quotes';
 import { draftLanguage } from '@marsa/core/drafts';
 import { createHash } from 'node:crypto';
@@ -1493,6 +1494,8 @@ export type DryRunResult =
       validUntil: string;
       source: 'rate_sheet' | 'rate_memory';
       observationId: string | null;
+      /** The chargeable quantity priced (kg, W/M or containers), to compare a per-unit price with. */
+      quantity: { qty: number; unit: RateUnit | null };
     };
 
 export interface DryRunLane {
@@ -1610,6 +1613,17 @@ export async function dryRunQuote(
       validUntil: priced.validUntil,
       source: priced.memory.used ? 'rate_memory' : 'rate_sheet',
       observationId: priced.memory.used?.id ?? null,
+      quantity: {
+        qty: priced.chargeable.qty,
+        unit:
+          req.mode === 'sea_fcl'
+            ? (req.containers[0]?.unit ?? null)
+            : req.mode === 'air'
+              ? 'per_kg'
+              : req.mode === 'sea_lcl'
+                ? 'per_wm'
+                : null,
+      },
     };
   });
 }
