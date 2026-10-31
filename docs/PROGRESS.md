@@ -2,6 +2,49 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Phone tabs that answer at once (2026-10-31, branch `mobile-instant-tabs`)
+
+Nawfel's report: on a phone, tapping Approvals, Shipments and the other tabs felt slow; it should switch on
+the tap like a native app. Decision and details: B213.
+
+Done:
+- [x] Measured first (production build, 390 px): every tap showed nothing for 100–240 ms locally and
+  220–420 ms with 150 ms of added latency, then the whole page at once (no prefetch, no loading state).
+- [x] Kit: `TabBar` `pendingKey` (lit at once, `aria-current` unchanged) and `MobileScreenSkeleton` (home,
+  menu, list, search and segmented outlines; tokens only, both themes). Kit tests.
+- [x] Web: `pending-navigation.ts` + `LinkInterceptor` transition; `NavTabBar` (outline after 90 ms, live
+  region, prefetch of the other tabs when idle or back in the app, phone only, not with Data Saver);
+  `staleTimes.static` 30 s; `tracedAction` revalidates the app layout on every `/app` action.
+- [x] `e2e/instant-tabs.spec.ts`: the outline and lit tab before the data for all five tabs, with the title
+  each page then shows; prefetched tabs open with no request and no outline; a second tap retitles the
+  outline without a blink; back puts it away; a tap on the screen shown draws nothing; after approving on a
+  phone, Approvals and Home never show the old queue (shown to fail when the invalidation is removed); the
+  desktop fetches nothing ahead. 33/33 over three repeats.
+- [x] Independent review: the "stale tabs after a decision" finding did not reproduce (the proxy's trace
+  cookie already invalidated) but is now explicit and tested; outline made a silent picture with a live
+  region, pointer prefetch limited to tabs, Data Saver respected, double taps sent once, test matcher and
+  comments fixed. Kept, written down in B213: tabs may be up to 30 s behind work done by others.
+
+Screenshots: `docs/screenshots/instant-tabs-outline-390-{dark,light}.png` (the five outlines as a tap shows
+them, before the data).
+
+Verified (2026-10-31): after: a tap lights the tab in 6–12 ms; a prefetched tab is on screen in about
+30–85 ms; a cold tap with 400 ms latency shows the outline at about 105 ms. `pnpm typecheck`, `test` (web
+395, kit 76), lint (web, scripts, architecture) green. Full `e2e`: rerun after the review fixes in progress at this commit (the run before them: 348 passed, every failure from this environment, see below).
+
+Found on the way, not changed (pre-existing): `health.spec` "a server error shows the MR- reference" can fail
+under parallel load because the service worker's `/offline.html` precache, about 0.5 s after any page load,
+goes through the proxy and overwrites the `mr_trace` cookie the error page reads. Fix idea: do not set the
+cookie for that request.
+
+Environment notes for this session: no Docker, so a local Postgres 16 with pgvector 0.6 on port 5433; the
+container's Chromium (1243) differs from the one @playwright/test 1.64.1 pins (1248), so specs ran through a
+local config with `launchOptions.executablePath` (not committed); no Mailpit, so the mail-reading specs fail
+here; a long-running `next start` reused across runs keeps queue names it created, so restart it before each
+run (global setup drops the queue schema).
+
+Next concrete step: Nawfel tries it on his phone against a deployed build and merges `mobile-instant-tabs`.
+
 ## M14 — Rate memory, history import and the shadow run (started 2026-10-31, on `main`)
 
 M14 gate: passed

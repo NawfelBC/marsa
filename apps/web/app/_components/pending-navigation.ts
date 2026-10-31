@@ -14,6 +14,8 @@ export interface PendingNavigation {
    * screen arrives keeps it, so a loading outline already drawn stays up instead of blinking.
    */
   since: number;
+  /** When the latest of them happened. */
+  at: number;
 }
 
 let current: PendingNavigation | null = null;
@@ -26,7 +28,13 @@ function publish(next: PendingNavigation | null): void {
 }
 
 export function startPendingNavigation(pathname: string, search: string): void {
-  publish({ pathname, search, since: current?.since ?? performance.now() });
+  const now = performance.now();
+  publish({ pathname, search, since: current?.since ?? now, at: now });
+}
+
+/** The tap still on its way, if any (read outside React, by the click handler). */
+export function pendingNavigation(): PendingNavigation | null {
+  return current;
 }
 
 export function clearPendingNavigation(): void {

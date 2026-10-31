@@ -287,7 +287,19 @@ export async function AppScreen(
       />
     </>
   );
-  const tabBar = <NavTabBar items={tabs} screens={tabScreens} actions={topActions} />;
+  // The same buttons drawn as icons only, for the loading outline (nothing in it can be pressed).
+  const outlineActions = (
+    <>
+      <span className="ib">
+        <Search {...TOP_ICON_PROPS} />
+      </span>
+      <span className="ib">
+        <Bell {...TOP_ICON_PROPS} strokeWidth={1.7} />
+        {unread > 0 ? <span className="dot" /> : null}
+      </span>
+    </>
+  );
+  const tabBar = <NavTabBar items={tabs} screens={tabScreens} actions={outlineActions} />;
   const mobileTop = mobile.topBar ?? (
     <MobileTopBar
       title={mobile.title}

@@ -202,31 +202,34 @@ function SkeletonShape({ shape }: { shape: MobileSkeletonShape }) {
 }
 
 /**
- * A phone screen while it loads, drawn the moment its tab is tapped: the real title (and the top bar's
- * buttons) at once, grey blocks where the content will be. It covers the old screen down to the tab bar.
+ * A phone screen while it loads, drawn the moment its tab is tapped: the real title (and the look of the top
+ * bar's buttons) at once, grey blocks where the content will be. It covers the old screen down to the tab
+ * bar. It is a picture only: hidden from screen readers, with nothing to focus or press (the caller
+ * announces the loading in a live region that is always on the page).
  */
 export function MobileScreenSkeleton({
   title,
   brand = false,
   actions,
   shape,
-  label,
 }: {
   title: ReactNode;
   brand?: boolean;
+  /** How the top bar's buttons look (`span.ib` icons, not links). */
   actions?: ReactNode;
   shape: MobileSkeletonShape;
-  /** What is loading, for screen readers ("Loading Approvals"). */
-  label: string;
 }) {
   return (
-    <div className="app mob mob-skeleton">
-      <MobileTopBar title={title} brand={brand} actions={actions} />
-      <div className={cx('mob-body', shape === 'home' ? 'hm-pbody' : 'dense')} aria-busy="true">
-        <span role="status" className="sr-only">
-          Loading {label}
-        </span>
-        <div className="skel-screen" aria-hidden="true">
+    <div className="app mob mob-skeleton" aria-hidden="true">
+      <div className="mob-top">
+        <div className="mob-brand">
+          {brand ? <LogoTile size={26} /> : null}
+          <span className={brand ? 'mob-h brand' : 'mob-h'}>{title}</span>
+        </div>
+        <div className="mob-actions">{actions}</div>
+      </div>
+      <div className={cx('mob-body', shape === 'home' ? 'hm-pbody' : 'dense')}>
+        <div className="skel-screen">
           <SkeletonShape shape={shape} />
         </div>
       </div>
