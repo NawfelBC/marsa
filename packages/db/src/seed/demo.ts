@@ -23,6 +23,7 @@ import { insertDataset } from './dataset';
 
 import { insertKnowledge } from './knowledge';
 import { insertPricing, linkQuoteRates } from './pricing';
+import { insertRateMemory } from './rate-memory';
 import { seedReporting } from './reporting';
 import { deleteTenantData } from './reset';
 /** What the Customer Service Officer may tell anyone (02 §3.9 FAQ; fictional demo facts). */
@@ -260,6 +261,7 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
 
     await insertPricing(tx as unknown as Database, { tenantId, anchor: options.anchor, organizations });
     await linkQuoteRates(tx as unknown as Database, { tenantId });
+    await insertRateMemory(tx as unknown as Database, { tenantId, anchor: options.anchor, organizations });
     await insertKnowledge(tx as unknown as Database, {
       tenantId,
       organizations,

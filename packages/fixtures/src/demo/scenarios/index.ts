@@ -14,7 +14,8 @@ export type ScenarioKey =
   | 'partner_rate'
   | 'arabic_quote'
   | 'tender'
-  | 'staff_question';
+  | 'staff_question'
+  | 'rate_memory_quote';
 
 export interface ScenarioAttachment {
   /** Path under packages/fixtures/committed/. */
@@ -211,6 +212,24 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     open: `/app/ask?q=${encodeURIComponent('Does Oasis Medical need a legalised certificate of origin?')}`,
     sees: 'The Knowledge Officer answers with citations to the customer rule.',
     doneWhen: [],
+  },
+  {
+    number: 10,
+    key: 'rate_memory_quote',
+    title: 'Quote on a lane with no rate sheet (rate memory)',
+    full: false,
+    email: {
+      mailbox: 'quotes',
+      fromAddress: 'logistics@crescentautoparts.example',
+      fromName: 'Crescent Auto Parts',
+      subject: 'Rate request 1x40HC Shekou to Khor Fakkan',
+      // No sheet prices Shekou to Khor Fakkan; Pearl River Pacific's rate from 12 days ago is in memory.
+      bodyText:
+        'Dear Kanzara team,\n\nPlease quote 1 x 40HC Shekou (Shenzhen) to Khor Fakkan, auto parts, about 18 tons, ready next week. With the Hormuz situation, Jebel Ali is not an option for this one.\n\nRegards,\nCrescent Auto Parts',
+      attachments: [],
+    },
+    sees: 'Pricing Officer drafted Q-1197 from rate memory: the approval says "Price from rate memory: Pearl River Pacific Logistics", and Approve waits for "I confirm this rate".',
+    doneWhen: QUOTE_DONE,
   },
 ];
 

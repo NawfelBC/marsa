@@ -65,6 +65,8 @@ export class ProviderSet {
       offlinePacing?: { factor: number; minMs: number };
       /** AI_FIXTURE_MISS_DIR: inputs that found no recording are written here. */
       missDir?: string;
+      /** AI_RECORD_ONLY_MISSING: record mode keeps existing recordings. */
+      recordOnlyMissing?: boolean;
     } = {},
   ) {
     this.store =
@@ -77,7 +79,10 @@ export class ProviderSet {
     this.fakeLatencyMs = options.fakeLatencyMs ?? 0;
     this.offlinePacing = options.offlinePacing;
     this.missDir = options.missDir;
+    this.recordOnlyMissing = options.recordOnlyMissing ?? false;
   }
+
+  private readonly recordOnlyMissing: boolean;
 
   private readonly missDir: string | undefined;
 
@@ -114,6 +119,7 @@ export class ProviderSet {
         store: this.store,
         delegate: mode === 'record' ? this.geminiProvider() : undefined,
         latencyMs: this.fakeLatencyMs,
+        ...(mode === 'record' && this.recordOnlyMissing ? { onlyMissing: true } : {}),
         ...(this.missDir ? { missDir: this.missDir } : {}),
       });
       this.fakes.set(mode, fake);

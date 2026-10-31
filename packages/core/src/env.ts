@@ -78,6 +78,8 @@ const EnvSchema = z.object({
   AI_FAKE_MODE: z.enum(['replay', 'record', 'generic']).default('replay'),
   /** Simulated latency of recorded answers (06 §4: default 300 ms; the demo uses 2–6 s). */
   AI_FAKE_LATENCY_MS: int(0).default(300),
+  /** Record mode records only prompts without a recording (a new demo scenario): the rest replay. */
+  AI_RECORD_ONLY_MISSING: bool.default(false),
   /** Offline demo pacing (09 §3.5): replayed answers come after this share of the recorded latency… */
   AI_OFFLINE_LATENCY_FACTOR: z.coerce.number().min(0).max(5).default(0.6),
   /** …and never sooner than this. */

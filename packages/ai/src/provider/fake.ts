@@ -143,6 +143,8 @@ export interface FakeOptions {
   replayPacing?: { factor: number; minMs: number };
   /** Where a replay that finds no recording writes the input it hashed (AI_FIXTURE_MISS_DIR), to compare. */
   missDir?: string;
+  /** Record mode: keep an existing recording instead of calling the real provider (AI_RECORD_ONLY_MISSING). */
+  onlyMissing?: boolean;
   now?: () => Date;
 }
 
@@ -220,7 +222,13 @@ export class FakeLlmProvider implements LlmProvider {
     });
     const preview = JSON.stringify(normalizeForFixture(meta.input, meta.anchor ?? null)).slice(0, 300);
 
-    if (this.options.mode === 'record') {
+    // Record mode refreshes every answer; with `onlyMissing` it records only what has no recording yet,
+    // so a new scenario is recorded without changing the answers others were checked against.
+    const existing =
+      this.options.mode === 'record' && this.options.onlyMissing
+        ? await this.options.store.get(meta.promptKey, key)
+        : null;
+    if (this.options.mode === 'record' && !existing) {
       if (!this.options.delegate) throw new Error('Record mode needs a real provider');
       const result = await real(this.options.delegate);
       await this.options.store.put({
