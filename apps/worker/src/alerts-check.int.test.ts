@@ -114,6 +114,32 @@ describe('ops.alerts_check', () => {
     expect(listed.map((r) => r.alert.key)).toEqual([key]);
   });
 
+  it('watches mail sync only for mailboxes on a real provider, not the demo mailbox', async () => {
+    const [tenant] = await rawDb(db)
+      .insert(schema.tenants)
+      .values({
+        name: `Alerts ${newTraceId().slice(-6)}`,
+        slug: `alerts-${newTraceId().slice(-8).toLowerCase()}`,
+        refPrefix: 'ALM',
+      })
+      .returning({ id: schema.tenants.id });
+    const mailbox = async (kind: 'demo_email' | 'outlook', address: string) => {
+      const [c] = await rawDb(db)
+        .insert(schema.connections)
+        .values({ tenantId: tenant!.id, kind, status: 'connected', displayName: kind, config: {} })
+        .returning({ id: schema.connections.id });
+      await rawDb(db).insert(schema.mailboxes).values({ tenantId: tenant!.id, connectionId: c!.id, address });
+    };
+    const boxes = async () =>
+      (await opsAlertsRepo.alertSnapshot(asSystem(db), new Date(), DEFAULT_OPS_THRESHOLDS)).tenants.find(
+        (t) => t.id === tenant!.id,
+      )!.activeMailboxes;
+    await mailbox('demo_email', 'ops@demo.test');
+    expect(await boxes()).toBe(0);
+    await mailbox('outlook', 'ops@client.test');
+    expect(await boxes()).toBe(1);
+  });
+
   it('keeps the alert unsent and retries when the operator address is not configured', async () => {
     const [tenant] = await rawDb(db)
       .insert(schema.tenants)
