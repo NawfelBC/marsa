@@ -27,6 +27,8 @@ plain_settings = {
   SMTP_PORT            = "465"
   SMTP_USER            = "no-reply@usemarsa.com"
   OPERATOR_ALERT_EMAIL = "nawfel@usemarsa.com"
+  # The operator signs in with a real address, so a password reset can reach them (B191).
+  DEMO_OPERATOR_EMAIL = "nawfel@usemarsa.com"
   MAIL_FROM            = "Marsa <no-reply@usemarsa.com>"
   # Marketing-site visitor analytics (B164): the PostHog EU project key (phc_…). Leave out for none.
   # POSTHOG_KEY = "phc_..."

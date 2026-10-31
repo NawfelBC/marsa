@@ -139,7 +139,7 @@ export const resetDemoAction = tracedAction(
           ? parseAnchor(`${date}T${time}`, tz)
           : anchorFromInstant(clock.now(), tz, { workingDay: when === 'today' });
     const started = Date.now();
-    await demoAdminRepo.resetDemo(op, { anchor, password });
+    await demoAdminRepo.resetDemo(op, { anchor, password, operatorEmail: env().DEMO_OPERATOR_EMAIL });
     const verified = await demoAdminRepo.verifyDemo(op).catch((error: unknown) => ({
       differences: [
         { item: error instanceof Error ? error.message : 'verify failed', expected: null, actual: null },
