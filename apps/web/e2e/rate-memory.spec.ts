@@ -11,6 +11,13 @@ import { confirmDialog, DEMO, signedIn, uniqueEmail } from './helpers';
 // memory (Approve waits for "I confirm this rate"), and the /ops section with imports and the shadow run.
 
 const main = (page: Page) => page.locator('main:visible');
+const SCREENSHOTS = new URL('../../../docs/screenshots/', import.meta.url).pathname;
+
+/** The committed record of a new screen (RECORD_SCREENSHOTS=1), else the test's own output. */
+async function record(page: Page, name: string, testInfo: { outputPath: (n: string) => string }) {
+  const path = process.env.RECORD_SCREENSHOTS ? `${SCREENSHOTS}${name}` : testInfo.outputPath(name);
+  await page.screenshot({ path, fullPage: true });
+}
 
 async function theme(page: Page, value: 'light' | 'dark', baseURL: string | undefined) {
   await page.context().addCookies([{ name: 'marsa-theme', value, url: baseURL! }]);
@@ -18,7 +25,12 @@ async function theme(page: Page, value: 'light' | 'dark', baseURL: string | unde
 
 for (const scheme of ['light', 'dark'] as const) {
   for (const width of [1440, 390] as const) {
-    test(`Rates › Rate memory at ${width} in ${scheme}`, async ({ page, baseURL }) => {
+    test(`Rates › Rate memory at ${width} in ${scheme}`, async ({ page, baseURL }, testInfo) => {
+      // Each width runs in its own project (desktop 1440, mobile 390).
+      test.skip(
+        testInfo.project.name !== (width === 1440 ? 'desktop' : 'mobile'),
+        'the other project covers it',
+      );
       await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
       await theme(page, scheme, baseURL);
       await signedIn(page, DEMO.khalid, '/app/settings/rate-sheets?tab=memory');
@@ -39,18 +51,24 @@ for (const scheme of ['light', 'dark'] as const) {
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(overflow).toBeLessThanOrEqual(0);
       }
+      await record(page, `m14-rate-memory-${width === 1440 ? 'desktop' : 'mobile'}-${scheme}.png`, testInfo);
     });
   }
 }
 
-test('search narrows rate memory, and the source opens the email with the evidence marked', async ({ page }) => {
+test('search narrows rate memory, and the source opens the email with the evidence marked', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'the table is the desktop layout');
   await signedIn(page, DEMO.khalid, '/app/settings/rate-sheets?tab=memory');
   const m = main(page);
   await m.getByRole('searchbox', { name: 'Search rate memory' }).fill('Khor Fakkan');
   await m.getByRole('button', { name: 'Search' }).click();
   await expect(page).toHaveURL(/q=Khor\+Fakkan/);
   const table = m.locator('.only-desktop');
-  await expect(table.getByRole('row')).toHaveCount(1 + DEMO_RATE_MEMORY.filter((o) => o.destination[0] === 'AEKLF').length);
+  await expect(table.getByRole('row')).toHaveCount(
+    1 + DEMO_RATE_MEMORY.filter((o) => o.destination[0] === 'AEKLF').length,
+  );
   const row = table.getByRole('row', { name: /Pearl River Pacific Logistics/ }).filter({ hasText: '2,960' });
   await row.getByRole('link', { name: 'Partner reply' }).click();
   await expect(page).toHaveURL(/\/app\/inbox\/.+\?evidence=/);
@@ -104,14 +122,22 @@ async function company() {
     sourceMessageId: msg!.id,
     sourceKind: 'partner_reply' as const,
     confidence: 0.92,
-    evidence: { fields: { price: { quote: 'USD 2,840 per 40HC', confidence: 0.95 } }, partyName: 'Partner Co' },
+    evidence: {
+      fields: { price: { quote: 'USD 2,840 per 40HC', confidence: 0.95 } },
+      partyName: 'Partner Co',
+    },
     dedupeKey: randomUUID(),
   });
-  await rawDb(db).insert(schema.rateObservations).values([observation(284_000), observation(299_000)]);
+  await rawDb(db)
+    .insert(schema.rateObservations)
+    .values([observation(284_000), observation(299_000)]);
   return { db, tenantId: t.id, email };
 }
 
-test('confirm adds the price to "Rate memory (confirmed)"; dismiss sets it aside', async ({ page }) => {
+test('confirm adds the price to "Rate memory (confirmed)"; dismiss sets it aside', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'the table is the desktop layout');
   const c = await company();
   try {
     await signedIn(page, c.email, '/app/settings/rate-sheets?tab=memory', password);
@@ -132,7 +158,10 @@ test('confirm adds the price to "Rate memory (confirmed)"; dismiss sets it aside
   }
 });
 
-test('a quote priced from rate memory: banner, and Approve waits for "I confirm this rate"', async ({ page }) => {
+test('a quote priced from rate memory: banner, and Approve waits for "I confirm this rate"', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'the desktop decision bar');
   const c = await company();
   try {
     const [obs] = await rawDb(c.db)
@@ -142,7 +171,15 @@ test('a quote priced from rate memory: banner, and Approve waits for "I confirm 
       .limit(1);
     const [quote] = await rawDb(c.db)
       .insert(schema.quotes)
-      .values({ tenantId: c.tenantId, number: 'Q-9001', status: 'pending_approval', mode: 'sea_fcl', originCode: 'CNSHA', destinationCode: 'AEJEA', currency: 'AED' } as never)
+      .values({
+        tenantId: c.tenantId,
+        number: 'Q-9001',
+        status: 'pending_approval',
+        mode: 'sea_fcl',
+        originCode: 'CNSHA',
+        destinationCode: 'AEJEA',
+        currency: 'AED',
+      } as never)
       .returning({ id: schema.quotes.id });
     const payload = {
       quoteId: quote!.id,
@@ -169,7 +206,8 @@ test('a quote priced from rate memory: banner, and Approve waits for "I confirm 
         evidence: {
           rateMemory: {
             observationId: obs!.id,
-            banner: 'Price from rate memory: Partner Co, 20 Oct, valid to 30 Nov. Confirm it is still valid before sending',
+            banner:
+              'Price from rate memory: Partner Co, 20 Oct, valid to 30 Nov. Confirm it is still valid before sending',
           },
         },
         subjectType: 'quote',
@@ -186,6 +224,7 @@ test('a quote priced from rate memory: banner, and Approve waits for "I confirm 
     await expect(banner).toContainText('Partner Co, 20 Oct, valid to 30 Nov');
     const approve = page.locator('#approval-approve');
     await expect(approve).toBeDisabled();
+    await record(page, `m14-approval-rate-memory-${testInfo.project.name}.png`, testInfo);
     await banner.getByRole('checkbox', { name: 'I confirm this rate' }).check();
     await expect(approve).toBeEnabled();
     // "Wrong rate" is offered only here.
@@ -196,7 +235,8 @@ test('a quote priced from rate memory: banner, and Approve waits for "I confirm 
   }
 });
 
-test('/ops: past emails, re-run extraction and the shadow run', async ({ page }) => {
+test('/ops: past emails, re-run extraction and the shadow run', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'the console is a desktop screen');
   const db = testDb();
   const [tenant] = await rawDb(db)
     .select({ id: schema.tenants.id })
@@ -208,6 +248,8 @@ test('/ops: past emails, re-run extraction and the shadow run', async ({ page })
   await expect(section).toContainText(`${DEMO_RATE_MEMORY.length} rates observed`);
   await expect(section.getByRole('table', { name: 'Imports' })).toContainText('kanzara-cargo-90d.zip');
   await expect(section.getByRole('button', { name: 'Re-run extraction' })).toBeVisible();
+  await section.scrollIntoViewIfNeeded();
+  await record(page, `m14-ops-past-emails-${testInfo.project.name}.png`, testInfo);
   await section.getByRole('button', { name: 'Shadow run' }).click();
   await confirmDialog(page, 'Shadow run');
   await expect(section.getByText('Shadow run started')).toBeVisible();
