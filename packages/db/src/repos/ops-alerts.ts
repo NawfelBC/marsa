@@ -38,8 +38,11 @@ export async function alertSnapshot(system: SystemDb, now: Date, t: OpsThreshold
         from job_events
         where status in ('succeeded', 'failed') and tenant_id is not null and created_at >= ${new Date(now.getTime() - 86_400_000)}
       ) runs where successes_after = 0 and status = 'failed' group by tenant_id, job_name`),
+      // Only mailboxes mail.sync reads count: the demo tenant's demo_email mailboxes are never synced
+      // live, so counting them raised "mail sync stalled" for the demo every 30 minutes.
       run<{ tenant_id: string; n: number }>(sql`
-      select tenant_id, count(*)::int as n from mailboxes where is_active group by tenant_id`),
+      select m.tenant_id, count(*)::int as n from mailboxes m join connections c on c.id = m.connection_id
+      where m.is_active and c.kind in ('outlook', 'gmail') group by m.tenant_id`),
       run<{ tenant_id: string; at: Date | null }>(sql`
       select tenant_id, max(at) as at from (
         select tenant_id, max(created_at) as at from job_events
