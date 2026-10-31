@@ -14196,6 +14196,10 @@ a.hm-li:hover .x strong {
 .rm-table .tbl.compact td:first-child {
   padding-left: 12px;
 }
+/* Dismiss lines up at the right on a sold row, which has no Confirm. */
+.rm-table .tbl.compact td:last-child {
+  text-align: right;
+}
 .rm-party {
   display: inline-block;
   max-width: 132px;
