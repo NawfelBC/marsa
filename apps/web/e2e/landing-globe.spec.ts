@@ -33,6 +33,9 @@ for (const theme of ['light', 'dark'] as const) {
       // The box is sized by CSS before anything draws (no layout shift).
       const box = await globe(page).boundingBox();
       expect(box?.width).toBeGreaterThan(400);
+      // It starts in the first screen, behind the headline, at both widths (not below the stacked copy).
+      const heading = await heroHeading(page).boundingBox();
+      expect(box!.y).toBeLessThan(heading!.y + heading!.height);
       await expect(globe(page)).toHaveAttribute('data-state', 'running');
       // Ships and planes move (the globe itself does not turn): two frames half a second apart differ.
       const first = await frame(page);

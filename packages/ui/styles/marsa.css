@@ -10632,8 +10632,16 @@ a.ops-ob:hover {
     padding-top: 48px;
     gap: 40px;
   }
+  /* The globe sits under the header behind the headline, as on desktop, instead of below the stacked copy
+     where the first screen never shows it: it is placed against the row, and the cards need no room above. */
   .site-hero-art {
+    position: static;
+    padding-top: 0;
     padding-bottom: 0;
+  }
+  .site-globe {
+    top: -8px;
+    opacity: 0.55;
   }
   .site-float {
     position: static;
