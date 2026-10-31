@@ -157,7 +157,7 @@ test.describe('Operator console', () => {
     await expect(kanzara).toContainText('Demo');
     await expect(kanzara.getByRole('cell').last()).toHaveText(/\S/);
     await expect(page.getByRole('region', { name: 'Demo controls' })).toBeVisible();
-    await expect(page.getByRole('list', { name: 'Scenarios' }).getByRole('listitem')).toHaveCount(9);
+    await expect(page.getByRole('list', { name: 'Scenarios' }).getByRole('listitem')).toHaveCount(10);
     await expect(page.getByRole('region', { name: 'Job queues' })).toBeVisible();
     const problems = page.getByRole('region', { name: 'Recent problems' });
     await expect(problems).toContainText('e2e ops failure');

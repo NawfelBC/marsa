@@ -11,7 +11,7 @@ import {
   StatusDot,
   Switch,
 } from '@marsa/ui';
-import { useActionState, useState } from 'react';
+import { startTransition, useActionState, useRef, useState } from 'react';
 import {
   confirmObservationsAction,
   dismissObservationsAction,
@@ -92,30 +92,35 @@ export function MemoryList({
         aria-label={`Select ${r.lane} ${r.price}`}
       />
     ) : null;
+  // One row's button sends that row alone (and the operator's tick, when acting for someone).
+  const formRef = useRef<HTMLFormElement>(null);
+  const one = (action: (data: FormData) => void, id: string) => {
+    const data = new FormData();
+    data.set('one', id);
+    const tick = formRef.current?.querySelector<HTMLInputElement>('input[name="operatorConfirmed"]');
+    if (tick?.checked) data.set('operatorConfirmed', 'true');
+    startTransition(() => action(data));
+  };
   const rowActions = (r: MemoryRow) =>
     open(r) ? (
       <span className="rm-actions">
         {confirmable(r) ? (
           <Button
-            type="submit"
+            type="button"
             size="sm"
             variant="secondary"
-            name="one"
-            value={r.id}
-            formAction={confirm}
             loading={confirming}
+            onClick={() => one(confirm, r.id)}
           >
             Confirm
           </Button>
         ) : null}
         <Button
-          type="submit"
+          type="button"
           size="sm"
           variant="ghost"
-          name="one"
-          value={r.id}
-          formAction={dismiss}
           loading={dismissing}
+          onClick={() => one(dismiss, r.id)}
         >
           Dismiss
         </Button>
@@ -124,7 +129,7 @@ export function MemoryList({
   const message = confirmState.error ?? dismissState.error;
   const done = confirmState.done ?? dismissState.done;
   return (
-    <form action={confirm} className="rm-form">
+    <form ref={formRef} action={confirm} className="rm-form">
       {actingAs ? (
         <label className="check">
           <input type="checkbox" name="operatorConfirmed" value="true" required />
