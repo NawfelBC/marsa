@@ -30,6 +30,8 @@
   --info-tint: #152034;
   --mark: #4a2a1a;
   --shadow: none;
+  /* Dark cards separate by their edge alone; light ones also need a lift (below). */
+  --card-shadow: none;
   --scrim: rgba(0, 0, 0, 0.6);
   --pop: 0 24px 64px -16px rgba(0, 0, 0, 0.7);
   --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
@@ -72,31 +74,34 @@
 }
 :root[data-theme='light'],
 .theme-light {
-  /* Warm paper, not pure white: white panels on a near-white page glared and their edges disappeared. */
-  --bg: #ebeae5;
-  --surface: #f7f6f2;
-  --subtle: #f0efea;
-  --hover: #e3e2dc;
-  --line: #dddbd4;
-  --line-2: #cbc9c1;
+  /* Three levels, as in dark: a light grey shell, white panels, and cards lifted by --card-shadow.
+     An all-greige palette (shell, panel and cards one tone) read flat and dull; white cards on a white
+     panel stay distinct through their edge and shadow, not a darker fill. */
+  --bg: #f2f1ee;
+  --surface: #ffffff;
+  --subtle: #f7f7f5;
+  --hover: #ecebe7;
+  --line: #e6e5e0;
+  --line-2: #d6d5cf;
   --text: #18191b;
-  --text-2: #36383d;
-  --muted: #5e616a;
+  --text-2: #3e4045;
+  --muted: #64676f;
   --ink: #18191b;
   --on-ink: #ffffff;
   --accent: #ee6a35;
   --accent-text: #b9470f;
-  --accent-tint: #fbe8dd;
+  --accent-tint: #fdefe7;
   --crit: #b42318;
-  --crit-tint: #f9e4e1;
+  --crit-tint: #fdecea;
   --warn: #a9430a;
-  --warn-tint: #fae6d8;
+  --warn-tint: #fdf0e6;
   --ok: #16794a;
-  --ok-tint: #dff0e6;
+  --ok-tint: #e9f5ee;
   --info: #1f5bc4;
-  --info-tint: #e2ebfa;
-  --mark: #f8d6c2;
-  --shadow: 0 1px 2px rgba(16, 17, 19, 0.06);
+  --info-tint: #ebf2fd;
+  --mark: #fbdcca;
+  --shadow: 0 1px 2px rgba(16, 17, 19, 0.05);
+  --card-shadow: 0 1px 2px rgba(16, 17, 19, 0.04), 0 4px 12px -6px rgba(16, 17, 19, 0.08);
   --scrim: rgba(0, 0, 0, 0.45);
   --pop: 0 24px 64px -16px rgba(16, 17, 19, 0.35);
   --ink-kbd-line: rgba(255, 255, 255, 0.28);
@@ -104,19 +109,20 @@
   --knob-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
   --on-accent: #1a0e08;
   --knob: #ffffff;
-  --pg-glow: rgba(238, 106, 53, 0.11);
+  /* Amber and fainter than dark's: the accent at low alpha on a white panel reads pink. */
+  --pg-glow: rgba(244, 140, 72, 0.08);
   --door-orb: rgba(238, 106, 53, 0.16);
   --accent-ring: rgba(238, 106, 53, 0.45);
   --done-tint: rgba(22, 121, 74, 0.08);
-  --hero: #f2f1ec;
-  --track: #e4e3dd;
-  --xr-stage: #e5e4de;
+  --hero: #fafaf8;
+  --track: #ebeae6;
+  --xr-stage: #eeede9;
   --xr-grid: rgba(24, 25, 27, 0.06);
   --xr-glow: rgba(238, 106, 53, 0.14);
   --xr-paper-shadow: 0 1px 2px rgba(16, 17, 19, 0.08), 0 18px 40px -18px rgba(16, 17, 19, 0.28);
   --xr-chip-shadow: 0 10px 24px -12px rgba(16, 17, 19, 0.35);
-  --map-bg: #ecebe6;
-  --map-dot: #cecbc3;
+  --map-bg: #f7f6f3;
+  --map-dot: #d6d3cb;
   --map-port: #3e4045;
   color-scheme: light;
 }
@@ -473,6 +479,7 @@ mark {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
+  box-shadow: var(--card-shadow);
 }
 .divider {
   height: 1px;
@@ -1418,6 +1425,10 @@ pre.code {
   flex-direction: column;
   gap: 14px;
 }
+/* The panels' hover grey barely shows on the light shell: the selected nav item needs a deeper one. */
+:root[data-theme='light'] .side {
+  --hover: #e7e6e1;
+}
 .main-panel {
   flex: 1;
   min-width: 0;
@@ -1427,6 +1438,7 @@ pre.code {
   --pg-base: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
+  box-shadow: var(--card-shadow);
   padding: 32px 40px 48px;
   display: flex;
   flex-direction: column;
@@ -1909,6 +1921,7 @@ button.side-user-row:hover {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
+  box-shadow: var(--card-shadow);
 }
 .item {
   display: flex;
@@ -9407,26 +9420,28 @@ a.ops-ob:hover {
   --warn-tint: #fef0e6;
   --mark: #fce1d2;
   --hero-a: #fbfbfa;
-  --hero-b: #f7f4ef;
+  --hero-b: #f6f3ee;
   --wave: rgba(24, 25, 27, 0.08);
-  --wave-accent: rgba(238, 106, 53, 0.24);
+  --wave-accent: rgba(238, 106, 53, 0.22);
   --hairline: rgba(24, 25, 27, 0.08);
-  --glow: rgba(238, 106, 53, 0.17);
-  --glow2: rgba(238, 106, 53, 0.05);
+  /* Amber rather than the accent: the accent at low alpha on white turns pink. */
+  --glow: rgba(244, 140, 72, 0.16);
+  --glow2: rgba(244, 140, 72, 0.05);
   --band: #f4f2ee;
   --cta-bg: #111214;
   --cta-line: #111214;
-  --globe-dot: rgba(24, 25, 27, 0.34);
-  --globe-body-a: rgba(255, 255, 255, 0.9);
-  --globe-body-b: rgba(244, 240, 234, 0.55);
-  --globe-rim: rgba(24, 25, 27, 0.1);
-  --globe-shade: rgba(24, 25, 27, 0.05);
-  --globe-arc: rgba(238, 106, 53, 0.75);
-  --globe-air: rgba(31, 91, 196, 0.65);
+  /* A lit sphere with crisp land: a faint white disc with pale dots read as a paper plate. */
+  --globe-dot: rgba(24, 25, 27, 0.46);
+  --globe-body-a: #ffffff;
+  --globe-body-b: rgba(236, 232, 224, 0.85);
+  --globe-rim: rgba(24, 25, 27, 0.12);
+  --globe-shade: rgba(24, 25, 27, 0.08);
+  --globe-arc: rgba(238, 106, 53, 0.9);
+  --globe-air: rgba(31, 91, 196, 0.75);
   --globe-air-solid: #1f5bc4;
-  --site-shadow-card: 0 1px 2px rgba(16, 17, 19, 0.04), 0 24px 48px -24px rgba(16, 17, 19, 0.18);
-  --site-shadow-float: 0 16px 32px -16px rgba(16, 17, 19, 0.22);
-  --site-shadow-draft: 0 24px 48px -28px rgba(16, 17, 19, 0.2);
+  --site-shadow-card: 0 1px 2px rgba(16, 17, 19, 0.05), 0 28px 56px -24px rgba(16, 17, 19, 0.24);
+  --site-shadow-float: 0 1px 2px rgba(16, 17, 19, 0.05), 0 20px 40px -16px rgba(16, 17, 19, 0.26);
+  --site-shadow-draft: 0 1px 2px rgba(16, 17, 19, 0.04), 0 24px 48px -24px rgba(16, 17, 19, 0.22);
 }
 /* Fixed in both themes: the call to action is a dark card on either page. */
 .site {
@@ -10272,9 +10287,11 @@ a.ops-ob:hover {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  box-shadow: var(--card-shadow);
 }
 .site-package.is-featured {
   border: 1.5px solid var(--ink);
+  box-shadow: var(--site-shadow-float);
 }
 .site-package-head {
   display: flex;
@@ -10895,6 +10912,7 @@ a.ops-ob:hover {
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
+  box-shadow: var(--card-shadow);
   color: inherit;
   overflow: hidden;
   isolation: isolate;
@@ -11315,6 +11333,7 @@ a.ops-ob:hover {
   border: 1px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
+  box-shadow: var(--card-shadow);
 }
 .hm-sec-h {
   display: flex;
@@ -14011,6 +14030,7 @@ a.hm-li:hover .x strong {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
+  box-shadow: var(--card-shadow);
   padding: 12px 18px 14px;
   display: flex;
   flex-direction: column;
