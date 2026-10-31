@@ -25,19 +25,25 @@ Plan (tasks → files → tests):
 6. [x] Pricing Officer: memory lookup, evidence context lines, pricing from memory (`source: 'rate_memory'`),
    banner + required confirmation (server-enforced), confirm → `rates` row in "Rate memory (confirmed)",
    reject "wrong rate" → dismissed, "Ask partners for fresh rates", edge case 9 via memory, dry run.
-7. [ ] Screens: Rates › Rate memory tab (search, table/cards, confirm/dismiss/bulk, source viewer with spans),
+7. [x] Screens: Rates › Rate memory tab (search, table/cards, confirm/dismiss/bulk, source viewer with spans),
    crew "What it learned" line, approval banner/checkbox, Settings › Connections import + list, /ops imports,
    re-run, shadow run, onboarding step. → Playwright 1440/390 both themes.
-8. [ ] Shadow run: `pnpm shadow-run` + /ops trigger, PDF report. `pnpm fixtures:export` (zip + mbox + answer
+8. [x] Shadow run: `pnpm shadow-run` + /ops trigger, PDF report. `pnpm fixtures:export` (zip + mbox + answer
    key), `pnpm shadow-run:check` (precision/recall thresholds in 10-testing).
-9. [ ] Seed: ~40 observations for Kanzara Cargo, Q-1197 priced from rate memory, demo:check scenario,
+9. [x] Seed: ~40 observations for Kanzara Cargo, Q-1197 priced from rate memory, demo:check scenario,
    seed:verify unchanged.
-10. [ ] Docs: 02, 05, 06, 09, 10, 11, LEARN-MARSA, DECISIONS. Review ritual + independent reviewer. Gate.
+10. [~] Docs: 02, 05, 06, 09, 10, 11, LEARN-MARSA, DECISIONS (done). Review ritual + independent reviewer. Gate.
 
 Notes: migration `0028_rate_memory`; Gemini refuses `maxItems` in a response schema (400), so the list is
 capped in code; eval 12/12 live (docs/evals/2026-10-31-rates.extract_observations.md), recorded.
 
-Next concrete step: task 7 (screens), starting with the approve action's `rateConfirmed` and the banner.
+Shadow run: `pnpm shadow-run:check` scored 100% precision / 100% recall (58 of 58) live, recorded; offline in 2 s.
+Demo: 39 seeded observations, scenario 10 drafts Q-1197 from rate memory (recorded with
+`SCENARIO_RECORD=1 SCENARIO_RECORD_MISSING=1`, on `SCENARIOS_PORT=3310 SCENARIOS_WORKER_PORT=3312` because another
+session's `next dev` held 3200).
+
+Next concrete step: the gate run (lint, typecheck, test, test:integration, build, e2e, demo:check, seed:verify,
+shadow-run:check, fixtures:export + shadow-run on a fresh tenant), then the review ritual and the independent reviewer.
 
 ## Home: three doors (2026-10-30, on `main`)
 
