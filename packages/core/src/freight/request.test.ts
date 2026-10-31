@@ -161,6 +161,11 @@ describe('prepareRequest (02 §3.6 steps 3–5)', () => {
       request: { readyDate: '2026-10-28' },
       assumptions: ['Ready as soon as possible: priced for 2026-10-28'],
     });
+    // Words instead of a date are not a date: priced for the next working day, said so.
+    expect(prepareRequest({ ...q1194, readyDate: 'next week' }, ctx)).toMatchObject({
+      request: { readyDate: '2026-10-28' },
+      assumptions: ['Ready date not given: priced for 2026-10-28'],
+    });
     expect(prepareRequest({ ...q1194, readyDate: null }, ctx).assumptions).toEqual([
       'Ready date not given: priced for 2026-10-28',
     ]);
