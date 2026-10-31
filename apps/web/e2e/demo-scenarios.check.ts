@@ -104,6 +104,16 @@ test('what the audience sees after the scenarios', async ({ page }) => {
   // 5: approval #1 went out through the demo outbox.
   await page.goto('/app/approvals');
   await expect(main.getByText('Q-1194')).toHaveCount(0);
+  // 10 (M14): Q-1197 priced from rate memory; Approve waits for "I confirm this rate".
+  await page.goto('/app/approvals');
+  await main.getByText('Q-1197').first().click();
+  const memory = main.getByRole('status').filter({ hasText: 'Price from rate memory' }).first();
+  await expect(memory).toBeVisible({ timeout: WAIT });
+  await expect(memory).toContainText('Pearl River Pacific Logistics');
+  const approve = page.locator('#approval-approve');
+  await expect(approve).toBeDisabled();
+  await memory.getByRole('checkbox', { name: 'I confirm this rate' }).check();
+  await expect(approve).toBeEnabled();
   // 9: the Knowledge Officer answers with a citation.
   const ask = DEMO_SCENARIOS.find((s) => s.key === 'staff_question')!.open!;
   await page.goto(ask);

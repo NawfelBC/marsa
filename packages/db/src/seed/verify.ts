@@ -20,7 +20,7 @@ import {
   winRate,
   winRateBySpeed,
 } from '@marsa/core/pipeline';
-import { DEMO_CANONICAL, DEMO_TENANT } from '@marsa/fixtures';
+import { DEMO_CANONICAL, DEMO_RATE_MEMORY, DEMO_TENANT, Q1197_OBSERVATION } from '@marsa/fixtures';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../client';
 import * as metrics from '../metrics';
@@ -35,6 +35,7 @@ import {
   pipelineRepo,
   pricingRepo,
   quotesRepo,
+  rateMemoryRepo,
   reportsRepo,
   salesRepo,
   shipmentViewsRepo,
@@ -582,6 +583,43 @@ export async function verifyDemoSeed(
     ],
   );
   check('knowledge chunks without an embedding', 0, await knowledgeRepo.unembeddedChunks(scope));
+
+  // M14: rate memory from the "Past emails (90 days)" import, and the Q-1197 lane: no sheet rate, a
+  // partner's price remembered 12 days before the anchor.
+  const memory = await rateMemoryRepo.memoryStats(scope);
+  check(
+    'rate memory: observed · confirmed',
+    [DEMO_RATE_MEMORY.length, 0],
+    [memory.observed, memory.confirmed],
+  );
+  const q1197 = Q1197_OBSERVATION;
+  const [laneSheetRates, laneMemory] = await Promise.all([
+    pricingRepo.ratesForLane(scope, {
+      mode: q1197.mode,
+      origins: [q1197.origin[0]],
+      destinations: [q1197.destination[0]],
+    }),
+    rateMemoryRepo.observationsForLane(scope, {
+      mode: q1197.mode,
+      origins: [q1197.origin[0]],
+      destinations: [q1197.destination[0]],
+      since: new Date(0),
+      timeZone: tz,
+    }),
+  ]);
+  check(
+    'Q-1197 lane: sheet rates · remembered USD 2,960/40HC from 12 days ago',
+    [0, true],
+    [
+      laneSheetRates.length,
+      laneMemory.some(
+        (o) =>
+          o.priceMinor === 296_000 &&
+          o.unit === 'per_40hc' &&
+          o.observedOn === anchorDate(anchor, -q1197.daysAgo),
+      ),
+    ],
+  );
 
   check(
     'every pending approval has a valid payload for its kind',

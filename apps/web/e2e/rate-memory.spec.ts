@@ -1,0 +1,214 @@
+import { randomUUID } from 'node:crypto';
+import { rawDb, schema } from '@marsa/db/admin';
+import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
+import { DEMO_RATE_MEMORY, DEMO_TENANT } from '@marsa/fixtures';
+import { expect, test, type Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
+import { confirmDialog, DEMO, signedIn, uniqueEmail } from './helpers';
+
+// Rate memory (M14): Rates › Rate memory at 1440 and 390 in both themes on the seeded demo (39 prices from
+// its past emails), confirming and dismissing on a company of its own, the approval of a quote priced from
+// memory (Approve waits for "I confirm this rate"), and the /ops section with imports and the shadow run.
+
+const main = (page: Page) => page.locator('main:visible');
+
+async function theme(page: Page, value: 'light' | 'dark', baseURL: string | undefined) {
+  await page.context().addCookies([{ name: 'marsa-theme', value, url: baseURL! }]);
+}
+
+for (const scheme of ['light', 'dark'] as const) {
+  for (const width of [1440, 390] as const) {
+    test(`Rates › Rate memory at ${width} in ${scheme}`, async ({ page, baseURL }) => {
+      await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
+      await theme(page, scheme, baseURL);
+      await signedIn(page, DEMO.khalid, '/app/settings/rate-sheets?tab=memory');
+      const m = main(page);
+      await expect(m.getByRole('link', { name: 'Rate memory' })).toHaveAttribute('aria-current', 'page');
+      await expect(m).toContainText(`${DEMO_RATE_MEMORY.length} rates observed · 0 confirmed · last import`);
+      // The Q-1197 lane's partner rate, with the email it came from.
+      const list = width === 1440 ? m.locator('.only-desktop') : m.locator('.only-mobile');
+      await expect(list).toBeVisible();
+      await expect(list).toContainText('Pearl River Pacific Logistics');
+      await expect(list).toContainText('USD 2,960/40HC');
+      const source = list.getByRole('link', { name: 'Partner reply' }).first();
+      await expect(source).toHaveAttribute('href', /^\/app\/inbox\/[0-9a-f-]{36}\?evidence=[0-9a-f-]{36}$/);
+      // Low-confidence prices are shown and flagged, never used.
+      await expect(list.getByText('Low confidence').first()).toBeVisible();
+      // No sideways scroll on a phone.
+      if (width === 390) {
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow).toBeLessThanOrEqual(0);
+      }
+    });
+  }
+}
+
+test('search narrows rate memory, and the source opens the email with the evidence marked', async ({ page }) => {
+  await signedIn(page, DEMO.khalid, '/app/settings/rate-sheets?tab=memory');
+  const m = main(page);
+  await m.getByRole('searchbox', { name: 'Search rate memory' }).fill('Khor Fakkan');
+  await m.getByRole('button', { name: 'Search' }).click();
+  await expect(page).toHaveURL(/q=Khor\+Fakkan/);
+  const table = m.locator('.only-desktop');
+  await expect(table.getByRole('row')).toHaveCount(1 + DEMO_RATE_MEMORY.filter((o) => o.destination[0] === 'AEKLF').length);
+  const row = table.getByRole('row', { name: /Pearl River Pacific Logistics/ }).filter({ hasText: '2,960' });
+  await row.getByRole('link', { name: 'Partner reply' }).click();
+  await expect(page).toHaveURL(/\/app\/inbox\/.+\?evidence=/);
+  const email = main(page);
+  await expect(email.getByText('A past email, read for rate memory only')).toBeVisible();
+  await expect(email.locator('mark', { hasText: 'USD 2,960 per 40HC' })).toBeVisible();
+});
+
+const password = 'rate-memory-password-1';
+
+async function company() {
+  const db = testDb();
+  const t = await createTestTenant(db, { name: 'Memory Freight' });
+  const email = uniqueEmail('owner');
+  await createTestUser(db, t.id, { role: 'owner', email, password, name: 'Owner Test' });
+  const [conn] = await rawDb(db)
+    .insert(schema.connections)
+    .values({ tenantId: t.id, kind: 'mail_import', status: 'connected', displayName: 'Imported past emails' })
+    .returning({ id: schema.connections.id });
+  const [msg] = await rawDb(db)
+    .insert(schema.messages)
+    .values({
+      tenantId: t.id,
+      channel: 'email',
+      direction: 'inbound',
+      connectionId: conn!.id,
+      externalId: `upload:${randomUUID()}`,
+      fromAddress: 'rates@partner.example',
+      fromName: 'Partner Co',
+      subject: 'RE: rates Shanghai - Jebel Ali',
+      bodyText: 'Our rate is USD 2,840 per 40HC, valid until 2026-11-30.',
+      receivedAt: new Date('2026-10-20T06:00:00Z'),
+      status: 'processed',
+      source: 'upload',
+    })
+    .returning({ id: schema.messages.id });
+  const observation = (price: number) => ({
+    tenantId: t.id,
+    kind: 'bought' as const,
+    mode: 'sea_fcl' as const,
+    originCode: 'CNSHA',
+    originText: 'Shanghai',
+    destinationCode: 'AEJEA',
+    destinationText: 'Jebel Ali',
+    unit: 'per_40hc' as const,
+    equipment: '40HC',
+    priceMinor: price,
+    currency: 'USD',
+    validTo: '2026-11-30',
+    observedAt: new Date('2026-10-20T06:00:00Z'),
+    sourceMessageId: msg!.id,
+    sourceKind: 'partner_reply' as const,
+    confidence: 0.92,
+    evidence: { fields: { price: { quote: 'USD 2,840 per 40HC', confidence: 0.95 } }, partyName: 'Partner Co' },
+    dedupeKey: randomUUID(),
+  });
+  await rawDb(db).insert(schema.rateObservations).values([observation(284_000), observation(299_000)]);
+  return { db, tenantId: t.id, email };
+}
+
+test('confirm adds the price to "Rate memory (confirmed)"; dismiss sets it aside', async ({ page }) => {
+  const c = await company();
+  try {
+    await signedIn(page, c.email, '/app/settings/rate-sheets?tab=memory', password);
+    const table = main(page).locator('.only-desktop');
+    await table.getByRole('row', { name: /2,840/ }).getByRole('button', { name: 'Confirm' }).click();
+    await expect(main(page).getByRole('status').filter({ hasText: '1 rate confirmed' })).toBeVisible();
+    await expect(table.getByRole('row', { name: /2,840/ })).toContainText('Confirmed');
+    await table.getByRole('row', { name: /2,990/ }).getByRole('button', { name: 'Dismiss' }).click();
+    await expect(table.getByRole('row', { name: /2,990/ })).toContainText('Dismissed');
+    await page.goto('/app/settings/rate-sheets');
+    await expect(main(page).getByText('Rate memory (confirmed)')).toBeVisible();
+    const rates = await rawDb(c.db).select().from(schema.rates).where(eq(schema.rates.tenantId, c.tenantId));
+    expect(rates.map((r) => [r.originCode, r.destinationCode, r.currency, r.validTo])).toEqual([
+      ['CNSHA', 'AEJEA', 'USD', '2026-11-30'],
+    ]);
+  } finally {
+    await c.db.close();
+  }
+});
+
+test('a quote priced from rate memory: banner, and Approve waits for "I confirm this rate"', async ({ page }) => {
+  const c = await company();
+  try {
+    const [obs] = await rawDb(c.db)
+      .select({ id: schema.rateObservations.id })
+      .from(schema.rateObservations)
+      .where(eq(schema.rateObservations.tenantId, c.tenantId))
+      .limit(1);
+    const [quote] = await rawDb(c.db)
+      .insert(schema.quotes)
+      .values({ tenantId: c.tenantId, number: 'Q-9001', status: 'pending_approval', mode: 'sea_fcl', originCode: 'CNSHA', destinationCode: 'AEJEA', currency: 'AED' } as never)
+      .returning({ id: schema.quotes.id });
+    const payload = {
+      quoteId: quote!.id,
+      recommendedOptionId: null,
+      belowMarginFloor: false,
+      rateMemory: { observationId: obs!.id },
+      message: {
+        channel: 'email',
+        to: [{ email: 'buyer@customer.example', name: 'Buyer' }],
+        cc: [],
+        subject: 'Re: Rate request | Q-9001',
+        body: 'Dear Buyer,\n\nOur price: AED 11,890 all-in.\n\nRegards',
+      },
+    };
+    const [approval] = await rawDb(c.db)
+      .insert(schema.approvals)
+      .values({
+        tenantId: c.tenantId,
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_quote',
+        title: 'Quote ready: Sea FCL SHA → JEA',
+        payload,
+        originalPayload: payload,
+        evidence: {
+          rateMemory: {
+            observationId: obs!.id,
+            banner: 'Price from rate memory: Partner Co, 20 Oct, valid to 30 Nov. Confirm it is still valid before sending',
+          },
+        },
+        subjectType: 'quote',
+        subjectId: quote!.id,
+        amountMinor: 1_189_000,
+        currency: 'AED',
+        assignedDepartment: 'sales',
+        idempotencyKey: randomUUID(),
+        traceId: randomUUID(),
+      } as never)
+      .returning({ id: schema.approvals.id });
+    await signedIn(page, c.email, `/app/approvals/${approval!.id}`, password);
+    const banner = main(page).getByRole('status').filter({ hasText: 'Price from rate memory' });
+    await expect(banner).toContainText('Partner Co, 20 Oct, valid to 30 Nov');
+    const approve = page.locator('#approval-approve');
+    await expect(approve).toBeDisabled();
+    await banner.getByRole('checkbox', { name: 'I confirm this rate' }).check();
+    await expect(approve).toBeEnabled();
+    // "Wrong rate" is offered only here.
+    await page.locator('button:visible', { hasText: 'Reject' }).first().click();
+    await expect(page.getByRole('radio', { name: /Wrong rate/ })).toBeVisible();
+  } finally {
+    await c.db.close();
+  }
+});
+
+test('/ops: past emails, re-run extraction and the shadow run', async ({ page }) => {
+  const db = testDb();
+  const [tenant] = await rawDb(db)
+    .select({ id: schema.tenants.id })
+    .from(schema.tenants)
+    .where(eq(schema.tenants.slug, DEMO_TENANT.slug));
+  await db.close();
+  await signedIn(page, DEMO.operator, `/ops/tenants/${tenant!.id}`);
+  const section = page.getByRole('region', { name: 'Past emails and rate memory' });
+  await expect(section).toContainText(`${DEMO_RATE_MEMORY.length} rates observed`);
+  await expect(section.getByRole('table', { name: 'Imports' })).toContainText('kanzara-cargo-90d.zip');
+  await expect(section.getByRole('button', { name: 'Re-run extraction' })).toBeVisible();
+  await section.getByRole('button', { name: 'Shadow run' }).click();
+  await confirmDialog(page, 'Shadow run');
+  await expect(section.getByText('Shadow run started')).toBeVisible();
+});

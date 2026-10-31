@@ -10,7 +10,13 @@ const PORT = Number(process.env.SCENARIOS_PORT ?? 3200);
 const WORKER_PORT = Number(process.env.SCENARIOS_WORKER_PORT ?? 3202);
 
 const ai: Record<string, string> = RECORD
-  ? { AI_PROVIDER: 'fake', AI_FAKE_MODE: 'record', AI_OFFLINE_MODE: 'false' }
+  ? {
+      AI_PROVIDER: 'fake',
+      AI_FAKE_MODE: 'record',
+      AI_OFFLINE_MODE: 'false',
+      // SCENARIO_RECORD_MISSING=1: only a new scenario's prompts are recorded; the others keep theirs.
+      AI_RECORD_ONLY_MISSING: process.env.SCENARIO_RECORD_MISSING === '1' ? 'true' : 'false',
+    }
   : {
       AI_PROVIDER: 'fake',
       AI_FAKE_MODE: 'replay',
