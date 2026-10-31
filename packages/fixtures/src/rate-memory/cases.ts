@@ -459,6 +459,46 @@ export const RATE_MEMORY_CASES: RateMemoryCase[] = [
     ],
     tags: ['bought', 'eur'],
   },
+  {
+    slug: 'partner-pdf-only',
+    direction: 'inbound',
+    counterpart: { role: 'partner', name: 'Sino Bridge Logistics' },
+    from: SINO,
+    to: [KANZARA.ops],
+    subject: 'RE: Rate request Ningbo - Jebel Ali 1x40HC',
+    date: '2026-10-24T03:20:00Z',
+    messageId: '<ngb-jea-pdf-12@sinobridge-logistics.example>',
+    body: 'Dear Imran,\n\nPlease see our offer attached.\n\nBest regards,\nWendy',
+    attachments: [
+      {
+        kind: 'pdf',
+        filename: 'SinoBridge_offer_NGB_JEA.pdf',
+        title: 'Sino Bridge Logistics offer',
+        lines: [
+          'Port of loading: Ningbo',
+          'Port of discharge: Jebel Ali',
+          'Ocean freight: USD 2,750 per 40HC',
+          'Transit time: 19 days',
+          'Valid until: 20 Nov 2026',
+        ],
+      },
+    ],
+    expected: [
+      {
+        kind: 'bought',
+        mode: 'sea_fcl',
+        originCode: 'CNNGB',
+        destinationCode: 'AEJEA',
+        equipment: '40HC',
+        unit: 'per_40hc',
+        price: 2750,
+        currency: 'USD',
+        validTo: '2026-11-20',
+        sourceKind: 'partner_reply',
+      },
+    ],
+    tags: ['bought', 'attachment', 'pdf'],
+  },
 ];
 
 /** The text an attachment reader gets from a case's attachments (the golden set's `attachmentsText`). */

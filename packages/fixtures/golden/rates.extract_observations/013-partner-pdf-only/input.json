@@ -1,0 +1,15 @@
+{
+  "direction": "inbound",
+  "counterpart": {
+    "role": "partner",
+    "name": "Sino Bridge Logistics"
+  },
+  "from": {
+    "address": "rates@sinobridge-logistics.example",
+    "name": "Sino Bridge Logistics"
+  },
+  "subject": "RE: Rate request Ningbo - Jebel Ali 1x40HC",
+  "bodyText": "Dear Imran,\n\nPlease see our offer attached.\n\nBest regards,\nWendy",
+  "attachmentsText": "--- SinoBridge_offer_NGB_JEA.pdf ---\nSino Bridge Logistics offer\nPort of loading: Ningbo\nPort of discharge: Jebel Ali\nOcean freight: USD 2,750 per 40HC\nTransit time: 19 days\nValid until: 20 Nov 2026",
+  "messageDate": "2026-10-24"
+}
