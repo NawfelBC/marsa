@@ -282,3 +282,34 @@ describe('observations', () => {
     expect(await rateMemoryRepo.historyMessageIds(b.scope, {})).toEqual([]);
   });
 });
+
+describe('review fixes', () => {
+  it('a sold price is never confirmed into a rate (it carries a margin)', async () => {
+    const msg = (await historyMessage(a, connA, { direction: 'outbound' })).id;
+    await rateMemoryRepo.insertObservations(a.scope, [
+      observation(msg, { kind: 'sold', dedupeKey: `sold-${msg}`, priceMinor: 325_000 }),
+    ]);
+    const { rows } = await rateMemoryRepo.listObservations(a.scope, { timeZone: TZ, kind: 'sold' });
+    const sold = rows.find((r) => r.priceMinor === 325_000)!;
+    expect(
+      await rateMemoryRepo.confirmObservation(a.scope, {
+        id: sold.id,
+        userId: null,
+        now,
+        validFrom: '2026-10-01',
+        validTo: '2026-10-31',
+      }),
+    ).toEqual({ ok: false, reason: 'sold' });
+  });
+
+  it('a live email is not set aside because a past copy of it was imported first', async () => {
+    const internetMessageId = `<same-${Math.random().toString(36).slice(2)}@cust.example>`;
+    await historyMessage(a, connA, { internetMessageId });
+    const live = await historyMessage(a, connA, {
+      internetMessageId,
+      source: 'live',
+      externalId: `live-${Math.random()}`,
+    });
+    expect(live).toMatchObject({ created: true, duplicate: false, status: 'new' });
+  });
+});

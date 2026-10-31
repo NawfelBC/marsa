@@ -121,7 +121,7 @@ const QTY_UNITS: Record<Mode, RateUnit[]> = {
 export function sentTotal(r: Pick<ShadowRequest, 'sent' | 'quantity' | 'lane'>): number | null {
   if (!r.sent) return null;
   if (r.sent.unit === 'per_shipment') return r.sent.priceMinor;
-  if (!r.quantity || !r.lane) return null;
+  if (!r.quantity || !r.lane || r.quantity.qty <= 0) return null;
   const sameUnit =
     r.quantity.unit === r.sent.unit ||
     (r.quantity.unit === null && QTY_UNITS[r.lane.mode].includes(r.sent.unit));

@@ -80,6 +80,7 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/settings/connections/actions.ts#startBackfillAction': app('canEditSettings'),
   'app/app/settings/rate-sheets/memory-actions.ts#confirmObservationsAction': app('canEditSettings'),
   'app/app/settings/rate-sheets/memory-actions.ts#dismissObservationsAction': app('canEditSettings'),
+  'app/app/settings/rate-sheets/memory-actions.ts#saveRateMemorySettingsAction': app('canEditSettings'),
   'app/app/settings/crew/actions.ts#saveCoordinatorAction': app('canEditSettings'),
   'app/app/settings/data/actions.ts#saveRetentionAction': app('saveSection'),
   'app/app/settings/documents/actions.ts#saveDocumentsAction': app('saveSection'),

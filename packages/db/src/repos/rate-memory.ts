@@ -5,6 +5,7 @@ import { and, desc, eq, gte, ilike, inArray, or, sql, type SQL } from 'drizzle-o
 import { alias } from 'drizzle-orm/pg-core';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
+  approvals,
   connections,
   files,
   imports,
@@ -323,6 +324,8 @@ export async function clearObservedFor(scope: TenantDb, messageId: string): Prom
         rateObservations.tenantId,
         eq(rateObservations.sourceMessageId, messageId),
         eq(rateObservations.status, 'observed'),
+        // A price a pending draft was made from stays: the approver confirms that very price.
+        sql`not exists (select 1 from ${approvals} a where a.tenant_id = ${rateObservations.tenantId} and a.status = 'pending' and a.payload->'rateMemory'->>'observationId' = ${rateObservations.id}::text)`,
       ),
     );
 }
@@ -555,7 +558,7 @@ async function memorySheet(tx: TenantDb, mode: Mode, currency: string): Promise<
 
 export type ConfirmResult =
   | { ok: true; rateId: string; alreadyConfirmed: boolean }
-  | { ok: false; reason: 'not_found' | 'dismissed' | 'no_lane' };
+  | { ok: false; reason: 'not_found' | 'dismissed' | 'no_lane' | 'sold' };
 
 /**
  * A person confirms an observed price: it becomes a `rates` row on the system sheet for its mode, with the
@@ -577,6 +580,8 @@ export async function confirmObservation(
     if (o.status === 'confirmed' && o.confirmedRateId)
       return { ok: true, rateId: o.confirmedRateId, alreadyConfirmed: true };
     if (o.status === 'dismissed') return { ok: false, reason: 'dismissed' };
+    // A sold price carries the forwarder's margin: as a cost it would be marked up again (B202).
+    if (o.kind === 'sold') return { ok: false, reason: 'sold' };
     if (!o.originCode || !o.destinationCode) return { ok: false, reason: 'no_lane' };
     const sheetId = await memorySheet(tx, o.mode, o.currency);
     const [rate] = await unwrap(tx)
@@ -588,7 +593,7 @@ export async function confirmObservation(
         originCode: o.originCode,
         destinationCode: o.destinationCode,
         viaCode: o.viaCode,
-        carrierId: o.carrierId ?? (o.kind === 'bought' ? o.organizationId : null),
+        carrierId: o.carrierId ?? o.organizationId,
         service: o.viaCode ? 'transshipment' : 'direct',
         transitDays: o.transitDays,
         unit: o.unit,
@@ -598,7 +603,7 @@ export async function confirmObservation(
         surcharges: o.surcharges,
         validFrom: input.validFrom,
         validTo: input.validTo,
-        notes: `Confirmed from rate memory (${o.kind === 'sold' ? 'a quote sent' : 'a partner rate'})`,
+        notes: 'Confirmed from rate memory (a partner rate)',
       })
       .returning({ id: rates.id });
     await unwrap(tx)

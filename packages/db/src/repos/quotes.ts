@@ -389,7 +389,7 @@ export async function quoteActivity(scope: TenantDb, quoteId: string, requestMes
           at: sql<Date>`coalesce(${messages.receivedAt}, ${messages.sentAt}, ${messages.createdAt})`,
         })
         .from(messages)
-        .where(tenantWhere(scope, messages.tenantId, thread))
+        .where(tenantWhere(scope, messages.tenantId, eq(messages.source, 'live'), thread))
         .orderBy(asc(sql`coalesce(${messages.receivedAt}, ${messages.sentAt}, ${messages.createdAt})`))
     : [];
   return {

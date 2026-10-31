@@ -121,6 +121,8 @@ export async function storeInbound(
             tx,
             messages.tenantId,
             eq(messages.direction, input.direction ?? 'inbound'),
+            // A live email is never set aside because a past copy of it was imported first (M14).
+            (input.source ?? 'live') === 'live' ? LIVE : undefined,
             eq(messages.internetMessageId, input.internetMessageId),
             or(ne(messages.connectionId, input.connectionId), ne(messages.externalId, input.externalId)),
           ),
@@ -802,7 +804,8 @@ export async function linkManually(
         summary: messages.summary,
       })
       .from(messages)
-      .where(tenantWhere(tx, messages.tenantId, eq(messages.id, input.messageId)))
+      // A past email (M14) is never linked: it is read for rate memory only.
+      .where(tenantWhere(tx, messages.tenantId, eq(messages.id, input.messageId), LIVE))
       .for('update')
       .limit(1);
     const [shipment] = await unwrap(tx)

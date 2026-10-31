@@ -141,6 +141,8 @@ export async function search(scope: TenantDb, query: string, options: { limit?: 
           scope,
           messages.tenantId,
           eq(messages.direction, 'inbound'),
+          // Past emails (M14) are not the tenant's live mail: found through Rates › Rate memory instead.
+          eq(messages.source, 'live'),
           or(
             ilike(messages.subject, like),
             ilike(messages.fromAddress, like),

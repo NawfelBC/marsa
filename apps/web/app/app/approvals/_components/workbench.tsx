@@ -396,6 +396,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
             </label>
             <form action={askPartners}>
               <input type="hidden" name="quoteId" value={props.rateMemory.quoteId} />
+              {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="deciding" /> : null}
               <Button
                 type="submit"
                 variant="secondary"

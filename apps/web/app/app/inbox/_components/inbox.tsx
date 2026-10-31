@@ -362,7 +362,9 @@ export function MessagePane({
     m.status === 'failed' ||
     (m.status === 'new' && m.processingError !== null);
   const waiting = m.status === 'new' && m.processingError !== null;
-  const askLink = inReview || (isUnlinked(facts) && m.status !== 'ignored');
+  // A past email (M14) is read for rate memory only: nothing on its page sends it to the crew.
+  const live = m.source === 'live';
+  const askLink = live && (inReview || (isUnlinked(facts) && m.status !== 'ignored'));
   const candidates = data.candidates.map((c) => ({
     id: c.shipmentId,
     ref: c.ref,
@@ -407,7 +409,7 @@ export function MessagePane({
           </span>
         </div>
         <div className="cluster inb-read-actions">
-          {m.shipmentRef || !askLink ? <RelinkButton {...linkForm} /> : null}
+          {live && (m.shipmentRef || !askLink) ? <RelinkButton {...linkForm} /> : null}
           {work.quote ? (
             <Button href={`/app/quotes/${work.quote.id}`} variant={m.shipmentRef ? 'secondary' : 'primary'}>
               Open {work.quote.number}
@@ -488,7 +490,7 @@ export function MessagePane({
                       </span>
                     </span>
                     {/* A spreadsheet may be a customer's tender (02 §3.12): one click prices it. */}
-                    {tenders && /\.xlsx$/i.test(a.filename) ? (
+                    {live && tenders && /\.xlsx$/i.test(a.filename) ? (
                       <StartTenderButton messageId={m.id} fileId={a.id} actingAs={actingAs} />
                     ) : null}
                     <a href={`/api/files/${a.id}`} className="lnk">

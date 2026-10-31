@@ -44,16 +44,38 @@ export function messageReceivedJob(deps: MessageJobDeps) {
     // A past email (M14 history import) is read for rate memory only, whatever the coordinator's mode.
     const message = await inboxRepo.getForProcessing(scope, data.messageId);
     if (message && !reachesCrew(message.source)) {
-      await readHistoryMessage(
-        {
-          ai: deps.ai,
-          log: deps.log,
-          send: (name, payload) =>
-            deps.send(name, payload, { tenantId: data.tenantId, traceId: data.traceId, jobId: job.id }),
-        },
-        forTenant(deps.db, systemContext(data.tenantId, data.traceId, 'pricing_officer')),
-        { ...data, jobId: job.id },
-      );
+      try {
+        await readHistoryMessage(
+          {
+            ai: deps.ai,
+            log: deps.log,
+            send: (name, payload) =>
+              deps.send(name, payload, { tenantId: data.tenantId, traceId: data.traceId, jobId: job.id }),
+          },
+          forTenant(deps.db, systemContext(data.tenantId, data.traceId, 'pricing_officer')),
+          { ...data, jobId: job.id },
+        );
+      } catch (error) {
+        // The last attempt leaves the reason on the message, so messages.recover does not retry it forever.
+        if (job.retryCount >= deps.retryLimit)
+          await inboxRepo.applyProcessing(
+            scope,
+            data.messageId,
+            {
+              status: 'new',
+              processingError:
+                error instanceof Error && /unavailable|timeout|rate/i.test(error.message)
+                  ? WAITING_FOR_AI
+                  : `Processing failed: ${error instanceof Error ? error.message : String(error)}`.slice(
+                      0,
+                      500,
+                    ),
+            },
+            undefined,
+            { onlyIfNew: true },
+          );
+        throw error;
+      }
       return;
     }
     if ((await tenantsRepo.crewMode(scope, 'operations_coordinator')) === 'off') {

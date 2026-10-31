@@ -44,8 +44,11 @@ export const OBSERVE_JOB = 'rates.observe' satisfies JobName;
 export const REEXTRACT_JOB = 'rates.reextract' satisfies JobName;
 const MESSAGE_JOB = 'message.received' satisfies JobName;
 
-/** Emails read per run: bounded, so one export never holds a worker for long. */
-export const IMPORT_PAGE = 50;
+/**
+ * Emails read per run: bounded, so one export never holds a worker for long. Each run reads the archive
+ * again from storage, so a page is large enough that a 20,000-email export takes about 80 runs.
+ */
+export const IMPORT_PAGE = 250;
 
 type Send = (
   job: JobName,
@@ -205,7 +208,8 @@ export function mailBackfillJob(deps: RateMemoryJobDeps) {
       await rateMemoryRepo.finishImport(scope, imp.id, { status: 'done', now });
       return;
     }
-    const since = new Date(now.getTime() - imp.days * 86_400_000);
+    // The window is fixed when the import starts: a provider's next page belongs to its first query.
+    const since = new Date(imp.startedAt.getTime() - imp.days * 86_400_000);
     // The live sync owns the Inbox from its first window on: history stops where it starts, so a recent
     // request is never stored as history and missed by the crew. Sent Items is never synced live.
     const liveFrom = new Date(row.mailbox.createdAt.getTime() - INITIAL_SYNC_DAYS * 86_400_000);
@@ -337,7 +341,11 @@ export function shadowRunJob(deps: RateMemoryJobDeps) {
       summary: `Shadow run report: ${result.summary.lines[0]}`,
       subjectType: 'file',
       subjectId: fileId,
-      details: { importId: data.importId ?? null, requests: result.summary.requests, priced: result.summary.priced },
+      details: {
+        importId: data.importId ?? null,
+        requests: result.summary.requests,
+        priced: result.summary.priced,
+      },
     });
     deps.log.info({ event: 'shadow.reported', fileId, requests: result.summary.requests });
   };

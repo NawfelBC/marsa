@@ -284,8 +284,13 @@ export function checkRateObservations(
   for (const o of copy.observations) {
     for (const key of ['price', 'currency', 'origin', 'destination'] as const)
       if (o[key].value !== null) o[key].confidence = checkField(o[key], { sourceText, now }).confidence;
-    if (o.validTo.value !== null)
-      o.validTo.confidence = checkField(o.validTo, { sourceText: null, validator: 'date', now }).confidence;
+    // A validity extends how long a remembered price may be used: one the email does not show is dropped.
+    if (o.validTo.value !== null) {
+      const checked = checkField(o.validTo, { sourceText, validator: 'date', now });
+      if (checked.flags.includes('evidence_not_found'))
+        o.validTo = { value: null, confidence: 0, source: { quote: null, page: null } };
+      else o.validTo.confidence = checked.confidence;
+    }
     o.confidence =
       Math.round(
         Math.min(

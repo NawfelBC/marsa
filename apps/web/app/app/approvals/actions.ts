@@ -1,6 +1,7 @@
 'use server';
 
 import { rateMemoryOf, REJECT_REASONS } from '@marsa/core/approval-kinds';
+import { canDecide } from '@marsa/core/approvals';
 import { askCustomerAboutQuote } from '@marsa/crew';
 import { approvalsRepo, tenantsRepo } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
@@ -240,17 +241,35 @@ export const askPartnersAction = tracedAction(
     const quoteId = z.uuid().safeParse(formData.get('quoteId'));
     if (!quoteId.success) return { error: 'This quote no longer exists.' };
     const d = await decider();
+    if (d.user.operator && formData.get('operatorConfirmed') !== 'true') {
+      return { error: `Confirm that you are deciding as ${d.user.name}.` };
+    }
     const pending = await approvalsRepo.pendingForSubject(d.scope, {
       subjectType: 'quote',
       subjectId: quoteId.data,
       kind: 'send_quote',
     });
-    if (!pending || !rateMemoryOf(pending.payload)) return { error: 'This quote is not priced from rate memory.' };
+    if (!pending || !rateMemoryOf(pending.payload))
+      return { error: 'This quote is not priced from rate memory.' };
+    // Only someone who may decide this quote turns its draft into rate requests.
+    const approval = await approvalsRepo.getApproval(d.scope, pending.id);
+    const check = approval
+      ? canDecide(
+          d.approving,
+          {
+            kind: approval.kind,
+            amountMinor: approval.amountMinor,
+            belowMarginFloor: approval.payload.belowMarginFloor === true,
+          },
+          d.rules,
+        )
+      : { allowed: false, reason: 'This approval no longer exists.' };
+    if (!check.allowed) return { error: check.reason ?? 'You cannot decide this quote.' };
     if ((await tenantsRepo.crewMode(d.scope, 'procurement_officer')) !== 'normal')
       return { error: 'The Procurement Officer is not working for your company: ask partners yourself.' };
     await queue().send('rates.request', { quoteId: quoteId.data });
     revalidatePath(`/app/approvals/${pending.id}`);
-    return { error: null, done: 'Asked: the partners\' request waits in Approvals.' };
+    return { error: null, done: "Asked: the partners' request waits in Approvals." };
   },
 );
 

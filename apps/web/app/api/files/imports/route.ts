@@ -1,5 +1,6 @@
 import { canEditSettings } from '@marsa/core/roles';
 import { asOperator, forTenant, opsRepo } from '@marsa/db';
+import { MAX_ARCHIVE_BYTES } from '@marsa/integrations';
 import { currentTraceId, runWithContext } from '@marsa/observability';
 import { z } from 'zod';
 import type { NextRequest } from 'next/server';
@@ -17,13 +18,34 @@ const json = (status: number, body: unknown) =>
     headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
   });
 
+/** The host of an Origin header; null for "null" or anything unparseable. */
+function hostOf(origin: string): string | null {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
+}
+
 export const POST = tracedRoute(async (request: NextRequest) => {
   // Only this app's own page may post here (a cross-site form could otherwise ride the session).
   const origin = request.headers.get('origin');
   const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host');
-  if (!origin || new URL(origin).host !== host) return json(403, { error: 'Forbidden' });
+  if (!origin || hostOf(origin) !== host) return json(403, { error: 'Forbidden' });
   const user = await getCurrentUser();
   if (!user) return json(404, { error: 'Not found' });
+  // Rights and size before the body is read: nobody else makes the server hold 200 MB.
+  if (user.role !== 'operator') {
+    if (!user.tenantId) return json(404, { error: 'Not found' });
+    if (user.operator) return json(403, { error: "Import from the company's page in /ops." });
+    if (!canEditSettings(user, 'sales'))
+      return json(403, { error: 'Only the owner or a sales manager can import past emails.' });
+  }
+  const length = Number(request.headers.get('content-length') ?? 'NaN');
+  if (!Number.isFinite(length) || length > MAX_ARCHIVE_BYTES + 1_000_000)
+    return json(413, {
+      error: 'The file is over 200 MB. Export fewer weeks at a time, or split the folder.',
+    });
   let form: FormData;
   try {
     form = await request.formData();
@@ -45,11 +67,6 @@ export const POST = tracedRoute(async (request: NextRequest) => {
       actor: { type: 'operator', userId: user.id, role: 'operator' },
     });
   } else {
-    if (!user.tenantId) return json(404, { error: 'Not found' });
-    // An operator viewing as a user imports from the company's /ops page, where it is theirs to do.
-    if (user.operator) return json(403, { error: "Import from the company's page in /ops." });
-    if (!canEditSettings(user, 'sales'))
-      return json(403, { error: 'Only the owner or a sales manager can import past emails.' });
     scope = await scopeFor(user);
   }
   const bytes = new Uint8Array(await file.arrayBuffer());

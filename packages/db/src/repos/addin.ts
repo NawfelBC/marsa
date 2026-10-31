@@ -36,7 +36,12 @@ export async function messageByInternetId(scope: TenantDb, internetMessageId: st
       and(eq(shipments.id, messages.shipmentId), eq(shipments.tenantId, messages.tenantId)),
     )
     .where(
-      tenantWhere(scope, messages.tenantId, inArray(messages.internetMessageId, idForms(internetMessageId))),
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        eq(messages.source, 'live'),
+        inArray(messages.internetMessageId, idForms(internetMessageId)),
+      ),
     )
     .orderBy(desc(messages.receivedAt))
     .limit(1);

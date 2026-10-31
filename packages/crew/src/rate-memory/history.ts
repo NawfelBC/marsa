@@ -149,6 +149,7 @@ export async function processHistoryMessage(deps: HistoryDeps, messageId: string
     subject: { type: 'message', id: m.id },
     ...(deps.jobId ? { jobId: deps.jobId } : {}),
     memoryScope: { organizationId: party.organizationId },
+    readOnly: true,
   });
   if (!classified.ok) {
     // A passing outage is retried by the job; an unusable answer leaves the email unsorted, still readable.

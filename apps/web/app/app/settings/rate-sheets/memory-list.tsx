@@ -1,8 +1,23 @@
 'use client';
 
-import { Badge, Button, DataTable, MobileList, MobileListItem, StatusDot } from '@marsa/ui';
+import {
+  Badge,
+  Button,
+  DataTable,
+  InputWithSuffix,
+  Label,
+  MobileList,
+  MobileListItem,
+  StatusDot,
+  Switch,
+} from '@marsa/ui';
 import { useActionState, useState } from 'react';
-import { confirmObservationsAction, dismissObservationsAction, type MemoryState } from './memory-actions';
+import {
+  confirmObservationsAction,
+  dismissObservationsAction,
+  saveRateMemorySettingsAction,
+  type MemoryState,
+} from './memory-actions';
 
 // Rates › Rate memory (M14): the prices read from past emails, each with the email it came from. A table
 // on a desktop and cards on a phone; ticked rows are confirmed together. Plain data in, nothing computed.
@@ -63,9 +78,11 @@ export function MemoryList({
     },
   );
   const open = (r: MemoryRow) => canEdit && r.status === 'observed';
+  // A sold price is what was charged, margin included: it is never confirmed into a rate (B202).
+  const confirmable = (r: MemoryRow) => open(r) && r.kind === 'Bought';
   const toggle = (id: string, on: boolean) => setPicked((p) => (on ? [...p, id] : p.filter((x) => x !== id)));
   const tick = (r: MemoryRow) =>
-    open(r) ? (
+    confirmable(r) ? (
       <input
         type="checkbox"
         name="id"
@@ -78,17 +95,19 @@ export function MemoryList({
   const rowActions = (r: MemoryRow) =>
     open(r) ? (
       <span className="rm-actions">
-        <Button
-          type="submit"
-          size="sm"
-          variant="secondary"
-          name="one"
-          value={r.id}
-          formAction={confirm}
-          loading={confirming}
-        >
-          Confirm
-        </Button>
+        {confirmable(r) ? (
+          <Button
+            type="submit"
+            size="sm"
+            variant="secondary"
+            name="one"
+            value={r.id}
+            formAction={confirm}
+            loading={confirming}
+          >
+            Confirm
+          </Button>
+        ) : null}
         <Button
           type="submit"
           size="sm"
@@ -198,6 +217,70 @@ export function MemoryList({
           ))}
         </MobileList>
       </div>
+    </form>
+  );
+}
+
+/** Rate memory's three settings (`pricing.rateMemory`), at the foot of the tab. */
+export function RateMemorySettings({
+  values,
+  canEdit,
+  actingAs,
+}: {
+  values: { enabled: boolean; backfillDays: number; maxAgeDays: number };
+  canEdit: boolean;
+  actingAs: string | null;
+}) {
+  const [state, save, saving] = useActionState<MemoryState, FormData>(saveRateMemorySettingsAction, {
+    error: null,
+  });
+  return (
+    <form action={save} className="rm-settings panel pad" aria-label="Rate memory settings">
+      {actingAs ? (
+        <label className="check">
+          <input type="checkbox" name="operatorConfirmed" value="true" required />
+          <span>I am changing this as {actingAs}</span>
+        </label>
+      ) : null}
+      <Switch
+        name="enabled"
+        label="Use rate memory for quotes"
+        showLabel
+        defaultChecked={values.enabled}
+        disabled={!canEdit}
+      />
+      <Label label="Past emails to read" help="How far an import reads back (1 to 365 days)">
+        <InputWithSuffix
+          name="backfillDays"
+          suffix="days"
+          defaultValue={String(values.backfillDays)}
+          inputMode="numeric"
+          disabled={!canEdit}
+        />
+      </Label>
+      <Label label="Oldest price used" help="A remembered price older than this is not used (1 to 365 days)">
+        <InputWithSuffix
+          name="maxAgeDays"
+          suffix="days"
+          defaultValue={String(values.maxAgeDays)}
+          inputMode="numeric"
+          disabled={!canEdit}
+        />
+      </Label>
+      {canEdit ? (
+        <Button type="submit" size="sm" variant="secondary" loading={saving}>
+          Save
+        </Button>
+      ) : null}
+      {state.error ? (
+        <p className="ap-err" role="alert">
+          {state.error}
+        </p>
+      ) : state.done ? (
+        <p className="meta" role="status">
+          {state.done}
+        </p>
+      ) : null}
     </form>
   );
 }

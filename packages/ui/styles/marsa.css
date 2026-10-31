@@ -14237,3 +14237,9 @@ a.hm-li:hover .x strong {
   gap: 8px;
   align-items: center;
 }
+.rm-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: flex-end;
+}

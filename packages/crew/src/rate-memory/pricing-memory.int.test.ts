@@ -348,6 +348,44 @@ describe('"Wrong rate"', () => {
   });
 });
 
+describe('the remembered price changes while the draft waits', () => {
+  it('re-reading keeps a price a draft was made from; dismissing it stops the approval', async () => {
+    const t4 = await createTestTenant(db, { name: 'Fourth Forwarder' });
+    const keep = { scope, connectionId, customerId, partnerId };
+    scope = forTenant(db, systemContext(t4.id, newTraceId(), 'pricing_officer'));
+    const [conn] = await rawDb(db)
+      .insert(schema.connections)
+      .values({ tenantId: t4.id, kind: 'demo_email', status: 'connected', displayName: 'Mail' })
+      .returning({ id: schema.connections.id });
+    connectionId = conn!.id;
+    customerId = (
+      await organizationsRepo.createOrganization(scope, { name: 'Al Noor Trading', kind: 'customer' })
+    ).id;
+    partnerId = (
+      await organizationsRepo.createOrganization(scope, { name: 'Sino Bridge', kind: 'partner_agent' })
+    ).id;
+    const id = await remember();
+    const out = await priceQuoteRequest(deps(), { messageId: await message({}) });
+    const approvalId = out.kind === 'drafted' ? out.approvalId : '';
+    const source = (await rateMemoryRepo.getObservation(scope, id, TZ))!.sourceMessageId;
+    // "Re-run extraction" clears what it will read again, except the price the pending draft uses.
+    await rateMemoryRepo.clearObservedFor(scope, source);
+    expect(await rateMemoryRepo.getObservation(scope, id, TZ)).not.toBeNull();
+    expect(await rateMemoryRepo.dismissObservation(scope, id)).toBe(true);
+    const refused = await approvalsRepo.approveApproval(scope, {
+      id: approvalId,
+      user: { id: t4.owner.id, name: 'Test Owner', role: 'owner', approvalLimitMinor: null },
+      rules,
+      now,
+      timeZone: TZ,
+      checksConfirmed: true,
+      rateConfirmed: true,
+    });
+    expect(refused).toMatchObject({ ok: false, code: 'changed' });
+    ({ scope, connectionId, customerId, partnerId } = keep);
+  });
+});
+
 describe('dry run', () => {
   const tally = async (tenantId: string) => {
     const n = async (table: string) =>
