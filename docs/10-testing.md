@@ -161,6 +161,11 @@ Minimum sizes before a prompt is used in the demo (stated only here):
 | Drafts (quote replies, chases, follow-ups, reminders, briefs, WhatsApp answers) | rubric: (1) all facts match the structured input exactly (prices, dates, refs — checked by code: every number in the draft must appear in the input), (2) nothing invented, (3) right language, (4) right tone and length, (5) clear ask/next step. (1)–(2) automatic; (3) automatic (language detection); (4)–(5) optional LLM-as-judge with a fixed judge prompt, plus a human spot check of 10 random drafts per run recorded in the report | (1)–(3) 100%; judge average ≥ 4/5; human spot check no blocking issue |
 | Knowledge answers | cites at least one correct source; answers "I don't know" for out-of-scope questions | ≥ 90% correct citation, 100% refusal on out-of-scope set |
 | Tender mapping | column mapping exact; lane location resolution | mapping 100% on the set; location resolution ≥ 95% |
+| Rate observations (`rates.extract_observations`, 12 cases) | `hasPrices` exact; prices, currencies and kinds as sets per case | `hasPrices` and prices ≥ 98% (critical); mode and validity ≥ 95% |
+
+### 4.4 Shadow run (rate memory from a mailbox export, M14)
+
+`pnpm shadow-run:check` runs the shadow run on the generated 30-day Kanzara Cargo export (`pnpm fixtures:export`: 139 emails, 58 prices in its answer key) offline on recorded answers and scores what landed in `rate_observations` against the key: an observation matches when the email, kind, mode, lane codes, container or unit and currency agree and the price is within 0.5%. **Thresholds: precision ≥ 90%, recall ≥ 80%**, overall, printed per source kind with every miss and false positive; the whole run must finish in under 5 minutes. `--provider gemini` scores the live model; `--record` refreshes the recordings. On 2026-10-31 the live model scored 100% / 100% (58 of 58).
 
 A new prompt version becomes active only after its eval run meets thresholds and is not worse than the current version on any critical field by more than 1 point. The active version per prompt key lives in the prompt registry; the switch is a code change reviewed like any other.
 
@@ -207,6 +212,9 @@ Every item below must be handled deliberately (behaviour decided, implemented, a
 32. (I) Quote request in Arabic → Arabic draft; numbers formatted consistently.
 33. (I) Quote request via WhatsApp → same pipeline, reply drafted for WhatsApp length.
 34. (I) Customer replies "ok book option B" → Sales Coordinator records won, notifies staff; no auto-booking.
+34a. (I, M14) A past (history or upload) quote request → classified, nothing else: no quote, approval, task, notification, memory proposal, organization or shipment event (`apps/worker/src/rate-memory.int.test.ts`).
+34b. (I, M14) A lane with no valid sheet rate and a fresh, confident partner price in rate memory → a draft priced from memory with the banner; approving without "I confirm this rate" is refused by the engine; confirming writes a rate on "Rate memory (confirmed)"; "Wrong rate" dismisses it; the dry run writes nothing (a read-only transaction).
+34c. (U, I, M14) The same past email imported twice, or forwarded twice by colleagues → stored and observed once (Message-ID / dedupe key).
 
 ### Invoices and finance
 35. (U) Invoice total off by 0.01 because of VAT rounding → within tolerance, pass.
