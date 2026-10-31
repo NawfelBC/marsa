@@ -14184,6 +14184,15 @@ a.hm-li:hover .x strong {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  white-space: nowrap;
+}
+/* Long partner names wrap in their own column, so the lane and the actions stay in view at 1440. */
+.rm-party {
+  display: inline-block;
+  max-width: 180px;
+}
+.rm-actions .btn {
+  white-space: nowrap;
 }
 .rm-status {
   display: inline-flex;
