@@ -46,6 +46,12 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(source).toHaveAttribute('href', /^\/app\/inbox\/[0-9a-f-]{36}\?evidence=[0-9a-f-]{36}$/);
       // Low-confidence prices are shown and flagged, never used.
       await expect(list.getByText('Low confidence').first()).toBeVisible();
+      // At 1440 every column, Confirm and Dismiss included, fits without scrolling the table sideways.
+      if (width === 1440) {
+        const box = list.locator('.tbl-wrap');
+        expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+        await expect(list.getByRole('button', { name: 'Confirm' }).first()).toBeInViewport();
+      }
       // No sideways scroll on a phone.
       if (width === 390) {
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

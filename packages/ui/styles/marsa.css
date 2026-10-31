@@ -7343,7 +7343,9 @@ a.nt-row:hover {
   max-width: 60%;
   text-align: right;
 }
-.set-main:has(> .ob) {
+.set-main:has(> .ob),
+/* Rate memory's eight columns (tick to actions) need about 1,080 px; the reading width would clip them. */
+.set-main:has(> .rm) {
   max-width: none;
 }
 .set-index .warn {
@@ -10633,8 +10635,7 @@ a.ops-ob:hover {
 .pg {
   --pg-glow-shape: 900px 460px at 88% -8%;
   background:
-    radial-gradient(ellipse var(--pg-glow-shape), var(--pg-glow), transparent 72%),
-    var(--pg-base, var(--bg));
+    radial-gradient(ellipse var(--pg-glow-shape), var(--pg-glow), transparent 72%), var(--pg-base, var(--bg));
 }
 .mob:not(.no-pg) {
   --pg-base: var(--bg);
@@ -14186,10 +14187,18 @@ a.hm-li:hover .x strong {
   gap: 2px;
   white-space: nowrap;
 }
-/* Long partner names wrap in their own column, so the lane and the actions stay in view at 1440. */
+/* Seven columns in the settings width at 1440: tighter sides than compact, long partner names wrap. */
+.rm-table .tbl.compact th,
+.rm-table .tbl.compact td {
+  padding: 0 8px;
+}
+.rm-table .tbl.compact th:first-child,
+.rm-table .tbl.compact td:first-child {
+  padding-left: 12px;
+}
 .rm-party {
   display: inline-block;
-  max-width: 180px;
+  max-width: 132px;
 }
 .rm-actions .btn {
   white-space: nowrap;
