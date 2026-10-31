@@ -31,10 +31,10 @@ them, before the data).
 Verified (2026-10-31): after: a tap lights the tab in 6–12 ms; a prefetched tab is on screen in about
 30–85 ms; a cold tap with 400 ms latency shows the outline at about 105 ms. `pnpm typecheck`, `test` (web
 395, kit 76), lint (web, scripts, architecture) green. Full `e2e` after the review fixes: 351 passed, 21
-failed, all from this environment and the same before the change's review fixes: 18 need Mailpit (invites,
-password resets, report and owner invite sends: SMTP to localhost:1025 refused), the landing's WhatsApp CTA
-(the reused server had no `SITE_WHATSAPP_NUMBER`), Chrome's installability check (container Chromium), and
-the pre-existing MR- reference race below. Every `instant-tabs` test passed at both widths.
+failed, the same set as the run before the review fixes, all from this environment: 17 need Mailpit (invites,
+password resets, the Outlook pane's "Pass it on", the report and the new tenant's owner invite: SMTP to
+localhost:1025 refused), 2 the landing's WhatsApp CTA (the reused server had no `SITE_WHATSAPP_NUMBER`), 1
+Chrome's installability check (container Chromium) and 1 the pre-existing MR- reference race below. Every `instant-tabs` test passed at both widths.
 
 Found on the way, not changed (pre-existing): `health.spec` "a server error shows the MR- reference" can fail
 under parallel load because the service worker's `/offline.html` precache, about 0.5 s after any page load,
