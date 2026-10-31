@@ -1287,27 +1287,45 @@ Format: date · decision · reason · how to reverse.
   page, so a loading file would have to redraw the frame without its data). Measured at 390 px: 100–240 ms of
   no response locally, 220–420 ms with 150 ms of added latency, then the whole page at once. Now:
   - `LinkInterceptor` runs the push in a transition and publishes the tapped destination until its page is
-    on screen (`app/_components/pending-navigation.ts`); back/forward clears it.
+    on screen (`app/_components/pending-navigation.ts`); back/forward clears it, and a second tap on the
+    same destination within 2 s is not sent again.
   - The phone tab bar is a client component (`app/app/_shell/nav-tab-bar.tsx`, the kit's `TabBar` with a
     new `pendingKey`): the tapped tab lights in the next frame (`aria-current` stays on the page actually
     shown). If the screen is not there 90 ms later, the kit's `MobileScreenSkeleton` draws its real title
-    (and the search and bell buttons where the screen has them) with grey blocks shaped like the screen
-    (home cards, list under chips, search field, segmented control, More menu), from the operator bar down
-    to the tab bar, until it arrives. The 90 ms keeps a prefetched screen from flashing grey. Tapping the
-    screen already shown (for example Approvals with a department filter) draws nothing.
+    (and the look of the search and bell buttons where the screen has them) with grey blocks shaped like
+    the screen (home cards, list under chips, search field, segmented control, More menu), from the
+    operator bar down to the tab bar, until it arrives. The 90 ms keeps a prefetched screen from flashing
+    grey. The outline is a picture only (`aria-hidden`, nothing to focus or press); a live region that is
+    always in the tab bar says "Loading Approvals". A second tap retitles an outline already up instead of
+    hiding it. Tapping the screen already shown (for example Approvals with a department filter) draws
+    nothing.
   - Once a phone screen is idle, and when the phone comes back to the app, the other tabs' pages are fetched
-    whole (`router.prefetch` with kind `full`; a finger on a tab refetches it if stale). Only below 768 px:
-    the desktop fetches nothing ahead. Measured: the tab lights in 6–12 ms, a prefetched screen is on screen
-    about 30 ms after the tap; a cold tap with 400 ms of latency shows the outline at about 105 ms.
-  - `experimental.staleTimes.static` is 30 s (Next's floor; default 5 min), so a prefetched queue shown on a
-    tap is at most 30 s old. Approving, rejecting or any other action that calls `revalidatePath` clears
-    them all.
+    whole (`router.prefetch` with kind `full`); a finger on a tab refetches it if stale. Only below 768 px
+    and not with Data Saver on: the desktop fetches nothing ahead. Measured: the tab lights in 6–12 ms, a
+    prefetched screen is on screen about 30 ms after the tap; a cold tap with 400 ms of latency shows the
+    outline at about 105 ms.
+  - `experimental.staleTimes.static` is 30 s (Next's floor; default 5 min). A tab opened from what was
+    fetched ahead, or from a visit in the last 30 s (the router reuses it), is at most 30 s old. This is the
+    accepted trade-off for instant tabs: work done meanwhile by the crew or a colleague shows on the next
+    tap after that, as it already did on any page left open. To tighten it, refresh a tab on arrival when
+    its copy is older than a few seconds.
+  - The person's own changes never show old: every server action under `/app` calls
+    `revalidatePath('/app', 'layout')` in `tracedAction`, so its response tells the browser to drop every
+    page fetched ahead, including actions that end in `redirect()` (approve, reject, retry). The proxy's
+    `mr_trace` cookie already had that effect (Next counts cookies the proxy sets as changed by the
+    action); this makes it deliberate. It costs one extra render of the current page for the actions that
+    neither revalidated nor redirected (settings saves, the theme, sending results). The regression test
+    approves on a phone and checks Approvals and Home; it failed with both removed and passes with either.
   - Checked before turning prefetching on: rendering Home, Approvals, Shipments, Invoices and More only reads
     (no "seen" marks, audit rows, jobs, AI calls or analytics). One round of prefetches costs about 150 read
-    queries. A prefetch counts as activity for the 12-hour idle timeout, like any request.
+    queries; there is no timer, a round happens only when a screen opens or the app comes back, and fresh
+    copies are not fetched again. A prefetch counts as activity for the 12-hour idle timeout, like returning
+    to the app does.
   - Kept as limits: the error page's MR- reference reads the `mr_trace` cookie, which a prefetch also
     overwrites, so an error reached through a prefetched tab can show a later request's reference (the
-    server still logs the error digest with its own trace). The screens reached from More, and detail
-    screens, still wait for the server as before (no outline); the desktop sidebar is unchanged.
-  - To reverse: render the kit's `TabBar` in `screen.tsx` instead of `NavTabBar`, drop `staleTimes`, and
-    remove the transition and `setPendingNavigation` calls from `link-interceptor.tsx`.
+    server still logs the error digest with its own trace); other requests on a page could already do this.
+    The screens reached from More, and detail screens, still wait for the server as before (no outline);
+    the desktop sidebar is unchanged.
+  - To reverse: render the kit's `TabBar` in `screen.tsx` instead of `NavTabBar`, drop `staleTimes` and the
+    `revalidatePath` in `tracedAction`, and remove the transition and the pending-navigation calls from
+    `link-interceptor.tsx`.

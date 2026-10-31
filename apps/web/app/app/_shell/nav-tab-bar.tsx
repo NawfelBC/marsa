@@ -22,6 +22,12 @@ const PHONE = '(max-width: 767px)';
 // flash of grey blocks; a slower one shows its outline from here on.
 export const OUTLINE_DELAY_MS = 90;
 
+/** The phone asked to save data (Data Saver, Lite mode): fetch nothing it did not ask for. */
+function saveData(): boolean {
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return connection?.saveData === true;
+}
+
 type Router = ReturnType<typeof useRouter>;
 type PrefetchKind = NonNullable<Parameters<Router['prefetch']>[1]>['kind'];
 // The whole page, not only its loading boundary (there is none): the tab opens with its content.
@@ -39,7 +45,7 @@ export function NavTabBar({
 }: {
   items: TabBarItem[];
   screens: Partial<Record<string, TabScreen>>;
-  /** The top bar's search and notifications buttons, for the screens that carry them. */
+  /** How the top bar's search and notifications buttons look, for the screens that carry them. */
   actions: ReactNode;
 }) {
   const router = useRouter();
@@ -66,7 +72,7 @@ export function NavTabBar({
     .map((t) => t.href)
     .join(' ');
   useEffect(() => {
-    if (!others || !window.matchMedia(PHONE).matches) return;
+    if (!others || !window.matchMedia(PHONE).matches || saveData()) return;
     const prefetchAll = () => {
       for (const href of others.split(' ')) router.prefetch(href, { kind: FULL });
     };
@@ -86,21 +92,24 @@ export function NavTabBar({
 
   // A finger on a tab: refresh its page if the earlier fetch has gone stale (a fresh one is kept).
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    const href = (event.target as Element).closest('a')?.getAttribute('href');
-    if (href && href !== pathname) router.prefetch(href, { kind: FULL });
+    const href = (event.target as Element).closest('.tabbar a')?.getAttribute('href');
+    if (href && href !== pathname && !saveData()) router.prefetch(href, { kind: FULL });
   };
 
   return (
     <div className="tabbar-host" onPointerDown={onPointerDown}>
-      {screen && switching ? (
+      {screen ? (
         <MobileScreenSkeleton
           title={screen.title}
           brand={screen.brand}
           actions={screen.actions ? actions : undefined}
           shape={screen.shape}
-          label={switching.label}
         />
       ) : null}
+      {/* Always on the page, so its words are read out when they change (the outline itself is silent). */}
+      <span role="status" className="sr-only">
+        {screen && switching ? `Loading ${switching.label}` : ''}
+      </span>
       <TabBar items={items} pendingKey={switching?.key} />
     </div>
   );

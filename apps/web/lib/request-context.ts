@@ -2,6 +2,7 @@ import 'server-only';
 import { DEMO_AI_LIMIT_REACHED } from '@marsa/core/copy';
 import { acceptTraceId } from '@marsa/core/trace';
 import { getContext, runWithContext, type RunContext } from '@marsa/observability';
+import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { clientIpFrom } from './auth-policy';
@@ -30,6 +31,10 @@ export function tracedAction<A extends unknown[], R>(fn: (...args: A) => Promise
   return async (...args: A): Promise<R> =>
     withRequestContext(async () => {
       const path = (await headers()).get(PATH_HEADER) ?? 'action';
+      // The phone keeps the other tabs fetched ahead for 30 s (B213). After any change in the app they must
+      // not open with what they showed before it, and an action that ends in redirect() revalidates nothing
+      // of its own; this flag makes the browser drop them (it is sent even when the action redirects).
+      if (path.startsWith('/app')) revalidatePath('/app', 'layout');
       return observed('POST', path, 'action', async () => {
         const result = await fn(...args).catch((error: unknown) => {
           // The demo's daily AI cap (B94) is expected: back to the page, whose banner says so, instead of

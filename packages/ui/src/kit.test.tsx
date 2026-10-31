@@ -160,22 +160,21 @@ describe('shell', () => {
     expect(home!.getAttribute('aria-current')).toBe('page');
   });
 
-  it('phone: a loading screen shows its title and says what is loading', () => {
+  it('phone: a loading screen shows its title as a picture only', () => {
     for (const shape of ['home', 'menu', 'list', 'search', 'segmented'] as const) {
       const { container, unmount } = render(
         <MobileScreenSkeleton
           title="Supplier invoices"
           shape={shape}
-          label="Invoices"
-          actions={<a href="/app/search">Search</a>}
+          actions={<span className="ib">S</span>}
         />,
       );
-      expect(screen.getByRole('banner').textContent).toContain('Supplier invoices');
-      expect(screen.getByRole('status').textContent).toBe('Loading Invoices');
-      expect(screen.getByRole('link', { name: 'Search' })).toBeTruthy();
-      // The grey blocks are hidden from screen readers; only the status speaks.
-      expect(container.querySelector('.skel-screen')!.getAttribute('aria-hidden')).toBe('true');
-      expect(container.querySelectorAll('.skel').length).toBeGreaterThan(4);
+      const root = container.firstElementChild!;
+      expect(root.textContent).toContain('Supplier invoices');
+      // Screen readers keep the page actually shown; nothing in the picture is a landmark or focusable.
+      expect(root.getAttribute('aria-hidden')).toBe('true');
+      expect(root.querySelector('header, a, button, [tabindex], [role]')).toBeNull();
+      expect(root.querySelectorAll('.skel').length).toBeGreaterThan(4);
       unmount();
     }
   });

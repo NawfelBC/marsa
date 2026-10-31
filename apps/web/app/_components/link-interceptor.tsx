@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useTransition } from 'react';
-import { clearPendingNavigation, startPendingNavigation } from './pending-navigation';
+import { clearPendingNavigation, pendingNavigation, startPendingNavigation } from './pending-navigation';
 
 /**
  * The kit renders plain `<a>` links (packages/ui cannot import next/link). This turns clicks on internal
@@ -12,14 +12,19 @@ import { clearPendingNavigation, startPendingNavigation } from './pending-naviga
  * The navigation runs in a transition, so the tapped destination is known until its page is on screen
  * (pending-navigation.ts): the phone's tab bar lights the tab and draws the screen's outline at once.
  */
+// Taps on the same link closer than this are one tap; later ones retry a navigation that seems stuck.
+const DOUBLE_TAP_MS = 2_000;
+
 export function LinkInterceptor() {
   const router = useRouter();
   const [navigating, startTransition] = useTransition();
 
-  // The new page has rendered (or the navigation failed into an error page): nothing is pending.
+  // The new page has rendered: nothing is pending.
   useEffect(() => {
     if (!navigating) clearPendingNavigation();
   }, [navigating]);
+  // An error page outside the app's layout replaces this one: what was pending is over.
+  useEffect(() => () => clearPendingNavigation(), []);
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
@@ -32,12 +37,21 @@ export function LinkInterceptor() {
       const samePage = url.pathname === window.location.pathname && url.search === window.location.search;
       if (samePage && url.hash) return;
       event.preventDefault();
+      // A second tap on a screen still on its way (a double tap) asks the server for it only once.
+      const pending = pendingNavigation();
+      if (
+        pending &&
+        pending.pathname === url.pathname &&
+        pending.search === url.search &&
+        performance.now() - pending.at < DOUBLE_TAP_MS
+      )
+        return;
       // Reloading the page already on screen draws no outline over it.
       if (samePage) clearPendingNavigation();
       else startPendingNavigation(url.pathname, url.search);
       startTransition(() => router.push(`${url.pathname}${url.search}${url.hash}`));
     };
-    // Back and forward come from the browser's own cache: a tap still in flight is overtaken.
+    // Back or forward overtakes a tap still on its way (the router shows that page instead).
     const onPopState = () => clearPendingNavigation();
     document.addEventListener('click', onClick);
     window.addEventListener('popstate', onPopState);
