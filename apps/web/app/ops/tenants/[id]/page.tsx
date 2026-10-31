@@ -10,6 +10,7 @@ import {
   forwardingRepo,
   opsConsoleRepo,
   opsRepo,
+  rateMemoryRepo,
   systemContext,
   tenantsRepo,
 } from '@marsa/db';
@@ -44,6 +45,7 @@ import {
   disconnectAction,
   inviteLinkAction,
   inviteTenantUserAction,
+  reextractRatesAction,
   runGoldenTestAction,
   saveConnectionAction,
   saveForwardingAction,
@@ -51,8 +53,10 @@ import {
   setAiBudgetAction,
   setCrewModeOpsAction,
   setPackageAction,
+  shadowRunAction,
 } from '../actions';
 import { OpsForm } from '../forms';
+import { ImportUpload } from '../../../app/settings/connections/forms';
 
 const MODE_LABELS = { off: 'Off', draft_only: 'Draft only', normal: 'Normal' } as const;
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
@@ -84,12 +88,15 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
   if (!tenant) notFound();
   const scope = forTenant(db(), systemContext(tenant.id, currentTraceId()));
   const now = clock.now();
-  const [users, crew, rules, connections, overview] = await Promise.all([
+  const [users, crew, rules, connections, overview, memory, imports, shadow] = await Promise.all([
     opsRepo.listTenantUsersForOps(op, tenant.id),
     tenantsRepo.listCrew(scope),
     tenantsRepo.getRules(scope),
     tenantsRepo.listConnections(scope),
     opsConsoleRepo.overview(op, now),
+    rateMemoryRepo.memoryStats(scope),
+    rateMemoryRepo.listImports(scope, 10),
+    rateMemoryRepo.shadowReports(scope, 5),
   ]);
   const row = overview.find((r) => r.id === tenant.id);
   const card = row ? (tenantCards([row], now, thresholds())[0] ?? null) : null;
@@ -569,6 +576,101 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                   </OpsForm>
                 </div>
               </details>
+            </Panel>
+          </Section>
+
+          <Section title="Past emails and rate memory">
+            <Panel>
+              <div className="ctl">
+                <div>
+                  <b>Rate memory</b>
+                  <span className="d">
+                    {memory.observed} rates observed · {memory.confirmed} confirmed · {memory.dismissed}{' '}
+                    dismissed
+                    {memory.lastImportAt
+                      ? ` · last import ${memory.lastImportAt.toISOString().slice(0, 10)}`
+                      : ' · no import yet'}
+                  </span>
+                </div>
+                <div className="ops-ctl-actions">
+                  <OpsForm action={reextractRatesAction} hidden={hidden} submit="Re-run extraction" inline />
+                  <OpsForm
+                    action={shadowRunAction}
+                    hidden={hidden}
+                    submit="Shadow run"
+                    inline
+                    confirm={{
+                      title: 'Run the shadow-run report?',
+                      description:
+                        'Every past quote request is priced in a dry run and a PDF is made for you to download. Nothing is sent; it calls the AI once per request.',
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="ops-ctl-form ops-ctl-top">
+                <ImportUpload actingAs={null} tenantId={tenant.id} />
+              </div>
+              {shadow.length > 0 ? (
+                <div className="ctl">
+                  <div>
+                    <b>Shadow-run reports</b>
+                    <span className="d">Made from the company’s past emails; nothing was sent.</span>
+                  </div>
+                  <span className="ops-right stack" style={{ gap: 4 }}>
+                    {shadow.map((f) => (
+                      <a key={f.id} className="lnk" href={`/api/files/ops/${tenant.id}/${f.id}`}>
+                        {f.filename}
+                      </a>
+                    ))}
+                  </span>
+                </div>
+              ) : null}
+              {imports.length > 0 ? (
+                <DataTable
+                  caption="Imports"
+                  density="compact"
+                  rows={imports}
+                  rowKey={(i) => i.id}
+                  columns={[
+                    {
+                      key: 'when',
+                      header: 'Started',
+                      mono: true,
+                      render: (i) => i.startedAt.toISOString().slice(0, 16).replace('T', ' '),
+                    },
+                    { key: 'from', header: 'From', wrap: true, render: (i) => i.filename ?? i.source },
+                    { key: 'status', header: 'Status', render: (i) => i.status },
+                    { key: 'read', header: 'Read', align: 'right', render: (i) => i.messagesRead },
+                    { key: 'stored', header: 'Stored', align: 'right', render: (i) => i.messagesStored },
+                    { key: 'rates', header: 'Rates', align: 'right', render: (i) => i.ratesObserved },
+                    {
+                      key: 'errors',
+                      header: 'Errors',
+                      wrap: true,
+                      render: (i) =>
+                        i.errors.length === 0
+                          ? '-'
+                          : i.errors
+                              .slice(0, 3)
+                              .map((e) => `${e.item ? `${e.item}: ` : ''}${e.message}`)
+                              .join('; ') + (i.errors.length > 3 ? ` (+${i.errors.length - 3})` : ''),
+                    },
+                    {
+                      key: 'again',
+                      header: <span className="sr-only">Actions</span>,
+                      render: (i) => (
+                        <OpsForm
+                          action={reextractRatesAction}
+                          hidden={{ ...hidden, importId: i.id }}
+                          submit="Re-run"
+                          submitName={`Re-run the extraction of ${i.filename ?? i.source}`}
+                          inline
+                        />
+                      ),
+                    },
+                  ]}
+                />
+              ) : null}
             </Panel>
           </Section>
 

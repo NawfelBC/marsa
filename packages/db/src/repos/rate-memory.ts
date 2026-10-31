@@ -6,6 +6,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   connections,
+  files,
   imports,
   mailboxes,
   users,
@@ -719,4 +720,21 @@ export async function soldInThread(
     .limit(1);
   const r = rows[0];
   return r ? { ...toRow(r, input.timeZone), sentAt: r.observedAt } : null;
+}
+
+/** The tenant's shadow-run reports (generated PDFs), newest first. */
+export async function shadowReports(scope: TenantDb, limit = 5) {
+  return unwrap(scope)
+    .select({ id: files.id, filename: files.filename, createdAt: files.createdAt, sizeBytes: files.sizeBytes })
+    .from(files)
+    .where(
+      tenantWhere(
+        scope,
+        files.tenantId,
+        eq(files.source, 'generated'),
+        sql`${files.storageKey} like ${`generated/${scope.tenantId}/shadow/%`}`,
+      ),
+    )
+    .orderBy(desc(files.createdAt))
+    .limit(limit);
 }

@@ -70,6 +70,8 @@ import {
   ratesObserveJob,
   ratesReextractJob,
   REEXTRACT_JOB,
+  SHADOW_JOB,
+  shadowRunJob,
 } from './jobs/rate-memory';
 import { REQUIREMENTS_JOB, requirementsScanJob } from './jobs/requirements';
 import { FREE_TIME_JOB, freeTimeScanJob, TRACKING_READ_JOB, trackingReadJob } from './jobs/tracking';
@@ -406,6 +408,12 @@ export function createWorker(options: WorkerOptions): Worker {
           runner,
           { retryLimit: JOBS[OBSERVE_JOB].retryLimit },
           ratesObserveJob(memory),
+        );
+        handlers[SHADOW_JOB] = wrapHandler(
+          SHADOW_JOB,
+          runner,
+          { retryLimit: JOBS[SHADOW_JOB].retryLimit },
+          shadowRunJob(memory),
         );
         handlers[REEXTRACT_JOB] = wrapHandler(
           REEXTRACT_JOB,

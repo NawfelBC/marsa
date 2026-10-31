@@ -443,3 +443,50 @@ export const runGoldenTestAction = tracedAction(
     };
   },
 );
+
+/** M14: every past email of the tenant (or of one import) read again for rate memory; confirmed prices stay. */
+export const reextractRatesAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    if (!ctx) return { error: 'This tenant no longer exists.' };
+    const importId = z.uuid().safeParse(formData.get('importId'));
+    await runWithContext({ tenantId: ctx.tenant.id }, () =>
+      queue().send('rates.reextract', { importId: importId.success ? importId.data : null }),
+    );
+    await opsRepo.writeOperatorAudit(ctx.op, {
+      tenantId: ctx.tenant.id,
+      action: 'operator.rates_reextract',
+      summary: `${ctx.operator.name} re-ran the rate extraction of ${ctx.tenant.name}`,
+      details: { importId: importId.success ? importId.data : null },
+    });
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return { error: null, done: 'Reading the past emails again: the counts update as it goes.' };
+  },
+);
+
+/** M14: the shadow-run report on the tenant's past emails, as a PDF to download here. Nothing is sent. */
+export const shadowRunAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    if (!ctx) return { error: 'This tenant no longer exists.' };
+    const importId = z.uuid().safeParse(formData.get('importId'));
+    await runWithContext({ tenantId: ctx.tenant.id }, () =>
+      queue().send(
+        'shadow.run',
+        { importId: importId.success ? importId.data : null },
+        { singletonKey: `shadow:${ctx.tenant.id}`, singletonSeconds: 60 },
+      ),
+    );
+    await opsRepo.writeOperatorAudit(ctx.op, {
+      tenantId: ctx.tenant.id,
+      action: 'operator.shadow_run',
+      summary: `${ctx.operator.name} started a shadow run for ${ctx.tenant.name}`,
+      details: { importId: importId.success ? importId.data : null },
+    });
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return {
+      error: null,
+      done: 'Shadow run started: the report appears here when it is ready (a few minutes).',
+    };
+  },
+);

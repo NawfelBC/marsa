@@ -14,3 +14,4 @@ export * from './demo/scenarios';
 export * from './rate-memory/cases';
 export { buildEml, mboxEntry, rfcDate, type MimeEmail, type MimeAttachment } from './rate-memory/mime';
 export { quotationPdf, rateSheetXlsx, rateSheetText } from './rate-memory/attachments';
+export { buildKanzaraExport, EXPORT_ANCHOR, type AnswerKey, type AnswerObservation, type AnswerRequest, type ExportEntry } from './rate-memory/export';

@@ -14,7 +14,8 @@
     "generate": "tsx scripts/generate.ts && prettier --write golden --log-level warn",
     "documents": "tsx scripts/documents.ts && prettier --write golden committed --log-level warn",
     "tenders": "tsx scripts/tenders.ts",
-    "scenarios": "tsx scripts/scenarios.ts"
+    "scenarios": "tsx scripts/scenarios.ts",
+    "export": "tsx scripts/export.ts"
   },
   "dependencies": {
     "@marsa/core": "workspace:*"
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@marsa/config": "workspace:*",
     "exceljs": "4.4.0",
+    "fflate": "0.8.2",
     "pdf-lib": "1.17.1",
     "playwright": "1.64.1",
     "sharp": "0.35.5",
