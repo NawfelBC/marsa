@@ -170,7 +170,6 @@ export function MemoryList({
                 key: 'lane',
                 header: 'Lane',
                 strong: true,
-                wrap: true,
                 render: (r) => (
                   <span className="rm-lane">
                     {r.lane}
@@ -191,7 +190,12 @@ export function MemoryList({
                   </span>
                 ),
               },
-              { key: 'party', header: 'Partner or customer', wrap: true, render: (r) => r.party },
+              {
+                key: 'party',
+                header: 'Partner or customer',
+                wrap: true,
+                render: (r) => <span className="rm-party">{r.party}</span>,
+              },
               {
                 key: 'date',
                 header: 'Seen · validity',
