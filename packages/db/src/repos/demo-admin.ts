@@ -25,13 +25,17 @@ export async function canonicalDemoTenant(op: OperatorDb): Promise<{ id: string;
 }
 
 /** Wipes and re-seeds the canonical demo tenant at the anchor (under a minute: about 5 s locally). */
-export async function resetDemo(op: OperatorDb, input: { anchor: Anchor; password: string; seed?: number }) {
+export async function resetDemo(
+  op: OperatorDb,
+  input: { anchor: Anchor; password: string; seed?: number; operatorEmail?: string },
+) {
   // cross-tenant: the seed replaces the demo tenant's rows only (deleteTenantData refuses other tenants).
   const result = await seedDemo(unwrap(op), {
     anchor: input.anchor,
     password: input.password,
     keepOperatorPassword: true,
     ...(input.seed !== undefined ? { seed: input.seed } : {}),
+    ...(input.operatorEmail ? { operatorEmail: input.operatorEmail } : {}),
   });
   await dropQueuedJobs(op, result.tenantId);
   return result;

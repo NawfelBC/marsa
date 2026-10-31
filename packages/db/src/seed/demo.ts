@@ -46,6 +46,8 @@ export interface SeedOptions {
   seed?: number;
   /** A reset from /ops/demo: the operator's existing account keeps its own password. */
   keepOperatorPassword?: boolean;
+  /** DEMO_OPERATOR_EMAIL: a real address, so a deployed demo's operator can get email (B191). */
+  operatorEmail?: string;
 }
 
 export interface SeedResult {
@@ -62,24 +64,31 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
   const passwordHash = await hashPassword(options.password);
   const traceId = newTraceId();
   return db.transaction(async (tx) => {
-    // Operator (not tenant-owned): created once, password kept in sync with DEMO_PASSWORD.
+    // Operator (not tenant-owned): created once, password kept in sync with DEMO_PASSWORD. An account
+    // still on the default address is renamed to DEMO_OPERATOR_EMAIL, so a reset never makes a second one.
+    const operatorEmail = (options.operatorEmail ?? DEMO_OPERATOR.email).toLowerCase();
     const found = await tx
       .select({ id: s.users.id })
       .from(s.users)
-      .where(sql`lower(${s.users.email}) = ${DEMO_OPERATOR.email.toLowerCase()}`);
+      .where(
+        sql`lower(${s.users.email}) in (${operatorEmail}, ${DEMO_OPERATOR.email.toLowerCase()}) and ${s.users.role} = 'operator'`,
+      )
+      .orderBy(sql`lower(${s.users.email}) = ${operatorEmail} desc`)
+      .limit(1);
     const [operator] = found[0]
       ? await tx
           .update(s.users)
           // An operator someone deactivated stays deactivated: a reset never re-opens the console to them.
           .set({
             name: DEMO_OPERATOR.name,
+            email: operatorEmail,
             ...(options.keepOperatorPassword ? {} : { passwordHash }),
           })
           .where(eq(s.users.id, found[0].id))
           .returning({ id: s.users.id })
       : await tx
           .insert(s.users)
-          .values({ email: DEMO_OPERATOR.email, name: DEMO_OPERATOR.name, role: 'operator', passwordHash })
+          .values({ email: operatorEmail, name: DEMO_OPERATOR.name, role: 'operator', passwordHash })
           .returning({ id: s.users.id });
 
     // Tenant: wiped and refilled, keeping its id so links and the operator console stay valid.

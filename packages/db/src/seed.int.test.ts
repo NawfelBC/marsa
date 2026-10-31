@@ -160,6 +160,42 @@ describe('demo seed v2', () => {
     expect(operator!.role).toBe('operator');
   });
 
+  it('renames the operator to DEMO_OPERATOR_EMAIL instead of adding a second one (B191)', async () => {
+    const operatorEmail = (id: string) =>
+      handle.db
+        .select({ email: s.users.email })
+        .from(s.users)
+        .where(eq(s.users.id, id))
+        .then((rows) => rows[0]?.email);
+    const before = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    try {
+      const renamed = await seedDemo(handle.db, {
+        anchor: CANONICAL_ANCHOR,
+        password: 'demo-password-123',
+        operatorEmail: 'Nawfel@usemarsa.example',
+      });
+      expect(renamed.operatorId).toBe(before.operatorId);
+      expect(await operatorEmail(before.operatorId)).toBe('nawfel@usemarsa.example');
+      const again = await seedDemo(handle.db, {
+        anchor: CANONICAL_ANCHOR,
+        password: 'demo-password-123',
+        operatorEmail: 'nawfel@usemarsa.example',
+      });
+      expect(again.operatorId).toBe(before.operatorId);
+      const operators = await handle.db
+        .select({ id: s.users.id })
+        .from(s.users)
+        .where(sql`lower(${s.users.email}) in ('nawfel@marsa.local', 'nawfel@usemarsa.example')`);
+      expect(operators).toHaveLength(1);
+    } finally {
+      // Back to the default address: the other tests and E2E sign in as nawfel@marsa.local.
+      await handle.db
+        .update(s.users)
+        .set({ email: 'nawfel@marsa.local' })
+        .where(eq(s.users.id, before.operatorId));
+    }
+  });
+
   it('the tenant reset covers every tenant-owned table', async () => {
     const withTenant = await handle.db.execute<{ table_name: string }>(
       sql`select table_name from information_schema.columns where table_schema = 'public' and column_name = 'tenant_id' order by table_name`,

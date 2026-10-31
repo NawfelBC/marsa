@@ -149,6 +149,8 @@ const EnvSchema = z.object({
   OPERATOR_ALERT_WHATSAPP: z.string().optional(),
 
   DEMO_PASSWORD: z.string().min(8, 'must be at least 8 characters').optional(),
+  /** The demo operator's sign-in address on a deployed demo (B191); unset keeps nawfel@marsa.local. */
+  DEMO_OPERATOR_EMAIL: z.email().optional(),
   DEMO_SEED: int(0).default(43),
   /**
    * The private demo link's key (`/login?demo=<key>`): without it the one-click demo sign-in is neither

@@ -44,6 +44,7 @@ try {
     seed: env.DEMO_SEED,
     // A deployed demo's operator keeps their own password: DEMO_PASSWORD is the demo users'.
     keepOperatorPassword: env.APP_ENV === 'demo',
+    ...(env.DEMO_OPERATOR_EMAIL ? { operatorEmail: env.DEMO_OPERATOR_EMAIL } : {}),
   });
   log.info(
     {
