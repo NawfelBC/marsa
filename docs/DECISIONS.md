@@ -1278,3 +1278,36 @@ Format: date · decision · reason · how to reverse.
     - The shadow report compares the forwarder's price with Marsa's all-in recommended total: the report says "Marsa drafted", and local charges are part of what Marsa would send.
     - Two "Read the last 90 days" clicks at the same moment can start two backfills. Both store each email once (dedupe), so the cost is duplicated reading, not data.
     - `observeCandidate` reads an unknown sender's `customer_query`; a customer's competitor price can become a bought observation, which is used only after confirmation.
+
+## Phone tabs that answer at once (2026-10-31)
+
+- **B213 (Nawfel's report: phone tabs felt slow).** Every tab tap waited for the whole next page on the
+  server before anything changed: the kit's links are plain `<a>` turned into `router.push`
+  (`LinkInterceptor`), nothing was prefetched, and there is no `loading.tsx` (the shell is drawn by each
+  page, so a loading file would have to redraw the frame without its data). Measured at 390 px: 100–240 ms of
+  no response locally, 220–420 ms with 150 ms of added latency, then the whole page at once. Now:
+  - `LinkInterceptor` runs the push in a transition and publishes the tapped destination until its page is
+    on screen (`app/_components/pending-navigation.ts`); back/forward clears it.
+  - The phone tab bar is a client component (`app/app/_shell/nav-tab-bar.tsx`, the kit's `TabBar` with a
+    new `pendingKey`): the tapped tab lights in the next frame (`aria-current` stays on the page actually
+    shown). If the screen is not there 90 ms later, the kit's `MobileScreenSkeleton` draws its real title
+    (and the search and bell buttons where the screen has them) with grey blocks shaped like the screen
+    (home cards, list under chips, search field, segmented control, More menu), from the operator bar down
+    to the tab bar, until it arrives. The 90 ms keeps a prefetched screen from flashing grey. Tapping the
+    screen already shown (for example Approvals with a department filter) draws nothing.
+  - Once a phone screen is idle, and when the phone comes back to the app, the other tabs' pages are fetched
+    whole (`router.prefetch` with kind `full`; a finger on a tab refetches it if stale). Only below 768 px:
+    the desktop fetches nothing ahead. Measured: the tab lights in 6–12 ms, a prefetched screen is on screen
+    about 30 ms after the tap; a cold tap with 400 ms of latency shows the outline at about 105 ms.
+  - `experimental.staleTimes.static` is 30 s (Next's floor; default 5 min), so a prefetched queue shown on a
+    tap is at most 30 s old. Approving, rejecting or any other action that calls `revalidatePath` clears
+    them all.
+  - Checked before turning prefetching on: rendering Home, Approvals, Shipments, Invoices and More only reads
+    (no "seen" marks, audit rows, jobs, AI calls or analytics). One round of prefetches costs about 150 read
+    queries. A prefetch counts as activity for the 12-hour idle timeout, like any request.
+  - Kept as limits: the error page's MR- reference reads the `mr_trace` cookie, which a prefetch also
+    overwrites, so an error reached through a prefetched tab can show a later request's reference (the
+    server still logs the error digest with its own trace). The screens reached from More, and detail
+    screens, still wait for the server as before (no outline); the desktop sidebar is unchanged.
+  - To reverse: render the kit's `TabBar` in `screen.tsx` instead of `NavTabBar`, drop `staleTimes`, and
+    remove the transition and `setPendingNavigation` calls from `link-interceptor.tsx`.

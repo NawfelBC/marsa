@@ -14,7 +14,7 @@ import {
   Timeline,
 } from './data';
 import { InputWithSuffix, Label, SearchField } from './forms';
-import { MobileTopBar, StickyActionBar, TabBar } from './mobile';
+import { MobileScreenSkeleton, MobileTopBar, StickyActionBar, TabBar } from './mobile';
 import { Segmented } from './segmented';
 import { SideNav } from './shell';
 import { EmptyState, ErrorState, Notice } from './states';
@@ -142,6 +142,42 @@ describe('shell', () => {
     expect(tab.getAttribute('aria-current')).toBe('page');
     expect(tab.textContent).toContain('7 waiting');
     expect(within(screen.getByRole('group', { name: 'Actions' })).getByRole('button')).toBeTruthy();
+  });
+
+  it('phone: a tapped tab lights at once while the page shown keeps aria-current', () => {
+    const tab = (key: string, active = false) => ({
+      key,
+      label: key,
+      href: `/app/${key}`,
+      icon: <svg />,
+      active,
+    });
+    render(<TabBar items={[tab('home', true), tab('approvals')]} pendingKey="approvals" />);
+    const [home, approvals] = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link');
+    expect(approvals!.className).toContain('on');
+    expect(approvals!.getAttribute('aria-current')).toBeNull();
+    expect(home!.className).not.toContain('on');
+    expect(home!.getAttribute('aria-current')).toBe('page');
+  });
+
+  it('phone: a loading screen shows its title and says what is loading', () => {
+    for (const shape of ['home', 'menu', 'list', 'search', 'segmented'] as const) {
+      const { container, unmount } = render(
+        <MobileScreenSkeleton
+          title="Supplier invoices"
+          shape={shape}
+          label="Invoices"
+          actions={<a href="/app/search">Search</a>}
+        />,
+      );
+      expect(screen.getByRole('banner').textContent).toContain('Supplier invoices');
+      expect(screen.getByRole('status').textContent).toBe('Loading Invoices');
+      expect(screen.getByRole('link', { name: 'Search' })).toBeTruthy();
+      // The grey blocks are hidden from screen readers; only the status speaks.
+      expect(container.querySelector('.skel-screen')!.getAttribute('aria-hidden')).toBe('true');
+      expect(container.querySelectorAll('.skel').length).toBeGreaterThan(4);
+      unmount();
+    }
   });
 });
 

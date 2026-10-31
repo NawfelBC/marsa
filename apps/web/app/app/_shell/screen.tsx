@@ -12,7 +12,6 @@ import {
   SideUser,
   StickyActionBar,
   TAB_ICON_PROPS,
-  TabBar,
   TOP_ICON_PROPS,
   type NavItem,
 } from '@marsa/ui';
@@ -44,6 +43,7 @@ import { isOfflineDemo } from '@/lib/ai';
 import { requestTheme } from '@/lib/theme';
 import { shellData } from './data';
 import { navEntries, type NavEntry, type NavKey } from './nav';
+import { NavTabBar, type TabScreen } from './nav-tab-bar';
 import { SearchButton, type PaletteAction, type PaletteLink } from './search-palette';
 import { AccountMenu, CompanyMenu, ThemeSwitch } from './sidebar';
 
@@ -264,8 +264,30 @@ export async function AppScreen(
         Boolean(mobile.tabBar) &&
         !['home', 'approvals', 'shipments', 'invoices'].includes(active ?? '')),
   }));
+  // Each tab's screen as it first appears on a tap, before its data (NavTabBar). The titles are the ones
+  // the pages set; e2e/instant-tabs.spec.ts keeps them in step.
+  const tabScreens: Record<string, TabScreen> = {
+    home: { title: tenant.name, brand: true, shape: 'home', actions: true },
+    approvals: { title: 'Approvals', shape: 'list', actions: true },
+    shipments: { title: 'Shipments', shape: 'search' },
+    invoices: { title: 'Supplier invoices', shape: 'segmented', actions: true },
+    more: { title: 'More', shape: 'menu' },
+  };
 
   const detail = Boolean(mobile.back && !mobile.tabBar);
+  const topActions = (
+    <>
+      <IconButton touch href="/app/search" label="Search" icon={<Search {...TOP_ICON_PROPS} />} />
+      <IconButton
+        touch
+        href="/app/notifications"
+        label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+        icon={<Bell {...TOP_ICON_PROPS} strokeWidth={1.7} />}
+        dot={unread > 0}
+      />
+    </>
+  );
+  const tabBar = <NavTabBar items={tabs} screens={tabScreens} actions={topActions} />;
   const mobileTop = mobile.topBar ?? (
     <MobileTopBar
       title={mobile.title}
@@ -279,18 +301,7 @@ export async function AppScreen(
       actions={
         mobile.actions ??
         // Top-level phone screens carry search and the bell (PhoneHome); detail screens a back button.
-        (detail ? undefined : (
-          <>
-            <IconButton touch href="/app/search" label="Search" icon={<Search {...TOP_ICON_PROPS} />} />
-            <IconButton
-              touch
-              href="/app/notifications"
-              label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
-              icon={<Bell {...TOP_ICON_PROPS} strokeWidth={1.7} />}
-              dot={unread > 0}
-            />
-          </>
-        ))
+        (detail ? undefined : topActions)
       }
     />
   );
@@ -307,11 +318,7 @@ export async function AppScreen(
           <main id="main" className={['main-panel', props.mainClassName].filter(Boolean).join(' ')}>
             {props.shared}
           </main>
-          {detail ? null : (
-            <MobileOnly>
-              <TabBar items={tabs} />
-            </MobileOnly>
-          )}
+          {detail ? null : <MobileOnly>{tabBar}</MobileOnly>}
         </div>
       </div>
     );
@@ -333,7 +340,7 @@ export async function AppScreen(
             {/* Fixed to the bottom, but inside the main landmark so its decision is part of the page. */}
             {fullMobile.actionBar ? <StickyActionBar>{fullMobile.actionBar}</StickyActionBar> : null}
           </MobileBody>
-          {fullMobile.actionBar || detail ? null : <TabBar items={tabs} />}
+          {fullMobile.actionBar || detail ? null : tabBar}
         </MobileShell>
       </MobileOnly>
     </>
