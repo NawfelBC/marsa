@@ -16,6 +16,7 @@ import {
   normaliseObservation,
   observationPrice,
   observationRate,
+  partnerPhrase,
   placeCode,
   pricingObservation,
   quoteNumberIn,
@@ -600,5 +601,140 @@ describe('sourceKindFor', () => {
     expect(isReplyEmail('Weekly LCL', '<a@b>')).toBe(true);
     expect(isReplyEmail('Fwd: rates', null)).toBe(false);
     expect(isReplyEmail('Weekly LCL', null)).toBe(false);
+  });
+});
+
+describe('branches worth pinning', () => {
+  it('reads 45ft and road units, via ports and minimums', () => {
+    expect(equipmentCode('45HC')).toBe('45HC');
+    const road = normaliseObservation(
+      extracted({
+        mode: f('road' as const),
+        origin: f('Jebel Ali'),
+        destination: f('Riyadh'),
+        equipment: f<string>(null, 0),
+        unit: f('per_shipment' as const),
+        price: f(4800),
+        currency: f('AED'),
+      }),
+    );
+    expect(road.ok && road.observation).toMatchObject({ unit: 'per_shipment', priceMinor: 480_000 });
+    // Road without a unit has no unit to assume.
+    expect(
+      normaliseObservation(
+        extracted({
+          mode: f('road' as const),
+          origin: f('Jebel Ali'),
+          destination: f('Riyadh'),
+          equipment: f<string>(null, 0),
+        }),
+      ),
+    ).toEqual({ ok: false, reason: 'no_unit' });
+    const lcl = normaliseObservation(
+      extracted({
+        mode: f('sea_lcl' as const),
+        origin: f('Jebel Ali'),
+        destination: f('Dammam'),
+        equipment: f<string>(null, 0),
+        price: f(38),
+        minCharge: f(38),
+        via: f('Khor Fakkan'),
+        party: f('  '),
+      }),
+    );
+    expect(lcl.ok && lcl.observation).toMatchObject({
+      unit: 'per_wm',
+      minChargeMinor: 3_800,
+      viaCode: 'AEKLF',
+      partyName: null,
+    });
+    // A container price with a per-kg unit is not an FCL rate.
+    expect(normaliseObservation(extracted({ equipment: f('reefer'), unit: f('per_kg' as const) }))).toEqual({
+      ok: false,
+      reason: 'no_unit',
+    });
+    expect(normaliseObservation(extracted({ origin: f('   ') }))).toEqual({ ok: false, reason: 'no_lane' });
+  });
+
+  it("checks the model's code against air and road candidates too", () => {
+    expect(placeCode('Almaty', 'KZALA', 'air')).toBe('KZALA');
+    expect(placeCode('Somewhere', 'KZALA', 'road')).toBeNull();
+  });
+
+  it('dedupe material falls back to the unit without equipment', () => {
+    const a = dedupeMaterial({
+      tenantId: 't',
+      kind: 'bought',
+      mode: 'air',
+      originCode: 'AEDXB',
+      originText: 'Dubai',
+      destinationCode: 'DEFRA',
+      destinationText: 'Frankfurt',
+      equipment: null,
+      unit: 'per_kg',
+      priceMinor: 210,
+      currency: 'EUR',
+      observedOn: '2026-10-12',
+      sourceRef: 'x',
+    });
+    expect(a).toContain('|per_kg|');
+  });
+
+  it('ranks ties by id, partners without an organization last', () => {
+    const at = new Date('2026-10-12T08:00:00Z');
+    const rows = [
+      row({ id: 'b', organizationId: null, observedAt: at }),
+      row({ id: 'a', organizationId: null, observedAt: at }),
+    ];
+    expect(rankObservations(rows).map((o) => o.id)).toEqual(['a', 'b']);
+  });
+
+  it('a rate from an observation without codes or a via port', () => {
+    const rate = observationRate(row({ originCode: null, destinationCode: null, viaCode: 'AEKLF' }), 60);
+    expect(rate).toMatchObject({ originCode: '', destinationCode: '', service: 'transshipment' });
+  });
+
+  it('context lines without a customer, a quote number or a partner name', () => {
+    const sold = row({
+      kind: 'sold',
+      organizationId: 'cust',
+      unit: 'per_shipment',
+      equipment: null,
+      sourceSubject: null,
+    });
+    expect(memoryContextLines([sold], null)).toEqual([]);
+    expect(memoryContextLines([sold], 'cust')[0]).toBe('Last quoted to this customer: USD 2,840 on 12 Oct');
+    expect(partnerPhrase(row({ organizationName: null, carrierName: null, validTo: null }))).toBe(
+      'USD 2,840/40HC, emailed 12 Oct, no validity given',
+    );
+  });
+
+  it('scores empty sets as perfect, and compares by unit when there is no container', () => {
+    expect(scoreObservations([], []).overall).toMatchObject({ precision: 1, recall: 1 });
+    const air: KeyObservation = {
+      kind: 'bought',
+      mode: 'air',
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+      equipment: null,
+      unit: 'per_kg',
+      priceMinor: 210,
+      currency: 'EUR',
+      sourceMessageId: 'm',
+      sourceKind: 'partner_reply',
+    };
+    expect(scoreObservations([air], [air]).overall.matched).toBe(1);
+  });
+
+  it('direction and replies with odd input', () => {
+    expect(
+      historyDirection({
+        folder: null,
+        fromAddress: 'nodomain',
+        ownAddresses: new Set(),
+        ownDomains: new Set(),
+      }),
+    ).toBe('inbound');
+    expect(isReplyEmail(null, '  ')).toBe(false);
   });
 });

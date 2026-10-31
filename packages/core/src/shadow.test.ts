@@ -209,3 +209,56 @@ describe('durationText', () => {
     [3 * 86_400_000, '3 days'],
   ])('%d ms → %s', (ms, text) => expect(durationText(ms)).toBe(text));
 });
+
+describe('report branches', () => {
+  it('orders lanes of equal size by the latest price, then by key; a price without a party or validity', () => {
+    const book = rateBook([
+      obs({
+        originCode: 'CNNGB',
+        originText: 'Ningbo',
+        observedOn: '2026-10-01',
+        party: null,
+        validTo: null,
+      }),
+      obs({ originCode: 'CNSHK', originText: 'Shekou', observedOn: '2026-10-20' }),
+      obs({ originCode: 'CNQIN', originText: 'Qingdao', observedOn: '2026-10-20' }),
+      obs({ originCode: 'CNQIN', originText: 'Qingdao', observedOn: '2026-10-20', priceMinor: 1 }),
+    ]);
+    expect(book.map((l) => l.title)).toEqual([
+      'Qingdao → Jebel Ali',
+      'Shekou → Jebel Ali',
+      'Ningbo → Jebel Ali',
+    ]);
+    expect(book.at(-1)!.rows[0]).toMatchObject({ party: '-', validity: '-' });
+    const ties = rateBook([
+      obs({ originCode: 'CNAAA', originText: 'A' }),
+      obs({ originCode: 'CNBBB', originText: 'B' }),
+    ]);
+    expect(ties.map((l) => l.title)).toEqual(['A → Jebel Ali', 'B → Jebel Ali']);
+  });
+
+  it('compares a per-unit price when Marsa priced no unit of its own (LCL W/M)', () => {
+    expect(
+      sentTotal({
+        lane: { mode: 'sea_lcl', originCode: 'AEJEA', destinationCode: 'SADMM' },
+        quantity: { qty: 7.2, unit: null },
+        sent: { priceMinor: 6_500, currency: 'USD', unit: 'per_wm', equipment: null, sentAt: new Date() },
+      }),
+    ).toBe(46_800);
+  });
+
+  it('a request without a lane counts for no lane, and with no differences there is no "biggest" line', () => {
+    const s = shadowSummary([req({ lane: null, outcome: 'ask_customer', marsa: null, sent: null })], [], []);
+    expect(s).toMatchObject({ lanesWithMemory: 0, lanesWithout: 0, biggest: [] });
+    expect(s.lines).toHaveLength(3);
+  });
+
+  it('the same price sent and drafted reads "Same"', () => {
+    const [row] = shadowRows(
+      [req({ sent: { ...req().sent!, priceMinor: 1_189_000, currency: 'AED', unit: 'per_shipment' } })],
+      fx,
+      TZ,
+    );
+    expect(row!.difference).toBe('Same');
+  });
+});
