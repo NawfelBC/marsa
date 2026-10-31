@@ -159,6 +159,7 @@ export function MemoryList({
         <div className="panel">
           <DataTable
             caption="Rate memory"
+            className="rm-table"
             density="compact"
             rows={rows}
             rowKey={(r) => r.id}
@@ -208,14 +209,16 @@ export function MemoryList({
               },
               {
                 key: 'source',
-                header: 'Source',
+                header: 'Source · status',
                 render: (r) => (
-                  <a className="lnk" href={r.sourceHref}>
-                    {r.sourceLabel}
-                  </a>
+                  <span className="rm-lane">
+                    <a className="lnk" href={r.sourceHref}>
+                      {r.sourceLabel}
+                    </a>
+                    <Status row={r} />
+                  </span>
                 ),
               },
-              { key: 'status', header: 'Status', render: (r) => <Status row={r} /> },
               ...(canEdit
                 ? [{ key: 'act', header: <span className="sr-only">Actions</span>, render: rowActions }]
                 : []),
