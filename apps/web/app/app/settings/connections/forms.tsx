@@ -92,7 +92,7 @@ export function MailboxToggle({ id, active, address }: { id: string; active: boo
  * "Import past emails" (M14): the export goes up with fetch to the upload route (up to 200 MB, beyond what a
  * Server Action takes); the import then runs in the background and its progress shows in the list below.
  */
-export function ImportUpload({ actingAs }: { actingAs: string | null }) {
+export function ImportUpload({ actingAs, tenantId }: { actingAs: string | null; tenantId?: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,6 +123,7 @@ export function ImportUpload({ actingAs }: { actingAs: string | null }) {
         }
       }}
     >
+      {tenantId ? <input type="hidden" name="tenantId" value={tenantId} /> : null}
       <Label
         label="Export file"
         help=".zip of .eml files (subfolders are fine) or .mbox · up to 200 MB · .msg files are not read"

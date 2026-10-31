@@ -1,4 +1,5 @@
 import ExcelJS from 'exceljs';
+import { unzipSync, zipSync } from 'fflate';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 
 // Attachments of the rate-memory fixtures (M14): a forwarder's PDF quotation and a partner's or carrier's
@@ -37,7 +38,12 @@ export async function rateSheetXlsx(input: {
   if (input.preamble.length) ws.addRow([]);
   ws.addRow(input.header).font = { bold: true };
   for (const row of input.rows) ws.addRow(row);
-  return new Uint8Array(await wb.xlsx.writeBuffer());
+  // exceljs stamps each part with the time of writing: re-packed with a fixed time, the same sheet is the
+  // same bytes (recordings are keyed by what the attachment reader sees, its size included).
+  const parts = unzipSync(new Uint8Array(await wb.xlsx.writeBuffer()));
+  const fixed: Record<string, [Uint8Array, { mtime: Date }]> = {};
+  for (const name of Object.keys(parts).sort()) fixed[name] = [parts[name]!, { mtime: FIXED }];
+  return zipSync(fixed, { level: 6 });
 }
 
 /** The text an attachment reader gets from a rate sheet: one line per row, cells joined by tabs. */

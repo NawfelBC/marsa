@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
 import { isFreeMailDomain } from '@marsa/core/inbound';
@@ -11,6 +12,7 @@ import {
   rateMemoryRepo,
   systemContext,
   tenantsRepo,
+  writeAudit,
   type Db,
   type TenantDb,
 } from '@marsa/db';
@@ -297,5 +299,46 @@ export function ratesReextractJob(deps: RateMemoryJobDeps) {
       await deps.send(OBSERVE_JOB, { messageId: id, tenantId: data.tenantId, traceId: data.traceId });
     }
     deps.log.info({ event: 'rates.reextract', count: ids.length, importId: data.importId ?? null });
+  };
+}
+
+// ---------- shadow.run (/ops "Shadow run") ----------
+
+export const SHADOW_JOB = 'shadow.run' satisfies JobName;
+const ShadowPayload = z.object({ tenantId: z.uuid(), traceId: z.string(), importId: z.uuid().nullish() });
+
+/**
+ * The shadow-run report for the tenant's past emails (an import, or all of them): every past quote request
+ * priced in a dry run, the PDF stored as a generated file for the operator to download. Nothing is sent.
+ */
+export function shadowRunJob(deps: RateMemoryJobDeps) {
+  return async (job: Job<unknown>): Promise<void> => {
+    const data = ShadowPayload.parse(job.data);
+    const scope = scopeOf(deps, data.tenantId, data.traceId);
+    const { shadowReport } = await import('../shadow-run');
+    const result = await shadowReport(
+      { db: deps.db, ai: deps.ai, storage: deps.storage, clock: deps.clock, log: deps.log },
+      scope,
+      { importId: data.importId ?? null },
+    );
+    const sha = createHash('sha256').update(result.pdf).digest('hex');
+    const day = deps.clock.now().toISOString().slice(0, 10);
+    const storageKey = `generated/${data.tenantId}/shadow/${day}-${sha.slice(0, 12)}.pdf`;
+    await deps.storage.put(storageKey, result.pdf, 'application/pdf');
+    const fileId = await filesRepo.createGenerated(scope, {
+      storageKey,
+      filename: `Shadow run ${day}.pdf`,
+      mimeType: 'application/pdf',
+      sizeBytes: result.pdf.byteLength,
+      sha256: sha,
+    });
+    await writeAudit(scope, {
+      action: 'shadow.reported',
+      summary: `Shadow run report: ${result.summary.lines[0]}`,
+      subjectType: 'file',
+      subjectId: fileId,
+      details: { importId: data.importId ?? null, requests: result.summary.requests, priced: result.summary.priced },
+    });
+    deps.log.info({ event: 'shadow.reported', fileId, requests: result.summary.requests });
   };
 }

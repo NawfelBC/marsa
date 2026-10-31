@@ -10,7 +10,9 @@
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "test:integration": "vitest run -c vitest.int.config.ts"
+    "test:integration": "vitest run -c vitest.int.config.ts",
+    "shadow-run": "tsx --env-file-if-exists=../../.env src/scripts/shadow-run.ts",
+    "shadow-run:check": "tsx --env-file-if-exists=../../.env src/scripts/shadow-check.ts"
   },
   "dependencies": {
     "@marsa/ai": "workspace:*",
