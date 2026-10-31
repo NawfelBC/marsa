@@ -664,6 +664,32 @@ const RateReplyParse = z.object({
 
 Code computes comparable totals and picks the best (lowest total meeting the deadline and transit constraints). Ties go to the partner with the better history.
 
+### rates.extract_observations (M14)
+
+- **Purpose:** list the freight prices in one past email (a quote the forwarder sent, a partner's or carrier's rate, an attached rate sheet), for rate memory. Never used for live mail: live rate replies go to `rates.parse_reply`.
+- **Tier:** fast, escalating to smart below 0.75.
+- **Input:** `{ direction: 'inbound'|'outbound', counterpart: { role: 'customer'|'partner'|'carrier'|'unknown', name }, from, subject, bodyText (≤ 12,000), attachmentsText, messageDate }`.
+
+```ts
+const RateObservation = z.object({
+  kind: z.enum(['sold', 'bought']), foundIn: z.enum(['body', 'attachment']),
+  mode: z.enum(['sea_fcl', 'sea_lcl', 'air', 'road']),
+  origin: F(z.string()), originLocode: z.string().nullable(),
+  destination: F(z.string()), destinationLocode: z.string().nullable(),
+  via: z.string().nullable(), equipment: z.string().nullable(),
+  unit: z.enum(['per_kg', 'per_cbm', 'per_wm', 'per_20', 'per_40', 'per_40hc', 'per_shipment']).nullable(),
+  price: F(z.number()), currency: F(z.string()), minCharge: z.number().nullable(),
+  transitDays: z.number().int().nullable(), validFrom: z.string().nullable(), validTo: F(z.string()),
+  party: z.string().nullable(),
+  surcharges: z.array(z.object({ name: z.string(), amount: z.number(), currency: z.string().nullable(),
+    basis: z.enum(['per_kg', 'per_cbm', 'per_wm', 'per_container', 'per_shipment', 'percent_of_freight', 'unknown']) })),
+  confidence: z.number(),
+});
+const RateObservationsExtraction = z.object({ hasPrices: z.boolean(), observations: z.array(RateObservation), confidence, notes });
+```
+
+Evidence (`F`) only on the fields pricing depends on: Gemini refuses a response schema this size with evidence everywhere, and refuses `maxItems` (400 INVALID_ARGUMENT), so code keeps the first 40 observations. Post-check: price, currency, origin and destination quotes are checked against the email and attachments (§8.2), the date validator runs on `validTo`, and each observation's confidence is the lowest of those fields; the call's is the lowest observation's. Code then keeps only `sold` from outbound and `bought` from inbound, resolves places (§`placeCode`), keeps the currency as written, and deduplicates. Below "accepted" (§8.3) an observation is shown with "Low confidence" and never used for pricing.
+
 ### chase.draft
 
 - **Purpose:** ask for missing documents (Shipment Controller).
