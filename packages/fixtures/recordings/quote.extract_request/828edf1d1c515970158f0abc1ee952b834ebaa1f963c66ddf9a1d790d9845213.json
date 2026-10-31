@@ -1,0 +1,180 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "828edf1d1c515970158f0abc1ee952b834ebaa1f963c66ddf9a1d790d9845213",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Please quote 1 x 40HC Shekou (Shenzhen) to Khor Fakkan, auto parts, about 18 tons, ready next week. With the Hormuz situation, Jebel Ali is not an option for this one. Regards, Crescent Auto Parts\",\"channel\":\"email\",\"customer\":{\"name\":\"Crescent ",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 1,
+        "source": {
+          "quote": "1 x 40HC",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Shekou (Shenzhen)",
+        "confidence": 1,
+        "source": {
+          "quote": "Shekou (Shenzhen)",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Khor Fakkan",
+        "confidence": 1,
+        "source": {
+          "quote": "Khor Fakkan",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 18,
+        "confidence": 0.9,
+        "source": {
+          "quote": "about 18 tons",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "t",
+        "confidence": 0.9,
+        "source": {
+          "quote": "tons",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "40HC",
+            "confidence": 1,
+            "source": {
+              "quote": "40HC",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "quote": "1 x 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "auto parts",
+        "confidence": 1,
+        "source": {
+          "quote": "auto parts",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "auto parts",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "auto parts",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "next week",
+        "confidence": 0.9,
+        "source": {
+          "quote": "next week",
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "en",
+      "notes": "Customer specifies routing via Khor Fakkan instead of Jebel Ali due to regional situation."
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"1 x 40HC\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Shekou (Shenzhen)\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Shekou (Shenzhen)\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Khor Fakkan\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Khor Fakkan\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 18,\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"about 18 tons\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"t\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"tons\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1 x 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"auto parts\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"auto parts\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"auto parts\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"auto parts\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"next week\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"next week\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": \"Customer specifies routing via Khor Fakkan instead of Jebel Ali due to regional situation.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1255,
+    "outputTokens": 953
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:17:48.155Z",
+  "latencyMs": 2633,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Please quote 1 x 40HC Shekou (Shenzhen) to Khor Fakkan, auto parts, about 18 tons, ready next week. With the Hormuz situation, Jebel Ali is not an option for this one. Regards, Crescent Auto Parts",
+    "channel": "email",
+    "customer": {
+      "name": "Crescent Auto Parts",
+      "preferredLanguage": "en"
+    },
+    "from": {
+      "address": "logistics@crescentautoparts.example",
+      "name": "Crescent Auto Parts"
+    },
+    "messageDate": "{{anchor-1d}}",
+    "subject": "Rate request 1x40HC Shekou to Khor Fakkan"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

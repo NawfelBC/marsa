@@ -190,7 +190,10 @@ export function prepareRequest(
   if (ctx.alwaysManual) hand ??= 'This customer is always priced by a person';
 
   // The ready date: never in the past, ASAP or missing priced for the next working day (edge case 4).
-  let readyDate = facts.readyDate && facts.readyDate !== 'asap' ? facts.readyDate : null;
+  // Only a real date counts: words the model passed on ("next week") would compare as text with every
+  // rate's validity and make them all look expired.
+  const iso = facts.readyDate !== null && /^\d{4}-\d{2}-\d{2}$/.test(facts.readyDate);
+  let readyDate = iso ? facts.readyDate : null;
   if (readyDate === null || readyDate < ctx.today) {
     const was =
       facts.readyDate === 'asap'

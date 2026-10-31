@@ -1,0 +1,39 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "f4b7db3e2d16f0d252048ca3deeb978bd0fd7b942dd7704750a98f801b34f90c",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please quote 1 x 40HC Shekou (Shenzhen) to Khor Fakkan, auto parts, about 18 tons, ready next week. With the Hormuz situation, Jebel Ali is not an option for this one. Regards, Crescent Auto Parts\",\"channel\":\"email\",\"from\":{\"address\":\"logistics@cresce",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Crescent Auto Parts requested a rate for one 40HC container of auto parts from Shekou to Khor Fakkan ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Crescent Auto Parts requested a rate for one 40HC container of auto parts from Shekou to Khor Fakkan ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1067,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:17:44.734Z",
+  "latencyMs": 1204,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please quote 1 x 40HC Shekou (Shenzhen) to Khor Fakkan, auto parts, about 18 tons, ready next week. With the Hormuz situation, Jebel Ali is not an option for this one. Regards, Crescent Auto Parts",
+    "channel": "email",
+    "from": {
+      "address": "logistics@crescentautoparts.example",
+      "name": "Crescent Auto Parts"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request 1x40HC Shekou to Khor Fakkan"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}
