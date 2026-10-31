@@ -14136,6 +14136,10 @@ a.hm-li:hover .x strong {
 }
 .ap-memory .notice-actions {
   align-items: center;
+  gap: 10px 16px;
+}
+.ap-memory .notice-actions form {
+  display: contents;
 }
 .ap-memory-lines {
   margin: 0;
@@ -14197,15 +14201,36 @@ a.hm-li:hover .x strong {
 .rm-card:last-child {
   border-bottom: 0;
 }
-.rm-card .item {
-  border-bottom: 0;
+.rm-card-head {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 16px 8px;
+}
+/* Every card's text starts at the same place, with or without a tick. */
+.rm-card-tick {
+  flex: none;
+  width: 18px;
+  padding-top: 2px;
+}
+.rm-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.rm-card-price {
+  font-weight: 600;
 }
 .rm-card-foot {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
   align-items: center;
-  padding: 0 16px 12px;
+  padding: 0 16px 12px 46px;
+}
+.rm-tick-none {
+  color: var(--muted);
 }
 .rm-pages {
   display: flex;
@@ -14231,6 +14256,11 @@ a.hm-li:hover .x strong {
   gap: 10px;
   align-items: flex-end;
 }
+.ctl.ops-ctl-stack {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
 .ops-ctl-actions {
   display: flex;
   flex-wrap: wrap;
@@ -14239,7 +14269,8 @@ a.hm-li:hover .x strong {
 }
 .rm-settings {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 420px;
 }
