@@ -46,6 +46,8 @@ export const POST = tracedRoute(async (request: NextRequest) => {
     });
   } else {
     if (!user.tenantId) return json(404, { error: 'Not found' });
+    // An operator viewing as a user imports from the company's /ops page, where it is theirs to do.
+    if (user.operator) return json(403, { error: "Import from the company's page in /ops." });
     if (!canEditSettings(user, 'sales'))
       return json(403, { error: 'Only the owner or a sales manager can import past emails.' });
     scope = await scopeFor(user);

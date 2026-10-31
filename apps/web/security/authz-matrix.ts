@@ -35,6 +35,8 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/approvals/actions.ts#bulkApproveAction': app('decider'),
   // Drafts a question for approval; nothing is sent by it.
   'app/app/approvals/actions.ts#askCustomerAction': app('decider'),
+  // M14: queues the Procurement Officer for a quote priced from rate memory; its requests are approvals.
+  'app/app/approvals/actions.ts#askPartnersAction': app('decider'),
   'app/app/ask/actions.ts#askAction': app(),
   'app/app/ask/actions.ts#helpfulAction': app(),
   'app/app/checks/[id]/actions.ts#acceptDifferenceAction': app(),
@@ -74,6 +76,10 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/settings/profile/actions.ts#updateProfileAction': app(),
   'app/app/settings/connections/actions.ts#addMailboxAction': app('requireOwner'),
   'app/app/settings/connections/actions.ts#setMailboxActiveAction': app('requireOwner'),
+  // M14: reads a connected mailbox's past emails for rate memory (sales rights, like rate sheets).
+  'app/app/settings/connections/actions.ts#startBackfillAction': app('canEditSettings'),
+  'app/app/settings/rate-sheets/memory-actions.ts#confirmObservationsAction': app('canEditSettings'),
+  'app/app/settings/rate-sheets/memory-actions.ts#dismissObservationsAction': app('canEditSettings'),
   'app/app/settings/crew/actions.ts#saveCoordinatorAction': app('canEditSettings'),
   'app/app/settings/data/actions.ts#saveRetentionAction': app('saveSection'),
   'app/app/settings/documents/actions.ts#saveDocumentsAction': app('saveSection'),
@@ -163,6 +169,9 @@ export const ACTIONS: Record<string, Guard> = {
   'app/ops/tenants/actions.ts#inviteTenantUserAction': operator,
   'app/ops/tenants/actions.ts#inviteLinkAction': operator,
   'app/ops/tenants/actions.ts#runGoldenTestAction': operator,
+  // M14: past emails read again, and the shadow-run report (nothing is sent).
+  'app/ops/tenants/actions.ts#reextractRatesAction': operator,
+  'app/ops/tenants/actions.ts#shadowRunAction': operator,
   'app/ops/traces/actions.ts#pinTraceAction': operator,
   'app/ops/traces/actions.ts#rerunJobAction': operator,
 };
@@ -188,6 +197,10 @@ export const ROUTES: Record<string, Guard> = {
   'app/api/connect/microsoft/start/route.ts#GET': app('canManageTeam'),
   'app/api/connect/microsoft/callback/route.ts#GET': app('canManageTeam'),
   'app/api/files/[id]/route.ts#GET': app(),
+  // M14 "Import past emails": a client user with sales rights, or the operator for a company they name.
+  'app/api/files/imports/route.ts#POST': app('canEditSettings'),
+  // M14: the operator downloads a company's shadow-run report.
+  'app/api/files/ops/[tenantId]/[id]/route.ts#GET': operator,
   // The crew's live events (FEATURES-WOW §0.2): the signed-in user's tenant only, never an operator's.
   'app/api/live/route.ts#GET': app(),
   'app/api/webhooks/graph/route.ts#POST': { guard: 'webhook', why: 'Microsoft Graph: clientState checked.' },

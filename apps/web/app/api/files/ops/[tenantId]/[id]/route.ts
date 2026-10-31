@@ -4,7 +4,7 @@ import type { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { tracedRoute } from '@/lib/request-context';
 import { db, storage } from '@/lib/server';
-import { getCurrentUser } from '@/lib/session';
+import { getSignedInUser } from '@/lib/session';
 
 // An operator's download of a company's generated report (M14: the shadow-run PDF on /ops). Only an
 // operator, only a generated file of that company; anything else is a 404.
@@ -13,7 +13,8 @@ const notFound = () => new Response('Not found', { status: 404, headers: { 'cach
 
 export const GET = tracedRoute(
   async (_request: NextRequest, { params }: { params: Promise<{ tenantId: string; id: string }> }) => {
-    const user = await getCurrentUser();
+    // The operator themself, never one viewing as a client user.
+    const user = await getSignedInUser();
     if (!user || user.role !== 'operator') return notFound();
     const { tenantId, id } = await params;
     if (!z.uuid().safeParse(tenantId).success || !z.uuid().safeParse(id).success) return notFound();
