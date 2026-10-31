@@ -204,6 +204,13 @@
       "when": 1793401335079,
       "tag": "0028_rate_memory",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1793406919612,
+      "tag": "0029_rate_memory_tenant_fks",
+      "breakpoints": true
     }
   ]
 }

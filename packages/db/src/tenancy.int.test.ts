@@ -6,7 +6,7 @@ import * as audit from './audit';
 import * as root from './index';
 import { createNotification } from './notify-store';
 import * as repos from './repos';
-import { asOperator, asSystem, inTransaction, unwrap } from './scope';
+import { asOperator, asSystem, inTransaction, readOnlyTransaction, unwrap } from './scope';
 import {
   aiCalls,
   approvals,
@@ -2443,6 +2443,165 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(row!.summary).toBeNull();
     },
   },
+  rateMemoryRepo: {
+    importConnection: async () => {
+      const { connectionId } = await aMemory();
+      expect(await repos.rateMemoryRepo.importConnection(b.scope)).not.toBe(connectionId);
+    },
+    createImport: async () => {
+      const bConn = await repos.rateMemoryRepo.importConnection(b.scope);
+      const imp = await repos.rateMemoryRepo.createImport(b.scope, {
+        source: 'upload',
+        connectionId: bConn,
+        days: 30,
+        now: new Date(),
+      });
+      expect(await repos.rateMemoryRepo.getImport(a.scope, imp.id)).toBeNull();
+    },
+    runningImportFor: async () => {
+      const mailbox = await aMailbox();
+      await repos.rateMemoryRepo.createImport(a.scope, {
+        source: 'outlook',
+        connectionId: mailbox.connectionId,
+        mailboxId: mailbox.mailboxId,
+        days: 90,
+        now: new Date(),
+      });
+      expect(await repos.rateMemoryRepo.runningImportFor(a.scope, mailbox.mailboxId)).not.toBeNull();
+      expect(await repos.rateMemoryRepo.runningImportFor(b.scope, mailbox.mailboxId)).toBeNull();
+    },
+    getImport: async () => {
+      const { importId } = await aMemory();
+      expect(await repos.rateMemoryRepo.getImport(b.scope, importId)).toBeNull();
+    },
+    listImports: async () => {
+      const { importId } = await aMemory();
+      expect((await repos.rateMemoryRepo.listImports(b.scope, 100)).map((i) => i.id)).not.toContain(importId);
+    },
+    recordImportPage: async () => {
+      const { importId } = await aMemory();
+      await repos.rateMemoryRepo.recordImportPage(b.scope, importId, { read: 9, stored: 9, now: new Date() });
+      expect((await repos.rateMemoryRepo.getImport(a.scope, importId))!.messagesRead).toBe(0);
+    },
+    finishImport: async () => {
+      const { importId } = await aMemory();
+      await repos.rateMemoryRepo.finishImport(b.scope, importId, { status: 'failed', now: new Date() });
+      expect((await repos.rateMemoryRepo.getImport(a.scope, importId))!.status).toBe('running');
+    },
+    refreshImportRates: async () => {
+      const { importId } = await aMemory();
+      await repos.rateMemoryRepo.refreshImportRates(b.scope, importId);
+      expect((await repos.rateMemoryRepo.getImport(a.scope, importId))!.ratesObserved).toBe(0);
+    },
+    historyMessageIds: async () => {
+      const { messageId } = await aMemory();
+      expect(await repos.rateMemoryRepo.historyMessageIds(b.scope, {})).not.toContain(messageId);
+    },
+    ownAddresses: async () => {
+      const { addresses } = await repos.rateMemoryRepo.ownAddresses(b.scope);
+      expect(addresses).not.toContain(a.owner.email.toLowerCase());
+    },
+    insertObservations: async () => {
+      const { messageId } = await aMemory();
+      // B cannot hang an observation on A's email: the composite foreign key refuses it.
+      const text = await dbErrorText(
+        repos.rateMemoryRepo.insertObservations(b.scope, [memoryObservation(messageId, `b-${newTraceId()}`)]),
+      );
+      expect(text).toMatch(/foreign key/);
+    },
+    markQuoteSent: async () => {
+      const { sentId } = await aMemory();
+      await repos.rateMemoryRepo.markQuoteSent(b.scope, sentId);
+      const [m] = await unwrap(db)
+        .select({ c: messages.classification })
+        .from(messages)
+        .where(eq(messages.id, sentId));
+      expect(m!.c).toBeNull();
+    },
+    clearObservedFor: async () => {
+      const { messageId, observationId } = await aMemory();
+      await repos.rateMemoryRepo.clearObservedFor(b.scope, messageId);
+      expect(await repos.rateMemoryRepo.getObservation(a.scope, observationId, 'Asia/Dubai')).not.toBeNull();
+    },
+    observationsForLane: async () => {
+      await aMemory();
+      expect(
+        await repos.rateMemoryRepo.observationsForLane(b.scope, {
+          mode: 'sea_fcl',
+          origins: ['CNSHA'],
+          destinations: ['AEJEA'],
+          since: new Date(0),
+          timeZone: 'Asia/Dubai',
+        }),
+      ).toEqual([]);
+    },
+    getObservation: async () => {
+      const { observationId } = await aMemory();
+      expect(await repos.rateMemoryRepo.getObservation(b.scope, observationId, 'Asia/Dubai')).toBeNull();
+    },
+    listObservations: async () => {
+      const { observationId } = await aMemory();
+      const { rows } = await repos.rateMemoryRepo.listObservations(b.scope, {
+        timeZone: 'Asia/Dubai',
+        limit: 500,
+      });
+      expect(rows.map((r) => r.id)).not.toContain(observationId);
+    },
+    memoryStats: async () => {
+      await aMemory();
+      expect((await repos.rateMemoryRepo.memoryStats(b.scope)).observed).toBe(0);
+    },
+    confirmObservation: async () => {
+      const { observationId } = await aMemory();
+      expect(
+        await repos.rateMemoryRepo.confirmObservation(b.scope, {
+          id: observationId,
+          userId: null,
+          now: new Date(),
+          validFrom: '2026-10-01',
+          validTo: '2026-10-31',
+        }),
+      ).toEqual({ ok: false, reason: 'not_found' });
+    },
+    confirmRemembered: async () => {
+      const { observationId } = await aMemory();
+      expect(
+        await repos.rateMemoryRepo.confirmRemembered(b.scope, observationId, {
+          userId: null,
+          now: new Date(),
+          timeZone: 'Asia/Dubai',
+          maxAgeDays: 60,
+        }),
+      ).toEqual({ ok: false, reason: 'not_found' });
+    },
+    dismissObservation: async () => {
+      const { observationId } = await aMemory();
+      expect(await repos.rateMemoryRepo.dismissObservation(b.scope, observationId)).toBe(false);
+    },
+    observedMessageIds: async () => {
+      const { messageId } = await aMemory();
+      expect((await repos.rateMemoryRepo.observedMessageIds(b.scope, [messageId])).size).toBe(0);
+    },
+    historyQuoteRequests: async () => {
+      const { messageId } = await aMemory();
+      expect((await repos.rateMemoryRepo.historyQuoteRequests(b.scope)).map((m) => m.id)).not.toContain(
+        messageId,
+      );
+    },
+    soldInThread: async () => {
+      const { threadId } = await aMemory();
+      expect(
+        await repos.rateMemoryRepo.soldInThread(b.scope, {
+          threadId,
+          after: new Date(0),
+          timeZone: 'Asia/Dubai',
+        }),
+      ).toBeNull();
+    },
+    shadowReports: async () => {
+      expect(await repos.rateMemoryRepo.shadowReports(b.scope)).toEqual([]);
+    },
+  },
   rateRequestsRepo: {
     hasLiveApproval: async () => {
       const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
@@ -4219,6 +4378,29 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   approvalsRepo: {
+    pendingForSubject: async () => {
+      const subjectId = crypto.randomUUID();
+      await unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: a.id,
+          crewRoleKey: 'pricing_officer',
+          kind: 'send_quote',
+          title: 'A quote',
+          payload: {},
+          originalPayload: {},
+          evidence: {},
+          subjectType: 'quote',
+          subjectId,
+          idempotencyKey: `a-${subjectId}`,
+          traceId: newTraceId(),
+        } as never);
+      const input = { subjectType: 'quote', subjectId, kind: 'send_quote' as const };
+      expect(await repos.approvalsRepo.pendingForSubject(a.scope, input)).not.toBeNull();
+      expect(await repos.approvalsRepo.pendingForSubject(b.scope, input)).toBeNull();
+      // Withdrawn again: other cases count A's pending approvals.
+      await unwrap(db).update(approvals).set({ status: 'cancelled' }).where(eq(approvals.subjectId, subjectId));
+    },
     escalateApproval: async () => {
       expect(
         await repos.approvalsRepo.escalateApproval(b.scope, {
@@ -4779,6 +4961,10 @@ const TOP_LEVEL: Record<string, Case> = {
     const seen = await inTransaction(b.scope, async (tx) => tx.tenantId);
     expect(seen).toBe(b.id);
   },
+  readOnlyTransaction: async () => {
+    const seen = await readOnlyTransaction(b.scope, async (tx) => tx.tenantId);
+    expect(seen).toBe(b.id);
+  },
   createNotification: async () =>
     expect(createNotification(b.scope, { userId: aStaffId, kind: 'system', title: 'x' })).rejects.toThrow(
       /not a user of this tenant/,
@@ -4906,6 +5092,93 @@ async function aInbound(status: 'needs_review' | 'processed' = 'processed') {
   return { connectionId: conn!.id, messageId: m!.id, internetMessageId };
 }
 
+/** Rate memory of tenant A (M14): an import, a past quote request, the quote sent back and its price. */
+function memoryObservation(messageId: string, dedupeKey: string) {
+  return {
+    kind: 'bought' as const,
+    mode: 'sea_fcl' as const,
+    originCode: 'CNSHA',
+    originText: 'Shanghai',
+    destinationCode: 'AEJEA',
+    destinationText: 'Jebel Ali',
+    viaCode: null,
+    unit: 'per_40hc' as const,
+    priceMinor: 284_000,
+    currency: 'USD',
+    surcharges: [],
+    minChargeMinor: null,
+    transitDays: null,
+    validFrom: null,
+    validTo: null,
+    equipment: '40HC',
+    organizationId: null,
+    carrierId: null,
+    observedAt: new Date(),
+    sourceMessageId: messageId,
+    sourceFileId: null,
+    sourceKind: 'partner_reply' as const,
+    evidence: { fields: {} },
+    confidence: 0.9,
+    dedupeKey,
+  };
+}
+
+async function aMemory() {
+  const connectionId = await repos.rateMemoryRepo.importConnection(a.scope);
+  const imp = await repos.rateMemoryRepo.createImport(a.scope, {
+    source: 'upload',
+    connectionId,
+    days: 30,
+    now: new Date(),
+  });
+  const threadId = `<${newTraceId()}@a.test>`;
+  const [m] = await unwrap(db)
+    .insert(messages)
+    .values({
+      tenantId: a.id,
+      connectionId,
+      channel: 'email',
+      direction: 'inbound',
+      externalId: `A-up-${crypto.randomUUID()}`,
+      threadId,
+      subject: 'A secret request',
+      receivedAt: new Date(),
+      status: 'processed',
+      classification: 'quote_request',
+      source: 'upload',
+      importId: imp.id,
+    })
+    .returning({ id: messages.id });
+  const [sent] = await unwrap(db)
+    .insert(messages)
+    .values({
+      tenantId: a.id,
+      connectionId,
+      channel: 'email',
+      direction: 'outbound',
+      externalId: `A-up-${crypto.randomUUID()}`,
+      threadId,
+      subject: 'RE: A secret request',
+      receivedAt: new Date(),
+      status: 'processed',
+      source: 'upload',
+      importId: imp.id,
+    })
+    .returning({ id: messages.id });
+  await repos.rateMemoryRepo.insertObservations(a.scope, [
+    { ...memoryObservation(sent!.id, `a-${newTraceId()}`), kind: 'sold' },
+  ]);
+  const { rows } = await repos.rateMemoryRepo.listObservations(a.scope, { timeZone: 'Asia/Dubai', limit: 1 });
+  return {
+    connectionId,
+    importId: imp.id,
+    messageId: m!.id,
+    sentId: sent!.id,
+    threadId,
+    observationId: rows[0]!.id,
+  };
+}
+
 /** An inbound WhatsApp message of tenant A from +971500000111. */
 async function aWhatsApp(): Promise<string> {
   const [conn] = await unwrap(db)
@@ -4973,6 +5246,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'rateMemoryRepo',
   'trackingRepo',
   'liveRepo',
   'forwardingRepo',

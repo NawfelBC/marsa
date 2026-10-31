@@ -55,7 +55,8 @@ describe('demo seed v2', () => {
       shipments: 237,
       orgs: ALL_DEMO_ORGANIZATIONS.length,
       mailboxes: 3,
-      connections: 5,
+      // M14 added the `mail_import` connection of the past-emails import.
+      connections: 6,
     });
   });
 
