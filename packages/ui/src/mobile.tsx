@@ -2,6 +2,7 @@ import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cx } from './cx';
 import { LogoTile } from './logo';
+import { Skeleton } from './states';
 
 // The phone frame (design/screens/Phone*): a 56 px top bar, the body, and either the 84 px tab bar or, on
 // detail screens, a sticky action bar. No fake status bar: the real one belongs to the phone.
@@ -77,14 +78,26 @@ export interface TabBarItem {
 }
 
 /** The phone's main navigation; `label` only changes for a sample drawn inside another page. */
-export function TabBar({ items, label = 'Main' }: { items: TabBarItem[]; label?: string }) {
+export function TabBar({
+  items,
+  label = 'Main',
+  pendingKey,
+}: {
+  items: TabBarItem[];
+  label?: string;
+  /**
+   * The tab just tapped whose screen is still loading: it lights at once, like a native tab bar, while
+   * `aria-current` stays on the page actually shown.
+   */
+  pendingKey?: string;
+}) {
   return (
     <nav className="tabbar" aria-label={label}>
       {items.map((t) => (
         <a
           key={t.key}
           href={t.href}
-          className={cx('tab', t.active && 'on')}
+          className={cx('tab', (pendingKey ? t.key === pendingKey : t.active) && 'on')}
           aria-current={t.active ? 'page' : undefined}
         >
           <span className="tab-icon">
@@ -102,6 +115,122 @@ export function TabBar({ items, label = 'Main' }: { items: TabBarItem[]; label?:
         </a>
       ))}
     </nav>
+  );
+}
+
+/**
+ * The outline of a phone screen while it loads: the home cards, the More menu, or a list under its
+ * filter chips (`list`), a search field and chips (`search`), or a segmented control (`segmented`).
+ */
+export type MobileSkeletonShape = 'home' | 'menu' | 'list' | 'search' | 'segmented';
+
+const LIST_ROWS = [
+  ['72%', '48%', '30%'],
+  ['64%', '56%', '34%'],
+  ['78%', '42%', '28%'],
+  ['58%', '50%', '32%'],
+  ['70%', '46%', '26%'],
+  ['62%', '52%', '30%'],
+] as const;
+
+function SkeletonShape({ shape }: { shape: MobileSkeletonShape }) {
+  if (shape === 'home') {
+    return (
+      <>
+        <div className="skel-lines">
+          <Skeleton width={110} />
+          <Skeleton width={210} height={22} />
+          <Skeleton width={250} height={12} />
+        </div>
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="group skel-card">
+            <div className="skel-lines">
+              <Skeleton width={56} />
+              <Skeleton width={92} height={26} />
+              <Skeleton width={150} />
+            </div>
+          </div>
+        ))}
+      </>
+    );
+  }
+  if (shape === 'menu') {
+    return (
+      <>
+        <div className="group skel-profile">
+          <Skeleton width={40} height={40} className="skel-round" />
+          <div className="skel-lines">
+            <Skeleton width="55%" height={12} />
+            <Skeleton width="75%" />
+          </div>
+        </div>
+        <div className="group">
+          {['30%', '24%', '36%', '26%', '32%', '28%'].map((w, i) => (
+            <div key={i} className="cell">
+              <Skeleton width={20} height={20} className="skel-icon" />
+              <Skeleton width={w} height={12} />
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  }
+  const chips = (
+    <div className="skel-chips">
+      {[52, 78, 104, 80].map((w, i) => (
+        <Skeleton key={i} width={w} height={36} className="skel-chip" />
+      ))}
+    </div>
+  );
+  return (
+    <>
+      {shape === 'search' ? <Skeleton height={44} className="skel-field" /> : null}
+      {shape === 'segmented' ? <Skeleton height={36} className="skel-field" /> : chips}
+      <div className="group">
+        {LIST_ROWS.map(([a, b, c], i) => (
+          <div key={i} className="item tall">
+            <span className="skel-lines">
+              <Skeleton width={a} height={12} />
+              <Skeleton width={b} />
+              <Skeleton width={c} />
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/**
+ * A phone screen while it loads, drawn the moment its tab is tapped: the real title (and the top bar's
+ * buttons) at once, grey blocks where the content will be. It covers the old screen down to the tab bar.
+ */
+export function MobileScreenSkeleton({
+  title,
+  brand = false,
+  actions,
+  shape,
+  label,
+}: {
+  title: ReactNode;
+  brand?: boolean;
+  actions?: ReactNode;
+  shape: MobileSkeletonShape;
+  /** What is loading, for screen readers ("Loading Approvals"). */
+  label: string;
+}) {
+  return (
+    <div className="app mob mob-skeleton">
+      <MobileTopBar title={title} brand={brand} actions={actions} />
+      <div className={cx('mob-body', shape === 'home' ? 'hm-pbody' : 'dense')} aria-busy="true">
+        <span role="status" className="sr-only">
+          Loading {label}
+        </span>
+        <div className="skel-screen" aria-hidden="true">
+          <SkeletonShape shape={shape} />
+        </div>
+      </div>
+    </div>
   );
 }
 

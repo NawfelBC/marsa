@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
   // Scanned supplier invoices are uploaded through a Server Action (up to 25 MB, 04-architecture §11).
   experimental: {
     serverActions: { bodySizeLimit: '26mb' },
+    // The phone's tabs are fetched ahead (B213, app/app/_shell/nav-tab-bar.tsx). A fetched tab opens
+    // with its content for 30 s (Next's floor, default 5 min), so a tapped queue is never older than that;
+    // a decision's revalidatePath clears them all at once.
+    staleTimes: { static: 30 },
     // The Docker build sets one CPU so its build workers fit a 2 GB VM (infra/docker/Dockerfile).
     ...(process.env.NEXT_BUILD_CPUS ? { cpus: Number(process.env.NEXT_BUILD_CPUS) } : {}),
   },

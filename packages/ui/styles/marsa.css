@@ -1905,6 +1905,67 @@ button.side-user-row:hover {
   justify-content: center;
   font-variant-numeric: tabular-nums;
 }
+/* Instant tab switch: the tapped screen's outline covers the old one, under the operator bar and down to
+   the tab bar, until its content arrives (apps/web NavTabBar). */
+.mob-skeleton {
+  position: fixed;
+  inset: var(--sticky-top, 0px) 0 calc(56px + env(safe-area-inset-bottom, 0px));
+  z-index: 21;
+  min-height: 0;
+  overflow: hidden;
+}
+.mob-skeleton .mob-top {
+  top: 0;
+}
+.skel-screen {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+.skel-lines {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.skel-chips {
+  display: flex;
+  gap: 8px;
+  overflow: hidden;
+}
+.app .skel-chip {
+  flex: none;
+  border-radius: 8px;
+}
+.app .skel-field {
+  flex: none;
+  border-radius: 10px;
+}
+.skel-card {
+  display: flex;
+  align-items: center;
+  min-height: 104px;
+  padding: 16px;
+  border-radius: 14px;
+}
+.skel-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+}
+.app .skel-round {
+  flex: none;
+  border-radius: 50%;
+}
+.app .skel-icon {
+  flex: none;
+  border-radius: 5px;
+}
+.tabbar-host {
+  display: contents;
+}
 .actionbar {
   position: fixed;
   left: 0;
