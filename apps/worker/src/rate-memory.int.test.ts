@@ -384,8 +384,8 @@ describe('uploaded export', () => {
       })
       .from(schema.messages)
       .where(eq(schema.messages.tenantId, t.id));
-    // 12 cases + 2 forwards + 1 request.
-    expect(rows).toHaveLength(15);
+    // 13 cases + 2 forwards + 1 request.
+    expect(rows).toHaveLength(16);
     expect(rows.every((r) => r.source === 'upload' && r.importId === importId)).toBe(true);
     const sent = rows.filter((r) => r.direction === 'outbound').map((r) => r.subject);
     expect(sent.sort()).toEqual(
@@ -399,7 +399,7 @@ describe('uploaded export', () => {
     expect(rows.filter((r) => r.classification === 'quote_sent')).toHaveLength(4);
     expect(rows.filter((r) => r.status === 'new')).toHaveLength(0);
     const imp = await rateMemoryRepo.getImport(scope, importId);
-    expect(imp).toMatchObject({ status: 'done', messagesRead: 16, messagesStored: 15 });
+    expect(imp).toMatchObject({ status: 'done', messagesRead: 17, messagesStored: 16 });
     expect(imp!.errors.map((e) => e.item)).toEqual(['Kanzara Cargo/Inbox/old.msg']);
   });
 
@@ -434,7 +434,7 @@ describe('uploaded export', () => {
     expect(read.has(subject('customer-acceptance'))).toBe(false);
     expect(read.has(REQUEST.subject)).toBe(false);
     expect(read.has(subject('partner-xlsx-rate-sheet'))).toBe(true);
-    expect(read.size).toBe(10);
+    expect(read.size).toBe(11);
   });
 
   it('creates nothing else: no quote, approval, task, notification, memory, organization or event', async () => {

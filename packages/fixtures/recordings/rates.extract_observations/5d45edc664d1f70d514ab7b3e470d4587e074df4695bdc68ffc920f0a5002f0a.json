@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "5d45edc664d1f70d514ab7b3e470d4587e074df4695bdc68ffc920f0a5002f0a",
+  "inputPreview": "{\"attachmentsText\":\"--- SinoBridge_offer_NGB_JEA.pdf --- Sino Bridge Logistics offer Port of loading: Ningbo Port of discharge: Jebel Ali Ocean freight: USD 2,750 per 40HC Transit time: 19 days Valid until: 20 Nov 2026\",\"bodyText\":\"Dear Imran,\\n\\nPlease see our offer attached.\\n\\nBest regards,\\nWend",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Ningbo",
+            "confidence": 1,
+            "source": {
+              "quote": "Port of loading: Ningbo",
+              "page": null
+            }
+          },
+          "originLocode": "CNNGB",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Port of discharge: Jebel Ali",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 2750,
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight: USD 2,750 per 40HC",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight: USD 2,750 per 40HC",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 19,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-20",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until: 20 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Sino Bridge Logistics",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Ningbo\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Port of loading: Ningbo\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNNGB\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Port of discharge: Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 2750,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight: USD 2,750 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight: USD 2,750 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 19,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-20\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until: 20 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Sino Bridge Logistics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1556,
+    "outputTokens": 479
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:53:04.159Z",
+  "latencyMs": 2051,
+  "input": {
+    "attachmentsText": "--- SinoBridge_offer_NGB_JEA.pdf --- Sino Bridge Logistics offer Port of loading: Ningbo Port of discharge: Jebel Ali Ocean freight: USD 2,750 per 40HC Transit time: 19 days Valid until: 20 Nov 2026",
+    "bodyText": "Dear Imran,\n\nPlease see our offer attached.\n\nBest regards,\nWendy",
+    "counterpart": {
+      "name": "Sino Bridge Logistics",
+      "role": "partner"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "rates@sinobridge-logistics.example",
+      "name": "Sino Bridge Logistics"
+    },
+    "messageDate": "2026-10-24",
+    "subject": "RE: Rate request Ningbo - Jebel Ali 1x40HC"
+  }
+}

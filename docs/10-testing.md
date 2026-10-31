@@ -161,7 +161,7 @@ Minimum sizes before a prompt is used in the demo (stated only here):
 | Drafts (quote replies, chases, follow-ups, reminders, briefs, WhatsApp answers) | rubric: (1) all facts match the structured input exactly (prices, dates, refs — checked by code: every number in the draft must appear in the input), (2) nothing invented, (3) right language, (4) right tone and length, (5) clear ask/next step. (1)–(2) automatic; (3) automatic (language detection); (4)–(5) optional LLM-as-judge with a fixed judge prompt, plus a human spot check of 10 random drafts per run recorded in the report | (1)–(3) 100%; judge average ≥ 4/5; human spot check no blocking issue |
 | Knowledge answers | cites at least one correct source; answers "I don't know" for out-of-scope questions | ≥ 90% correct citation, 100% refusal on out-of-scope set |
 | Tender mapping | column mapping exact; lane location resolution | mapping 100% on the set; location resolution ≥ 95% |
-| Rate observations (`rates.extract_observations`, 12 cases) | `hasPrices` exact; prices, currencies and kinds as sets per case | `hasPrices` and prices ≥ 98% (critical); mode and validity ≥ 95% |
+| Rate observations (`rates.extract_observations`, 13 cases) | `hasPrices` exact; prices, currencies and kinds as sets per case | `hasPrices` and prices ≥ 98% (critical); mode and validity ≥ 95% |
 
 ### 4.4 Shadow run (rate memory from a mailbox export, M14)
 
