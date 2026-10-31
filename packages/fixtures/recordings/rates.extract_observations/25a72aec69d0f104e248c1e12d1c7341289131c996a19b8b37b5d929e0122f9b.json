@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "25a72aec69d0f104e248c1e12d1c7341289131c996a19b8b37b5d929e0122f9b",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Ravi, Thank you for your enquiry. Please find our offer Q-1110: Sea freight LCL Jebel Ali to Dammam: USD 62 per W/M Valid until 2 Nov 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: Blue Dune T",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_lcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight LCL Jebel Ali to Dammam: USD 62 per W/M",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Dammam",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight LCL Jebel Ali to Dammam: USD 62 per W/M",
+              "page": null
+            }
+          },
+          "destinationLocode": "SADMM",
+          "via": null,
+          "equipment": null,
+          "unit": "per_wm",
+          "price": {
+            "value": 62,
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight LCL Jebel Ali to Dammam: USD 62 per W/M",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight LCL Jebel Ali to Dammam: USD 62 per W/M",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-02",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 2 Nov 2026.",
+              "page": null
+            }
+          },
+          "party": "Blue Dune Textiles",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_lcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight LCL Jebel Ali to Dammam: USD 62 per W/M\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Dammam\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight LCL Jebel Ali to Dammam: USD 62 per W/M\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"SADMM\",\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_wm\",\n      \"price\": {\n        \"value\": 62,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight LCL Jebel Ali to Dammam: USD 62 per W/M\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight LCL Jebel Ali to Dammam: USD 62 per W/M\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-02\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 2 Nov 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Blue Dune Textiles\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1629,
+    "outputTokens": 500
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:04:00.726Z",
+  "latencyMs": 2004,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Ravi, Thank you for your enquiry. Please find our offer Q-1110: Sea freight LCL Jebel Ali to Dammam: USD 62 per W/M Valid until 2 Nov 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: Blue Dune Textiles <ravi@bluedune.example> Subject: Rate request Jebel Ali-Dammam Dear Kanzara team, Please send your best rate for sea freight lcl Jebel Ali to Dammam. Cargo: 6 pallets, 7.2 cbm, 2,400 kg. Ready date: next week.",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-21",
+    "subject": "RE: Rate request Jebel Ali-Dammam | Q-1110"
+  }
+}

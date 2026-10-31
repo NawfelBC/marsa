@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "a7ada487a4ce86257cc160fe306559ee5704da53d68eb4d537df206bcb6eedff",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"السلام عليكم، نرجو تزويدنا بعرض سعر للشحن البري من Jebel Ali إلى Riyadh. البضاعة: 1 x 40ft flatbed of building materials. جاهزة الأسبوع القادم. شكراً، محمد مؤسسة النخبة للتجارة\",\"channel\":\"email\",\"from\":{\"address\":\"mohammed@alnukhba.example\",\"name\":\"مؤسسة النخبة للتجارة",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Request for a rate quote for land freight from Jebel Ali to Riyadh for one 40ft flatbed of building materials available next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for a rate quote for land freight from Jebel Ali to Riyadh for one 40ft flatbed of building materials available next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1048,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:54.077Z",
+  "latencyMs": 1804,
+  "input": {
+    "attachments": [],
+    "bodyText": "السلام عليكم، نرجو تزويدنا بعرض سعر للشحن البري من Jebel Ali إلى Riyadh. البضاعة: 1 x 40ft flatbed of building materials. جاهزة الأسبوع القادم. شكراً، محمد مؤسسة النخبة للتجارة",
+    "channel": "email",
+    "from": {
+      "address": "mohammed@alnukhba.example",
+      "name": "مؤسسة النخبة للتجارة"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "طلب عرض سعر Jebel Ali - Riyadh"
+  }
+}

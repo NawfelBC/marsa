@@ -1,0 +1,44 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "41a4555b09d8c811b82f959588e6be6b7cbe4735acc907aab9d369412c290f76",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Your parcel SW880137 is out for delivery today between 10:00 and 14:00.\",\"channel\":\"email\",\"from\":{\"address\":\"tracking@swiftcourier.example\",\"name\":\"Swift Courier\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Your shipment SW880137 is out for delivery\"}",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "other",
+          "value": "SW880137",
+          "quote": "Your shipment SW880137 is out for delivery"
+        }
+      ],
+      "summary": "Parcel SW880137 is out for delivery today between 10:00 and 14:00.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"other\",\n      \"value\": \"SW880137\",\n      \"quote\": \"Your shipment SW880137 is out for delivery\"\n    }\n  ],\n  \"summary\": \"Parcel SW880137 is out for delivery today between 10:00 and 14:00.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 998,
+    "outputTokens": 148
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:52.254Z",
+  "latencyMs": 1623,
+  "input": {
+    "attachments": [],
+    "bodyText": "Your parcel SW880137 is out for delivery today between 10:00 and 14:00.",
+    "channel": "email",
+    "from": {
+      "address": "tracking@swiftcourier.example",
+      "name": "Swift Courier"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Your shipment SW880137 is out for delivery"
+  }
+}

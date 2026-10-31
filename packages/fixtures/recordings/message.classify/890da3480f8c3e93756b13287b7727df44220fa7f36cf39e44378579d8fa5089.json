@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "890da3480f8c3e93756b13287b7727df44220fa7f36cf39e44378579d8fa5089",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi team, نحتاج سعر please for Shanghai to Jebel Ali: 1 x 40HC of furniture. Ready next week. شكراً Lina\",\"channel\":\"email\",\"from\":{\"address\":\"lina@coralbev.example\",\"name\":\"Coral Beverages\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Rate request Shanghai-Jeb",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests a rate for a 40HC container of furniture from Shanghai to Jebel Ali, ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a rate for a 40HC container of furniture from Shanghai to Jebel Ali, ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1004,
+    "outputTokens": 89
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:30.320Z",
+  "latencyMs": 888,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi team, نحتاج سعر please for Shanghai to Jebel Ali: 1 x 40HC of furniture. Ready next week. شكراً Lina",
+    "channel": "email",
+    "from": {
+      "address": "lina@coralbev.example",
+      "name": "Coral Beverages"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Shanghai-Jebel Ali"
+  }
+}

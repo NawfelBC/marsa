@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "996fe450b764365f3d5800492a9ce75c19aeaf4a0ec7623a421b9bb040ecfe57",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Please quote this one. Lina: hi bro price Jebel Ali to Riyadh 1 x 40ft flatbed of building materials pls, urgent\",\"channel\":\"email\",\"from\":{\"address\":\"lina@coralbev.example\",\"name\":\"Lina\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"WhatsApp\"}",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "urgent",
+      "references": [],
+      "summary": "Lina requests an urgent quote for 1x40ft flatbed of building materials from Jebel Ali to Riyadh.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"urgent\",\n  \"references\": [],\n  \"summary\": \"Lina requests an urgent quote for 1x40ft flatbed of building materials from Jebel Ali to Riyadh.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 991,
+    "outputTokens": 93
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:21.717Z",
+  "latencyMs": 1428,
+  "input": {
+    "attachments": [],
+    "bodyText": "Please quote this one. Lina: hi bro price Jebel Ali to Riyadh 1 x 40ft flatbed of building materials pls, urgent",
+    "channel": "email",
+    "from": {
+      "address": "lina@coralbev.example",
+      "name": "Lina"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "WhatsApp"
+  }
+}

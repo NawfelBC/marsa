@@ -18,10 +18,14 @@ export function arg(name: string): string | undefined {
   return at >= 0 && argv[at + 1] && !argv[at + 1]!.startsWith('--') ? argv[at + 1] : undefined;
 }
 
-export function shadowResources(): { env: Env; db: Db; deps: ShadowDeps; ai: AiRuntime; log: Logger; label: string } {
+export function shadowResources(
+  defaultProvider?: 'gemini' | 'fake',
+): { env: Env; db: Db; deps: ShadowDeps; ai: AiRuntime; log: Logger; label: string } {
   const env = loadEnv();
   const record = process.argv.includes('--record');
-  const provider = record ? 'fake' : ((arg('provider') as 'gemini' | 'fake' | undefined) ?? env.AI_PROVIDER);
+  const provider = record
+    ? 'fake'
+    : ((arg('provider') as 'gemini' | 'fake' | undefined) ?? defaultProvider ?? env.AI_PROVIDER);
   const quiet = !process.argv.includes('--verbose');
   const log = createLogger({
     service: 'script',

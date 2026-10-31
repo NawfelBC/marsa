@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "5d462ce3afbc22a7d9f8a7e3d584cc38d1ed3c6f9ebc8411577ce3da4824ae9e",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Our weekly LCL consolidation Jebel Ali to Dammam sails every Sunday. Rate: USD 38 per W/M, minimum 1 W/M Valid until 20 Oct 2026. Regards, Rashid Gulf Consol LCL\",\"channel\":\"email\",\"from\":{\"address\":\"offers@gulfconsol.example\",\"name\":\"Gulf Consol LCL\"",
+  "response": {
+    "data": {
+      "classification": "marketing",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Gulf Consol LCL sent a weekly promotional rate update for their Jebel Ali to Dammam LCL service.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Gulf Consol LCL sent a weekly promotional rate update for their Jebel Ali to Dammam LCL service.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1039,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:41.480Z",
+  "latencyMs": 1564,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Our weekly LCL consolidation Jebel Ali to Dammam sails every Sunday. Rate: USD 38 per W/M, minimum 1 W/M Valid until 20 Oct 2026. Regards, Rashid Gulf Consol LCL",
+    "channel": "email",
+    "from": {
+      "address": "offers@gulfconsol.example",
+      "name": "Gulf Consol LCL"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Weekly LCL service Jebel Ali - Dammam"
+  }
+}

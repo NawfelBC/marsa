@@ -1,0 +1,176 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "3748097bb25e55d3d34c0c8b3c918dd0f844c3ddae86592b93c5933c0ef10e59",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Please quote this one. Omar: hi bro price Karachi to Jebel Ali 1 x 20GP of rice pls, urgent\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"logistics@desertrose.example\",\"name\":\"Omar\"},\"messageDate\":\"2026-10-23 (Friday)\",\"subject\":\"WhatsApp\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 1,
+        "source": {
+          "quote": "1 x 20GP",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Karachi",
+        "confidence": 1,
+        "source": {
+          "quote": "Karachi",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Jebel Ali",
+        "confidence": 1,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "20GP",
+            "confidence": 1,
+            "source": {
+              "quote": "20GP",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "quote": "1 x 20GP",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "rice",
+        "confidence": 1,
+        "source": {
+          "quote": "rice",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "rice",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "asap",
+        "confidence": 0.9,
+        "source": {
+          "quote": "urgent",
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"1 x 20GP\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Karachi\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Karachi\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1 x 20GP\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"rice\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"rice\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"rice\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"asap\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"urgent\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1176,
+    "outputTokens": 907
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:08:27.553Z",
+  "latencyMs": 2681,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Please quote this one. Omar: hi bro price Karachi to Jebel Ali 1 x 20GP of rice pls, urgent",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "logistics@desertrose.example",
+      "name": "Omar"
+    },
+    "messageDate": "2026-10-23 (Friday)",
+    "subject": "WhatsApp"
+  }
+}

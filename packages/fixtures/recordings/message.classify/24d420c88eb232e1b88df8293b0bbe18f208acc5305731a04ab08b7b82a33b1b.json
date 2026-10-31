@@ -1,0 +1,49 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "24d420c88eb232e1b88df8293b0bbe18f208acc5305731a04ab08b7b82a33b1b",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi,\\n\\nThe price is fine, please go ahead and book.\\n\\nFatima\",\"channel\":\"email\",\"from\":{\"address\":\"fatima@alnoor-trading.example\",\"name\":\"Al Noor Trading\"},\"mailboxPurpose\":null,\"regexReferences\":[{\"kind\":\"quote_number\",\"value\":\"Q1101\"}],\"subject\":\"RE: Rate request Sha",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "Q-1101",
+          "quote": "RE: Rate request Shanghai-Jebel Ali | Q-1101"
+        }
+      ],
+      "summary": "Customer accepted the rate and requested to proceed with the booking.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1101\",\n      \"quote\": \"RE: Rate request Shanghai-Jebel Ali | Q-1101\"\n    }\n  ],\n  \"summary\": \"Customer accepted the rate and requested to proceed with the booking.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1028,
+    "outputTokens": 133
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:41.578Z",
+  "latencyMs": 1661,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi,\n\nThe price is fine, please go ahead and book.\n\nFatima",
+    "channel": "email",
+    "from": {
+      "address": "fatima@alnoor-trading.example",
+      "name": "Al Noor Trading"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [
+      {
+        "kind": "quote_number",
+        "value": "Q1101"
+      }
+    ],
+    "subject": "RE: Rate request Shanghai-Jebel Ali | Q-1101"
+  }
+}

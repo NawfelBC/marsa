@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "c001d56527681ed59c1a0a40e7c3c088351c9558638fc725a2088cc20ae24373",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi all,\\n\\nCustomer visit next Tuesday. Details in the shared folder.\\n\\nReema\",\"channel\":\"email\",\"from\":{\"address\":\"reema@kanzara-cargo.example\",\"name\":\"Reema Haddad\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Customer visit next Tuesday\"}",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Reema informs the team about a customer visit next Tuesday, with details in the shared folder.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Reema informs the team about a customer visit next Tuesday, with details in the shared folder.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 988,
+    "outputTokens": 85
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:51.838Z",
+  "latencyMs": 1026,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi all,\n\nCustomer visit next Tuesday. Details in the shared folder.\n\nReema",
+    "channel": "email",
+    "from": {
+      "address": "reema@kanzara-cargo.example",
+      "name": "Reema Haddad"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Customer visit next Tuesday"
+  }
+}

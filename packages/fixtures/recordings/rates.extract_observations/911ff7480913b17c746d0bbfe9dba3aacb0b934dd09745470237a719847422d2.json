@@ -1,0 +1,262 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "911ff7480913b17c746d0bbfe9dba3aacb0b934dd09745470237a719847422d2",
+  "inputPreview": "{\"attachmentsText\":\"--- Meridian_Shipping_rates.xlsx --- ## Sheet: Rates | Meridian Shipping rate bulletin | | Currency: USD | | Valid 13 Oct 2026 to 12 Nov 2026 | | POL | POD | 20GP | 40HC | | Karachi | Jebel Ali | 380 | 690 | | Nhava Sheva | Jebel Ali | 410 | 720 |\",\"bodyText\":\"Dear valued custome",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Karachi",
+            "confidence": 1,
+            "source": {
+              "quote": "Karachi | Jebel Ali | 380 | 690",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Karachi | Jebel Ali | 380 | 690",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 380,
+            "confidence": 1,
+            "source": {
+              "quote": "Karachi | Jebel Ali | 380 | 690",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Currency: USD",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-13",
+          "validTo": {
+            "value": "2026-11-12",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid 13 Oct 2026 to 12 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Meridian Shipping",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Karachi",
+            "confidence": 1,
+            "source": {
+              "quote": "Karachi | Jebel Ali | 380 | 690",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Karachi | Jebel Ali | 380 | 690",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 690,
+            "confidence": 1,
+            "source": {
+              "quote": "Karachi | Jebel Ali | 380 | 690",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Currency: USD",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-13",
+          "validTo": {
+            "value": "2026-11-12",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid 13 Oct 2026 to 12 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Meridian Shipping",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "Nhava Sheva | Jebel Ali | 410 | 720",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Nhava Sheva | Jebel Ali | 410 | 720",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 410,
+            "confidence": 1,
+            "source": {
+              "quote": "Nhava Sheva | Jebel Ali | 410 | 720",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Currency: USD",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-13",
+          "validTo": {
+            "value": "2026-11-12",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid 13 Oct 2026 to 12 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Meridian Shipping",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "Nhava Sheva | Jebel Ali | 410 | 720",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Nhava Sheva | Jebel Ali | 410 | 720",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 720,
+            "confidence": 1,
+            "source": {
+              "quote": "Nhava Sheva | Jebel Ali | 410 | 720",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Currency: USD",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-13",
+          "validTo": {
+            "value": "2026-11-12",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid 13 Oct 2026 to 12 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Meridian Shipping",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Karachi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Karachi | Jebel Ali | 380 | 690\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Karachi | Jebel Ali | 380 | 690\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 380,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Karachi | Jebel Ali | 380 | 690\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Currency: USD\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-13\",\n      \"validTo\": {\n        \"value\": \"2026-11-12\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid 13 Oct 2026 to 12 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Meridian Shipping\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Karachi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Karachi | Jebel Ali | 380 | 690\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Karachi | Jebel Ali | 380 | 690\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 690,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Karachi | Jebel Ali | 380 | 690\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Currency: USD\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-13\",\n      \"validTo\": {\n        \"value\": \"2026-11-12\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid 13 Oct 2026 to 12 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Meridian Shipping\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Nhava Sheva | Jebel Ali | 410 | 720\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Nhava Sheva | Jebel Ali | 410 | 720\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 410,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Nhava Sheva | Jebel Ali | 410 | 720\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Currency: USD\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-13\",\n      \"validTo\": {\n        \"value\": \"2026-11-12\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid 13 Oct 2026 to 12 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Meridian Shipping\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Nhava Sheva | Jebel Ali | 410 | 720\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Nhava Sheva | Jebel Ali | 410 | 720\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 720,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Nhava Sheva | Jebel Ali | 410 | 720\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Currency: USD\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-13\",\n      \"validTo\": {\n        \"value\": \"2026-11-12\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid 13 Oct 2026 to 12 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Meridian Shipping\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1611,
+    "outputTokens": 1897
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:35.660Z",
+  "latencyMs": 3936,
+  "input": {
+    "attachmentsText": "--- Meridian_Shipping_rates.xlsx --- ## Sheet: Rates | Meridian Shipping rate bulletin | | Currency: USD | | Valid 13 Oct 2026 to 12 Nov 2026 | | POL | POD | 20GP | 40HC | | Karachi | Jebel Ali | 380 | 690 | | Nhava Sheva | Jebel Ali | 410 | 720 |",
+    "bodyText": "Dear valued customer, Please find attached our rates valid 13 Oct 2026 to 12 Nov 2026. Surcharges as per tariff. Rates team Meridian Shipping",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "rates@meridianship.example",
+      "name": "Meridian Shipping"
+    },
+    "messageDate": "2026-10-10",
+    "subject": "Meridian Shipping rate bulletin, valid from 13 Oct 2026"
+  }
+}

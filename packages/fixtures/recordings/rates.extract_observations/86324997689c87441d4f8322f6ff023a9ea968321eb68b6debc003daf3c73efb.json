@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "86324997689c87441d4f8322f6ff023a9ea968321eb68b6debc003daf3c73efb",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Daniel, Thank you for your enquiry. Please find our offer Q-1105: Air freight Dubai (DXB) to Frankfurt (FRA): AED 9.50 per kg Valid until 12 Oct 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: ",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "air",
+          "origin": {
+            "value": "Dubai",
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight Dubai (DXB) to Frankfurt (FRA): AED 9.50 per kg",
+              "page": null
+            }
+          },
+          "originLocode": "DXB",
+          "destination": {
+            "value": "Frankfurt",
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight Dubai (DXB) to Frankfurt (FRA): AED 9.50 per kg",
+              "page": null
+            }
+          },
+          "destinationLocode": "FRA",
+          "via": null,
+          "equipment": null,
+          "unit": "per_kg",
+          "price": {
+            "value": 9.5,
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight Dubai (DXB) to Frankfurt (FRA): AED 9.50 per kg",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight Dubai (DXB) to Frankfurt (FRA): AED 9.50 per kg",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-12",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 12 Oct 2026.",
+              "page": null
+            }
+          },
+          "party": "Horizon Foods",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"air\",\n      \"origin\": {\n        \"value\": \"Dubai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight Dubai (DXB) to Frankfurt (FRA): AED 9.50 per kg\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"DXB\",\n      \"destination\": {\n        \"value\": \"Frankfurt\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight Dubai (DXB) to Frankfurt (FRA): AED 9.50 per kg\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"FRA\",\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_kg\",\n      \"price\": {\n        \"value\": 9.5,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight Dubai (DXB) to Frankfurt (FRA): AED 9.50 per kg\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight Dubai (DXB) to Frankfurt (FRA): AED 9.50 per kg\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-12\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 12 Oct 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Horizon Foods\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1631,
+    "outputTokens": 498
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:00.600Z",
+  "latencyMs": 2451,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Daniel, Thank you for your enquiry. Please find our offer Q-1105: Air freight Dubai (DXB) to Frankfurt (FRA): AED 9.50 per kg Valid until 12 Oct 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: Horizon Foods <procurement@horizonfoods.example> Subject: Rate request Dubai-Frankfurt Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Frankfurt (FRA). Cargo: 3 pallets, 120x80x100 cm, 410 kg. Ready date: next week.",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-09-29",
+    "subject": "RE: Rate request Dubai-Frankfurt | Q-1105"
+  }
+}

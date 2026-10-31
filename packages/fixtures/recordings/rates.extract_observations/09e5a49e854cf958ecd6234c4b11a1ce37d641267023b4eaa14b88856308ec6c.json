@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "09e5a49e854cf958ecd6234c4b11a1ce37d641267023b4eaa14b88856308ec6c",
+  "inputPreview": "{\"attachmentsText\":\"--- Q-1113.xlsx --- ## Sheet: Quotation | Kanzara Cargo quotation Q-1113 | | Customer: Desert Rose Electronics | | Valid until 2026-10-30 | | Origin | Destination | Equipment | Rate (USD) | | Jebel Ali | Nhava Sheva | 20GP | 680 |\",\"bodyText\":\"Dear Omar, Our rate is in the attach",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "Nhava Sheva",
+              "page": null
+            }
+          },
+          "destinationLocode": "INNSA",
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 680,
+            "confidence": 1,
+            "source": {
+              "quote": "680",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Rate (USD)",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-30",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 2026-10-30",
+              "page": null
+            }
+          },
+          "party": "Desert Rose Electronics",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Nhava Sheva\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"INNSA\",\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 680,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"680\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Rate (USD)\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 2026-10-30\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Desert Rose Electronics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1671,
+    "outputTokens": 447
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:57.127Z",
+  "latencyMs": 1743,
+  "input": {
+    "attachmentsText": "--- Q-1113.xlsx --- ## Sheet: Quotation | Kanzara Cargo quotation Q-1113 | | Customer: Desert Rose Electronics | | Valid until 2026-10-30 | | Origin | Destination | Equipment | Rate (USD) | | Jebel Ali | Nhava Sheva | 20GP | 680 |",
+    "bodyText": "Dear Omar, Our rate is in the attached sheet (Q-1113). Regards, Kanzara Cargo Sales -----Original Message----- From: Desert Rose Electronics <logistics@desertrose.example> Subject: Rate request Jebel Ali-Nhava Sheva Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Nhava Sheva. Cargo: 1 x 20GP of steel coils. Ready date: next week.",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-19",
+    "subject": "RE: Rate request Jebel Ali-Nhava Sheva | Q-1113"
+  }
+}

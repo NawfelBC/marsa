@@ -1,0 +1,161 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "b6a00677b0abc8b027523167299c221bf2454325aa65ab9dc44c734cd553eab3",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Hello, We need a price for a container from Ningbo to Dubai. Please advise. Thanks, Sara\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"sara@marinamedical.example\",\"name\":\"Marina Medical Supplies\"},\"messageDate\":\"2026-10-05 (Monday)\",\"subject\":\"Rate request",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.8,
+        "source": {
+          "quote": "container",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Ningbo",
+        "confidence": 1,
+        "source": {
+          "quote": "Ningbo",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Dubai",
+        "confidence": 1,
+        "source": {
+          "quote": "Dubai",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "container",
+        "confidence": 0.9,
+        "source": {
+          "quote": "container",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "Which container type?",
+        "What is the commodity?",
+        "What is the gross weight?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"container\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Ningbo\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Ningbo\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Dubai\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Dubai\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"container\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"container\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"Which container type?\",\n    \"What is the commodity?\",\n    \"What is the gross weight?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1184,
+    "outputTokens": 808
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:05:05.361Z",
+  "latencyMs": 2551,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Hello, We need a price for a container from Ningbo to Dubai. Please advise. Thanks, Sara",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "sara@marinamedical.example",
+      "name": "Marina Medical Supplies"
+    },
+    "messageDate": "2026-10-05 (Monday)",
+    "subject": "Rate request Ningbo-Jebel Ali"
+  }
+}

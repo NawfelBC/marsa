@@ -1,0 +1,262 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "12ef48b16f97e3c3b4ad833e6193672fd3e1ec2c2f935b255fa233da47424a63",
+  "inputPreview": "{\"attachmentsText\":\"--- Orient_Line_rates.xlsx --- ## Sheet: Rates | Orient Line rate bulletin | | Currency: USD | | Valid 5 Oct 2026 to 4 Nov 2026 | | POL | POD | 20GP | 40HC | | Jebel Ali | Nhava Sheva | 450 | 780 | | Jebel Ali | Mundra | 470 | 810 |\",\"bodyText\":\"Dear valued customer, Please find ",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Nhava Sheva | 450 | 780 |",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Nhava Sheva | 450 | 780 |",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 450,
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Nhava Sheva | 450 | 780 |",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "| Currency: USD |",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-05",
+          "validTo": {
+            "value": "2026-11-04",
+            "confidence": 1,
+            "source": {
+              "quote": "| Valid 5 Oct 2026 to 4 Nov 2026 |",
+              "page": null
+            }
+          },
+          "party": "Orient Line",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Nhava Sheva | 450 | 780 |",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Nhava Sheva | 450 | 780 |",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 780,
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Nhava Sheva | 450 | 780 |",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "| Currency: USD |",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-05",
+          "validTo": {
+            "value": "2026-11-04",
+            "confidence": 1,
+            "source": {
+              "quote": "| Valid 5 Oct 2026 to 4 Nov 2026 |",
+              "page": null
+            }
+          },
+          "party": "Orient Line",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Mundra | 470 | 810 |",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Mundra",
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Mundra | 470 | 810 |",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 470,
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Mundra | 470 | 810 |",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "| Currency: USD |",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-05",
+          "validTo": {
+            "value": "2026-11-04",
+            "confidence": 1,
+            "source": {
+              "quote": "| Valid 5 Oct 2026 to 4 Nov 2026 |",
+              "page": null
+            }
+          },
+          "party": "Orient Line",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Mundra | 470 | 810 |",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Mundra",
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Mundra | 470 | 810 |",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 810,
+            "confidence": 1,
+            "source": {
+              "quote": "| Jebel Ali | Mundra | 470 | 810 |",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "| Currency: USD |",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-05",
+          "validTo": {
+            "value": "2026-11-04",
+            "confidence": 1,
+            "source": {
+              "quote": "| Valid 5 Oct 2026 to 4 Nov 2026 |",
+              "page": null
+            }
+          },
+          "party": "Orient Line",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Nhava Sheva | 450 | 780 |\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Nhava Sheva | 450 | 780 |\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 450,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Nhava Sheva | 450 | 780 |\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Currency: USD |\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-05\",\n      \"validTo\": {\n        \"value\": \"2026-11-04\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Valid 5 Oct 2026 to 4 Nov 2026 |\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Orient Line\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Nhava Sheva | 450 | 780 |\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Nhava Sheva | 450 | 780 |\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 780,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Nhava Sheva | 450 | 780 |\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Currency: USD |\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-05\",\n      \"validTo\": {\n        \"value\": \"2026-11-04\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Valid 5 Oct 2026 to 4 Nov 2026 |\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Orient Line\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Mundra | 470 | 810 |\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Mundra\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Mundra | 470 | 810 |\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 470,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Mundra | 470 | 810 |\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Currency: USD |\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-05\",\n      \"validTo\": {\n        \"value\": \"2026-11-04\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Valid 5 Oct 2026 to 4 Nov 2026 |\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Orient Line\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Mundra | 470 | 810 |\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Mundra\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Mundra | 470 | 810 |\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 810,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Jebel Ali | Mundra | 470 | 810 |\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Currency: USD |\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-05\",\n      \"validTo\": {\n        \"value\": \"2026-11-04\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Valid 5 Oct 2026 to 4 Nov 2026 |\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Orient Line\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1602,
+    "outputTokens": 1916
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:05.554Z",
+  "latencyMs": 4902,
+  "input": {
+    "attachmentsText": "--- Orient_Line_rates.xlsx --- ## Sheet: Rates | Orient Line rate bulletin | | Currency: USD | | Valid 5 Oct 2026 to 4 Nov 2026 | | POL | POD | 20GP | 40HC | | Jebel Ali | Nhava Sheva | 450 | 780 | | Jebel Ali | Mundra | 470 | 810 |",
+    "bodyText": "Dear valued customer, Please find attached our rates valid 5 Oct 2026 to 4 Nov 2026. Surcharges as per tariff. Pricing desk Orient Line",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "pricing@orientline.example",
+      "name": "Orient Line"
+    },
+    "messageDate": "2026-10-02",
+    "subject": "Orient Line rate bulletin, valid from 5 Oct 2026"
+  }
+}

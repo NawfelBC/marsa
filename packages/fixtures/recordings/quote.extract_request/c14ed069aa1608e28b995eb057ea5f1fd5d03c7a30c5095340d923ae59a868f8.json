@@ -1,0 +1,180 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "c14ed069aa1608e28b995eb057ea5f1fd5d03c7a30c5095340d923ae59a868f8",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight fcl Shanghai to Khor Fakkan. Cargo: 1 x 40HC of solar panels. Ready date: next week. Best regards, Priya Oasis Home Furnishing\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"priya@oasishome.examp",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.95,
+        "source": {
+          "quote": "sea freight fcl",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Shanghai",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Shanghai",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Khor Fakkan",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Khor Fakkan",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "40HC",
+            "confidence": 0.95,
+            "source": {
+              "quote": "40HC",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 0.95,
+            "source": {
+              "quote": "1 x 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "solar panels",
+        "confidence": 0.95,
+        "source": {
+          "quote": "solar panels",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0.7,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-19",
+        "confidence": 0.8,
+        "source": {
+          "quote": "next week",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total gross weight of the cargo?",
+        "What is the required Incoterm or scope of service (e.g., FOB, CIF, port-to-port, or door delivery)?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"sea freight fcl\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Shanghai\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Shanghai\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Khor Fakkan\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Khor Fakkan\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"1 x 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"solar panels\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"solar panels\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-19\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"next week\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total gross weight of the cargo?\",\n    \"What is the required Incoterm or scope of service (e.g., FOB, CIF, port-to-port, or door delivery)?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1219,
+    "outputTokens": 999,
+    "thinkingTokens": 2798
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:07:33.297Z",
+  "latencyMs": 27652,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight fcl Shanghai to Khor Fakkan. Cargo: 1 x 40HC of solar panels. Ready date: next week. Best regards, Priya Oasis Home Furnishing",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "priya@oasishome.example",
+      "name": "Oasis Home Furnishing"
+    },
+    "messageDate": "2026-10-15 (Thursday)",
+    "subject": "Rate request Shanghai-Khor Fakkan"
+  }
+}

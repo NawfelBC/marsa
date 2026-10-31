@@ -1,0 +1,162 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "adfdd56ccea1aec7137e56d9e2a379e43c89c7585c3d6fa9451136c41fa62476",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Please quote this one. Hassan: hi bro price Frankfurt to Dubai 1 pallet of machine parts pls, urgent\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"hassan@zenithauto.example\",\"name\":\"Hassan\"},\"messageDate\":\"2026-10-03 (Saturday)\",\"subject\":\"WhatsApp\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "unknown",
+        "confidence": 0.6,
+        "source": {
+          "quote": "Frankfurt to Dubai",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Frankfurt",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Frankfurt",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Dubai",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Dubai",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 1,
+        "confidence": 0.95,
+        "source": {
+          "quote": "1 pallet",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallet",
+        "confidence": 0.95,
+        "source": {
+          "quote": "pallet",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "machine parts",
+        "confidence": 0.95,
+        "source": {
+          "quote": "machine parts",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.85,
+        "source": {
+          "quote": "machine parts",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "asap",
+        "confidence": 0.8,
+        "source": {
+          "quote": "urgent",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the preferred mode of transport (air or sea)?",
+        "What are the dimensions and weight of the pallet?",
+        "Is pickup or door delivery required?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.6,\n    \"source\": {\n      \"quote\": \"Frankfurt to Dubai\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Frankfurt\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Frankfurt\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Dubai\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Dubai\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 1,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"1 pallet\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallet\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"pallet\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"machine parts\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"machine parts\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"machine parts\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"asap\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"urgent\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the preferred mode of transport (air or sea)?\",\n    \"What are the dimensions and weight of the pallet?\",\n    \"Is pickup or door delivery required?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1173,
+    "outputTokens": 850,
+    "thinkingTokens": 745
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:04:49.102Z",
+  "latencyMs": 12905,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Please quote this one. Hassan: hi bro price Frankfurt to Dubai 1 pallet of machine parts pls, urgent",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "hassan@zenithauto.example",
+      "name": "Hassan"
+    },
+    "messageDate": "2026-10-03 (Saturday)",
+    "subject": "WhatsApp"
+  }
+}

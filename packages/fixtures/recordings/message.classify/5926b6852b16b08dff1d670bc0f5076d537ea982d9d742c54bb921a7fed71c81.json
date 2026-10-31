@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "5926b6852b16b08dff1d670bc0f5076d537ea982d9d742c54bb921a7fed71c81",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Your monthly statement is ready to view in online banking.\",\"channel\":\"email\",\"from\":{\"address\":\"noreply@onlinebank.example\",\"name\":\"Online Banking\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Your statement is ready\"}",
+  "response": {
+    "data": {
+      "classification": "other",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Notification that the monthly bank statement is ready to view.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Notification that the monthly bank statement is ready to view.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 971,
+    "outputTokens": 77
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:27.108Z",
+  "latencyMs": 922,
+  "input": {
+    "attachments": [],
+    "bodyText": "Your monthly statement is ready to view in online banking.",
+    "channel": "email",
+    "from": {
+      "address": "noreply@onlinebank.example",
+      "name": "Online Banking"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Your statement is ready"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "acf982b22d112e1fe190fd01c24de28079e0017060cce8cfd50ff166c9fb3148",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Lunch is at 1 pm in the meeting room. Please confirm. HR\",\"channel\":\"email\",\"from\":{\"address\":\"hr@kanzara-cargo.example\",\"name\":\"Kanzara HR\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Team lunch on Thursday\"}",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "HR invites the team to a lunch in the meeting room on Thursday at 1 pm.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"HR invites the team to a lunch in the meeting room on Thursday at 1 pm.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 980,
+    "outputTokens": 81
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:23.168Z",
+  "latencyMs": 1429,
+  "input": {
+    "attachments": [],
+    "bodyText": "Lunch is at 1 pm in the meeting room. Please confirm. HR",
+    "channel": "email",
+    "from": {
+      "address": "hr@kanzara-cargo.example",
+      "name": "Kanzara HR"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Team lunch on Thursday"
+  }
+}

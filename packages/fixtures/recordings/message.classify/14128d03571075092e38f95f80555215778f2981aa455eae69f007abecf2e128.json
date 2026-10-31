@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "14128d03571075092e38f95f80555215778f2981aa455eae69f007abecf2e128",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"السلام عليكم، نرجو تزويدنا بعرض سعر للشحن البحري من Nhava Sheva إلى Khor Fakkan. البضاعة: 1 x 20GP of spices. جاهزة الأسبوع القادم. شكراً، أحمد شركة الرواد للتجارة\",\"channel\":\"email\",\"from\":{\"address\":\"info@alrowad-trading.example\",\"name\":\"شركة الرواد للتجارة\"},\"mailbox",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Request for a sea freight quotation from Nhava Sheva to Khor Fakkan for 1x20GP of spices, ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for a sea freight quotation from Nhava Sheva to Khor Fakkan for 1x20GP of spices, ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1047,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:43.631Z",
+  "latencyMs": 873,
+  "input": {
+    "attachments": [],
+    "bodyText": "السلام عليكم، نرجو تزويدنا بعرض سعر للشحن البحري من Nhava Sheva إلى Khor Fakkan. البضاعة: 1 x 20GP of spices. جاهزة الأسبوع القادم. شكراً، أحمد شركة الرواد للتجارة",
+    "channel": "email",
+    "from": {
+      "address": "info@alrowad-trading.example",
+      "name": "شركة الرواد للتجارة"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "طلب عرض سعر Nhava Sheva - Khor Fakkan"
+  }
+}

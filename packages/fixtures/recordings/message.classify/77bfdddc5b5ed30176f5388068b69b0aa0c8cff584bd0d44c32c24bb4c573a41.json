@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "77bfdddc5b5ed30176f5388068b69b0aa0c8cff584bd0d44c32c24bb4c573a41",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Imran, Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026. Transit about 18 days. Best regards, Otieno Savanna Freight\",\"channel\":\"email\",\"from\":{\"address\":\"otieno@savannafreight.example\",\"name\":\"Savanna Freight\"},\"mailboxPurpose\":null,\"regex",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Savanna Freight provided a rate of USD 1890 per 40HC from Jebel Ali to Mombasa, valid until 2 Nov 2026.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Savanna Freight provided a rate of USD 1890 per 40HC from Jebel Ali to Mombasa, valid until 2 Nov 2026.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1033,
+    "outputTokens": 104
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:46.650Z",
+  "latencyMs": 969,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Imran, Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026. Transit about 18 days. Best regards, Otieno Savanna Freight",
+    "channel": "email",
+    "from": {
+      "address": "otieno@savannafreight.example",
+      "name": "Savanna Freight"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Jebel Ali - Mombasa 40HC"
+  }
+}

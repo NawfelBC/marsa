@@ -1,0 +1,44 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "791b9afe58187b42262e9412cd2561617a2bc740d73f15f6ab32248bb233f70c",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"Orient_Line_rates.xlsx\",\"mimeType\":\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\"sizeBytes\":6733}],\"bodyText\":\"Dear valued customer, Please find attached our rates valid 5 Oct 2026 to 4 Nov 2026. Surcharges as per tariff. Pricing desk Orient Line\",",
+  "response": {
+    "data": {
+      "classification": "marketing",
+      "confidence": 0.9,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Orient Line sent a rate bulletin valid from 5 Oct 2026 to 4 Nov 2026 with attached spreadsheet.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 0.9,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Orient Line sent a rate bulletin valid from 5 Oct 2026 to 4 Nov 2026 with attached spreadsheet.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1076,
+    "outputTokens": 94
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:47.603Z",
+  "latencyMs": 1559,
+  "input": {
+    "attachments": [
+      {
+        "filename": "Orient_Line_rates.xlsx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "sizeBytes": 6733
+      }
+    ],
+    "bodyText": "Dear valued customer, Please find attached our rates valid 5 Oct 2026 to 4 Nov 2026. Surcharges as per tariff. Pricing desk Orient Line",
+    "channel": "email",
+    "from": {
+      "address": "pricing@orientline.example",
+      "name": "Orient Line"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Orient Line rate bulletin, valid from 5 Oct 2026"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "9450a1565b7aa8d196caaa36ea48efa143d6092a3c7333d7ce3015389035c641",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Imran, Our rate Shanghai to Khor Fakkan: USD 3,050 per 40HC, valid until 2 Nov 2026. Transit about 18 days. Best regards, Wendy Zhao Sino Bridge Logistics -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Shanghai - Khor",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai to Khor Fakkan",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Khor Fakkan",
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai to Khor Fakkan",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 3050,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,050 per 40HC",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,050 per 40HC",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 18,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-02",
+            "confidence": 1,
+            "source": {
+              "quote": "valid until 2 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Sino Bridge Logistics",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai to Khor Fakkan\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Khor Fakkan\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai to Khor Fakkan\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 3050,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,050 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,050 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 18,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-02\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"valid until 2 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Sino Bridge Logistics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1602,
+    "outputTokens": 463
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:41.166Z",
+  "latencyMs": 1686,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Imran, Our rate Shanghai to Khor Fakkan: USD 3,050 per 40HC, valid until 2 Nov 2026. Transit about 18 days. Best regards, Wendy Zhao Sino Bridge Logistics -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Shanghai - Khor Fakkan 40HC Dear Wendy, Please quote sea freight fcl Shanghai to Khor Fakkan, 1 x 40HC of solar panels. Please reply by tomorrow with your validity and transit time. Thanks, Imran",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "rates@sinobridge-logistics.example",
+      "name": "Sino Bridge Logistics"
+    },
+    "messageDate": "2026-10-14",
+    "subject": "RE: Rate request Shanghai - Khor Fakkan 40HC"
+  }
+}

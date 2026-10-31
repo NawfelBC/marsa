@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "170de9f334bc95c56def99b3cf0c0544469d2809f8ed612c59b25853d262b9d3",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hello, We need a price for a container from Ningbo to Dubai. Please advise. Thanks, Sara\",\"channel\":\"email\",\"from\":{\"address\":\"sara@marinamedical.example\",\"name\":\"Marina Medical Supplies\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Rate request Ningbo-Jebel A",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Marina Medical Supplies requested a price for a container from Ningbo to Dubai.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Marina Medical Supplies requested a price for a container from Ningbo to Dubai.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 995,
+    "outputTokens": 80
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:53.128Z",
+  "latencyMs": 856,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hello, We need a price for a container from Ningbo to Dubai. Please advise. Thanks, Sara",
+    "channel": "email",
+    "from": {
+      "address": "sara@marinamedical.example",
+      "name": "Marina Medical Supplies"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Ningbo-Jebel Ali"
+  }
+}

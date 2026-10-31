@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "68802cf8196b954ff586b5b6380574a8faf7d2504ede3edcca13118b91e6bbe3",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi all,\\n\\nVisa renewal reminder. Details in the shared folder.\\n\\nReema\",\"channel\":\"email\",\"from\":{\"address\":\"reema@kanzara-cargo.example\",\"name\":\"Reema Haddad\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Visa renewal reminder\"}",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "An internal reminder regarding visa renewal with details in the shared folder.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"An internal reminder regarding visa renewal with details in the shared folder.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 986,
+    "outputTokens": 79
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:17.218Z",
+  "latencyMs": 1466,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi all,\n\nVisa renewal reminder. Details in the shared folder.\n\nReema",
+    "channel": "email",
+    "from": {
+      "address": "reema@kanzara-cargo.example",
+      "name": "Reema Haddad"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Visa renewal reminder"
+  }
+}

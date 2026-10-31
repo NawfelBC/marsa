@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "10e0b7aab664e507b11f1ef2210fb250c6cf7d1a9411d11f934e0dc3fcd0b981",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Imran, Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg, valid until 10 Nov 2026. Transit about 2 days. Best regards, Anil Rao Bombay Freight Links\",\"channel\":\"email\",\"from\":{\"address\":\"pricing@bombayfreight.example\",\"name\":\"Bombay Freight Links\"},\"mailboxPurp",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Bombay Freight Links provided a rate for Mumbai to Dubai of USD 1.30 per kg, valid until 10 Nov 2026.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Bombay Freight Links provided a rate for Mumbai to Dubai of USD 1.30 per kg, valid until 10 Nov 2026.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1027,
+    "outputTokens": 100
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:50.780Z",
+  "latencyMs": 963,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Imran, Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg, valid until 10 Nov 2026. Transit about 2 days. Best regards, Anil Rao Bombay Freight Links",
+    "channel": "email",
+    "from": {
+      "address": "pricing@bombayfreight.example",
+      "name": "Bombay Freight Links"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Mumbai - Dubai"
+  }
+}

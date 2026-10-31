@@ -1,0 +1,161 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "d6c4339c33d1212718d1557570d30a2e74aefc5f2d8f01b4777e187c5e2fc702",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight lcl Jebel Ali to Dammam. Cargo: 6 pallets, 7.2 cbm, 2,400 kg. Ready date: next week. Best regards, Ravi Blue Dune Textiles\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"ravi@bluedune.example\",\"n",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_lcl",
+        "confidence": 0.98,
+        "source": {
+          "quote": "sea freight lcl",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Dammam",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dammam",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 6,
+        "confidence": 0.98,
+        "source": {
+          "quote": "6 pallets",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallets",
+        "confidence": 0.98,
+        "source": {
+          "quote": "pallets",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 2400,
+        "confidence": 0.98,
+        "source": {
+          "quote": "2,400 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 0.98,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": 7.2,
+        "confidence": 0.98,
+        "source": {
+          "quote": "7.2 cbm",
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0.5,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-26",
+        "confidence": 0.75,
+        "source": {
+          "quote": "next week",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the commodity being shipped?",
+        "What are the dimensions of each pallet?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_lcl\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"sea freight lcl\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Dammam\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dammam\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 6,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"6 pallets\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 2400,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"2,400 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": 7.2,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"7.2 cbm\",\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.5,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-26\",\n    \"confidence\": 0.75,\n    \"source\": {\n      \"quote\": \"next week\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the commodity being shipped?\",\n    \"What are the dimensions of each pallet?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1222,
+    "outputTokens": 870,
+    "thinkingTokens": 1210
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:08:15.191Z",
+  "latencyMs": 15828,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight lcl Jebel Ali to Dammam. Cargo: 6 pallets, 7.2 cbm, 2,400 kg. Ready date: next week. Best regards, Ravi Blue Dune Textiles",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "ravi@bluedune.example",
+      "name": "Blue Dune Textiles"
+    },
+    "messageDate": "2026-10-21 (Wednesday)",
+    "subject": "Rate request Jebel Ali-Dammam"
+  }
+}

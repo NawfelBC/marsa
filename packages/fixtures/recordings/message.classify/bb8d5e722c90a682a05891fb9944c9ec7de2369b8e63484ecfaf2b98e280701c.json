@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "bb8d5e722c90a682a05891fb9944c9ec7de2369b8e63484ecfaf2b98e280701c",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Mombasa. Cargo: 1 x 20GP of electronics. Ready date: next week. Best regards, Fatima Al Noor Trading\",\"channel\":\"email\",\"from\":{\"address\":\"fatima@alnoor-trading.example\",\"name\":\"Al Noor Tradi",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests sea freight FCL rates from Jebel Ali to Mombasa for 1 x 20GP of electronics ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests sea freight FCL rates from Jebel Ali to Mombasa for 1 x 20GP of electronics ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1027,
+    "outputTokens": 95
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:15.690Z",
+  "latencyMs": 1610,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Mombasa. Cargo: 1 x 20GP of electronics. Ready date: next week. Best regards, Fatima Al Noor Trading",
+    "channel": "email",
+    "from": {
+      "address": "fatima@alnoor-trading.example",
+      "name": "Al Noor Trading"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Jebel Ali-Mombasa"
+  }
+}

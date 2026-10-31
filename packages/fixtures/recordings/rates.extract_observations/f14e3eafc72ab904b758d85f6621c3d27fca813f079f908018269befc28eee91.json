@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "f14e3eafc72ab904b758d85f6621c3d27fca813f079f908018269befc28eee91",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Imran, Our rate Mersin to Jebel Ali: EUR 1,950 per 40GP, valid until 4 Nov 2026. Transit about 18 days. Best regards, Elif Kaya Anatolia Forwarding -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Mersin - Jebel Ali 40G",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Mersin",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Mersin to Jebel Ali: EUR 1,950 per 40GP, valid until 4 Nov 2026. Transit about 18 days.",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Mersin to Jebel Ali: EUR 1,950 per 40GP, valid until 4 Nov 2026. Transit about 18 days.",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "40GP",
+          "unit": "per_40",
+          "price": {
+            "value": 1950,
+            "confidence": 1,
+            "source": {
+              "quote": "EUR 1,950 per 40GP",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "EUR",
+            "confidence": 1,
+            "source": {
+              "quote": "EUR 1,950 per 40GP",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 18,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-04",
+            "confidence": 1,
+            "source": {
+              "quote": "valid until 4 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Anatolia Forwarding",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Mersin\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Mersin to Jebel Ali: EUR 1,950 per 40GP, valid until 4 Nov 2026. Transit about 18 days.\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Mersin to Jebel Ali: EUR 1,950 per 40GP, valid until 4 Nov 2026. Transit about 18 days.\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"40GP\",\n      \"unit\": \"per_40\",\n      \"price\": {\n        \"value\": 1950,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"EUR 1,950 per 40GP\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"EUR\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"EUR 1,950 per 40GP\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 18,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-04\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"valid until 4 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Anatolia Forwarding\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1609,
+    "outputTokens": 532
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:37.404Z",
+  "latencyMs": 1712,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Imran, Our rate Mersin to Jebel Ali: EUR 1,950 per 40GP, valid until 4 Nov 2026. Transit about 18 days. Best regards, Elif Kaya Anatolia Forwarding -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Mersin - Jebel Ali 40GP Dear Elif, Please quote sea freight fcl Mersin to Jebel Ali, 1 x 40GP of ceramic tiles. Please reply by tomorrow with your validity and transit time. Thanks, Imran",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "export@anatolia-fwd.example",
+      "name": "Anatolia Forwarding"
+    },
+    "messageDate": "2026-10-11",
+    "subject": "RE: Rate request Mersin - Jebel Ali 40GP"
+  }
+}

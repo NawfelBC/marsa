@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "e9ca72e6949b5fd733adcb50b8ed9e0756ac899b99cfdf2011f42405c8e9264f",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Imran, Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg, valid until 10 Nov 2026. Transit about 2 days. Best regards, Anil Rao Bombay Freight Links -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Mumbai - Dubai De",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "air",
+          "origin": {
+            "value": "Mumbai",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg",
+              "page": null
+            }
+          },
+          "originLocode": "INBOM",
+          "destination": {
+            "value": "Dubai",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEDXB",
+          "via": null,
+          "equipment": null,
+          "unit": "per_kg",
+          "price": {
+            "value": 1.3,
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 2,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-10",
+            "confidence": 1,
+            "source": {
+              "quote": "valid until 10 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Bombay Freight Links",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"air\",\n      \"origin\": {\n        \"value\": \"Mumbai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"INBOM\",\n      \"destination\": {\n        \"value\": \"Dubai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEDXB\",\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_kg\",\n      \"price\": {\n        \"value\": 1.3,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 2,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-10\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"valid until 10 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Bombay Freight Links\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1593,
+    "outputTokens": 505
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:04:02.408Z",
+  "latencyMs": 1631,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Imran, Our rate Mumbai (BOM) to Dubai (DXB): USD 1.30 per kg, valid until 10 Nov 2026. Transit about 2 days. Best regards, Anil Rao Bombay Freight Links -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Mumbai - Dubai Dear Anil, Please quote air freight Mumbai (BOM) to Dubai (DXB), 14 cartons of garments, 320 kg. Please reply by tomorrow with your validity and transit time. Thanks, Imran",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "pricing@bombayfreight.example",
+      "name": "Bombay Freight Links"
+    },
+    "messageDate": "2026-10-23",
+    "subject": "RE: Rate request Mumbai - Dubai"
+  }
+}

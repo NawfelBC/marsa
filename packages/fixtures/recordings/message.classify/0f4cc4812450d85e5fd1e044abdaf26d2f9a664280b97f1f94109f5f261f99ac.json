@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "0f4cc4812450d85e5fd1e044abdaf26d2f9a664280b97f1f94109f5f261f99ac",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Imran, Our rate Nhava Sheva to Khor Fakkan: USD 520 per 20GP, valid until 4 Nov 2026. Transit about 18 days. Best regards, Anil Rao Bombay Freight Links\",\"channel\":\"email\",\"from\":{\"address\":\"pricing@bombayfreight.example\",\"name\":\"Bombay Freight Links\"},\"mailboxPurp",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Bombay Freight Links provided a rate for Nhava Sheva to Khor Fakkan of USD 520 per 20GP.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Bombay Freight Links provided a rate for Nhava Sheva to Khor Fakkan of USD 520 per 20GP.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1036,
+    "outputTokens": 95
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:42.261Z",
+  "latencyMs": 903,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Imran, Our rate Nhava Sheva to Khor Fakkan: USD 520 per 20GP, valid until 4 Nov 2026. Transit about 18 days. Best regards, Anil Rao Bombay Freight Links",
+    "channel": "email",
+    "from": {
+      "address": "pricing@bombayfreight.example",
+      "name": "Bombay Freight Links"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Nhava Sheva - Khor Fakkan 20GP"
+  }
+}

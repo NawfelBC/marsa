@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "170d1b8ebdb93c03b9eb1dfdcc96988e71256d43b873b9b1ae1c7088b68824ed",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight fcl Shanghai to Jebel Ali. Cargo: 1 x 40HC of furniture. Ready date: next week. Best regards, Fatima Al Noor Trading\",\"channel\":\"email\",\"from\":{\"address\":\"fatima@alnoor-trading.example\",\"name\":\"Al Noor Tradin",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Al Noor Trading requests a sea freight FCL rate from Shanghai to Jebel Ali for 1x40HC of furniture ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Al Noor Trading requests a sea freight FCL rate from Shanghai to Jebel Ali for 1x40HC of furniture ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1026,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:49.752Z",
+  "latencyMs": 987,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight fcl Shanghai to Jebel Ali. Cargo: 1 x 40HC of furniture. Ready date: next week. Best regards, Fatima Al Noor Trading",
+    "channel": "email",
+    "from": {
+      "address": "fatima@alnoor-trading.example",
+      "name": "Al Noor Trading"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Shanghai-Jebel Ali"
+  }
+}

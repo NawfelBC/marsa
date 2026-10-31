@@ -1,0 +1,49 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "bfff4949395be01e9378d2d0ea943f55fb1ded150f0c7094441b5d1dbc6f0ab2",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi,\\n\\nThe price is fine, please go ahead and book.\\n\\nSara\",\"channel\":\"email\",\"from\":{\"address\":\"sara@marinamedical.example\",\"name\":\"Marina Medical Supplies\"},\"mailboxPurpose\":null,\"regexReferences\":[{\"kind\":\"quote_number\",\"value\":\"Q1107\"}],\"subject\":\"RE: Rate request ",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "Q-1107",
+          "quote": "RE: Rate request Dubai-Frankfurt | Q-1107"
+        }
+      ],
+      "summary": "The customer accepted the quoted price and requested to proceed with the booking.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1107\",\n      \"quote\": \"RE: Rate request Dubai-Frankfurt | Q-1107\"\n    }\n  ],\n  \"summary\": \"The customer accepted the quoted price and requested to proceed with the booking.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1024,
+    "outputTokens": 134
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:24.259Z",
+  "latencyMs": 1068,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi,\n\nThe price is fine, please go ahead and book.\n\nSara",
+    "channel": "email",
+    "from": {
+      "address": "sara@marinamedical.example",
+      "name": "Marina Medical Supplies"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [
+      {
+        "kind": "quote_number",
+        "value": "Q1107"
+      }
+    ],
+    "subject": "RE: Rate request Dubai-Frankfurt | Q-1107"
+  }
+}

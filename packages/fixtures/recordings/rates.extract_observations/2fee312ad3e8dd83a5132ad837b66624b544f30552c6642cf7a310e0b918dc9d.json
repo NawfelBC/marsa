@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "2fee312ad3e8dd83a5132ad837b66624b544f30552c6642cf7a310e0b918dc9d",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"السادة شركة الرواد للتجارة المحترمين، يسعدنا تقديم عرض السعر Q-1116: Dubai (DXB) إلى Jeddah (JED): AED 5.25 للكيلوغرام العرض ساري حتى 2026-10-10. مع التحية، كنزارا كارغو -----Original Message----- From: شركة الرواد للتجارة <info@alrowad-trading.example> Subject: ط",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "air",
+          "origin": {
+            "value": "Dubai (DXB)",
+            "confidence": 1,
+            "source": {
+              "quote": "Dubai (DXB) إلى Jeddah (JED): AED 5.25 للكيلوغرام",
+              "page": null
+            }
+          },
+          "originLocode": "OMDB",
+          "destination": {
+            "value": "Jeddah (JED)",
+            "confidence": 1,
+            "source": {
+              "quote": "Dubai (DXB) إلى Jeddah (JED): AED 5.25 للكيلوغرام",
+              "page": null
+            }
+          },
+          "destinationLocode": "OEJN",
+          "via": null,
+          "equipment": null,
+          "unit": "per_kg",
+          "price": {
+            "value": 5.25,
+            "confidence": 1,
+            "source": {
+              "quote": "Dubai (DXB) إلى Jeddah (JED): AED 5.25 للكيلوغرام",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "Dubai (DXB) إلى Jeddah (JED): AED 5.25 للكيلوغرام",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-10",
+            "confidence": 1,
+            "source": {
+              "quote": "العرض ساري حتى 2026-10-10.",
+              "page": null
+            }
+          },
+          "party": "شركة الرواد للتجارة",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"air\",\n      \"origin\": {\n        \"value\": \"Dubai (DXB)\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Dubai (DXB) إلى Jeddah (JED): AED 5.25 للكيلوغرام\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"OMDB\",\n      \"destination\": {\n        \"value\": \"Jeddah (JED)\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Dubai (DXB) إلى Jeddah (JED): AED 5.25 للكيلوغرام\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"OEJN\",\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_kg\",\n      \"price\": {\n        \"value\": 5.25,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Dubai (DXB) إلى Jeddah (JED): AED 5.25 للكيلوغرام\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Dubai (DXB) إلى Jeddah (JED): AED 5.25 للكيلوغرام\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-10\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"العرض ساري حتى 2026-10-10.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"شركة الرواد للتجارة\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1642,
+    "outputTokens": 521
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:07.907Z",
+  "latencyMs": 2334,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "السادة شركة الرواد للتجارة المحترمين، يسعدنا تقديم عرض السعر Q-1116: Dubai (DXB) إلى Jeddah (JED): AED 5.25 للكيلوغرام العرض ساري حتى 2026-10-10. مع التحية، كنزارا كارغو -----Original Message----- From: شركة الرواد للتجارة <info@alrowad-trading.example> Subject: طلب عرض سعر Dubai - Jeddah السلام عليكم، نرجو تزويدنا بعرض سعر للشحن الجوي من Dubai (DXB) إلى Jeddah (JED). البضاعة: 4 pallets of cosmetics, 520 kg. جاهزة الأسبوع القادم.",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-02",
+    "subject": "RE: طلب عرض سعر Dubai - Jeddah | Q-1116"
+  }
+}

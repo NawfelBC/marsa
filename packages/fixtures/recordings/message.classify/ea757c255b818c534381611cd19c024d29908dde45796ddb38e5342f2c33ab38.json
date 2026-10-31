@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "ea757c255b818c534381611cd19c024d29908dde45796ddb38e5342f2c33ab38",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Imran, Our rate Mersin to Jebel Ali: EUR 1,890 per 40GP, valid until 12 Nov 2026. Transit about 18 days. Best regards, Elif Kaya Anatolia Forwarding\",\"channel\":\"email\",\"from\":{\"address\":\"export@anatolia-fwd.example\",\"name\":\"Anatolia Forwarding\"},\"mailboxPurpose\":nu",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Partner provided a rate for Mersin to Jebel Ali of EUR 1,890 per 40GP valid until 12 Nov 2026.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Partner provided a rate for Mersin to Jebel Ali of EUR 1,890 per 40GP valid until 12 Nov 2026.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1040,
+    "outputTokens": 104
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:48.566Z",
+  "latencyMs": 967,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Imran, Our rate Mersin to Jebel Ali: EUR 1,890 per 40GP, valid until 12 Nov 2026. Transit about 18 days. Best regards, Elif Kaya Anatolia Forwarding",
+    "channel": "email",
+    "from": {
+      "address": "export@anatolia-fwd.example",
+      "name": "Anatolia Forwarding"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Mersin - Jebel Ali 40GP"
+  }
+}

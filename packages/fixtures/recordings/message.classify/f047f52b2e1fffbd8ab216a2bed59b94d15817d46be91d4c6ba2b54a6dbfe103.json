@@ -1,0 +1,49 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "f047f52b2e1fffbd8ab216a2bed59b94d15817d46be91d4c6ba2b54a6dbfe103",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi,\\n\\nCan you do better on this one? We have another offer.\\n\\nLina\",\"channel\":\"email\",\"from\":{\"address\":\"lina@coralbev.example\",\"name\":\"Coral Beverages\"},\"mailboxPurpose\":null,\"regexReferences\":[{\"kind\":\"quote_number\",\"value\":\"Q1103\"}],\"subject\":\"RE: Rate request Shan",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "Q-1103",
+          "quote": "Q-1103"
+        }
+      ],
+      "summary": "Customer asks for a better rate on quote Q-1103 as they have another offer.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1103\",\n      \"quote\": \"Q-1103\"\n    }\n  ],\n  \"summary\": \"Customer asks for a better rate on quote Q-1103 as they have another offer.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1026,
+    "outputTokens": 133
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:31.507Z",
+  "latencyMs": 1070,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi,\n\nCan you do better on this one? We have another offer.\n\nLina",
+    "channel": "email",
+    "from": {
+      "address": "lina@coralbev.example",
+      "name": "Coral Beverages"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [
+      {
+        "kind": "quote_number",
+        "value": "Q1103"
+      }
+    ],
+    "subject": "RE: Rate request Shanghai-Jebel Ali | Q-1103"
+  }
+}

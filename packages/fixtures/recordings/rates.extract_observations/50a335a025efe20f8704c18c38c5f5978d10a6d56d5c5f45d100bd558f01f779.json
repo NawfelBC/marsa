@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "50a335a025efe20f8704c18c38c5f5978d10a6d56d5c5f45d100bd558f01f779",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Priya, Thank you for your enquiry. Please find our offer Q-1114: Sea freight FCL Shanghai to Khor Fakkan (routed to Khor Fakkan, outside the Strait of Hormuz): USD 3,450 per 40HC Valid until 27 Oct 2026. Excluding duties and customs inspection. Best regards, ",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Shanghai to Khor Fakkan (routed to Khor Fakkan, outside the Strait of Hormuz): USD 3,450 per 40HC",
+              "page": null
+            }
+          },
+          "originLocode": "CNSHA",
+          "destination": {
+            "value": "Khor Fakkan",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Shanghai to Khor Fakkan (routed to Khor Fakkan, outside the Strait of Hormuz): USD 3,450 per 40HC",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 3450,
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Shanghai to Khor Fakkan (routed to Khor Fakkan, outside the Strait of Hormuz): USD 3,450 per 40HC",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Shanghai to Khor Fakkan (routed to Khor Fakkan, outside the Strait of Hormuz): USD 3,450 per 40HC",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-27",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 27 Oct 2026.",
+              "page": null
+            }
+          },
+          "party": "Priya",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Shanghai to Khor Fakkan (routed to Khor Fakkan, outside the Strait of Hormuz): USD 3,450 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNSHA\",\n      \"destination\": {\n        \"value\": \"Khor Fakkan\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Shanghai to Khor Fakkan (routed to Khor Fakkan, outside the Strait of Hormuz): USD 3,450 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 3450,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Shanghai to Khor Fakkan (routed to Khor Fakkan, outside the Strait of Hormuz): USD 3,450 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Shanghai to Khor Fakkan (routed to Khor Fakkan, outside the Strait of Hormuz): USD 3,450 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-27\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 27 Oct 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Priya\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1640,
+    "outputTokens": 568
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:41.331Z",
+  "latencyMs": 1852,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Priya, Thank you for your enquiry. Please find our offer Q-1114: Sea freight FCL Shanghai to Khor Fakkan (routed to Khor Fakkan, outside the Strait of Hormuz): USD 3,450 per 40HC Valid until 27 Oct 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: Oasis Home Furnishing <priya@oasishome.example> Subject: Rate request Shanghai-Khor Fakkan Dear Kanzara team, Please send your best rate for sea freight fcl Shanghai to Khor Fakkan. Cargo: 1 x 40HC of solar panels. Ready date: next week.",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-15",
+    "subject": "RE: Rate request Shanghai-Khor Fakkan | Q-1114"
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "8b6e3f17c93f7a98681a08d5439357a533d34c461accfa51fefec03a78107646",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear team, Please quote air freight Dubai (DXB) to Frankfurt (FRA): 3 pallets, 1.2 x 0.8 x 1.0 m each, 410 kg total. Ready Thursday. Best regards, Sara Marina Medical Supplies\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"sara@marinamedical.example\",\"name\"",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 0.99,
+        "source": {
+          "quote": "air freight",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai (DXB)",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Dubai (DXB)",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Frankfurt (FRA)",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Frankfurt (FRA)",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 3,
+        "confidence": 0.99,
+        "source": {
+          "quote": "3 pallets",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallets",
+        "confidence": 0.99,
+        "source": {
+          "quote": "pallets",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 1.2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1.2 x 0.8 x 1.0 m",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 0.8,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1.2 x 0.8 x 1.0 m",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1.2 x 0.8 x 1.0 m",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "m",
+            "confidence": 0.99,
+            "source": {
+              "quote": "1.2 x 0.8 x 1.0 m",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3 pallets",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 410,
+        "confidence": 0.99,
+        "source": {
+          "quote": "410 kg total",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 0.99,
+        "source": {
+          "quote": "410 kg total",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-15",
+        "confidence": 0.9,
+        "source": {
+          "quote": "Thursday",
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai (DXB)\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dubai (DXB)\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Frankfurt (FRA)\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Frankfurt (FRA)\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"3 pallets\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 1.2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1.2 x 0.8 x 1.0 m\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 0.8,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1.2 x 0.8 x 1.0 m\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 1.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1.2 x 0.8 x 1.0 m\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"m\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1.2 x 0.8 x 1.0 m\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3 pallets\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 410,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"410 kg total\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"410 kg total\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"Thursday\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1217,
+    "outputTokens": 1160
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:07:06.076Z",
+  "latencyMs": 3216,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear team, Please quote air freight Dubai (DXB) to Frankfurt (FRA): 3 pallets, 1.2 x 0.8 x 1.0 m each, 410 kg total. Ready Thursday. Best regards, Sara Marina Medical Supplies",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "sara@marinamedical.example",
+      "name": "Marina Medical Supplies"
+    },
+    "messageDate": "2026-10-13 (Tuesday)",
+    "subject": "Rate request Dubai-Frankfurt"
+  }
+}

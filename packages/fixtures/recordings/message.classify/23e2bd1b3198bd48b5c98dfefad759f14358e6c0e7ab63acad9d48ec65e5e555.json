@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "23e2bd1b3198bd48b5c98dfefad759f14358e6c0e7ab63acad9d48ec65e5e555",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Nhava Sheva. Cargo: 1 x 20GP of steel coils. Ready date: next week. Best regards, Omar Desert Rose Electronics\",\"channel\":\"email\",\"from\":{\"address\":\"logistics@desertrose.example\",\"name\":\"Dese",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Desert Rose Electronics requests a sea freight FCL rate for 1 x 20GP of steel coils from Jebel Ali to Nhava Sheva.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Desert Rose Electronics requests a sea freight FCL rate for 1 x 20GP of steel coils from Jebel Ali to Nhava Sheva.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1029,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:45.661Z",
+  "latencyMs": 994,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Nhava Sheva. Cargo: 1 x 20GP of steel coils. Ready date: next week. Best regards, Omar Desert Rose Electronics",
+    "channel": "email",
+    "from": {
+      "address": "logistics@desertrose.example",
+      "name": "Desert Rose Electronics"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Jebel Ali-Nhava Sheva"
+  }
+}

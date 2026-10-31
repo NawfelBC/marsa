@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "36714d6828b2595fef8c066393a60d03afed942a54e057ba8995186414687f10",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Please quote this one. Khalid: hi bro price Shanghai to Jebel Ali 1 x 40HC of furniture pls, urgent\",\"channel\":\"email\",\"from\":{\"address\":\"khalid@falconspares.example\",\"name\":\"Khalid\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"WhatsApp\"}",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "urgent",
+      "references": [],
+      "summary": "Customer asks for an urgent quote to move one 40HC container of furniture from Shanghai to Jebel Ali.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"urgent\",\n  \"references\": [],\n  \"summary\": \"Customer asks for an urgent quote to move one 40HC container of furniture from Shanghai to Jebel Ali.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 991,
+    "outputTokens": 91
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:57.132Z",
+  "latencyMs": 1497,
+  "input": {
+    "attachments": [],
+    "bodyText": "Please quote this one. Khalid: hi bro price Shanghai to Jebel Ali 1 x 40HC of furniture pls, urgent",
+    "channel": "email",
+    "from": {
+      "address": "khalid@falconspares.example",
+      "name": "Khalid"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "WhatsApp"
+  }
+}

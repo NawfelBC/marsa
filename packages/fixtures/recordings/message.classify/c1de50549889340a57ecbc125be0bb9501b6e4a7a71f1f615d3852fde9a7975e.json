@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "c1de50549889340a57ecbc125be0bb9501b6e4a7a71f1f615d3852fde9a7975e",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Imran, Noted with thanks. We are checking with the carrier and will revert with rates by tomorrow. Best regards, Wendy Zhao\",\"channel\":\"email\",\"from\":{\"address\":\"rates@sinobridge-logistics.example\",\"name\":\"Sino Bridge Logistics\"},\"mailboxPurpose\":null,\"regexReferen",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Sino Bridge Logistics acknowledged the rate request for Shanghai to Jebel Ali and will provide rates by tomorrow.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Sino Bridge Logistics acknowledged the rate request for Shanghai to Jebel Ali and will provide rates by tomorrow.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1005,
+    "outputTokens": 89
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:51.835Z",
+  "latencyMs": 1023,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Imran, Noted with thanks. We are checking with the carrier and will revert with rates by tomorrow. Best regards, Wendy Zhao",
+    "channel": "email",
+    "from": {
+      "address": "rates@sinobridge-logistics.example",
+      "name": "Sino Bridge Logistics"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Shanghai - Jebel Ali"
+  }
+}

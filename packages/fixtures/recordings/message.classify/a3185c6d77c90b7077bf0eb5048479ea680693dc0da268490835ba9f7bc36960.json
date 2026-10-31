@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "a3185c6d77c90b7077bf0eb5048479ea680693dc0da268490835ba9f7bc36960",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Imran, Our rate Shanghai to Khor Fakkan: USD 3,050 per 40HC, valid until 2 Nov 2026. Transit about 18 days. Best regards, Wendy Zhao Sino Bridge Logistics\",\"channel\":\"email\",\"from\":{\"address\":\"rates@sinobridge-logistics.example\",\"name\":\"Sino Bridge Logistics\"},\"mai",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Sino Bridge Logistics provided a rate of USD 3,050 per 40HC from Shanghai to Khor Fakkan, valid until 2 Nov 2026.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Sino Bridge Logistics provided a rate of USD 3,050 per 40HC from Shanghai to Khor Fakkan, valid until 2 Nov 2026.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1035,
+    "outputTokens": 103
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:27.894Z",
+  "latencyMs": 1707,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Imran, Our rate Shanghai to Khor Fakkan: USD 3,050 per 40HC, valid until 2 Nov 2026. Transit about 18 days. Best regards, Wendy Zhao Sino Bridge Logistics",
+    "channel": "email",
+    "from": {
+      "address": "rates@sinobridge-logistics.example",
+      "name": "Sino Bridge Logistics"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Shanghai - Khor Fakkan 40HC"
+  }
+}

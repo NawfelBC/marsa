@@ -1,0 +1,180 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "70a5d70d497e12cfce3ef8bd5d845fe9c26542c9ed8884686829eb29fd33d06a",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Hi team, نحتاج سعر please for Shanghai to Jebel Ali: 1 x 40HC of furniture. Ready next week. شكراً Lina\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"lina@coralbev.example\",\"name\":\"Coral Beverages\"},\"messageDate\":\"2026-10-16 (Friday)\",\"subject\":\"Rate reque",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.95,
+        "source": {
+          "quote": "40HC",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Shanghai",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Shanghai",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "40HC",
+            "confidence": 0.95,
+            "source": {
+              "quote": "40HC",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 0.95,
+            "source": {
+              "quote": "1 x 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "furniture",
+        "confidence": 0.95,
+        "source": {
+          "quote": "furniture",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.9,
+        "source": {
+          "quote": "furniture",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-19",
+        "confidence": 0.85,
+        "source": {
+          "quote": "next week",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the gross cargo weight?",
+        "What are the incoterms or scope of service (port-to-port, door-to-door, etc.)?"
+      ],
+      "language": "mixed",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"40HC\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Shanghai\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Shanghai\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"1 x 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"furniture\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"furniture\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"furniture\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-19\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"next week\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the gross cargo weight?\",\n    \"What are the incoterms or scope of service (port-to-port, door-to-door, etc.)?\"\n  ],\n  \"language\": \"mixed\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1193,
+    "outputTokens": 988,
+    "thinkingTokens": 1137
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:07:56.355Z",
+  "latencyMs": 15605,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Hi team, نحتاج سعر please for Shanghai to Jebel Ali: 1 x 40HC of furniture. Ready next week. شكراً Lina",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "lina@coralbev.example",
+      "name": "Coral Beverages"
+    },
+    "messageDate": "2026-10-16 (Friday)",
+    "subject": "Rate request Shanghai-Jebel Ali"
+  }
+}

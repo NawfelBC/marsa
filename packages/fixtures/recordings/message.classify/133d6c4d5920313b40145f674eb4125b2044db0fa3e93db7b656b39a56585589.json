@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "133d6c4d5920313b40145f674eb4125b2044db0fa3e93db7b656b39a56585589",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear all, the office closes at 1 pm on Friday for maintenance. HR\",\"channel\":\"email\",\"from\":{\"address\":\"hr@kanzara-cargo.example\",\"name\":\"Kanzara HR\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Office closed on Friday afternoon\"}",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Internal notice that the office will close at 1 pm on Friday for maintenance.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Internal notice that the office will close at 1 pm on Friday for maintenance.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 982,
+    "outputTokens": 82
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:41.450Z",
+  "latencyMs": 1532,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear all, the office closes at 1 pm on Friday for maintenance. HR",
+    "channel": "email",
+    "from": {
+      "address": "hr@kanzara-cargo.example",
+      "name": "Kanzara HR"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Office closed on Friday afternoon"
+  }
+}

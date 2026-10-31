@@ -1,0 +1,161 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "6b2680a6207b2c0ce26bcf93e0bbf7ec660338defa9fa551ddeb96ac56d0438c",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Nairobi (NBO), Dubai (DXB) to Jeddah (JED), Dubai (DXB) to London Heathrow (LHR). Cargo: 6 boxes of medical supplies, 140 kg. Ready date: next week. Best regards, Sara Marina Medical Supp",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 0.98,
+        "source": {
+          "quote": "air freight",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai (DXB)",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai (DXB)",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Nairobi (NBO), Jeddah (JED), London Heathrow (LHR)",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Nairobi (NBO), Dubai (DXB) to Jeddah (JED), Dubai (DXB) to London Heathrow (LHR)",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 6,
+        "confidence": 0.98,
+        "source": {
+          "quote": "6 boxes",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "boxes",
+        "confidence": 0.98,
+        "source": {
+          "quote": "boxes",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 140,
+        "confidence": 0.98,
+        "source": {
+          "quote": "140 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 0.98,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "medical supplies",
+        "confidence": 0.98,
+        "source": {
+          "quote": "medical supplies",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0.75,
+        "source": {
+          "quote": "medical supplies",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-19",
+        "confidence": 0.85,
+        "source": {
+          "quote": "next week",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What are the dimensions of each box?",
+        "Are the medical supplies hazardous or do they require temperature control?"
+      ],
+      "language": "en",
+      "notes": "Customer requested air freight rates for three separate destinations: Nairobi (NBO), Jeddah (JED), and London Heathrow (LHR)."
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai (DXB)\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai (DXB)\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Nairobi (NBO), Jeddah (JED), London Heathrow (LHR)\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Nairobi (NBO), Dubai (DXB) to Jeddah (JED), Dubai (DXB) to London Heathrow (LHR)\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 6,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"6 boxes\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"boxes\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"boxes\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 140,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"140 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"medical supplies\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"medical supplies\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.75,\n    \"source\": {\n      \"quote\": \"medical supplies\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-19\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"next week\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What are the dimensions of each box?\",\n    \"Are the medical supplies hazardous or do they require temperature control?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": \"Customer requested air freight rates for three separate destinations: Nairobi (NBO), Jeddah (JED), and London Heathrow (LHR).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1251,
+    "outputTokens": 934,
+    "thinkingTokens": 2417
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:08:24.842Z",
+  "latencyMs": 25423,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Nairobi (NBO), Dubai (DXB) to Jeddah (JED), Dubai (DXB) to London Heathrow (LHR). Cargo: 6 boxes of medical supplies, 140 kg. Ready date: next week. Best regards, Sara Marina Medical Supplies",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "sara@marinamedical.example",
+      "name": "Marina Medical Supplies"
+    },
+    "messageDate": "2026-10-18 (Sunday)",
+    "subject": "Rate request Dubai-Nairobi / Dubai-Jeddah / Dubai-London Heathrow"
+  }
+}

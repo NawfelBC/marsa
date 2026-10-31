@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "46996b39299f5a052cd2d007f5ac4e354486c6a4c1e9a753b97a8949ddc387f0",
+  "inputPreview": "{\"attachmentsText\":\"--- Q-1122.pdf --- Quotation Q-1122 Customer: Gulf Lighting Co Service: Sea freight FCL, Mersin to Jebel Ali Cargo: 1 x 40GP of ceramic tiles Ocean freight all-in: USD 2,450 per 40GP Valid until: 19 Oct 2026\",\"bodyText\":\"Dear Ana, Please find attached our quotation Q-1122 as requ",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Mersin",
+            "confidence": 1,
+            "source": {
+              "quote": "Service: Sea freight FCL, Mersin to Jebel Ali",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Service: Sea freight FCL, Mersin to Jebel Ali",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "40GP",
+          "unit": "per_40",
+          "price": {
+            "value": 2450,
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight all-in: USD 2,450 per 40GP",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight all-in: USD 2,450 per 40GP",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-19",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until: 19 Oct 2026",
+              "page": null
+            }
+          },
+          "party": "Gulf Lighting Co",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Mersin\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Service: Sea freight FCL, Mersin to Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Service: Sea freight FCL, Mersin to Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"40GP\",\n      \"unit\": \"per_40\",\n      \"price\": {\n        \"value\": 2450,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight all-in: USD 2,450 per 40GP\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight all-in: USD 2,450 per 40GP\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-19\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until: 19 Oct 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Gulf Lighting Co\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1664,
+    "outputTokens": 493
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:39.240Z",
+  "latencyMs": 1722,
+  "input": {
+    "attachmentsText": "--- Q-1122.pdf --- Quotation Q-1122 Customer: Gulf Lighting Co Service: Sea freight FCL, Mersin to Jebel Ali Cargo: 1 x 40GP of ceramic tiles Ocean freight all-in: USD 2,450 per 40GP Valid until: 19 Oct 2026",
+    "bodyText": "Dear Ana, Please find attached our quotation Q-1122 as requested. Kind regards, Kanzara Cargo Sales -----Original Message----- From: Gulf Lighting Co <ana@gulflighting.example> Subject: Rate request Mersin-Jebel Ali Dear Kanzara team, Please send your best rate for sea freight fcl Mersin to Jebel Ali. Cargo: 1 x 40GP of ceramic tiles. Ready date: next week.",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-12",
+    "subject": "RE: Rate request Mersin-Jebel Ali | Q-1122"
+  }
+}

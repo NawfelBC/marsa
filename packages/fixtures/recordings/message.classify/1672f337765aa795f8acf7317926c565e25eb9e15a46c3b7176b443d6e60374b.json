@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "1672f337765aa795f8acf7317926c565e25eb9e15a46c3b7176b443d6e60374b",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Nhava Sheva. Cargo: 1 x 20GP of steel coils. Ready date: next week. Best regards, Khalid Falcon Spare Parts\",\"channel\":\"email\",\"from\":{\"address\":\"khalid@falconspares.example\",\"name\":\"Falcon S",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer asks for sea freight FCL rates from Jebel Ali to Nhava Sheva for one 20GP of steel coils ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks for sea freight FCL rates from Jebel Ali to Nhava Sheva for one 20GP of steel coils ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1032,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:20.275Z",
+  "latencyMs": 1466,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Nhava Sheva. Cargo: 1 x 20GP of steel coils. Ready date: next week. Best regards, Khalid Falcon Spare Parts",
+    "channel": "email",
+    "from": {
+      "address": "khalid@falconspares.example",
+      "name": "Falcon Spare Parts"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Jebel Ali-Nhava Sheva"
+  }
+}

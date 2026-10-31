@@ -82,6 +82,14 @@ describe('rateBook', () => {
     });
   });
 
+  it('orders a lane by the day seen, across months (not by the words "9 Oct" and "29 Sep")', () => {
+    const book = rateBook([
+      obs({ observedOn: '2026-09-29' }),
+      obs({ observedOn: '2026-10-09', priceMinor: 269_000 }),
+    ]);
+    expect(book[0]!.rows.map((r) => r.date)).toEqual(['9 Oct', '29 Sep']);
+  });
+
   it('keeps places without a code apart by their words', () => {
     const book = rateBook([
       obs({ originCode: null, originText: 'Some Town' }),

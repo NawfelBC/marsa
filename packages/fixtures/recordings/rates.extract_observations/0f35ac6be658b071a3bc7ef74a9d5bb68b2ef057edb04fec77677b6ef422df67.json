@@ -1,0 +1,206 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "0f35ac6be658b071a3bc7ef74a9d5bb68b2ef057edb04fec77677b6ef422df67",
+  "inputPreview": "{\"attachmentsText\":\"--- Falcon_Air_Cargo_rates.xlsx --- ## Sheet: Rates | Falcon Air Cargo rate bulletin | | Currency: AED | | Valid 20 Oct 2026 to 19 Nov 2026 | | Origin | Destination | Rate per kg (AED) | | Dubai (DXB) | Frankfurt (FRA) | 6.8 | | Dubai (DXB) | London Heathrow (LHR) | 6.2 | | Dubai",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "air",
+          "origin": {
+            "value": "Dubai",
+            "confidence": 1,
+            "source": {
+              "quote": "| Dubai (DXB) | Frankfurt (FRA) | 6.8 |",
+              "page": null
+            }
+          },
+          "originLocode": "DXB",
+          "destination": {
+            "value": "Frankfurt",
+            "confidence": 1,
+            "source": {
+              "quote": "| Dubai (DXB) | Frankfurt (FRA) | 6.8 |",
+              "page": null
+            }
+          },
+          "destinationLocode": "FRA",
+          "via": null,
+          "equipment": null,
+          "unit": "per_kg",
+          "price": {
+            "value": 6.8,
+            "confidence": 1,
+            "source": {
+              "quote": "| Dubai (DXB) | Frankfurt (FRA) | 6.8 |",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "| Currency: AED |",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-20",
+          "validTo": {
+            "value": "2026-11-19",
+            "confidence": 1,
+            "source": {
+              "quote": "| Valid 20 Oct 2026 to 19 Nov 2026 |",
+              "page": null
+            }
+          },
+          "party": "Falcon Air Cargo",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "air",
+          "origin": {
+            "value": "Dubai",
+            "confidence": 1,
+            "source": {
+              "quote": "| Dubai (DXB) | London Heathrow (LHR) | 6.2 |",
+              "page": null
+            }
+          },
+          "originLocode": "DXB",
+          "destination": {
+            "value": "London Heathrow",
+            "confidence": 1,
+            "source": {
+              "quote": "| Dubai (DXB) | London Heathrow (LHR) | 6.2 |",
+              "page": null
+            }
+          },
+          "destinationLocode": "LHR",
+          "via": null,
+          "equipment": null,
+          "unit": "per_kg",
+          "price": {
+            "value": 6.2,
+            "confidence": 1,
+            "source": {
+              "quote": "| Dubai (DXB) | London Heathrow (LHR) | 6.2 |",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "| Currency: AED |",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-20",
+          "validTo": {
+            "value": "2026-11-19",
+            "confidence": 1,
+            "source": {
+              "quote": "| Valid 20 Oct 2026 to 19 Nov 2026 |",
+              "page": null
+            }
+          },
+          "party": "Falcon Air Cargo",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "bought",
+          "foundIn": "attachment",
+          "mode": "air",
+          "origin": {
+            "value": "Dubai",
+            "confidence": 1,
+            "source": {
+              "quote": "| Dubai (DXB) | Nairobi (NBO) | 5.4 |",
+              "page": null
+            }
+          },
+          "originLocode": "DXB",
+          "destination": {
+            "value": "Nairobi",
+            "confidence": 1,
+            "source": {
+              "quote": "| Dubai (DXB) | Nairobi (NBO) | 5.4 |",
+              "page": null
+            }
+          },
+          "destinationLocode": "NBO",
+          "via": null,
+          "equipment": null,
+          "unit": "per_kg",
+          "price": {
+            "value": 5.4,
+            "confidence": 1,
+            "source": {
+              "quote": "| Dubai (DXB) | Nairobi (NBO) | 5.4 |",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "| Currency: AED |",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": "2026-10-20",
+          "validTo": {
+            "value": "2026-11-19",
+            "confidence": 1,
+            "source": {
+              "quote": "| Valid 20 Oct 2026 to 19 Nov 2026 |",
+              "page": null
+            }
+          },
+          "party": "Falcon Air Cargo",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"air\",\n      \"origin\": {\n        \"value\": \"Dubai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Dubai (DXB) | Frankfurt (FRA) | 6.8 |\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"DXB\",\n      \"destination\": {\n        \"value\": \"Frankfurt\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Dubai (DXB) | Frankfurt (FRA) | 6.8 |\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"FRA\",\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_kg\",\n      \"price\": {\n        \"value\": 6.8,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Dubai (DXB) | Frankfurt (FRA) | 6.8 |\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Currency: AED |\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-20\",\n      \"validTo\": {\n        \"value\": \"2026-11-19\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Valid 20 Oct 2026 to 19 Nov 2026 |\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Falcon Air Cargo\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"air\",\n      \"origin\": {\n        \"value\": \"Dubai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Dubai (DXB) | London Heathrow (LHR) | 6.2 |\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"DXB\",\n      \"destination\": {\n        \"value\": \"London Heathrow\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Dubai (DXB) | London Heathrow (LHR) | 6.2 |\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"LHR\",\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_kg\",\n      \"price\": {\n        \"value\": 6.2,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Dubai (DXB) | London Heathrow (LHR) | 6.2 |\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Currency: AED |\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-20\",\n      \"validTo\": {\n        \"value\": \"2026-11-19\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Valid 20 Oct 2026 to 19 Nov 2026 |\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Falcon Air Cargo\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"air\",\n      \"origin\": {\n        \"value\": \"Dubai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Dubai (DXB) | Nairobi (NBO) | 5.4 |\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"DXB\",\n      \"destination\": {\n        \"value\": \"Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Dubai (DXB) | Nairobi (NBO) | 5.4 |\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"NBO\",\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_kg\",\n      \"price\": {\n        \"value\": 5.4,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Dubai (DXB) | Nairobi (NBO) | 5.4 |\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Currency: AED |\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": \"2026-10-20\",\n      \"validTo\": {\n        \"value\": \"2026-11-19\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"| Valid 20 Oct 2026 to 19 Nov 2026 |\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Falcon Air Cargo\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1627,
+    "outputTokens": 1416
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:55.352Z",
+  "latencyMs": 3466,
+  "input": {
+    "attachmentsText": "--- Falcon_Air_Cargo_rates.xlsx --- ## Sheet: Rates | Falcon Air Cargo rate bulletin | | Currency: AED | | Valid 20 Oct 2026 to 19 Nov 2026 | | Origin | Destination | Rate per kg (AED) | | Dubai (DXB) | Frankfurt (FRA) | 6.8 | | Dubai (DXB) | London Heathrow (LHR) | 6.2 | | Dubai (DXB) | Nairobi (NBO) | 5.4 |",
+    "bodyText": "Dear valued customer, Please find attached our rates valid 20 Oct 2026 to 19 Nov 2026. Surcharges as per tariff. Sales Falcon Air Cargo",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "sales@falconaircargo.example",
+      "name": "Falcon Air Cargo"
+    },
+    "messageDate": "2026-10-17",
+    "subject": "Falcon Air Cargo rate bulletin, valid from 20 Oct 2026"
+  }
+}

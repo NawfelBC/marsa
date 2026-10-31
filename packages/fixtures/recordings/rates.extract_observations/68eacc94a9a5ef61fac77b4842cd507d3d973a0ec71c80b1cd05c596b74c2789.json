@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "68eacc94a9a5ef61fac77b4842cd507d3d973a0ec71c80b1cd05c596b74c2789",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Imran, Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days. Best regards, Wendy Zhao Sino Bridge Logistics -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Shanghai - Jebel",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days.",
+              "page": null
+            }
+          },
+          "originLocode": "CNSHA",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days.",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 2840,
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days.",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days.",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 18,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-30",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days.",
+              "page": null
+            }
+          },
+          "party": "Sino Bridge Logistics",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days.\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNSHA\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days.\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 2840,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days.\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days.\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 18,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Sino Bridge Logistics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1602,
+    "outputTokens": 618
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:33.789Z",
+  "latencyMs": 2107,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Imran, Our rate Shanghai to Jebel Ali: USD 2,840 per 40HC, valid until 30 Oct 2026. Transit about 18 days. Best regards, Wendy Zhao Sino Bridge Logistics -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Shanghai - Jebel Ali 40HC Dear Wendy, Please quote sea freight fcl Shanghai to Jebel Ali, 1 x 40HC of furniture. Please reply by tomorrow with your validity and transit time. Thanks, Imran",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "rates@sinobridge-logistics.example",
+      "name": "Sino Bridge Logistics"
+    },
+    "messageDate": "2026-10-08",
+    "subject": "RE: Rate request Shanghai - Jebel Ali 40HC"
+  }
+}

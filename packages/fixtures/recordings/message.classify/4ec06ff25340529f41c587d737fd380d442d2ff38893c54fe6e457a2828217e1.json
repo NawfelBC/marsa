@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "4ec06ff25340529f41c587d737fd380d442d2ff38893c54fe6e457a2828217e1",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Please quote this one. Omar: hi bro price Karachi to Jebel Ali 1 x 20GP of rice pls, urgent\",\"channel\":\"email\",\"from\":{\"address\":\"logistics@desertrose.example\",\"name\":\"Omar\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"WhatsApp\"}",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "urgent",
+      "references": [],
+      "summary": "Request for an urgent price quote from Karachi to Jebel Ali for 1 x 20GP of rice.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"urgent\",\n  \"references\": [],\n  \"summary\": \"Request for an urgent price quote from Karachi to Jebel Ali for 1 x 20GP of rice.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 987,
+    "outputTokens": 91
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:49.736Z",
+  "latencyMs": 970,
+  "input": {
+    "attachments": [],
+    "bodyText": "Please quote this one. Omar: hi bro price Karachi to Jebel Ali 1 x 20GP of rice pls, urgent",
+    "channel": "email",
+    "from": {
+      "address": "logistics@desertrose.example",
+      "name": "Omar"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "WhatsApp"
+  }
+}

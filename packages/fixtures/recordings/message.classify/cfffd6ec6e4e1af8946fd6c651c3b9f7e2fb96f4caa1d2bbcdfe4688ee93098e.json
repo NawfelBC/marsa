@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "cfffd6ec6e4e1af8946fd6c651c3b9f7e2fb96f4caa1d2bbcdfe4688ee93098e",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Your mailbox will be closed in 24 hours. Click the link below to verify your password now.\",\"channel\":\"email\",\"from\":{\"address\":\"it-helpdesk@kanzara-cargo-mail.example\",\"name\":\"IT Helpdesk\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Your mailbox is almost fu",
+  "response": {
+    "data": {
+      "classification": "other",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Phishing email claiming the mailbox will be closed and asking to verify the password.",
+      "notes": null
+    },
+    "rawText": "{\"classification\": \"other\", \"confidence\": 1.0, \"language\": \"en\", \"isAutoReply\": false, \"urgency\": \"low\", \"references\": [], \"summary\": \"Phishing email claiming the mailbox will be closed and asking to verify the password.\", \"notes\": null}"
+  },
+  "usage": {
+    "inputTokens": 994,
+    "outputTokens": 63
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:18.102Z",
+  "latencyMs": 874,
+  "input": {
+    "attachments": [],
+    "bodyText": "Your mailbox will be closed in 24 hours. Click the link below to verify your password now.",
+    "channel": "email",
+    "from": {
+      "address": "it-helpdesk@kanzara-cargo-mail.example",
+      "name": "IT Helpdesk"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Your mailbox is almost full: verify your account"
+  }
+}

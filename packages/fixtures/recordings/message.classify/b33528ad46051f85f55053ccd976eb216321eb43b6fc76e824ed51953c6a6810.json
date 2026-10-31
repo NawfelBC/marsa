@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "b33528ad46051f85f55053ccd976eb216321eb43b6fc76e824ed51953c6a6810",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi, Can you quote Frankfurt (FRA) to Dubai (DXB) by air: 2 crates 48 x 40 x 36 inches. Thanks Priya\",\"channel\":\"email\",\"from\":{\"address\":\"priya@oasishome.example\",\"name\":\"Oasis Home Furnishing\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Rate request Frankfur",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Priya from Oasis Home Furnishing requests an air freight quote from Frankfurt to Dubai for two crates.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Priya from Oasis Home Furnishing requests an air freight quote from Frankfurt to Dubai for two crates.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1011,
+    "outputTokens": 85
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:23.133Z",
+  "latencyMs": 1394,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi, Can you quote Frankfurt (FRA) to Dubai (DXB) by air: 2 crates 48 x 40 x 36 inches. Thanks Priya",
+    "channel": "email",
+    "from": {
+      "address": "priya@oasishome.example",
+      "name": "Oasis Home Furnishing"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Frankfurt-Dubai"
+  }
+}

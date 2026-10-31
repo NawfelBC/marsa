@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "8e563051f5d8aed981393f83f5ad6fdff85daf4b7717640c0494318207e8b29b",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Our weekly LCL consolidation Shanghai to Jebel Ali sails every Sunday. Rate: USD 45 per W/M, minimum 1 W/M Valid until 27 Oct 2026. Regards, Rashid Gulf Consol LCL\",\"counterpart\":{\"name\":null,\"role\":\"unknown\"},\"direction\":\"inbound\",\"from\":{\"addr",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "sea_lcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Our weekly LCL consolidation Shanghai to Jebel Ali sails every Sunday.",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Our weekly LCL consolidation Shanghai to Jebel Ali sails every Sunday.",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": null,
+          "unit": "per_wm",
+          "price": {
+            "value": 45,
+            "confidence": 1,
+            "source": {
+              "quote": "Rate: USD 45 per W/M, minimum 1 W/M",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Rate: USD 45 per W/M, minimum 1 W/M",
+              "page": null
+            }
+          },
+          "minCharge": 1,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-27",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 27 Oct 2026.",
+              "page": null
+            }
+          },
+          "party": "Gulf Consol LCL",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_lcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our weekly LCL consolidation Shanghai to Jebel Ali sails every Sunday.\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our weekly LCL consolidation Shanghai to Jebel Ali sails every Sunday.\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_wm\",\n      \"price\": {\n        \"value\": 45,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Rate: USD 45 per W/M, minimum 1 W/M\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Rate: USD 45 per W/M, minimum 1 W/M\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": 1,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-27\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 27 Oct 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Gulf Consol LCL\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1515,
+    "outputTokens": 480
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:10.637Z",
+  "latencyMs": 2316,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Our weekly LCL consolidation Shanghai to Jebel Ali sails every Sunday. Rate: USD 45 per W/M, minimum 1 W/M Valid until 27 Oct 2026. Regards, Rashid Gulf Consol LCL",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "offers@gulfconsol.example",
+      "name": "Gulf Consol LCL"
+    },
+    "messageDate": "2026-10-06",
+    "subject": "Weekly LCL service Shanghai - Jebel Ali"
+  }
+}

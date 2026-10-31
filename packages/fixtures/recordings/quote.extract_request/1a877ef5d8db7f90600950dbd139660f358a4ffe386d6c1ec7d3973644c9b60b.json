@@ -1,0 +1,180 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "1a877ef5d8db7f90600950dbd139660f358a4ffe386d6c1ec7d3973644c9b60b",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"السلام عليكم، نرجو تزويدنا بعرض سعر للشحن البحري من Nhava Sheva إلى Khor Fakkan. البضاعة: 1 x 20GP of spices. جاهزة الأسبوع القادم. شكراً، أحمد شركة الرواد للتجارة\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"info@alrowad-trading.example\",\"name\":\"شركة الر",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.98,
+        "source": {
+          "quote": "الشحن البحري من Nhava Sheva إلى Khor Fakkan.\nالبضاعة: 1 x 20GP",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Nhava Sheva",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Nhava Sheva",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Khor Fakkan",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Khor Fakkan",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0.6,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "20GP",
+            "confidence": 0.98,
+            "source": {
+              "quote": "20GP",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 0.98,
+            "source": {
+              "quote": "1 x 20GP",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "spices",
+        "confidence": 0.95,
+        "source": {
+          "quote": "spices",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.9,
+        "source": {
+          "quote": "spices",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0.7,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-19",
+        "confidence": 0.85,
+        "source": {
+          "quote": "الأسبوع القادم",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total gross weight of the cargo?",
+        "What is the required service scope or Incoterm (e.g., FOB, CIF, port-to-port)?"
+      ],
+      "language": "ar",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"الشحن البحري من Nhava Sheva إلى Khor Fakkan.\\nالبضاعة: 1 x 20GP\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Nhava Sheva\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Nhava Sheva\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Khor Fakkan\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Khor Fakkan\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.6,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"1 x 20GP\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"spices\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"spices\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"spices\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-19\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"الأسبوع القادم\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total gross weight of the cargo?\",\n    \"What is the required service scope or Incoterm (e.g., FOB, CIF, port-to-port)?\"\n  ],\n  \"language\": \"ar\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1236,
+    "outputTokens": 1029,
+    "thinkingTokens": 1205
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:07:55.108Z",
+  "latencyMs": 15208,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "السلام عليكم، نرجو تزويدنا بعرض سعر للشحن البحري من Nhava Sheva إلى Khor Fakkan. البضاعة: 1 x 20GP of spices. جاهزة الأسبوع القادم. شكراً، أحمد شركة الرواد للتجارة",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "info@alrowad-trading.example",
+      "name": "شركة الرواد للتجارة"
+    },
+    "messageDate": "2026-10-17 (Saturday)",
+    "subject": "طلب عرض سعر Nhava Sheva - Khor Fakkan"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "0904448a5e0640aad22e3d98800fb75897aa99eb23b39fca362b9eebee6e49b7",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi,\\n\\nCan you do better on this one? We have another offer.\\n\\nRavi\",\"channel\":\"email\",\"from\":{\"address\":\"ravi@bluedune.example\",\"name\":\"Blue Dune Textiles\"},\"mailboxPurpose\":null,\"regexReferences\":[{\"kind\":\"quote_number\",\"value\":\"Q1110\"}],\"subject\":\"RE: Rate request J",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "Q-1110",
+          "quote": "Q-1110"
+        }
+      ],
+      "summary": "Customer asks for a better price on quote Q-1110 because they received another offer.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1110\",\n      \"quote\": \"Q-1110\"\n    }\n  ],\n  \"summary\": \"Customer asks for a better price on quote Q-1110 because they received another offer.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1028,
+    "outputTokens": 133
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:48.743Z",
+  "latencyMs": 1141,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi,\n\nCan you do better on this one? We have another offer.\n\nRavi",
+    "channel": "email",
+    "from": {
+      "address": "ravi@bluedune.example",
+      "name": "Blue Dune Textiles"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [
+      {
+        "kind": "quote_number",
+        "value": "Q1110"
+      }
+    ],
+    "subject": "RE: Rate request Jebel Ali-Dammam | Q-1110"
+  }
+}

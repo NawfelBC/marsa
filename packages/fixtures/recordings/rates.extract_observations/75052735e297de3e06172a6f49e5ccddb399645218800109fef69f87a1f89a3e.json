@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "75052735e297de3e06172a6f49e5ccddb399645218800109fef69f87a1f89a3e",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"السادة مؤسسة النخبة للتجارة المحترمين، يسعدنا تقديم عرض السعر Q-1118: Jebel Ali إلى Sohar: AED 2,350 للشاحنة العرض ساري حتى 2026-10-22. مع التحية، كنزارا كارغو -----Original Message----- From: مؤسسة النخبة للتجارة <mohammed@alnukhba.example> Subject: Rate request ",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "road",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali إلى Sohar: AED 2,350 للشاحنة",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Sohar",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali إلى Sohar: AED 2,350 للشاحنة",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": null,
+          "unit": "per_shipment",
+          "price": {
+            "value": 2350,
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali إلى Sohar: AED 2,350 للشاحنة",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali إلى Sohar: AED 2,350 للشاحنة",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-22",
+            "confidence": 1,
+            "source": {
+              "quote": "العرض ساري حتى 2026-10-22.",
+              "page": null
+            }
+          },
+          "party": "مؤسسة النخبة للتجارة",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"road\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali إلى Sohar: AED 2,350 للشاحنة\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Sohar\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali إلى Sohar: AED 2,350 للشاحنة\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_shipment\",\n      \"price\": {\n        \"value\": 2350,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali إلى Sohar: AED 2,350 للشاحنة\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali إلى Sohar: AED 2,350 للشاحنة\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-22\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"العرض ساري حتى 2026-10-22.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"مؤسسة النخبة للتجارة\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1629,
+    "outputTokens": 502
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:39.296Z",
+  "latencyMs": 1785,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "السادة مؤسسة النخبة للتجارة المحترمين، يسعدنا تقديم عرض السعر Q-1118: Jebel Ali إلى Sohar: AED 2,350 للشاحنة العرض ساري حتى 2026-10-22. مع التحية، كنزارا كارغو -----Original Message----- From: مؤسسة النخبة للتجارة <mohammed@alnukhba.example> Subject: Rate request Jebel Ali-Sohar Hi team, نحتاج سعر please for Jebel Ali to Sohar: 1 x 3-ton truck of food products. Ready next week. شكراً محمد",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-14",
+    "subject": "RE: Rate request Jebel Ali-Sohar | Q-1118"
+  }
+}

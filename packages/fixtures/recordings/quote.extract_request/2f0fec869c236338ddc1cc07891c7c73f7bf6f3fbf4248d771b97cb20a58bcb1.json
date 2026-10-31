@@ -1,0 +1,160 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "2f0fec869c236338ddc1cc07891c7c73f7bf6f3fbf4248d771b97cb20a58bcb1",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Please quote air freight Dubai (DXB) to London Heathrow (LHR) for some spare parts, 3 cartons. Weight to follow. Regards, Khalid\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"khalid@falconspares.example\",\"name\":\"Falcon Spare Parts\"},\"mes",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 0.9,
+        "source": {
+          "quote": "air freight",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai (DXB)",
+        "confidence": 1,
+        "source": {
+          "quote": "Dubai (DXB)",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "London Heathrow (LHR)",
+        "confidence": 1,
+        "source": {
+          "quote": "London Heathrow (LHR)",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 3,
+        "confidence": 1,
+        "source": {
+          "quote": "3 cartons",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "cartons",
+        "confidence": 1,
+        "source": {
+          "quote": "cartons",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "spare parts",
+        "confidence": 1,
+        "source": {
+          "quote": "spare parts",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.7,
+        "source": {
+          "quote": "spare parts",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.7,
+        "source": {
+          "quote": "spare parts",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total weight?",
+        "What are the dimensions of the cartons?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai (DXB)\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Dubai (DXB)\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"London Heathrow (LHR)\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"London Heathrow (LHR)\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"3 cartons\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"cartons\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"cartons\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"spare parts\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total weight?\",\n    \"What are the dimensions of the cartons?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1200,
+    "outputTokens": 838
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:04:05.564Z",
+  "latencyMs": 2824,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Please quote air freight Dubai (DXB) to London Heathrow (LHR) for some spare parts, 3 cartons. Weight to follow. Regards, Khalid",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "khalid@falconspares.example",
+      "name": "Falcon Spare Parts"
+    },
+    "messageDate": "2026-09-30 (Wednesday)",
+    "subject": "Rate request Dubai-London Heathrow"
+  }
+}

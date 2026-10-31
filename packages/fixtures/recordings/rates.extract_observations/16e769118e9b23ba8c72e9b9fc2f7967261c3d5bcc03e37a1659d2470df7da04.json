@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "16e769118e9b23ba8c72e9b9fc2f7967261c3d5bcc03e37a1659d2470df7da04",
+  "inputPreview": "{\"attachmentsText\":\"--- Q-1102.pdf --- Quotation Q-1102 Customer: Al Noor Trading Service: Sea freight FCL, Shanghai to Jebel Ali Cargo: 1 x 40HC of furniture Ocean freight all-in: USD 3,220 per 40HC Valid until: 22 Oct 2026\",\"bodyText\":\"Dear Fatima, Please find attached our quotation Q-1102 as requ",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "attachment",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Service: Sea freight FCL, Shanghai to Jebel Ali",
+              "page": null
+            }
+          },
+          "originLocode": "CNSHA",
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Service: Sea freight FCL, Shanghai to Jebel Ali",
+              "page": null
+            }
+          },
+          "destinationLocode": "AEJEA",
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 3220,
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight all-in: USD 3,220 per 40HC",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight all-in: USD 3,220 per 40HC",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-22",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until: 22 Oct 2026",
+              "page": null
+            }
+          },
+          "party": "Al Noor Trading",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"attachment\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Service: Sea freight FCL, Shanghai to Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"CNSHA\",\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Service: Sea freight FCL, Shanghai to Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"AEJEA\",\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 3220,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight all-in: USD 3,220 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight all-in: USD 3,220 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-22\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until: 22 Oct 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Al Noor Trading\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1661,
+    "outputTokens": 492
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:33.408Z",
+  "latencyMs": 1702,
+  "input": {
+    "attachmentsText": "--- Q-1102.pdf --- Quotation Q-1102 Customer: Al Noor Trading Service: Sea freight FCL, Shanghai to Jebel Ali Cargo: 1 x 40HC of furniture Ocean freight all-in: USD 3,220 per 40HC Valid until: 22 Oct 2026",
+    "bodyText": "Dear Fatima, Please find attached our quotation Q-1102 as requested. Kind regards, Kanzara Cargo Sales -----Original Message----- From: Al Noor Trading <fatima@alnoor-trading.example> Subject: Rate request Shanghai-Jebel Ali Dear Kanzara team, Please send your best rate for sea freight fcl Shanghai to Jebel Ali. Cargo: 1 x 40HC of furniture. Ready date: next week.",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-09",
+    "subject": "RE: Rate request Shanghai-Jebel Ali | Q-1102"
+  }
+}

@@ -145,7 +145,9 @@ export async function shadowReport(
         const request: ShadowRequest = {
           messageId: m.id,
           receivedAt: at,
-          customer: m.organizationName ?? m.fromName ?? m.fromAddress ?? 'Unknown',
+          // The report's fonts are Latin: a name without Latin letters is shown by its address.
+          customer:
+            m.organizationName ?? (m.fromName && /[A-Za-z]/.test(m.fromName) ? m.fromName : null) ?? m.fromAddress ?? 'Unknown',
           lane,
           laneText: lane
             ? `${MODE[lane.mode] ?? lane.mode} ${lane.originCode.slice(2)} → ${lane.destinationCode.slice(2)}`

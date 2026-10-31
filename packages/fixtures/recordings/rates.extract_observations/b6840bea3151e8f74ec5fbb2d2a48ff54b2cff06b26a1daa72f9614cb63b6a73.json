@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "b6840bea3151e8f74ec5fbb2d2a48ff54b2cff06b26a1daa72f9614cb63b6a73",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Khalid, Thank you for your enquiry. Please find our offer Q-1112: Sea freight FCL Jebel Ali to Nhava Sheva: USD 700 per 20GP Valid until 21 Oct 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: F",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Nhava Sheva: USD 700 per 20GP",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Nhava Sheva: USD 700 per 20GP",
+              "page": null
+            }
+          },
+          "destinationLocode": "INNSA",
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 700,
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Nhava Sheva: USD 700 per 20GP",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Nhava Sheva: USD 700 per 20GP",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-21",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 21 Oct 2026.",
+              "page": null
+            }
+          },
+          "party": "Falcon Spare Parts",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Nhava Sheva: USD 700 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Nhava Sheva: USD 700 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"INNSA\",\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 700,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Nhava Sheva: USD 700 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Nhava Sheva: USD 700 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-21\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 21 Oct 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Falcon Spare Parts\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1634,
+    "outputTokens": 524
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:37.404Z",
+  "latencyMs": 1716,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Khalid, Thank you for your enquiry. Please find our offer Q-1112: Sea freight FCL Jebel Ali to Nhava Sheva: USD 700 per 20GP Valid until 21 Oct 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: Falcon Spare Parts <khalid@falconspares.example> Subject: Rate request Jebel Ali-Nhava Sheva Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Nhava Sheva. Cargo: 1 x 20GP of steel coils. Ready date: next week.",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-11",
+    "subject": "RE: Rate request Jebel Ali-Nhava Sheva | Q-1112"
+  }
+}

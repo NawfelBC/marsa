@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "b282fea6eb141bcdc1bbcaa72c898dd6d376d4798a266293fe32e53cf5f685ed",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Frankfurt (FRA). Cargo: 3 pallets, 120x80x100 cm, 410 kg. Ready date: next week. Best regards, Daniel Horizon Foods\",\"channel\":\"email\",\"from\":{\"address\":\"procurement@horizonfoods.example\",\"name",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Horizon Foods asks for an air freight rate for 3 pallets from Dubai to Frankfurt, ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Horizon Foods asks for an air freight rate for 3 pallets from Dubai to Frankfurt, ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1034,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:54.957Z",
+  "latencyMs": 868,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Frankfurt (FRA). Cargo: 3 pallets, 120x80x100 cm, 410 kg. Ready date: next week. Best regards, Daniel Horizon Foods",
+    "channel": "email",
+    "from": {
+      "address": "procurement@horizonfoods.example",
+      "name": "Horizon Foods"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Dubai-Frankfurt"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "19764afa2a0500a84e626773a9bf6ce9a6355b3a73e8cfec4e0ee6625a9429e1",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi Imran, Sorry, we have no service on this route at the moment and cannot quote. Regards, Otieno\",\"channel\":\"email\",\"from\":{\"address\":\"otieno@savannafreight.example\",\"name\":\"Savanna Freight\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"RE: Rate request Dubai ",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Savanna Freight replied stating they have no service on the Dubai to Nairobi route and cannot quote.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Savanna Freight replied stating they have no service on the Dubai to Nairobi route and cannot quote.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 998,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:28.944Z",
+  "latencyMs": 1027,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi Imran, Sorry, we have no service on this route at the moment and cannot quote. Regards, Otieno",
+    "channel": "email",
+    "from": {
+      "address": "otieno@savannafreight.example",
+      "name": "Savanna Freight"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Dubai - Nairobi"
+  }
+}
