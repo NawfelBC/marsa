@@ -581,7 +581,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
 
           <Section title="Past emails and rate memory">
             <Panel>
-              <div className="ctl">
+              <div className="ctl ops-ctl-stack">
                 <div>
                   <b>Rate memory</b>
                   <span className="d">

@@ -1,16 +1,6 @@
 'use client';
 
-import {
-  Badge,
-  Button,
-  DataTable,
-  InputWithSuffix,
-  Label,
-  MobileList,
-  MobileListItem,
-  StatusDot,
-  Switch,
-} from '@marsa/ui';
+import { Badge, Button, DataTable, InputWithSuffix, Label, MobileList, StatusDot, Switch } from '@marsa/ui';
 import { startTransition, useActionState, useRef, useState } from 'react';
 import {
   confirmObservationsAction,
@@ -91,7 +81,16 @@ export function MemoryList({
         onChange={(e) => toggle(r.id, e.target.checked)}
         aria-label={`Select ${r.lane} ${r.price}`}
       />
-    ) : null;
+    ) : (
+      // A sold price is context only, never confirmed into a rate: no tick, but the column keeps its place.
+      <span
+        className="rm-tick-none"
+        title={r.kind === 'Sold' ? 'A quote you sent: context only' : undefined}
+        aria-hidden="true"
+      >
+        –
+      </span>
+    );
   // One row's button sends that row alone (and the operator's tick, when acting for someone).
   const formRef = useRef<HTMLFormElement>(null);
   const one = (action: (data: FormData) => void, id: string) => {
@@ -171,19 +170,38 @@ export function MemoryList({
                 key: 'lane',
                 header: 'Lane',
                 strong: true,
+                wrap: true,
                 render: (r) => (
                   <span className="rm-lane">
                     {r.lane}
-                    <span className="meta mono">{r.laneCodes}</span>
+                    <span className="meta">
+                      <span className="mono">{r.laneCodes}</span> · {r.mode}
+                    </span>
                   </span>
                 ),
               },
-              { key: 'mode', header: 'Mode / equipment', render: (r) => r.mode },
-              { key: 'price', header: 'Price', align: 'right', render: (r) => r.price },
-              { key: 'kind', header: 'Kind', render: (r) => r.kind },
-              { key: 'party', header: 'Partner or customer', render: (r) => r.party, hideBelow: 1200 },
-              { key: 'date', header: 'Date', render: (r) => r.date },
-              { key: 'validity', header: 'Validity', render: (r) => r.validity, hideBelow: 1200 },
+              {
+                key: 'price',
+                header: 'Price',
+                align: 'right',
+                render: (r) => (
+                  <span className="rm-lane">
+                    {r.price}
+                    <span className="meta">{r.kind}</span>
+                  </span>
+                ),
+              },
+              { key: 'party', header: 'Partner or customer', wrap: true, render: (r) => r.party },
+              {
+                key: 'date',
+                header: 'Seen · validity',
+                render: (r) => (
+                  <span className="rm-lane">
+                    {r.date}
+                    <span className="meta">{r.validity}</span>
+                  </span>
+                ),
+              },
               {
                 key: 'source',
                 header: 'Source',
@@ -205,14 +223,21 @@ export function MemoryList({
         <MobileList label="Rate memory">
           {rows.map((r) => (
             <div key={r.id} className="rm-card" role="listitem">
-              <MobileListItem
-                tile={tick(r)}
-                title={`${r.lane} · ${r.price}`}
-                meta={`${r.kind} · ${r.mode} · ${r.party} · ${r.date}`}
-                aside={<Status row={r} />}
-              />
+              <div className="rm-card-head">
+                {canEdit ? <span className="rm-card-tick">{tick(r)}</span> : null}
+                <div className="rm-card-main">
+                  <span className="item-title">{r.lane}</span>
+                  <span className="rm-card-price num">{r.price}</span>
+                  <span className="meta">
+                    {r.kind} · {r.mode} · {r.party}
+                  </span>
+                  <span className="meta">
+                    {r.date} · {r.validity}
+                  </span>
+                  <Status row={r} />
+                </div>
+              </div>
               <div className="rm-card-foot">
-                <span className="meta">{r.validity}</span>
                 <a className="lnk" href={r.sourceHref}>
                   {r.sourceLabel}
                 </a>
