@@ -6,7 +6,7 @@ import { Inflate } from 'fflate';
 // `readpst` from a .pst). The archive is read one page of messages at a time, so a 90-day export never
 // sits unpacked in memory, and every entry is inflated in small slices with its output counted, because
 // a zip's declared sizes can lie (B122). Outlook .msg files are not read: no maintained MIT/BSD parser
-// exists (B191); they are reported per file.
+// exists (B203); they are reported per file.
 
 /** One email at most, as for a forwarded message (B102). */
 export const MAX_MESSAGE_BYTES = 30 * 1024 * 1024;

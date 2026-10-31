@@ -4,9 +4,9 @@ import { aiThresholds } from '@marsa/core/thresholds';
 import { rateMemoryRepo, type TenantDb } from '@marsa/db';
 import { Button, EmptyState } from '@marsa/ui';
 import { History } from 'lucide-react';
-import { MemoryList, type MemoryRow } from './memory-list';
+import { MemoryList, RateMemorySettings, type MemoryRow } from './memory-list';
 
-// Rates › Rate memory (M14, 02 §3.6b; no mockup: the Rates table's structure in the kit, B196). Search by
+// Rates › Rate memory (M14, 02 §3.6b; no mockup: the Rates table's structure in the kit, B208). Search by
 // place, mode, partner or customer; each row opens the email it came from with the evidence highlighted.
 
 const MODE: Record<string, string> = { air: 'Air', sea_fcl: 'Sea FCL', sea_lcl: 'Sea LCL', road: 'Road' };
@@ -28,7 +28,9 @@ export async function RateMemoryTab({
   page,
   canEdit,
   actingAs,
+  settings,
 }: {
+  settings: { enabled: boolean; backfillDays: number; maxAgeDays: number };
   scope: TenantDb;
   timeZone: string;
   today: string;
@@ -126,6 +128,7 @@ export async function RateMemoryTab({
           ) : null}
         </>
       )}
+      <RateMemorySettings values={settings} canEdit={canEdit} actingAs={actingAs} />
     </section>
   );
 }

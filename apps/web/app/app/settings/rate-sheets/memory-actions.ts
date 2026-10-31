@@ -101,3 +101,27 @@ export const dismissObservationsAction = tracedAction(
     return { error: null, done: `${dismissed} dismissed: never used for pricing.` };
   },
 );
+
+const MemorySettings = z.object({
+  enabled: z.boolean(),
+  backfillDays: z.coerce.number().int().min(1, 'At least 1 day').max(365, 'At most 365 days'),
+  maxAgeDays: z.coerce.number().int().min(1, 'At least 1 day').max(365, 'At most 365 days'),
+});
+
+/** `pricing.rateMemory`: on or off, how far an import reads back, and how old a price may be to use. */
+export const saveRateMemorySettingsAction = tracedAction(
+  async (_prev: MemoryState, formData: FormData): Promise<MemoryState> => {
+    const e = await editor(formData);
+    if (e.denied) return { error: e.denied };
+    const parsed = MemorySettings.safeParse({
+      enabled: formData.get('enabled') === 'on',
+      backfillDays: formData.get('backfillDays'),
+      maxAgeDays: formData.get('maxAgeDays'),
+    });
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Some values need a look.' };
+    const result = await tenantsRepo.updateSettings(e.scope, { pricing: { rateMemory: parsed.data } });
+    if (!result.ok) return { error: result.errors[0]?.message ?? 'Some values need a look.' };
+    revalidatePath('/app/settings/rate-sheets');
+    return { error: null, done: result.changes.length ? 'Saved.' : 'Nothing changed.' };
+  },
+);

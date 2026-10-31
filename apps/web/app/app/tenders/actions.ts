@@ -305,6 +305,7 @@ export const startTenderFromEmailAction = tracedAction(
     const message = await inboxRepo.getForProcessing(w.scope, parsed.data.messageId);
     const file = message?.attachments.find((a) => a.id === parsed.data.fileId);
     if (!message || !file) return { error: 'This attachment no longer exists.' };
+    if (message.source !== 'live') return { error: 'A past email is read for rate memory only.' };
     if (!/\.xlsx$/i.test(file.filename)) return { error: 'Only an .xlsx file can be priced as a tender.' };
     const org = message.organizationId
       ? await organizationsRepo.getOrganization(w.scope, message.organizationId)

@@ -76,6 +76,7 @@ export default async function RateSheetsPage({
           page={Math.max(1, Number.parseInt(sp.page ?? '1', 10) || 1)}
           canEdit={canEdit}
           actingAs={user.operator ? user.name : null}
+          settings={(await tenantsRepo.getRules(scope)).pricing.rateMemory}
         />
       ) : (
         <>

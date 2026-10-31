@@ -118,6 +118,7 @@ describe('sentTotal', () => {
       600_000,
     ],
     ['no quantity', { quantity: null }, null],
+    ['mixed container sizes (no quantity to compare)', { quantity: { qty: 0, unit: 'per_40hc' as const } }, null],
     ['nothing sent', { sent: null }, null],
   ])('%s', (_, over, total) => {
     expect(sentTotal({ ...req(), ...over })).toBe(total);

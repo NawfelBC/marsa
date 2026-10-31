@@ -165,6 +165,7 @@ async function withSignals(scope: TenantDb, rows: CardRow[]): Promise<PipelineCa
             scope,
             messages.tenantId,
             eq(messages.direction, 'inbound'),
+            eq(messages.source, 'live'),
             inArray(messages.threadId, threads),
           ),
         )

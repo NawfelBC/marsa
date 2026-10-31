@@ -24,7 +24,7 @@ import { counterpartOf } from './history';
 // rates.observe (M14 §2): the prices in one past email become rate observations. The AI lists what it
 // reads with evidence (`rates.extract_observations`); code resolves places, keeps the original currency,
 // deduplicates and stores. A rate sheet whose columns match a saved mapping is read by the rate-sheet
-// import's own parser instead (B194). Nothing is priced, sent or proposed here: an observation is used only
+// import's own parser instead (B206). Nothing is priced, sent or proposed here: an observation is used only
 // after a person confirms it (02 §3.6b).
 
 export interface ObserveDeps {
@@ -174,7 +174,9 @@ export async function observeRates(deps: ObserveDeps, messageId: string): Promis
   ]);
   const maxAgeDays = rules.pricing.rateMemory.maxAgeDays;
   const outbound = m.direction === 'outbound';
-  const observedAt = m.receivedAt ?? m.createdAt;
+  // An uploaded email's date is not authenticated: never later than when Marsa stored it, so a date in the
+  // future cannot make it the "newest" price.
+  const observedAt = new Date(Math.min((m.receivedAt ?? m.createdAt).getTime(), m.createdAt.getTime()));
   const observedOn = localDateString(observedAt, deps.timeZone);
   const party = await counterpartOf(
     scope,
@@ -220,6 +222,8 @@ export async function observeRates(deps: ObserveDeps, messageId: string): Promis
     subject: { type: 'message', id: m.id },
     ...(deps.jobId ? { jobId: deps.jobId } : {}),
     memoryScope: { organizationId: party.organizationId },
+    // Reading the past does not count as using the team's memory.
+    readOnly: true,
   });
   if (!extracted.ok) {
     if (extracted.error.retryable) throw new Error(`rates.extract_observations: ${extracted.error.message}`);

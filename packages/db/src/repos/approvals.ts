@@ -38,6 +38,7 @@ import {
   messages,
   outboundMessages,
   quotes,
+  rateObservations,
   rateRequestRecipients,
   rateRequests,
   tenderLanes,
@@ -569,6 +570,20 @@ export async function approveApproval(
         message: 'Tick "I confirm this rate" first: the price comes from rate memory and must be checked.',
       };
     }
+    // The remembered price must still be there and not set aside since the draft was made.
+    if (memory) {
+      const [o] = await unwrap(tx)
+        .select({ status: rateObservations.status, kind: rateObservations.kind })
+        .from(rateObservations)
+        .where(tenantWhere(tx, rateObservations.tenantId, eq(rateObservations.id, memory.observationId)))
+        .limit(1);
+      if (!o || o.status === 'dismissed' || o.kind !== 'bought')
+        return {
+          ok: false,
+          code: 'changed',
+          message: 'The remembered rate this quote was priced from was dismissed or read again. Re-price the quote.',
+        };
+    }
     if (input.editedPayload !== undefined) {
       const merged = mergeEdit(a.kind, a.payload, input.editedPayload);
       if (!merged.ok)
@@ -906,7 +921,6 @@ export async function escalateApproval(
   });
 }
 
-/** The crew withdraws a pending approval whose reason disappeared (D10): the document arrived, the invoice was paid. */
 /** The pending approval of a kind for a subject (a quote's `send_quote` draft), if any. */
 export async function pendingForSubject(
   scope: TenantDb,
@@ -929,6 +943,7 @@ export async function pendingForSubject(
   return row ?? null;
 }
 
+/** The crew withdraws a pending approval whose reason disappeared (D10): the document arrived, the invoice was paid. */
 export async function cancelApproval(scope: TenantDb, id: string, note: string, now: Date): Promise<boolean> {
   return inTransaction(scope, async (tx) => {
     const rows = await unwrap(tx)

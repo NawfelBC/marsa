@@ -388,7 +388,7 @@ export function rankObservations<T extends ObservationRow>(rows: T[]): T[] {
 
 /**
  * The observation a quote may be priced from: only a bought price is a cost. A sold price is what the
- * forwarder charged, margin included, so pricing on it would add a second margin (B190): it is context only.
+ * forwarder charged, margin included, so pricing on it would add a second margin (B202): it is context only.
  */
 export function pricingObservation<T extends ObservationRow>(ranked: T[]): T | null {
   return ranked.find((o) => o.kind === 'bought') ?? null;

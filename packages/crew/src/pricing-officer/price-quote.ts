@@ -651,13 +651,18 @@ export async function priceLane(
           today,
           maxAgeDays: memoryRule.maxAgeDays,
           accepted,
-          ...(req.mode === 'sea_fcl' && !fcl && req.containers[0] ? { unit: req.containers[0].unit } : {}),
         },
         LOCATION_GROUPS,
       )
     : [];
-  // A mixed-size FCL request is never priced from memory: one remembered size is not the others' price.
-  const used = lane.valid.length === 0 && !fcl ? pricingObservation(remembered) : null;
+  // Context and the 7-day repeat read every unit (a sent quote is often a total); the price itself only
+  // a bought rate for the container priced. A mixed-size FCL request is never priced from memory: one
+  // remembered size is not the others' price.
+  const fclUnit = req.mode === 'sea_fcl' && req.containers[0] ? req.containers[0].unit : undefined;
+  const used =
+    lane.valid.length === 0 && !fcl
+      ? pricingObservation(remembered.filter((o) => fclUnit === undefined || o.unit === fclUnit))
+      : null;
   if (used) lane = { valid: [observationRate(used, memoryRule.maxAgeDays)], expired: lane.expired };
   // Edge case 9 from memory: this customer's own quote for the lane in the last 7 days.
   const repeat = customer
@@ -1613,8 +1618,9 @@ export async function dryRunQuote(
       validUntil: priced.validUntil,
       source: priced.memory.used ? 'rate_memory' : 'rate_sheet',
       observationId: priced.memory.used?.id ?? null,
+      // Mixed container sizes have no one unit to compare a sent per-container price with.
       quantity: {
-        qty: priced.chargeable.qty,
+        qty: new Set(req.containers.map((c) => c.unit)).size > 1 ? 0 : priced.chargeable.qty,
         unit:
           req.mode === 'sea_fcl'
             ? (req.containers[0]?.unit ?? null)
