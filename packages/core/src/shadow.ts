@@ -88,14 +88,14 @@ export function rateBook(observations: ShadowObservation[]): RateBookLane[] {
     .sort(
       (a, b) =>
         b.seen.length - a.seen.length ||
-        (a.latest < b.latest ? 1 : -1) ||
+        b.latest.localeCompare(a.latest) ||
         a.lane.key.localeCompare(b.lane.key),
     )
     .map(({ lane, seen }) => ({
       ...lane,
       // Newest first, by the day it was seen (not by the day's words).
       rows: [...seen]
-        .sort((a, b) => (a.observedOn < b.observedOn ? 1 : a.observedOn > b.observedOn ? -1 : 0))
+        .sort((a, b) => b.observedOn.localeCompare(a.observedOn))
         .map((o) => ({
           kind: o.kind === 'sold' ? ('Sold' as const) : ('Bought' as const),
           party: o.party ?? '-',
