@@ -46,7 +46,7 @@ import {
 // thread and reference lookups, sender identification and the result of processing.
 
 /** Past emails (M14 history imports) are read for rate memory only: never in the inbox, its counts or own-copy checks. */
-export const LIVE = eq(messages.source, 'live');
+const LIVE = eq(messages.source, 'live');
 
 export interface InboundMessageInput {
   connectionId: string;
