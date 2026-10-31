@@ -214,6 +214,11 @@ export default tseslint.config(
     rules: { 'no-restricted-imports': 'off' },
   },
   {
+    // `pnpm shadow-run:check` is a test harness: it creates its throwaway company and deletes it after.
+    files: ['apps/worker/src/scripts/shadow-check.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  {
     // Command-line scripts print to the terminal on purpose.
     files: ['scripts/**', '**/scripts/**', '**/*.config.{ts,mjs,js}', '**/build.mjs'],
     rules: { 'no-console': 'off' },
