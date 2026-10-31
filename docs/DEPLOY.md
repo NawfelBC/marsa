@@ -104,6 +104,7 @@ through the client's own Microsoft 365 mailbox, or is sent by hand on forwarding
 | `SMTP_USER` | `no-reply@usemarsa.com` | `plain_settings` |
 | `MAIL_FROM` | `Marsa <no-reply@usemarsa.com>` | `plain_settings` |
 | `OPERATOR_ALERT_EMAIL` | where operator alerts go | `plain_settings` |
+| `DEMO_OPERATOR_EMAIL` | the operator's sign-in address (B191); the next demo reset or seed renames `nawfel@marsa.local` to it | `plain_settings` |
 | `SMTP_PASSWORD` | the mailbox password | Key Vault `SMTP-PASSWORD`, and `"SMTP_PASSWORD"` in `secret_names` |
 
 Set the Key Vault secret before deploying: the apps reference it, so the apply fails without it. The demo
