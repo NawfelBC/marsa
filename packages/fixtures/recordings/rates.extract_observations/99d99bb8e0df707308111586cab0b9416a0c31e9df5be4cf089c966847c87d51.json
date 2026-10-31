@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "99d99bb8e0df707308111586cab0b9416a0c31e9df5be4cf089c966847c87d51",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Lina, We checked with the line: our best for Shanghai to Jebel Ali is USD 3,110 per 40HC, valid until 24 Oct 2026. Regards, Kanzara Cargo Sales -----Original Message----- From: Coral Beverages <lina@coralbev.example> Subject: RE: Rate request Shanghai-Jebel A",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai to Jebel Ali is USD 3,110 per 40HC",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Shanghai to Jebel Ali is USD 3,110 per 40HC",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 3110,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,110 per 40HC",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,110 per 40HC",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-24",
+            "confidence": 1,
+            "source": {
+              "quote": "valid until 24 Oct 2026",
+              "page": null
+            }
+          },
+          "party": "Coral Beverages",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai to Jebel Ali is USD 3,110 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Shanghai to Jebel Ali is USD 3,110 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 3110,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,110 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,110 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-24\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"valid until 24 Oct 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Coral Beverages\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1583,
+    "outputTokens": 485
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:53.652Z",
+  "latencyMs": 1785,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Lina, We checked with the line: our best for Shanghai to Jebel Ali is USD 3,110 per 40HC, valid until 24 Oct 2026. Regards, Kanzara Cargo Sales -----Original Message----- From: Coral Beverages <lina@coralbev.example> Subject: RE: Rate request Shanghai-Jebel Ali | Q-1103 Hi, Can you do better on this one? We have another offer. Lina",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-16",
+    "subject": "RE: Rate request Shanghai-Jebel Ali | Q-1103"
+  }
+}

@@ -1,0 +1,204 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "245df0c6e0387ba237688f4aae9c207171584754ef32d57b2f8d2b3a21d98264",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Hi, Can you quote Frankfurt (FRA) to Dubai (DXB) by air: 2 crates 48 x 40 x 36 inches. Thanks Priya\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"priya@oasishome.example\",\"name\":\"Oasis Home Furnishing\"},\"messageDate\":\"2026-10-13 (Tuesday)\",\"subject\":\"Rate ",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 1,
+        "source": {
+          "quote": "by air",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Frankfurt (FRA)",
+        "confidence": 1,
+        "source": {
+          "quote": "Frankfurt (FRA)",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Dubai (DXB)",
+        "confidence": 1,
+        "source": {
+          "quote": "Dubai (DXB)",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 2,
+        "confidence": 1,
+        "source": {
+          "quote": "2 crates",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "crates",
+        "confidence": 1,
+        "source": {
+          "quote": "crates",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 48,
+            "confidence": 1,
+            "source": {
+              "quote": "48 x 40 x 36 inches",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 40,
+            "confidence": 1,
+            "source": {
+              "quote": "48 x 40 x 36 inches",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 36,
+            "confidence": 1,
+            "source": {
+              "quote": "48 x 40 x 36 inches",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "in",
+            "confidence": 1,
+            "source": {
+              "quote": "inches",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "quote": "2 crates",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total weight?",
+        "What is the commodity?",
+        "When is the cargo ready?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"by air\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Frankfurt (FRA)\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Frankfurt (FRA)\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Dubai (DXB)\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Dubai (DXB)\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 2,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"2 crates\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"crates\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"crates\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 48,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"48 x 40 x 36 inches\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 40,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"48 x 40 x 36 inches\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 36,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"48 x 40 x 36 inches\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"in\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"inches\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 2,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2 crates\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total weight?\",\n    \"What is the commodity?\",\n    \"When is the cargo ready?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1200,
+    "outputTokens": 1099
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:06:40.396Z",
+  "latencyMs": 3124,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Hi, Can you quote Frankfurt (FRA) to Dubai (DXB) by air: 2 crates 48 x 40 x 36 inches. Thanks Priya",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "priya@oasishome.example",
+      "name": "Oasis Home Furnishing"
+    },
+    "messageDate": "2026-10-13 (Tuesday)",
+    "subject": "Rate request Frankfurt-Dubai"
+  }
+}

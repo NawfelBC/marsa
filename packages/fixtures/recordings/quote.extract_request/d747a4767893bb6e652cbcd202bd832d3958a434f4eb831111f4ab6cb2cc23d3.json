@@ -1,0 +1,205 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "d747a4767893bb6e652cbcd202bd832d3958a434f4eb831111f4ab6cb2cc23d3",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Frankfurt (FRA). Cargo: 3 pallets, 120x80x100 cm, 410 kg. Ready date: next week. Best regards, Daniel Horizon Foods\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"procurement@horiz",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 0.98,
+        "source": {
+          "quote": "air freight",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai (DXB)",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai (DXB)",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Frankfurt (FRA)",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Frankfurt (FRA)",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "port_to_port",
+        "confidence": 0.85,
+        "source": {
+          "quote": "Dubai (DXB) to Frankfurt (FRA)",
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 3,
+        "confidence": 0.98,
+        "source": {
+          "quote": "3 pallets",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallets",
+        "confidence": 0.98,
+        "source": {
+          "quote": "pallets",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 120,
+            "confidence": 0.98,
+            "source": {
+              "quote": "120x80x100 cm",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 80,
+            "confidence": 0.98,
+            "source": {
+              "quote": "120x80x100 cm",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 100,
+            "confidence": 0.98,
+            "source": {
+              "quote": "120x80x100 cm",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "cm",
+            "confidence": 0.98,
+            "source": {
+              "quote": "cm",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 3,
+            "confidence": 0.95,
+            "source": {
+              "quote": "3 pallets, 120x80x100 cm",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 410,
+        "confidence": 0.98,
+        "source": {
+          "quote": "410 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 0.98,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0.7,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0.7,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-12",
+        "confidence": 0.75,
+        "source": {
+          "quote": "next week",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the exact commodity description?",
+        "Does the shipment require temperature control or special handling?",
+        "Do you require pickup in Dubai or delivery in Frankfurt, or is this airport-to-airport only?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai (DXB)\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai (DXB)\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Frankfurt (FRA)\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Frankfurt (FRA)\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"port_to_port\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"Dubai (DXB) to Frankfurt (FRA)\",\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"3 pallets\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 120,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 80,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 100,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 3,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"3 pallets, 120x80x100 cm\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 410,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"410 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-12\",\n    \"confidence\": 0.75,\n    \"source\": {\n      \"quote\": \"next week\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the exact commodity description?\",\n    \"Does the shipment require temperature control or special handling?\",\n    \"Do you require pickup in Dubai or delivery in Frankfurt, or is this airport-to-airport only?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1223,
+    "outputTokens": 1217,
+    "thinkingTokens": 1348
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:05:24.484Z",
+  "latencyMs": 18528,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Frankfurt (FRA). Cargo: 3 pallets, 120x80x100 cm, 410 kg. Ready date: next week. Best regards, Daniel Horizon Foods",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "procurement@horizonfoods.example",
+      "name": "Horizon Foods"
+    },
+    "messageDate": "2026-10-06 (Tuesday)",
+    "subject": "Rate request Dubai-Frankfurt"
+  }
+}

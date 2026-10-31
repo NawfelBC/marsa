@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "7f74dc8e7e8bd9e28ffb999c824dbd9fd81fb0840fdd050a88d35f315ce713e1",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Please quote this one. Hassan: hi bro price Frankfurt to Dubai 1 pallet of machine parts pls, urgent\",\"channel\":\"email\",\"from\":{\"address\":\"hassan@zenithauto.example\",\"name\":\"Hassan\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"WhatsApp\"}",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "urgent",
+      "references": [],
+      "summary": "Customer requests an urgent price quote for 1 pallet of machine parts from Frankfurt to Dubai.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"urgent\",\n  \"references\": [],\n  \"summary\": \"Customer requests an urgent price quote for 1 pallet of machine parts from Frankfurt to Dubai.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 984,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:48.422Z",
+  "latencyMs": 808,
+  "input": {
+    "attachments": [],
+    "bodyText": "Please quote this one. Hassan: hi bro price Frankfurt to Dubai 1 pallet of machine parts pls, urgent",
+    "channel": "email",
+    "from": {
+      "address": "hassan@zenithauto.example",
+      "name": "Hassan"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "WhatsApp"
+  }
+}

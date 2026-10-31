@@ -1,0 +1,162 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "6f2b212843791e28d74ecff3a183fe12aa9b4633c9dd86636c908c1ea927ea81",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"السلام عليكم، نرجو تزويدنا بعرض سعر للشحن الجوي من Dubai (DXB) إلى Jeddah (JED). البضاعة: 4 pallets of cosmetics, 520 kg. جاهزة الأسبوع القادم. شكراً، أحمد شركة الرواد للتجارة\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"info@alrowad-trading.example\",\"nam",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 0.98,
+        "source": {
+          "quote": "للشحن الجوي",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai (DXB)",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Dubai (DXB)",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Jeddah (JED)",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Jeddah (JED)",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0.6,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 4,
+        "confidence": 0.98,
+        "source": {
+          "quote": "4 pallets",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallets",
+        "confidence": 0.98,
+        "source": {
+          "quote": "pallets",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 520,
+        "confidence": 0.98,
+        "source": {
+          "quote": "520 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 0.98,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "cosmetics",
+        "confidence": 0.95,
+        "source": {
+          "quote": "cosmetics",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0.7,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0.6,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-05",
+        "confidence": 0.85,
+        "source": {
+          "quote": "الأسبوع القادم",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What are the dimensions (length, width, height) of each pallet?",
+        "Are the cosmetics classified as dangerous goods / hazardous materials (do you have an MSDS)?",
+        "Is this airport-to-airport, or is pickup and delivery required?"
+      ],
+      "language": "mixed",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"للشحن الجوي\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai (DXB)\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Dubai (DXB)\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Jeddah (JED)\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Jeddah (JED)\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.6,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 4,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"4 pallets\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 520,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"520 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"cosmetics\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"cosmetics\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.6,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-05\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"الأسبوع القادم\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What are the dimensions (length, width, height) of each pallet?\",\n    \"Are the cosmetics classified as dangerous goods / hazardous materials (do you have an MSDS)?\",\n    \"Is this airport-to-airport, or is pickup and delivery required?\"\n  ],\n  \"language\": \"mixed\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1235,
+    "outputTokens": 917,
+    "thinkingTokens": 1504
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:04:54.965Z",
+  "latencyMs": 18641,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "السلام عليكم، نرجو تزويدنا بعرض سعر للشحن الجوي من Dubai (DXB) إلى Jeddah (JED). البضاعة: 4 pallets of cosmetics, 520 kg. جاهزة الأسبوع القادم. شكراً، أحمد شركة الرواد للتجارة",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "info@alrowad-trading.example",
+      "name": "شركة الرواد للتجارة"
+    },
+    "messageDate": "2026-10-02 (Friday)",
+    "subject": "طلب عرض سعر Dubai - Jeddah"
+  }
+}

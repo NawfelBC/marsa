@@ -1,0 +1,180 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "8134b1b1625518340e6ba7300cc13f9fcab51eba9f60f6a0ccae20bbee299a83",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight fcl Shanghai to Jebel Ali. Cargo: 1 x 40HC of furniture. Ready date: next week. Best regards, Fatima Al Noor Trading\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"fatima@alnoor-trading.example\",",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.98,
+        "source": {
+          "quote": "sea freight fcl",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Shanghai",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Shanghai",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "port_to_port",
+        "confidence": 0.75,
+        "source": {
+          "quote": "Shanghai to Jebel Ali",
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "40HC",
+            "confidence": 0.98,
+            "source": {
+              "quote": "40HC",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 0.98,
+            "source": {
+              "quote": "1 x 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "furniture",
+        "confidence": 0.95,
+        "source": {
+          "quote": "furniture",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.95,
+        "source": {
+          "quote": "furniture",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.95,
+        "source": {
+          "quote": "furniture",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-05",
+        "confidence": 0.8,
+        "source": {
+          "quote": "next week",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total gross weight of the cargo?",
+        "What is the agreed Incoterm (e.g., FOB Shanghai, EXW)?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"sea freight fcl\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Shanghai\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Shanghai\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"port_to_port\",\n    \"confidence\": 0.75,\n    \"source\": {\n      \"quote\": \"Shanghai to Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"1 x 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"furniture\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"furniture\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"furniture\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"furniture\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-05\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"next week\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total gross weight of the cargo?\",\n    \"What is the agreed Incoterm (e.g., FOB Shanghai, EXW)?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1215,
+    "outputTokens": 999,
+    "thinkingTokens": 2626
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:04:33.458Z",
+  "latencyMs": 27781,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight fcl Shanghai to Jebel Ali. Cargo: 1 x 40HC of furniture. Ready date: next week. Best regards, Fatima Al Noor Trading",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "fatima@alnoor-trading.example",
+      "name": "Al Noor Trading"
+    },
+    "messageDate": "2026-09-28 (Monday)",
+    "subject": "Rate request Shanghai-Jebel Ali"
+  }
+}

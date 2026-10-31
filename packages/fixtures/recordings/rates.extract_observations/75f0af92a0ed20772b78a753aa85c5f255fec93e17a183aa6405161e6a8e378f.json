@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "75f0af92a0ed20772b78a753aa85c5f255fec93e17a183aa6405161e6a8e378f",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Imran, Our rate Nhava Sheva to Khor Fakkan: USD 520 per 20GP, valid until 4 Nov 2026. Transit about 18 days. Best regards, Anil Rao Bombay Freight Links -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Nhava Sheva - Kho",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Nhava Sheva to Khor Fakkan: USD 520 per 20GP",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Khor Fakkan",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Nhava Sheva to Khor Fakkan: USD 520 per 20GP",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 520,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 520 per 20GP",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 520 per 20GP",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 18,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-04",
+            "confidence": 1,
+            "source": {
+              "quote": "valid until 4 Nov 2026",
+              "page": null
+            }
+          },
+          "party": "Bombay Freight Links",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Nhava Sheva to Khor Fakkan: USD 520 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Khor Fakkan\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Nhava Sheva to Khor Fakkan: USD 520 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 520,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 520 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 520 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 18,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-04\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"valid until 4 Nov 2026\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Bombay Freight Links\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1608,
+    "outputTokens": 491
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:53.511Z",
+  "latencyMs": 1648,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Imran, Our rate Nhava Sheva to Khor Fakkan: USD 520 per 20GP, valid until 4 Nov 2026. Transit about 18 days. Best regards, Anil Rao Bombay Freight Links -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Nhava Sheva - Khor Fakkan 20GP Dear Anil, Please quote sea freight fcl Nhava Sheva to Khor Fakkan, 1 x 20GP of spices. Please reply by tomorrow with your validity and transit time. Thanks, Imran",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "pricing@bombayfreight.example",
+      "name": "Bombay Freight Links"
+    },
+    "messageDate": "2026-10-17",
+    "subject": "RE: Rate request Nhava Sheva - Khor Fakkan 20GP"
+  }
+}

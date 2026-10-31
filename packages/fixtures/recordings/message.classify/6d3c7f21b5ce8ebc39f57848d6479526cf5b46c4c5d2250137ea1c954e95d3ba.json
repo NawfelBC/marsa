@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "6d3c7f21b5ce8ebc39f57848d6479526cf5b46c4c5d2250137ea1c954e95d3ba",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi all, Meeting notes: weekly sales review. Details in the shared folder. Reema\",\"channel\":\"email\",\"from\":{\"address\":\"reema@kanzara-cargo.example\",\"name\":\"Reema Haddad\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Meeting notes: weekly sales review\"}",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Weekly sales review meeting notes shared by Reema.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Weekly sales review meeting notes shared by Reema.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 992,
+    "outputTokens": 76
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:49.136Z",
+  "latencyMs": 1521,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi all, Meeting notes: weekly sales review. Details in the shared folder. Reema",
+    "channel": "email",
+    "from": {
+      "address": "reema@kanzara-cargo.example",
+      "name": "Reema Haddad"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Meeting notes: weekly sales review"
+  }
+}

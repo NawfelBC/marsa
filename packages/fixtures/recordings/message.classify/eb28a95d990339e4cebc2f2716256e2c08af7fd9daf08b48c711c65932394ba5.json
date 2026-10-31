@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "eb28a95d990339e4cebc2f2716256e2c08af7fd9daf08b48c711c65932394ba5",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please quote air freight Dubai (DXB) to London Heathrow (LHR) for some spare parts, 3 cartons. Weight to follow. Regards, Khalid\",\"channel\":\"email\",\"from\":{\"address\":\"khalid@falconspares.example\",\"name\":\"Falcon Spare Parts\"},\"mailboxPurpose\":null,\"reg",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer asks for an air freight quote from Dubai to London Heathrow for 3 cartons of spare parts.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks for an air freight quote from Dubai to London Heathrow for 3 cartons of spare parts.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1011,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:44.406Z",
+  "latencyMs": 1029,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please quote air freight Dubai (DXB) to London Heathrow (LHR) for some spare parts, 3 cartons. Weight to follow. Regards, Khalid",
+    "channel": "email",
+    "from": {
+      "address": "khalid@falconspares.example",
+      "name": "Falcon Spare Parts"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Dubai-London Heathrow"
+  }
+}

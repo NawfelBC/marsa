@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "03230cb333e0a9858dd0576daf9792e5eecfaefefcb40a2bbcf4ab685e3c0dc6",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Please quote this one. Sara: hi bro price Dubai to Nairobi 6 boxes of medical supplies pls, urgent\",\"channel\":\"email\",\"from\":{\"address\":\"sara@marinamedical.example\",\"name\":\"Sara\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"WhatsApp\"}",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "urgent",
+      "references": [],
+      "summary": "Sara requested an urgent price quote for 6 boxes of medical supplies from Dubai to Nairobi.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"urgent\",\n  \"references\": [],\n  \"summary\": \"Sara requested an urgent price quote for 6 boxes of medical supplies from Dubai to Nairobi.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 983,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:43.692Z",
+  "latencyMs": 932,
+  "input": {
+    "attachments": [],
+    "bodyText": "Please quote this one. Sara: hi bro price Dubai to Nairobi 6 boxes of medical supplies pls, urgent",
+    "channel": "email",
+    "from": {
+      "address": "sara@marinamedical.example",
+      "name": "Sara"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "WhatsApp"
+  }
+}

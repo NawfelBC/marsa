@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "50602a6839d38c9aa20b0a3edcd0727663eec46f42a7e1c5b2b7dce586cfea43",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Our weekly LCL consolidation Shanghai to Jebel Ali sails every Sunday. Rate: USD 44 per W/M, minimum 1 W/M Valid until 10 Nov 2026. Regards, Rashid Gulf Consol LCL\",\"channel\":\"email\",\"from\":{\"address\":\"offers@gulfconsol.example\",\"name\":\"Gulf Consol LC",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Gulf Consol LCL sent a weekly LCL service offer from Shanghai to Jebel Ali valid until 10 Nov 2026.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Gulf Consol LCL sent a weekly LCL service offer from Shanghai to Jebel Ali valid until 10 Nov 2026.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1037,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:46.608Z",
+  "latencyMs": 929,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Our weekly LCL consolidation Shanghai to Jebel Ali sails every Sunday. Rate: USD 44 per W/M, minimum 1 W/M Valid until 10 Nov 2026. Regards, Rashid Gulf Consol LCL",
+    "channel": "email",
+    "from": {
+      "address": "offers@gulfconsol.example",
+      "name": "Gulf Consol LCL"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Weekly LCL service Shanghai - Jebel Ali"
+  }
+}

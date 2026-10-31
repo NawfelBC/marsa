@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "c5654fa44a24373c714a0ff76df7f672cda509e56b6bcd531638e2b00c8091d1",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Your payslip for September is available in the HR portal. HR\",\"channel\":\"email\",\"from\":{\"address\":\"hr@kanzara-cargo.example\",\"name\":\"Kanzara HR\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Payslips for September\"}",
+  "response": {
+    "data": {
+      "classification": "other",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Notification regarding the availability of the September payslip in the HR portal.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Notification regarding the availability of the September payslip in the HR portal.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 978,
+    "outputTokens": 80
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:51.729Z",
+  "latencyMs": 1101,
+  "input": {
+    "attachments": [],
+    "bodyText": "Your payslip for September is available in the HR portal. HR",
+    "channel": "email",
+    "from": {
+      "address": "hr@kanzara-cargo.example",
+      "name": "Kanzara HR"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Payslips for September"
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "962f837a38ce88a39750c77610271589400f960e09d0456c1867ccb9e8af461b",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Please quote this one. Sara: hi bro price Dubai to Nairobi 6 boxes of medical supplies pls, urgent\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"sara@marinamedical.example\",\"name\":\"Sara\"},\"messageDate\":\"2026-10-17 (Saturday)\",\"subject\":\"WhatsApp\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "unknown",
+        "confidence": 0.6,
+        "source": {
+          "quote": "urgent",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Dubai",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Nairobi",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Nairobi",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 6,
+        "confidence": 0.95,
+        "source": {
+          "quote": "6 boxes",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "boxes",
+        "confidence": 0.95,
+        "source": {
+          "quote": "boxes",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "medical supplies",
+        "confidence": 0.95,
+        "source": {
+          "quote": "medical supplies",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0.7,
+        "source": {
+          "quote": "medical supplies",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0.7,
+        "source": {
+          "quote": "medical supplies",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What are the dimensions and total weight of the boxes?",
+        "What is the preferred mode of transport (air or sea)?",
+        "Are the medical supplies hazardous or temperature-controlled?",
+        "Is pickup or door delivery required?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.6,\n    \"source\": {\n      \"quote\": \"urgent\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Dubai\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Nairobi\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Nairobi\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 6,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"6 boxes\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"boxes\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"boxes\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"medical supplies\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"medical supplies\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": \"medical supplies\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": \"medical supplies\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What are the dimensions and total weight of the boxes?\",\n    \"What is the preferred mode of transport (air or sea)?\",\n    \"Are the medical supplies hazardous or temperature-controlled?\",\n    \"Is pickup or door delivery required?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1172,
+    "outputTokens": 874,
+    "thinkingTokens": 541
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:07:51.249Z",
+  "latencyMs": 10729,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Please quote this one. Sara: hi bro price Dubai to Nairobi 6 boxes of medical supplies pls, urgent",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "sara@marinamedical.example",
+      "name": "Sara"
+    },
+    "messageDate": "2026-10-17 (Saturday)",
+    "subject": "WhatsApp"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "cb70802e57df76f91ce8cc92c22cfc21b1408490f91f4f172ca77d7199302205",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"From next week the basement parking is reserved for visitors. Admin\",\"channel\":\"email\",\"from\":{\"address\":\"hr@kanzara-cargo.example\",\"name\":\"Kanzara HR\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"New parking arrangements\"}",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Admin announces new parking arrangements starting next week, reserving basement parking for visitors.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Admin announces new parking arrangements starting next week, reserving basement parking for visitors.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 976,
+    "outputTokens": 81
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:51.679Z",
+  "latencyMs": 869,
+  "input": {
+    "attachments": [],
+    "bodyText": "From next week the basement parking is reserved for visitors. Admin",
+    "channel": "email",
+    "from": {
+      "address": "hr@kanzara-cargo.example",
+      "name": "Kanzara HR"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "New parking arrangements"
+  }
+}

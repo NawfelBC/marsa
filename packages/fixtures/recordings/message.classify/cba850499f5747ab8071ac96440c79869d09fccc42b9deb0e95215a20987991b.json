@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "cba850499f5747ab8071ac96440c79869d09fccc42b9deb0e95215a20987991b",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Imran, Our rate Frankfurt (FRA) to Dubai (DXB): EUR 2.10 per kg, valid until 26 Oct 2026. Transit about 2 days. Best regards, Klaus Weber Euro Air Partners\",\"channel\":\"email\",\"from\":{\"address\":\"quotes@euroairpartners.example\",\"name\":\"Euro Air Partners\"},\"mailboxPur",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Euro Air Partners provided a rate of EUR 2.10 per kg for Frankfurt to Dubai, valid until 26 Oct 2026.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Euro Air Partners provided a rate of EUR 2.10 per kg for Frankfurt to Dubai, valid until 26 Oct 2026.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1025,
+    "outputTokens": 99
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:49.565Z",
+  "latencyMs": 1950,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Imran, Our rate Frankfurt (FRA) to Dubai (DXB): EUR 2.10 per kg, valid until 26 Oct 2026. Transit about 2 days. Best regards, Klaus Weber Euro Air Partners",
+    "channel": "email",
+    "from": {
+      "address": "quotes@euroairpartners.example",
+      "name": "Euro Air Partners"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Frankfurt - Dubai"
+  }
+}

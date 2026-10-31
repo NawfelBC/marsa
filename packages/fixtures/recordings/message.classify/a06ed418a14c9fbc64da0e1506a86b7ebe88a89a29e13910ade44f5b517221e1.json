@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "a06ed418a14c9fbc64da0e1506a86b7ebe88a89a29e13910ade44f5b517221e1",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Frankfurt (FRA) and Dubai (DXB) to London Heathrow (LHR). Cargo: 3 pallets, 120x80x100 cm, 410 kg. Ready date: next week. Best regards, Hassan Zenith Auto Parts\",\"channel\":\"email\",\"from\":{\"addr",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Zenith Auto Parts requests air freight rates for 3 pallets from Dubai to Frankfurt and London Heathrow.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Zenith Auto Parts requests air freight rates for 3 pallets from Dubai to Frankfurt and London Heathrow.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1057,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:50.617Z",
+  "latencyMs": 1039,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Frankfurt (FRA) and Dubai (DXB) to London Heathrow (LHR). Cargo: 3 pallets, 120x80x100 cm, 410 kg. Ready date: next week. Best regards, Hassan Zenith Auto Parts",
+    "channel": "email",
+    "from": {
+      "address": "hassan@zenithauto.example",
+      "name": "Zenith Auto Parts"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Dubai-Frankfurt / Dubai-London Heathrow"
+  }
+}

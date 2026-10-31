@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "a3fa7a2b7e843694160dc9254f1c96d5c263ad63cf762cc966d1017221179a52",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"السادة شركة الرواد للتجارة المحترمين، يسعدنا تقديم عرض السعر Q-1115: Nhava Sheva إلى Khor Fakkan: USD 720 لكل حاوية 20GP العرض ساري حتى 2026-10-29. مع التحية، كنزارا كارغو -----Original Message----- From: شركة الرواد للتجارة <info@alrowad-trading.example> Subject:",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "Nhava Sheva إلى Khor Fakkan: USD 720 لكل حاوية 20GP",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Khor Fakkan",
+            "confidence": 1,
+            "source": {
+              "quote": "Nhava Sheva إلى Khor Fakkan: USD 720 لكل حاوية 20GP",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 720,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 720 لكل حاوية 20GP",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 720 لكل حاوية 20GP",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-29",
+            "confidence": 1,
+            "source": {
+              "quote": "العرض ساري حتى 2026-10-29.",
+              "page": null
+            }
+          },
+          "party": "شركة الرواد للتجارة",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Nhava Sheva إلى Khor Fakkan: USD 720 لكل حاوية 20GP\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Khor Fakkan\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Nhava Sheva إلى Khor Fakkan: USD 720 لكل حاوية 20GP\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 720,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 720 لكل حاوية 20GP\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 720 لكل حاوية 20GP\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-29\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"العرض ساري حتى 2026-10-29.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"شركة الرواد للتجارة\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1648,
+    "outputTokens": 503
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:57.127Z",
+  "latencyMs": 1743,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "السادة شركة الرواد للتجارة المحترمين، يسعدنا تقديم عرض السعر Q-1115: Nhava Sheva إلى Khor Fakkan: USD 720 لكل حاوية 20GP العرض ساري حتى 2026-10-29. مع التحية، كنزارا كارغو -----Original Message----- From: شركة الرواد للتجارة <info@alrowad-trading.example> Subject: طلب عرض سعر Nhava Sheva - Khor Fakkan السلام عليكم، نرجو تزويدنا بعرض سعر للشحن البحري من Nhava Sheva إلى Khor Fakkan. البضاعة: 1 x 20GP of spices. جاهزة الأسبوع القادم.",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-17",
+    "subject": "RE: طلب عرض سعر Nhava Sheva - Khor Fakkan | Q-1115"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "041b427d82056b7515ec2d9693dfda8f3d70f9f1809642f0cb947de53841e827",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Nairobi (NBO), Dubai (DXB) to Jeddah (JED), Dubai (DXB) to London Heathrow (LHR). Cargo: 6 boxes of medical supplies, 140 kg. Ready date: next week. Best regards, Sara Marina Medical Supplies\",",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Marina Medical Supplies requests air freight rates for three lanes from Dubai to Nairobi, Jeddah, and London Heathrow.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Marina Medical Supplies requests air freight rates for three lanes from Dubai to Nairobi, Jeddah, and London Heathrow.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1062,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:44.572Z",
+  "latencyMs": 858,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for air freight Dubai (DXB) to Nairobi (NBO), Dubai (DXB) to Jeddah (JED), Dubai (DXB) to London Heathrow (LHR). Cargo: 6 boxes of medical supplies, 140 kg. Ready date: next week. Best regards, Sara Marina Medical Supplies",
+    "channel": "email",
+    "from": {
+      "address": "sara@marinamedical.example",
+      "name": "Marina Medical Supplies"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Dubai-Nairobi / Dubai-Jeddah / Dubai-London Heathrow"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "379cb7863a078be2a0dd9d7a887fe9f0d7850be2ff6d94929714d48f650d4609",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight lcl Jebel Ali to Dammam. Cargo: 6 pallets, 7.2 cbm, 2,400 kg. Ready date: next week. Best regards, Ravi Blue Dune Textiles\",\"channel\":\"email\",\"from\":{\"address\":\"ravi@bluedune.example\",\"name\":\"Blue Dune Textil",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer is requesting a sea freight LCL rate from Jebel Ali to Dammam for 6 pallets.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer is requesting a sea freight LCL rate from Jebel Ali to Dammam for 6 pallets.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1033,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:47.577Z",
+  "latencyMs": 902,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight lcl Jebel Ali to Dammam. Cargo: 6 pallets, 7.2 cbm, 2,400 kg. Ready date: next week. Best regards, Ravi Blue Dune Textiles",
+    "channel": "email",
+    "from": {
+      "address": "ravi@bluedune.example",
+      "name": "Blue Dune Textiles"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Jebel Ali-Dammam"
+  }
+}

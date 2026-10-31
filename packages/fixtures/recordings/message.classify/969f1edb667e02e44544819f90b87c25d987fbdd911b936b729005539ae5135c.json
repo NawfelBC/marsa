@@ -1,0 +1,44 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "969f1edb667e02e44544819f90b87c25d987fbdd911b936b729005539ae5135c",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear customer, Please find our invoice INV-77241 for office supplies, amount due AED 2,315.50, payable within 30 days. Accounts City Office Supplies\",\"channel\":\"email\",\"from\":{\"address\":\"accounts@cityofficesupplies.example\",\"name\":\"City Office Supplies\"},\"mailboxPurpose",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "INV-77241",
+          "quote": "invoice INV-77241"
+        }
+      ],
+      "summary": "City Office Supplies sent invoice INV-77241 for AED 2,315.50.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-77241\",\n      \"quote\": \"invoice INV-77241\"\n    }\n  ],\n  \"summary\": \"City Office Supplies sent invoice INV-77241 for AED 2,315.50.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1017,
+    "outputTokens": 137
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:30.417Z",
+  "latencyMs": 986,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear customer, Please find our invoice INV-77241 for office supplies, amount due AED 2,315.50, payable within 30 days. Accounts City Office Supplies",
+    "channel": "email",
+    "from": {
+      "address": "accounts@cityofficesupplies.example",
+      "name": "City Office Supplies"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Invoice INV-77241"
+  }
+}

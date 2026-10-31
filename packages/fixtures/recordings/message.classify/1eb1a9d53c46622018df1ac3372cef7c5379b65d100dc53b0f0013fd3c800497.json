@@ -1,0 +1,44 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "1eb1a9d53c46622018df1ac3372cef7c5379b65d100dc53b0f0013fd3c800497",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"Meridian_Shipping_rates.xlsx\",\"mimeType\":\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\"sizeBytes\":6741}],\"bodyText\":\"Dear valued customer, Please find attached our rates valid 13 Oct 2026 to 12 Nov 2026. Surcharges as per tariff. Rates team Meridia",
+  "response": {
+    "data": {
+      "classification": "marketing",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Meridian Shipping sent a rate bulletin valid from 13 Oct 2026 to 12 Nov 2026.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Meridian Shipping sent a rate bulletin valid from 13 Oct 2026 to 12 Nov 2026.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1085,
+    "outputTokens": 95
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:16.682Z",
+  "latencyMs": 931,
+  "input": {
+    "attachments": [
+      {
+        "filename": "Meridian_Shipping_rates.xlsx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "sizeBytes": 6741
+      }
+    ],
+    "bodyText": "Dear valued customer, Please find attached our rates valid 13 Oct 2026 to 12 Nov 2026. Surcharges as per tariff. Rates team Meridian Shipping",
+    "channel": "email",
+    "from": {
+      "address": "rates@meridianship.example",
+      "name": "Meridian Shipping"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Meridian Shipping rate bulletin, valid from 13 Oct 2026"
+  }
+}

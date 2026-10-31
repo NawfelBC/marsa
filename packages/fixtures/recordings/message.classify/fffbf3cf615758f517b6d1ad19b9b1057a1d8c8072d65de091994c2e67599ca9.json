@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "fffbf3cf615758f517b6d1ad19b9b1057a1d8c8072d65de091994c2e67599ca9",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"السلام عليكم، نرجو تزويدنا بعرض سعر للشحن الجوي من Dubai (DXB) إلى Jeddah (JED). البضاعة: 4 pallets of cosmetics, 520 kg. جاهزة الأسبوع القادم. شكراً، أحمد شركة الرواد للتجارة\",\"channel\":\"email\",\"from\":{\"address\":\"info@alrowad-trading.example\",\"name\":\"شركة الرواد للتجار",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "The customer is requesting a quote for air freight from Dubai to Jeddah for four pallets of cosmetics weighing 520 kg, ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"The customer is requesting a quote for air freight from Dubai to Jeddah for four pallets of cosmetics weighing 520 kg, ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1046,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:47.594Z",
+  "latencyMs": 1551,
+  "input": {
+    "attachments": [],
+    "bodyText": "السلام عليكم، نرجو تزويدنا بعرض سعر للشحن الجوي من Dubai (DXB) إلى Jeddah (JED). البضاعة: 4 pallets of cosmetics, 520 kg. جاهزة الأسبوع القادم. شكراً، أحمد شركة الرواد للتجارة",
+    "channel": "email",
+    "from": {
+      "address": "info@alrowad-trading.example",
+      "name": "شركة الرواد للتجارة"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "طلب عرض سعر Dubai - Jeddah"
+  }
+}

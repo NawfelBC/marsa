@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "df8b4f968d59ee1e96f6edfa99142fa074bb62fa813a07fcba0bc2412ccd667e",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Imran, Good news: the carrier has reduced the rate. Revised offer Shanghai to Jebel Ali: USD 2,690 per 40HC, valid until 30 Oct 2026. Wendy Zhao\",\"channel\":\"email\",\"from\":{\"address\":\"rates@sinobridge-logistics.example\",\"name\":\"Sino Bridge Logistics\"},\"mailboxPurpos",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Partner sent a revised rate offer from Shanghai to Jebel Ali for a 40HC container.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Partner sent a revised rate offer from Shanghai to Jebel Ali for a 40HC container.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1029,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:18.760Z",
+  "latencyMs": 1531,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Imran, Good news: the carrier has reduced the rate. Revised offer Shanghai to Jebel Ali: USD 2,690 per 40HC, valid until 30 Oct 2026. Wendy Zhao",
+    "channel": "email",
+    "from": {
+      "address": "rates@sinobridge-logistics.example",
+      "name": "Sino Bridge Logistics"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Shanghai - Jebel Ali 40HC"
+  }
+}

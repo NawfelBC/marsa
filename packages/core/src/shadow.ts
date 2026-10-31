@@ -62,39 +62,48 @@ const MODE_TEXT: Record<Mode, string> = { air: 'Air', sea_fcl: 'Sea FCL', sea_lc
 
 /** Observations grouped by lane, busiest lanes first, each lane newest first. */
 export function rateBook(observations: ShadowObservation[]): RateBookLane[] {
-  const lanes = new Map<string, RateBookLane & { latest: string }>();
+  const lanes = new Map<string, { lane: RateBookLane; latest: string; seen: ShadowObservation[] }>();
   for (const o of observations) {
     const key = laneKey(
       o.mode,
       place(o.originCode, o.originText),
       place(o.destinationCode, o.destinationText),
     );
-    const lane =
-      lanes.get(key) ??
-      ({
+    const entry = lanes.get(key) ?? {
+      lane: {
         key,
         title: `${o.originText} → ${o.destinationText}`,
         mode: o.mode,
         modeText: MODE_TEXT[o.mode],
         rows: [],
-        latest: '',
-      } as RateBookLane & { latest: string });
-    lane.rows.push({
-      kind: o.kind === 'sold' ? 'Sold' : 'Bought',
-      party: o.party ?? '-',
-      price: observationPrice(o),
-      date: shortDay(o.observedOn),
-      validity: o.validTo ? `to ${shortDay(o.validTo)}` : '-',
-    });
-    if (o.observedOn > lane.latest) lane.latest = o.observedOn;
-    lanes.set(key, lane);
+      },
+      latest: '',
+      seen: [],
+    };
+    entry.seen.push(o);
+    if (o.observedOn > entry.latest) entry.latest = o.observedOn;
+    lanes.set(key, entry);
   }
-  for (const lane of lanes.values()) lane.rows.sort((a, b) => (a.date < b.date ? 1 : -1));
   return [...lanes.values()]
     .sort(
-      (a, b) => b.rows.length - a.rows.length || (a.latest < b.latest ? 1 : -1) || a.key.localeCompare(b.key),
+      (a, b) =>
+        b.seen.length - a.seen.length ||
+        (a.latest < b.latest ? 1 : -1) ||
+        a.lane.key.localeCompare(b.lane.key),
     )
-    .map(({ latest: _latest, ...lane }) => lane);
+    .map(({ lane, seen }) => ({
+      ...lane,
+      // Newest first, by the day it was seen (not by the day's words).
+      rows: [...seen]
+        .sort((a, b) => (a.observedOn < b.observedOn ? 1 : a.observedOn > b.observedOn ? -1 : 0))
+        .map((o) => ({
+          kind: o.kind === 'sold' ? ('Sold' as const) : ('Bought' as const),
+          party: o.party ?? '-',
+          price: observationPrice(o),
+          date: shortDay(o.observedOn),
+          validity: o.validTo ? `to ${shortDay(o.validTo)}` : '-',
+        })),
+    }));
 }
 
 const QTY_UNITS: Record<Mode, RateUnit[]> = {

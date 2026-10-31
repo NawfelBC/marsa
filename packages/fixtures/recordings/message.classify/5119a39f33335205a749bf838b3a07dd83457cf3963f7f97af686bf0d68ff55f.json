@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "5119a39f33335205a749bf838b3a07dd83457cf3963f7f97af686bf0d68ff55f",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi all,\\n\\nPrinter on the 2nd floor is fixed. Details in the shared folder.\\n\\nReema\",\"channel\":\"email\",\"from\":{\"address\":\"reema@kanzara-cargo.example\",\"name\":\"Reema Haddad\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Printer on the 2nd floor is fixed\"}",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Reema Haddad informs that the printer on the 2nd floor is fixed and details are in the shared folder.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Reema Haddad informs that the printer on the 2nd floor is fixed and details are in the shared folder.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 998,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:42.261Z",
+  "latencyMs": 904,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi all,\n\nPrinter on the 2nd floor is fixed. Details in the shared folder.\n\nReema",
+    "channel": "email",
+    "from": {
+      "address": "reema@kanzara-cargo.example",
+      "name": "Reema Haddad"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Printer on the 2nd floor is fixed"
+  }
+}

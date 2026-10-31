@@ -1,0 +1,179 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "cf514a3332ab830b80da4152f74e0382d7cf9362ee29163f3cc07b63b7e556e3",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Nhava Sheva. Cargo: 1 x 20GP of steel coils. Ready date: next week. Best regards, Omar Desert Rose Electronics\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"logistics@desertrose",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.98,
+        "source": {
+          "quote": "sea freight fcl",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Nhava Sheva",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Nhava Sheva",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "port_to_port",
+        "confidence": 0.85,
+        "source": {
+          "quote": "sea freight fcl Jebel Ali to Nhava Sheva",
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "coils",
+        "confidence": 0.8,
+        "source": {
+          "quote": "coils",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "20GP",
+            "confidence": 0.98,
+            "source": {
+              "quote": "20GP",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 0.98,
+            "source": {
+              "quote": "1 x 20GP",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "steel coils",
+        "confidence": 0.95,
+        "source": {
+          "quote": "steel coils",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.9,
+        "source": {
+          "quote": "steel coils",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.9,
+        "source": {
+          "quote": "20GP",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-26",
+        "confidence": 0.75,
+        "source": {
+          "quote": "next week",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total gross weight of the cargo?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"sea freight fcl\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Nhava Sheva\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Nhava Sheva\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"port_to_port\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"sea freight fcl Jebel Ali to Nhava Sheva\",\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"coils\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"coils\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"1 x 20GP\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"steel coils\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"steel coils\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"steel coils\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"20GP\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-26\",\n    \"confidence\": 0.75,\n    \"source\": {\n      \"quote\": \"next week\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total gross weight of the cargo?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1218,
+    "outputTokens": 986,
+    "thinkingTokens": 1158
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:08:15.607Z",
+  "latencyMs": 16073,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Nhava Sheva. Cargo: 1 x 20GP of steel coils. Ready date: next week. Best regards, Omar Desert Rose Electronics",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "logistics@desertrose.example",
+      "name": "Desert Rose Electronics"
+    },
+    "messageDate": "2026-10-19 (Monday)",
+    "subject": "Rate request Jebel Ali-Nhava Sheva"
+  }
+}

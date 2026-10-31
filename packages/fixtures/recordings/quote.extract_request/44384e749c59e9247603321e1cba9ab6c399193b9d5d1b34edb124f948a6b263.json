@@ -1,0 +1,180 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "44384e749c59e9247603321e1cba9ab6c399193b9d5d1b34edb124f948a6b263",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight fcl Mersin to Jebel Ali. Cargo: 1 x 40GP of ceramic tiles. Ready date: next week. Best regards, Ana Gulf Lighting Co\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"ana@gulflighting.example\",\"name",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.98,
+        "source": {
+          "quote": "sea freight fcl",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Mersin",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Mersin",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Jebel Ali",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0.7,
+        "source": {
+          "quote": "Mersin to Jebel Ali",
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "40GP",
+            "confidence": 0.95,
+            "source": {
+              "quote": "40GP",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 0.95,
+            "source": {
+              "quote": "1 x 40GP",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "ceramic tiles",
+        "confidence": 0.95,
+        "source": {
+          "quote": "ceramic tiles",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.9,
+        "source": {
+          "quote": "ceramic tiles",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.9,
+        "source": {
+          "quote": "40GP of ceramic tiles",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-19",
+        "confidence": 0.85,
+        "source": {
+          "quote": "next week",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total gross cargo weight?",
+        "What is the incoterm or service scope (e.g., port-to-port or door delivery)?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"sea freight fcl\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Mersin\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Mersin\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": \"Mersin to Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"40GP\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"1 x 40GP\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"ceramic tiles\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"ceramic tiles\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"ceramic tiles\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"40GP of ceramic tiles\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-19\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"next week\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total gross cargo weight?\",\n    \"What is the incoterm or service scope (e.g., port-to-port or door delivery)?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1214,
+    "outputTokens": 1011,
+    "thinkingTokens": 795
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-31T00:06:53.381Z",
+  "latencyMs": 13200,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight fcl Mersin to Jebel Ali. Cargo: 1 x 40GP of ceramic tiles. Ready date: next week. Best regards, Ana Gulf Lighting Co",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "ana@gulflighting.example",
+      "name": "Gulf Lighting Co"
+    },
+    "messageDate": "2026-10-12 (Monday)",
+    "subject": "Rate request Mersin-Jebel Ali"
+  }
+}

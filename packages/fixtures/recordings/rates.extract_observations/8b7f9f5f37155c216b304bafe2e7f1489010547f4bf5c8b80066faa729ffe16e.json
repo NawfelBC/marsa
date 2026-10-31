@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "8b7f9f5f37155c216b304bafe2e7f1489010547f4bf5c8b80066faa729ffe16e",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Lina, Thank you for your enquiry. Please find our offer Q-1103: Sea freight FCL Shanghai to Jebel Ali: USD 3,180 per 40HC Valid until 24 Oct 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: Cora",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Shanghai",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Shanghai to Jebel Ali: USD 3,180 per 40HC",
+              "page": null
+            }
+          },
+          "originLocode": null,
+          "destination": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Shanghai to Jebel Ali: USD 3,180 per 40HC",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 3180,
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Shanghai to Jebel Ali: USD 3,180 per 40HC",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Shanghai to Jebel Ali: USD 3,180 per 40HC",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-24",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 24 Oct 2026.",
+              "page": null
+            }
+          },
+          "party": "Coral Beverages",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Shanghai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Shanghai to Jebel Ali: USD 3,180 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": null,\n      \"destination\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Shanghai to Jebel Ali: USD 3,180 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 3180,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Shanghai to Jebel Ali: USD 3,180 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Shanghai to Jebel Ali: USD 3,180 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-24\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 24 Oct 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Coral Beverages\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1615,
+    "outputTokens": 513
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:41.257Z",
+  "latencyMs": 1777,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Lina, Thank you for your enquiry. Please find our offer Q-1103: Sea freight FCL Shanghai to Jebel Ali: USD 3,180 per 40HC Valid until 24 Oct 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: Coral Beverages <lina@coralbev.example> Subject: Rate request Shanghai-Jebel Ali Hi team, نحتاج سعر please for Shanghai to Jebel Ali: 1 x 40HC of furniture. Ready next week. شكراً Lina",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-16",
+    "subject": "RE: Rate request Shanghai-Jebel Ali | Q-1103"
+  }
+}

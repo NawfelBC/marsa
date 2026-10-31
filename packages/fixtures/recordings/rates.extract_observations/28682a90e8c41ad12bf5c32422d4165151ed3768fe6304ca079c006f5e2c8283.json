@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "28682a90e8c41ad12bf5c32422d4165151ed3768fe6304ca079c006f5e2c8283",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Sara, Thank you for your enquiry. Please find our offer Q-1126: Air freight Dubai (DXB) to Nairobi (NBO): AED 7.95 per kg Valid until 31 Oct 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: Mari",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "air",
+          "origin": {
+            "value": "Dubai",
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight Dubai (DXB) to Nairobi (NBO): AED 7.95 per kg",
+              "page": null
+            }
+          },
+          "originLocode": "DXB",
+          "destination": {
+            "value": "Nairobi",
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight Dubai (DXB) to Nairobi (NBO): AED 7.95 per kg",
+              "page": null
+            }
+          },
+          "destinationLocode": "NBO",
+          "via": null,
+          "equipment": null,
+          "unit": "per_kg",
+          "price": {
+            "value": 7.95,
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight Dubai (DXB) to Nairobi (NBO): AED 7.95 per kg",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight Dubai (DXB) to Nairobi (NBO): AED 7.95 per kg",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-31",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 31 Oct 2026.",
+              "page": null
+            }
+          },
+          "party": "Marina Medical Supplies",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"air\",\n      \"origin\": {\n        \"value\": \"Dubai\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight Dubai (DXB) to Nairobi (NBO): AED 7.95 per kg\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"DXB\",\n      \"destination\": {\n        \"value\": \"Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight Dubai (DXB) to Nairobi (NBO): AED 7.95 per kg\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"NBO\",\n      \"via\": null,\n      \"equipment\": null,\n      \"unit\": \"per_kg\",\n      \"price\": {\n        \"value\": 7.95,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight Dubai (DXB) to Nairobi (NBO): AED 7.95 per kg\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight Dubai (DXB) to Nairobi (NBO): AED 7.95 per kg\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-31\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 31 Oct 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Marina Medical Supplies\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1627,
+    "outputTokens": 505
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:53.772Z",
+  "latencyMs": 1894,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Sara, Thank you for your enquiry. Please find our offer Q-1126: Air freight Dubai (DXB) to Nairobi (NBO): AED 7.95 per kg Valid until 31 Oct 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: Marina Medical Supplies <sara@marinamedical.example> Subject: Fwd: WhatsApp from Sara (Marina Medical Supplies) Please quote this one. ---------- Forwarded message --------- From: Sara <sara@marinamedical.example> Date: 17 Oct 2026 Subject: WhatsApp",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-17",
+    "subject": "RE: Fwd: WhatsApp from Sara (Marina Medical Supplies) | Q-1126"
+  }
+}

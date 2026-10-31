@@ -1,0 +1,44 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "4149612753bc6b6e9276c20658cdadbf1a7a2999f52c2c584a983b178086d467",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear customer, Please find our invoice INV-77188 for office supplies, amount due AED 860.00, payable within 30 days. Accounts City Office Supplies\",\"channel\":\"email\",\"from\":{\"address\":\"accounts@cityofficesupplies.example\",\"name\":\"City Office Supplies\"},\"mailboxPurpose\":",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "INV-77188",
+          "quote": "Invoice INV-77188"
+        }
+      ],
+      "summary": "City Office Supplies sent an invoice for AED 860.00 payable within 30 days.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-77188\",\n      \"quote\": \"Invoice INV-77188\"\n    }\n  ],\n  \"summary\": \"City Office Supplies sent an invoice for AED 860.00 payable within 30 days.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1015,
+    "outputTokens": 137
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:15.739Z",
+  "latencyMs": 1658,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear customer, Please find our invoice INV-77188 for office supplies, amount due AED 860.00, payable within 30 days. Accounts City Office Supplies",
+    "channel": "email",
+    "from": {
+      "address": "accounts@cityofficesupplies.example",
+      "name": "City Office Supplies"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Invoice INV-77188"
+  }
+}

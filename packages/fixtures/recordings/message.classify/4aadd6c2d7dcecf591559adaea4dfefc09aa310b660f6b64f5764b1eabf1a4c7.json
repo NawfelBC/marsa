@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "4aadd6c2d7dcecf591559adaea4dfefc09aa310b660f6b64f5764b1eabf1a4c7",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight lcl Jebel Ali to Dammam. Cargo: 6 pallets, 7.2 cbm, 2,400 kg. Ready date: next week. Best regards, Ana Gulf Lighting Co\",\"channel\":\"email\",\"from\":{\"address\":\"ana@gulflighting.example\",\"name\":\"Gulf Lighting Co",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Gulf Lighting Co requests sea freight LCL rates from Jebel Ali to Dammam for 6 pallets, 7.2 cbm, and 2400 kg.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Gulf Lighting Co requests sea freight LCL rates from Jebel Ali to Dammam for 6 pallets, 7.2 cbm, and 2400 kg.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1033,
+    "outputTokens": 104
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:18.796Z",
+  "latencyMs": 1568,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight lcl Jebel Ali to Dammam. Cargo: 6 pallets, 7.2 cbm, 2,400 kg. Ready date: next week. Best regards, Ana Gulf Lighting Co",
+    "channel": "email",
+    "from": {
+      "address": "ana@gulflighting.example",
+      "name": "Gulf Lighting Co"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Jebel Ali-Dammam"
+  }
+}

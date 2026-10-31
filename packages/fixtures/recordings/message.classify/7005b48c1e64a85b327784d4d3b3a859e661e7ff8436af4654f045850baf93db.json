@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "7005b48c1e64a85b327784d4d3b3a859e661e7ff8436af4654f045850baf93db",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight fcl Mersin to Jebel Ali. Cargo: 1 x 40GP of ceramic tiles. Ready date: next week. Best regards, Hassan Zenith Auto Parts\",\"channel\":\"email\",\"from\":{\"address\":\"hassan@zenithauto.example\",\"name\":\"Zenith Auto Pa",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Zenith Auto Parts requests a sea freight FCL quote for 1 x 40GP of ceramic tiles from Mersin to Jebel Ali, ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Zenith Auto Parts requests a sea freight FCL quote for 1 x 40GP of ceramic tiles from Mersin to Jebel Ali, ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1028,
+    "outputTokens": 102
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:30.313Z",
+  "latencyMs": 880,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight fcl Mersin to Jebel Ali. Cargo: 1 x 40GP of ceramic tiles. Ready date: next week. Best regards, Hassan Zenith Auto Parts",
+    "channel": "email",
+    "from": {
+      "address": "hassan@zenithauto.example",
+      "name": "Zenith Auto Parts"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Mersin-Jebel Ali"
+  }
+}

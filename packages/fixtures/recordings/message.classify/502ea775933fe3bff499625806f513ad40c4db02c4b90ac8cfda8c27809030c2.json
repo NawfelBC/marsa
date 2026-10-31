@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "502ea775933fe3bff499625806f513ad40c4db02c4b90ac8cfda8c27809030c2",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi team, نحتاج سعر please for Jebel Ali to Sohar: 1 x 3-ton truck of food products. Ready next week. شكراً محمد\",\"channel\":\"email\",\"from\":{\"address\":\"mohammed@alnukhba.example\",\"name\":\"مؤسسة النخبة للتجارة\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Rate req",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests a rate for a 3-ton truck of food products from Jebel Ali to Sohar ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a rate for a 3-ton truck of food products from Jebel Ali to Sohar ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1017,
+    "outputTokens": 93
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:26.164Z",
+  "latencyMs": 1600,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi team, نحتاج سعر please for Jebel Ali to Sohar: 1 x 3-ton truck of food products. Ready next week. شكراً محمد",
+    "channel": "email",
+    "from": {
+      "address": "mohammed@alnukhba.example",
+      "name": "مؤسسة النخبة للتجارة"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Jebel Ali-Sohar"
+  }
+}

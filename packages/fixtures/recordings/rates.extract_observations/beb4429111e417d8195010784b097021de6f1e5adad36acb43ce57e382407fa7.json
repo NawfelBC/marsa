@@ -1,0 +1,94 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "beb4429111e417d8195010784b097021de6f1e5adad36acb43ce57e382407fa7",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Imran, Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026. Transit about 18 days. Best regards, Otieno Savanna Freight -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Jebel Ali - Mombasa 40HC Dea",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "bought",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026.",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Mombasa",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026.",
+              "page": null
+            }
+          },
+          "destinationLocode": "KPMBA",
+          "via": null,
+          "equipment": "40HC",
+          "unit": "per_40hc",
+          "price": {
+            "value": 1890,
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026.",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026.",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": 18,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-11-02",
+            "confidence": 1,
+            "source": {
+              "quote": "Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026.",
+              "page": null
+            }
+          },
+          "party": "Savanna Freight",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"bought\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026.\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Mombasa\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026.\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": \"KPMBA\",\n      \"via\": null,\n      \"equipment\": \"40HC\",\n      \"unit\": \"per_40hc\",\n      \"price\": {\n        \"value\": 1890,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026.\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026.\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": 18,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-11-02\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Savanna Freight\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1598,
+    "outputTokens": 579
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:04:00.747Z",
+  "latencyMs": 2026,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Imran, Our rate Jebel Ali to Mombasa: USD 1,890 per 40HC, valid until 2 Nov 2026. Transit about 18 days. Best regards, Otieno Savanna Freight -----Original Message----- From: Imran <ops@kanzara-cargo.example> Subject: Rate request Jebel Ali - Mombasa 40HC Dear Otieno, Please quote sea freight fcl Jebel Ali to Mombasa, 1 x 40HC. Please reply by tomorrow with your validity and transit time. Thanks, Imran",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "inbound",
+    "from": {
+      "address": "otieno@savannafreight.example",
+      "name": "Savanna Freight"
+    },
+    "messageDate": "2026-10-19",
+    "subject": "RE: Rate request Jebel Ali - Mombasa 40HC"
+  }
+}

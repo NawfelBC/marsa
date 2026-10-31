@@ -1,0 +1,179 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "354bb501803503854f550de6b69d2be5244a48775a8da984b472488a8a502d1e",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Please quote this one. Lina: hi bro price Jebel Ali to Riyadh 1 x 40ft flatbed of building materials pls, urgent\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"lina@coralbev.example\",\"name\":\"Lina\"},\"messageDate\":\"2026-10-12 (Monday)\",\"subject\":\"WhatsApp\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "road",
+        "confidence": 0.9,
+        "source": {
+          "quote": "flatbed",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 1,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Riyadh",
+        "confidence": 1,
+        "source": {
+          "quote": "Riyadh",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 1,
+        "confidence": 1,
+        "source": {
+          "quote": "1",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "flatbed",
+        "confidence": 0.9,
+        "source": {
+          "quote": "flatbed",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "40ft flatbed",
+            "confidence": 0.9,
+            "source": {
+              "quote": "40ft flatbed",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "quote": "1",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "building materials",
+        "confidence": 1,
+        "source": {
+          "quote": "building materials",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.6,
+        "source": {
+          "quote": "building materials",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.6,
+        "source": {
+          "quote": "building materials",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "asap",
+        "confidence": 0.9,
+        "source": {
+          "quote": "urgent",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total weight of the building materials?",
+        "What are the pickup and delivery addresses?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"road\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"flatbed\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Riyadh\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Riyadh\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 1,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"1\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"flatbed\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"flatbed\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"40ft flatbed\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"40ft flatbed\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"building materials\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"building materials\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.6,\n    \"source\": {\n      \"quote\": \"building materials\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.6,\n    \"source\": {\n      \"quote\": \"building materials\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"asap\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"urgent\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total weight of the building materials?\",\n    \"What are the pickup and delivery addresses?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1180,
+    "outputTokens": 948
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:06:40.013Z",
+  "latencyMs": 2746,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Please quote this one. Lina: hi bro price Jebel Ali to Riyadh 1 x 40ft flatbed of building materials pls, urgent",
+    "channel": "email",
+    "customer": null,
+    "from": {
+      "address": "lina@coralbev.example",
+      "name": "Lina"
+    },
+    "messageDate": "2026-10-12 (Monday)",
+    "subject": "WhatsApp"
+  }
+}

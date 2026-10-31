@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "7587fb33c28a03544590f2dbfdc21bb44bc9276ae2a9db6d17f2be956e827761",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Please send your leave plans for December by the end of the month. HR\",\"channel\":\"email\",\"from\":{\"address\":\"hr@kanzara-cargo.example\",\"name\":\"Kanzara HR\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Annual leave planning\"}",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "HR requested annual leave plans for December by the end of the month.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"HR requested annual leave plans for December by the end of the month.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 979,
+    "outputTokens": 80
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:45.637Z",
+  "latencyMs": 970,
+  "input": {
+    "attachments": [],
+    "bodyText": "Please send your leave plans for December by the end of the month. HR",
+    "channel": "email",
+    "from": {
+      "address": "hr@kanzara-cargo.example",
+      "name": "Kanzara HR"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Annual leave planning"
+  }
+}

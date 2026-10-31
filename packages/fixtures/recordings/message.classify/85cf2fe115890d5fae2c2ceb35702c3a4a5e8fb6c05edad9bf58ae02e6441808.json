@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "85cf2fe115890d5fae2c2ceb35702c3a4a5e8fb6c05edad9bf58ae02e6441808",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Imran, Our rate Jebel Ali to Mombasa: USD 1,150 per 20GP, valid until 26 Oct 2026. Transit about 18 days. Best regards, Otieno Savanna Freight\",\"channel\":\"email\",\"from\":{\"address\":\"otieno@savannafreight.example\",\"name\":\"Savanna Freight\"},\"mailboxPurpose\":null,\"rege",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Savanna Freight replied with a rate of USD 1,150 per 20GP from Jebel Ali to Mombasa, valid until 26 Oct 2026 with an 18-day transit time.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Savanna Freight replied with a rate of USD 1,150 per 20GP from Jebel Ali to Mombasa, valid until 26 Oct 2026 with an 18-day transit time.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1034,
+    "outputTokens": 116
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:57.994Z",
+  "latencyMs": 852,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Imran, Our rate Jebel Ali to Mombasa: USD 1,150 per 20GP, valid until 26 Oct 2026. Transit about 18 days. Best regards, Otieno Savanna Freight",
+    "channel": "email",
+    "from": {
+      "address": "otieno@savannafreight.example",
+      "name": "Savanna Freight"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Jebel Ali - Mombasa 20GP"
+  }
+}

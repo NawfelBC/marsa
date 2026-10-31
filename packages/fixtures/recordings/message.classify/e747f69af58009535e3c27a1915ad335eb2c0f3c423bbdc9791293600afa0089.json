@@ -1,0 +1,44 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "e747f69af58009535e3c27a1915ad335eb2c0f3c423bbdc9791293600afa0089",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"Falcon_Air_Cargo_rates.xlsx\",\"mimeType\":\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\"sizeBytes\":6779}],\"bodyText\":\"Dear valued customer, Please find attached our rates valid 20 Oct 2026 to 19 Nov 2026. Surcharges as per tariff. Sales Falcon Air Ca",
+  "response": {
+    "data": {
+      "classification": "marketing",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Falcon Air Cargo sent an email containing a rate bulletin and valid dates.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Falcon Air Cargo sent an email containing a rate bulletin and valid dates.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1084,
+    "outputTokens": 80
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:42.734Z",
+  "latencyMs": 1375,
+  "input": {
+    "attachments": [
+      {
+        "filename": "Falcon_Air_Cargo_rates.xlsx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "sizeBytes": 6779
+      }
+    ],
+    "bodyText": "Dear valued customer, Please find attached our rates valid 20 Oct 2026 to 19 Nov 2026. Surcharges as per tariff. Sales Falcon Air Cargo",
+    "channel": "email",
+    "from": {
+      "address": "sales@falconaircargo.example",
+      "name": "Falcon Air Cargo"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Falcon Air Cargo rate bulletin, valid from 20 Oct 2026"
+  }
+}

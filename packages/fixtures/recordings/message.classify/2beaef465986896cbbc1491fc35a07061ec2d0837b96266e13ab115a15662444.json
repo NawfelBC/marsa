@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "2beaef465986896cbbc1491fc35a07061ec2d0837b96266e13ab115a15662444",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please send your best rate for sea freight fcl Mersin to Jebel Ali. Cargo: 1 x 40GP of ceramic tiles. Ready date: next week. Best regards, Ana Gulf Lighting Co\",\"channel\":\"email\",\"from\":{\"address\":\"ana@gulflighting.example\",\"name\":\"Gulf Lighting Co\"},",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Gulf Lighting Co requested a sea freight FCL quote for one 40GP of ceramic tiles from Mersin to Jebel Ali ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Gulf Lighting Co requested a sea freight FCL quote for one 40GP of ceramic tiles from Mersin to Jebel Ali ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1025,
+    "outputTokens": 98
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:21.340Z",
+  "latencyMs": 1054,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please send your best rate for sea freight fcl Mersin to Jebel Ali. Cargo: 1 x 40GP of ceramic tiles. Ready date: next week. Best regards, Ana Gulf Lighting Co",
+    "channel": "email",
+    "from": {
+      "address": "ana@gulflighting.example",
+      "name": "Gulf Lighting Co"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Rate request Mersin-Jebel Ali"
+  }
+}

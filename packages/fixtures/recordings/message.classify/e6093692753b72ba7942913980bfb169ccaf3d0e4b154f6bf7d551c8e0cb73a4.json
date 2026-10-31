@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "e6093692753b72ba7942913980bfb169ccaf3d0e4b154f6bf7d551c8e0cb73a4",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi Imran, Sorry, we have no service on this route at the moment and cannot quote. Regards, Elif Kaya\",\"channel\":\"email\",\"from\":{\"address\":\"export@anatolia-fwd.example\",\"name\":\"Anatolia Forwarding\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"RE: Rate request S",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Partner declined the rate request for Shanghai to Jebel Ali 40HC due to no service on the route.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Partner declined the rate request for Shanghai to Jebel Ali 40HC due to no service on the route.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1006,
+    "outputTokens": 91
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:52.207Z",
+  "latencyMs": 1578,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi Imran, Sorry, we have no service on this route at the moment and cannot quote. Regards, Elif Kaya",
+    "channel": "email",
+    "from": {
+      "address": "export@anatolia-fwd.example",
+      "name": "Anatolia Forwarding"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Shanghai - Jebel Ali 40HC"
+  }
+}

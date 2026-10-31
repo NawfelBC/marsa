@@ -1,0 +1,38 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "20c4abb07412b8d737505ed528e3ccdd408abef38fce5dfc10d0ce20a67415b1",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Imran, Noted with thanks. We are checking with the carrier and will revert with rates by tomorrow. Best regards, Anil Rao\",\"channel\":\"email\",\"from\":{\"address\":\"pricing@bombayfreight.example\",\"name\":\"Bombay Freight Links\"},\"mailboxPurpose\":null,\"regexReferences\":[],",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Bombay Freight Links acknowledged the rate request and will provide rates by tomorrow.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Bombay Freight Links acknowledged the rate request and will provide rates by tomorrow.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1007,
+    "outputTokens": 82
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:48.595Z",
+  "latencyMs": 994,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Imran, Noted with thanks. We are checking with the carrier and will revert with rates by tomorrow. Best regards, Anil Rao",
+    "channel": "email",
+    "from": {
+      "address": "pricing@bombayfreight.example",
+      "name": "Bombay Freight Links"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: Rate request Karachi - Jebel Ali 20GP"
+  }
+}

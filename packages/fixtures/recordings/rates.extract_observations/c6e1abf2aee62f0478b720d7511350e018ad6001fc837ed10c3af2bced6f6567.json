@@ -1,0 +1,150 @@
+{
+  "promptKey": "rates.extract_observations",
+  "promptVersion": 1,
+  "key": "c6e1abf2aee62f0478b720d7511350e018ad6001fc837ed10c3af2bced6f6567",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Omar, Thank you for your enquiry. Please find our offer Q-1120: Sea freight FCL Jebel Ali to Nhava Sheva: USD 695 per 20GP Sea freight FCL Jebel Ali to Mombasa: USD 1,480 per 20GP Valid until 22 Oct 2026. Excluding duties and customs inspection. Best regards,",
+  "response": {
+    "data": {
+      "hasPrices": true,
+      "observations": [
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Nhava Sheva: USD 695 per 20GP",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Nhava Sheva",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Nhava Sheva: USD 695 per 20GP",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 695,
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Nhava Sheva: USD 695 per 20GP",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Nhava Sheva: USD 695 per 20GP",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-22",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 22 Oct 2026.",
+              "page": null
+            }
+          },
+          "party": "Desert Rose Electronics",
+          "surcharges": [],
+          "confidence": 1
+        },
+        {
+          "kind": "sold",
+          "foundIn": "body",
+          "mode": "sea_fcl",
+          "origin": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Mombasa: USD 1,480 per 20GP",
+              "page": null
+            }
+          },
+          "originLocode": "AEJEA",
+          "destination": {
+            "value": "Mombasa",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Mombasa: USD 1,480 per 20GP",
+              "page": null
+            }
+          },
+          "destinationLocode": null,
+          "via": null,
+          "equipment": "20GP",
+          "unit": "per_20",
+          "price": {
+            "value": 1480,
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Mombasa: USD 1,480 per 20GP",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Sea freight FCL Jebel Ali to Mombasa: USD 1,480 per 20GP",
+              "page": null
+            }
+          },
+          "minCharge": null,
+          "transitDays": null,
+          "validFrom": null,
+          "validTo": {
+            "value": "2026-10-22",
+            "confidence": 1,
+            "source": {
+              "quote": "Valid until 22 Oct 2026.",
+              "page": null
+            }
+          },
+          "party": "Desert Rose Electronics",
+          "surcharges": [],
+          "confidence": 1
+        }
+      ],
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"hasPrices\": true,\n  \"observations\": [\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Nhava Sheva: USD 695 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Nhava Sheva\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Nhava Sheva: USD 695 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 695,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Nhava Sheva: USD 695 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Nhava Sheva: USD 695 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-22\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 22 Oct 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Desert Rose Electronics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    },\n    {\n      \"kind\": \"sold\",\n      \"foundIn\": \"body\",\n      \"mode\": \"sea_fcl\",\n      \"origin\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Mombasa: USD 1,480 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"originLocode\": \"AEJEA\",\n      \"destination\": {\n        \"value\": \"Mombasa\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Mombasa: USD 1,480 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"destinationLocode\": null,\n      \"via\": null,\n      \"equipment\": \"20GP\",\n      \"unit\": \"per_20\",\n      \"price\": {\n        \"value\": 1480,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Mombasa: USD 1,480 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Sea freight FCL Jebel Ali to Mombasa: USD 1,480 per 20GP\",\n          \"page\": null\n        }\n      },\n      \"minCharge\": null,\n      \"transitDays\": null,\n      \"validFrom\": null,\n      \"validTo\": {\n        \"value\": \"2026-10-22\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Valid until 22 Oct 2026.\",\n          \"page\": null\n        }\n      },\n      \"party\": \"Desert Rose Electronics\",\n      \"surcharges\": [],\n      \"confidence\": 1\n    }\n  ],\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1676,
+    "outputTokens": 1005
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:34.373Z",
+  "latencyMs": 2690,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Omar, Thank you for your enquiry. Please find our offer Q-1120: Sea freight FCL Jebel Ali to Nhava Sheva: USD 695 per 20GP Sea freight FCL Jebel Ali to Mombasa: USD 1,480 per 20GP Valid until 22 Oct 2026. Excluding duties and customs inspection. Best regards, Kanzara Cargo Sales -----Original Message----- From: Desert Rose Electronics <logistics@desertrose.example> Subject: Rate request Jebel Ali-Nhava Sheva / Jebel Ali-Mombasa Dear Kanzara team, Please send your best rate for sea freight fcl Jebel Ali to Nhava Sheva and Jebel Ali to Mombasa. Cargo: 1 x 20GP of steel coils. Ready date: next week.",
+    "counterpart": {
+      "name": null,
+      "role": "unknown"
+    },
+    "direction": "outbound",
+    "from": {
+      "address": "sales@kanzara-cargo.example",
+      "name": "Kanzara Cargo Sales"
+    },
+    "messageDate": "2026-10-08",
+    "subject": "RE: Rate request Jebel Ali-Nhava Sheva / Jebel Ali-Mombasa | Q-1120"
+  }
+}

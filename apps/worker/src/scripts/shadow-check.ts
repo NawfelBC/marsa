@@ -23,7 +23,8 @@ export const SHADOW_THRESHOLDS = { precision: 0.9, recall: 0.8 } as const;
 const MAX_SECONDS = 300;
 const OWN = ['ops@kanzara-cargo.example', 'sales@kanzara-cargo.example', 'imran@kanzara-cargo.example', 'reema@kanzara-cargo.example', 'hr@kanzara-cargo.example'];
 
-const { db, deps, label } = shadowResources();
+// Offline by default: the gate scores the recorded answers; `--provider gemini` scores the live model.
+const { db, deps, label } = shadowResources('fake');
 const started = Date.now();
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 let failed = false;

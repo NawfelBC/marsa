@@ -1,0 +1,49 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "5eeb912d43a5b34cd7ab17961e566b2dcc6aaca3e2c1c6129123d2fab9b055f2",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi,\\n\\nThe price is fine, please go ahead and book.\\n\\nمحمد\",\"channel\":\"email\",\"from\":{\"address\":\"mohammed@alnukhba.example\",\"name\":\"مؤسسة النخبة للتجارة\"},\"mailboxPurpose\":null,\"regexReferences\":[{\"kind\":\"quote_number\",\"value\":\"Q1117\"}],\"subject\":\"RE: طلب عرض سعر Jebel",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "Q-1117",
+          "quote": "Q-1117"
+        }
+      ],
+      "summary": "Customer accepted the price for quote Q-1117 and requested to proceed with booking.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1117\",\n      \"quote\": \"Q-1117\"\n    }\n  ],\n  \"summary\": \"Customer accepted the price for quote Q-1117 and requested to proceed with booking.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1033,
+    "outputTokens": 130
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:02:55.611Z",
+  "latencyMs": 1521,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi,\n\nThe price is fine, please go ahead and book.\n\nمحمد",
+    "channel": "email",
+    "from": {
+      "address": "mohammed@alnukhba.example",
+      "name": "مؤسسة النخبة للتجارة"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [
+      {
+        "kind": "quote_number",
+        "value": "Q1117"
+      }
+    ],
+    "subject": "RE: طلب عرض سعر Jebel Ali - Riyadh | Q-1117"
+  }
+}

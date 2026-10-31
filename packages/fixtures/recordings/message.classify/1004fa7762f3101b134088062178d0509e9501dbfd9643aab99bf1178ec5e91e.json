@@ -1,0 +1,44 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "1004fa7762f3101b134088062178d0509e9501dbfd9643aab99bf1178ec5e91e",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear customer, Please find our invoice INV-77302 for office supplies, amount due AED 1,480.00, payable within 30 days. Accounts City Office Supplies\",\"channel\":\"email\",\"from\":{\"address\":\"accounts@cityofficesupplies.example\",\"name\":\"City Office Supplies\"},\"mailboxPurpose",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "INV-77302",
+          "quote": "Please find our invoice INV-77302 for office supplies, amount due AED 1,480.00, payable within 30 days."
+        }
+      ],
+      "summary": "City Office Supplies sent invoice INV-77302 for AED 1,480.00, payable within 30 days.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-77302\",\n      \"quote\": \"Please find our invoice INV-77302 for office supplies, amount due AED 1,480.00, payable within 30 days.\"\n    }\n  ],\n  \"summary\": \"City Office Supplies sent invoice INV-77302 for AED 1,480.00, payable within 30 days.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1017,
+    "outputTokens": 173
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-31T00:03:49.794Z",
+  "latencyMs": 1023,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear customer, Please find our invoice INV-77302 for office supplies, amount due AED 1,480.00, payable within 30 days. Accounts City Office Supplies",
+    "channel": "email",
+    "from": {
+      "address": "accounts@cityofficesupplies.example",
+      "name": "City Office Supplies"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Invoice INV-77302"
+  }
+}
