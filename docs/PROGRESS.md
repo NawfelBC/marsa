@@ -4,6 +4,8 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## M14 — Rate memory, history import and the shadow run (started 2026-10-31, on `main`)
 
+M14 gate: passed
+
 Spec: the M14 brief (11-milestones M14, 02 §3.6 steps 6–7 and §3.6b). Decisions B189+ in DECISIONS.md.
 
 Plan (tasks → files → tests):
@@ -32,18 +34,60 @@ Plan (tasks → files → tests):
    key), `pnpm shadow-run:check` (precision/recall thresholds in 10-testing).
 9. [x] Seed: ~40 observations for Kanzara Cargo, Q-1197 priced from rate memory, demo:check scenario,
    seed:verify unchanged.
-10. [~] Docs: 02, 05, 06, 09, 10, 11, LEARN-MARSA, DECISIONS (done). Review ritual + independent reviewer. Gate.
+10. [x] Docs: 02, 05, 06, 09, 10, 11, LEARN-MARSA, DECISIONS. Review ritual + independent reviewer. Gate.
 
 Notes: migration `0028_rate_memory`; Gemini refuses `maxItems` in a response schema (400), so the list is
-capped in code; eval 12/12 live (docs/evals/2026-10-31-rates.extract_observations.md), recorded.
+capped in code; eval 13/13 live (docs/evals/2026-10-31-rates.extract_observations.md), recorded.
 
 Shadow run: `pnpm shadow-run:check` scored 100% precision / 100% recall (58 of 58) live, recorded; offline in 2 s.
 Demo: 39 seeded observations, scenario 10 drafts Q-1197 from rate memory (recorded with
 `SCENARIO_RECORD=1 SCENARIO_RECORD_MISSING=1`, on `SCENARIOS_PORT=3310 SCENARIOS_WORKER_PORT=3312` because another
 session's `next dev` held 3200).
 
-Next concrete step: the gate run (lint, typecheck, test, test:integration, build, e2e, demo:check, seed:verify,
-shadow-run:check, fixtures:export + shadow-run on a fresh tenant), then the review ritual and the independent reviewer.
+Next concrete step: none for M14. Work through "Needs Nawfel (M14)" below and "Before the first pilot".
+
+### M14 — final verification (2026-10-31)
+
+Gate commands, all green on `main` after the last change:
+- `pnpm lint`, `typecheck`, `test` (core coverage held at ≥ 95%), `test:integration` (6/6 packages), `build`.
+- `pnpm e2e`: 361 passed (one earlier run lost `accounts.spec` "forged user id" to a timeout under parallel load; it passes alone, 14/14, and the final full run was clean).
+- `TZ=UTC pnpm demo:check`: 7 passed, scenario 10 included (Q-1197 drafted from rate memory, offline replay).
+- `pnpm seed:verify`: every canonical figure unchanged, plus the rate-memory checks (39 observations, the
+  import row, and the Q-1197 lane CNSHK → AEKLF at USD 2,960/40HC).
+- `pnpm shadow-run:check`: 32 quote requests, 16 drafted, precision 100% and recall 100% (58 of 58 answer-key
+  prices); 2 s offline (thresholds 90% / 80%, 10-testing §4.4).
+- `pnpm fixtures:export`, then `pnpm shadow-run` on a fresh throwaway tenant: the .zip and the .mbox each wrote
+  the PDF in about 3 s offline (limit 5 minutes). The tenant was removed afterwards.
+- Eval `rates.extract_observations`: 13/13 live, recorded (docs/evals/2026-10-31-rates.extract_observations.md).
+
+Review ritual:
+1. Checks: above.
+2. Spec walk: every M14 requirement in 11-milestones and 02 §3.6 steps 6–7 / §3.6b was checked against the code.
+   History never queues crew work (`reachesCrew` / `mayQueueFor`, guards in the coordinator, Pricing Officer and
+   tenders, and the int test "history creates nothing"). A remembered price reaches a draft only as a bought rate
+   with the banner, and Approve needs "I confirm this rate" on the server (`confirm_rate`). Confirm writes a
+   "Rate memory (confirmed)" sheet rate, and "wrong rate" dismisses. The dry run runs in a read-only transaction
+   and `callAi({readOnly})`.
+3. Independent reviewer: given only the spec and the diff. Findings C1–C10 and G1, G3–G7 and G9 were fixed. G2,
+   the all-in comparison in G4, G8 and the customer_query risk in G9 are kept as recorded limits (B212).
+4. Browser walk: Playwright at 1440 and 390 in both themes (docs/screenshots/m14-*.png), reviewed by a separate
+   visual pass over three rounds. Fixed: the phone cards, the stacked settings form, notice spacing, the /ops
+   stats, and the desktop table fitting the settings width with Confirm/Dismiss in view (now asserted in
+   `rate-memory.spec.ts`).
+5. This entry.
+
+Known limits (B212): .msg files are not read (no MIT/BSD parser chosen, B203). Gmail backfill and Graph Sent
+Items are contract-tested against fakes only. Sold prices are context only and never price a quote (B202).
+Memory compares per-unit prices, not all-in totals.
+
+### Needs Nawfel (M14)
+
+- Graph Sent Items: run `mail.backfill` on a real Microsoft 365 tenant and confirm that Inbox and Sent Items both
+  page through and that the live sync's cursor is untouched.
+- Gmail backfill on a real account (`q=after:` with the INBOX and SENT labels).
+- The .msg decision (B203): pick an MIT/BSD-licensed parser, or keep asking forwarders for .eml/.mbox exports.
+- A real shadow run on a forwarder's own 90-day export: precision and recall against prices a person checks by
+  hand, before the pilot conversation.
 
 ## Home: three doors (2026-10-30, on `main`)
 
@@ -869,7 +913,7 @@ Working notes (redesign):
 
 ## Current state
 
-- **Current milestone:** none: M0–M13 are complete (see the final verification report).
+- **Current milestone:** none: M0–M14 are complete (M14, rate memory, verified 2026-10-31 locally; see its section at the top). M14 is not deployed (migrations 0028–0029).
 - **Last verified state:** 2026-10-28, commit `0fd62a1` (the readiness review below); locally only, because CI cannot run (billing). Before that, 2026-10-26, commit `1bab857` and its CI run. Every local check is green: lint, typecheck, unit, integration, build, the full e2e suite at 1440 and 390, `pnpm demo:check` (live, offline, ±28 days, 15:30), and the live eval of all 32 suites.
 - **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app). Deployed 2026-10-28 from commit `8dd403e`, which includes the readiness-review fixes, with `infra/scripts/deploy-local.sh demo`. `/api/health` reports `8dd403e`; `/api/health/ready` is ready on migration 0022.
 - **Next concrete step:** work through "Before the first pilot" under "Needs Nawfel", which starts with choosing the pilot environment.
