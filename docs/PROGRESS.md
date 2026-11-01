@@ -2,6 +2,34 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Pilot readiness review (2026-11-02)
+
+Nawfel's brief: find every bug, gap and unhandled edge case in the core flows before the first paying pilots,
+fix them test first, and give an honest verdict per area. The report for Nawfel is `docs/PILOT-READINESS.md`.
+Decisions B219–B222.
+
+Done:
+- [x] Baseline: lint, typecheck, test, build, `demo:check` 7/7, `shadow-run:check` 58/58 green; the db
+  integration tests, one e2e test and `seed:verify` failed for environment reasons (shared databases) and
+  passed on their own.
+- [x] Eight independent reviewers (one per area, spec and code only). Their findings checked in the code;
+  53 fixes committed, each with a failing test first (core, repository with tenancy case, worker, e2e).
+- [x] Hostile archives through the reader; three rehearsals with live Gemini on fresh companies (onboarding,
+  messy export, import, shadow run, every report figure recomputed by hand), which found six more defects,
+  fixed. AI cost of the rehearsals USD 0.24.
+- [x] Before each push: format:check, lint, typecheck, test, test:integration (on a session database,
+  `TEST_DATABASE_URL=…/marsa_test_7d`), build, the affected e2e specs, `TZ=UTC demo:check`, `seed:verify`,
+  `shadow-run:check`.
+- [ ] Last batch (`1fc972b7`…`64ede08e`, the readiness doc and this entry): unit tests and typecheck green;
+  integration and e2e to run once marsa-4e's `pnpm verify` frees the test Postgres, then push (marsa-4e asked
+  for no push to `main` until its Deploy workflow has started).
+- [ ] Not deployed by this session (the other sessions deployed `d6707654` and are deploying again).
+
+Next concrete step: run the full checks on the last batch, push, then go down "Before the first client" in
+`docs/PILOT-READINESS.md`. Open items worth doing next, in order: stream the import upload and reader (lifts
+B222); "Can you do better?" read as a new request; USD invoices with AED VAT; multi-route detection across
+modes and in Arabic; the shadow run's per-thread and weight-break comparison limits.
+
 ## Shadow run report: learned margins and the review fixes (2026-11-02)
 
 Nawfel's review of Creammi LLC's report (nine points). Decision B217.
