@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestTenant, testDb, type TestTenant } from '../test/factories';
-import { inboxRepo, messagesRepo, pricingRepo, rateMemoryRepo } from './repos';
-import { unwrap } from './scope';
-import { rateSheets } from './schema';
+import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
+import { writeAudit } from './audit';
+import { filesRepo, inboxRepo, messagesRepo, pricingRepo, rateMemoryRepo } from './repos';
+import { forTenant, unwrap } from './scope';
+import { files, rateSheets } from './schema';
 import { eq } from 'drizzle-orm';
 
 // Rate memory storage (M14): an import's progress, observations stored once per dedupe key, the lane
@@ -121,6 +122,44 @@ describe('imports', () => {
     // Another tenant sees nothing of it.
     expect(await rateMemoryRepo.getImport(b.scope, imp.id)).toBeNull();
     expect(await rateMemoryRepo.listImports(b.scope)).toEqual([]);
+  });
+
+  it("an operator's upload on the /ops company page stores the file, the import and the audit", async () => {
+    // The operator is no user of the company: the file's uploader stays empty (the tenant foreign key).
+    const operator = await createTestUser(db, null, { role: 'operator' });
+    const op = forTenant(db, {
+      tenantId: a.id,
+      traceId: 'trace-ops-upload',
+      actor: { type: 'operator', userId: operator.id, role: 'operator' },
+    });
+    const fileId = await filesRepo.createUpload(op, {
+      storageKey: `tenants/${a.id}/imports/export.zip`,
+      filename: 'export.zip',
+      mimeType: 'application/zip',
+      sizeBytes: 1,
+      sha256: 'ops-upload',
+    });
+    const [file] = await unwrap(db)
+      .select({ uploadedBy: files.uploadedBy })
+      .from(files)
+      .where(eq(files.id, fileId));
+    expect(file).toEqual({ uploadedBy: null });
+    const imp = await rateMemoryRepo.createImport(op, {
+      source: 'upload',
+      connectionId: await rateMemoryRepo.importConnection(op),
+      fileId,
+      filename: 'export.zip',
+      days: 90,
+      startedBy: null,
+      now,
+    });
+    await writeAudit(op, {
+      action: 'import.started',
+      summary: 'Past emails imported from export.zip',
+      subjectType: 'import',
+      subjectId: imp.id,
+    });
+    expect(await rateMemoryRepo.getImport(a.scope, imp.id)).toMatchObject({ status: expect.any(String) });
   });
 
   it('keeps at most 50 errors', async () => {

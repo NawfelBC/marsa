@@ -2,6 +2,14 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Import from /ops failed (2026-11-01)
+
+Nawfel's report: "Import past emails" on a company's `/ops` page said "The upload failed. Try again." Cause:
+the file row named the operator as uploader, and `files_uploaded_by_tenant_fk` only accepts a user of that
+company (500). Fixed in `filesRepo.createUpload` (an operator uploads with no `uploaded_by`; the audit
+names them). Reproduced with Playwright, then `rate-memory.int.test.ts` covers the operator path (fails
+without the fix). Not deployed yet.
+
 ## Gemini paid tier: no switch (2026-11-01)
 
 Nawfel: the key is always on a paid tier, so remove the check, the switch and the env var (B214).

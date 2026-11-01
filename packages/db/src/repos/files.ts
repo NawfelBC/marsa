@@ -76,7 +76,9 @@ export async function createUpload(
       ...input,
       tenantId: scope.tenantId,
       source: 'upload',
-      uploadedBy: scope.ctx.actor.userId,
+      // An operator (an export uploaded on the /ops company page) is no user of the company, so the tenant
+      // foreign key would refuse them; the audit entry names who uploaded it.
+      uploadedBy: scope.ctx.actor.type === 'operator' ? null : scope.ctx.actor.userId,
     })
     .returning({ id: files.id });
   return row!.id;
