@@ -3,6 +3,7 @@ import { acceptTraceId } from '@marsa/core/trace';
 import { createLogger, runWithContext, type Logger } from '@marsa/observability';
 import type { Instrumentation } from 'next';
 import { createEmbeddedWorker } from './lib/embedded-worker';
+import { loggablePath } from './lib/loggable-path';
 
 let log: Logger | undefined;
 
@@ -66,7 +67,7 @@ export async function logRequestError(
       event: 'web.request_error',
       digest,
       method: request.method,
-      path: request.path,
+      path: loggablePath(request.path),
       routeType: context.routeType,
       routePath: context.routePath,
       err,
@@ -74,7 +75,7 @@ export async function logRequestError(
     // Loaded lazily: the database client is only needed once something has failed.
     const { controlFlowStatus, logError, logRequest } = await import('./lib/observe');
     if (controlFlowStatus(err) !== null) return;
-    const path = request.path.split('?')[0] ?? request.path;
+    const path = loggablePath(request.path.split('?')[0] ?? request.path);
     const recorded = await logError(err, `request.${context.routeType}`, {
       method: request.method,
       path,

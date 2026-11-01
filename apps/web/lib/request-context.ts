@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { clientIpFrom } from './auth-policy';
+import { loggablePath } from './loggable-path';
 import { controlFlowStatus, logError, logRequest, shouldLog } from './observe';
 import { env } from './server';
 
@@ -35,7 +36,7 @@ export function tracedAction<A extends unknown[], R>(fn: (...args: A) => Promise
       // not open with what they showed before it, and an action that ends in redirect() revalidates nothing
       // of its own; this flag makes the browser drop them (it is sent even when the action redirects).
       if (path.startsWith('/app')) revalidatePath('/app', 'layout');
-      return observed('POST', path, 'action', async () => {
+      return observed('POST', loggablePath(path), 'action', async () => {
         const result = await fn(...args).catch((error: unknown) => {
           // The demo's daily AI cap (B94) is expected: back to the page, whose banner says so, instead of
           // the error page.
@@ -54,7 +55,7 @@ export function tracedRoute<Req extends Request, A extends unknown[]>(
 ) {
   return (request: Req, ...rest: A): Promise<Response> =>
     withRequestContext(() =>
-      observed(request.method, new URL(request.url).pathname, 'route', async () => {
+      observed(request.method, loggablePath(new URL(request.url).pathname), 'route', async () => {
         const response = await handler(request, ...rest);
         return { result: response, status: response.status };
       }),

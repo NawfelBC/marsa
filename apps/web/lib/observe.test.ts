@@ -5,6 +5,7 @@ vi.mock('./server', () => ({ db: vi.fn(), logger: vi.fn() }));
 const recordErrorEvent = vi.fn(async () => {});
 vi.mock('@marsa/db', () => ({ asSystem: vi.fn(), recordErrorEvent, recordRequest: vi.fn() }));
 const { controlFlowStatus, logError, shouldLog } = await import('./observe');
+const { loggablePath } = await import('./loggable-path');
 
 describe('logError', () => {
   it('records an error once even when Next reports it again, with a fingerprint', async () => {
@@ -52,4 +53,14 @@ describe('shouldLog (mutating requests and failures)', () => {
     ['GET', 500, true],
     ['HEAD', 503, true],
   ] as const)('%s %d → %s', (method, status, expected) => expect(shouldLog(method, status)).toBe(expected));
+});
+
+describe('loggablePath', () => {
+  it.each([
+    ['/login/reset/3q2-Yz_abc', '/login/reset/[token]'],
+    ['/invite/AbC123-_x', '/invite/[token]'],
+    ['/invite/AbC123/', '/invite/[token]'],
+    ['/app/quotes/Q-1194', '/app/quotes/Q-1194'],
+    ['/login', '/login'],
+  ])('%s → %s', (path, logged) => expect(loggablePath(path)).toBe(logged));
 });
