@@ -2470,6 +2470,9 @@ const CASES: Record<string, Record<string, Case>> = {
       });
       expect(await repos.rateMemoryRepo.runningImportFor(a.scope, mailbox.mailboxId)).not.toBeNull();
       expect(await repos.rateMemoryRepo.runningImportFor(b.scope, mailbox.mailboxId)).toBeNull();
+      // Pilot readiness: one that has not moved for 30 minutes gave up, and no longer blocks a new import.
+      const later = new Date(Date.now() + 31 * 60_000);
+      expect(await repos.rateMemoryRepo.runningImportFor(a.scope, mailbox.mailboxId, later)).toBeNull();
     },
     getImport: async () => {
       const { importId } = await aMemory();

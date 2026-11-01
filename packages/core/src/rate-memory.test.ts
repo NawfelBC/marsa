@@ -781,9 +781,15 @@ describe('importProgress (the import is done when every email is read for prices
   it.each([
     [
       'still reading the export',
-      { status: 'running' as const, finishedAt: null },
+      { status: 'running' as const, finishedAt: null, updatedAt: ago(3) },
       'reading_emails',
       'Reading emails',
+    ],
+    [
+      'the reading job gave up: nothing moved for 30 minutes',
+      { status: 'running' as const, finishedAt: null, updatedAt: ago(31) },
+      'failed',
+      'Stopped',
     ],
     ['prices still being read', { pending: 61 }, 'reading_prices', 'Reading prices · 78 of 139'],
     ['every email read', {}, 'done', 'Done'],

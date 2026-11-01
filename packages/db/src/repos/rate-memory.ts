@@ -1,5 +1,5 @@
 import type { ImportSource, Mode, ObservationKind, ObservationStatus } from '@marsa/core/enums';
-import type { ObservationRow } from '@marsa/core/rate-memory';
+import { IMPORT_READ_STALL_MINUTES, type ObservationRow } from '@marsa/core/rate-memory';
 import { addDays, localDateString } from '@marsa/core/time';
 import { and, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -83,6 +83,7 @@ const importColumns = {
   ratesObserved: imports.ratesObserved,
   errors: imports.errors,
   startedBy: imports.startedBy,
+  updatedAt: imports.updatedAt,
 };
 
 export async function createImport(
@@ -116,12 +117,24 @@ export async function createImport(
 }
 
 /** A backfill already running for the mailbox (one at a time: a second "Import" joins it). */
-export async function runningImportFor(scope: TenantDb, mailboxId: string): Promise<ImportRow | null> {
+export async function runningImportFor(
+  scope: TenantDb,
+  mailboxId: string,
+  now: Date = new Date(),
+): Promise<ImportRow | null> {
+  // One that has not moved for IMPORT_READ_STALL_MINUTES gave up: a new import may start.
+  const alive = new Date(now.getTime() - IMPORT_READ_STALL_MINUTES * 60_000);
   const [row] = await unwrap(scope)
     .select(importColumns)
     .from(imports)
     .where(
-      tenantWhere(scope, imports.tenantId, eq(imports.mailboxId, mailboxId), eq(imports.status, 'running')),
+      tenantWhere(
+        scope,
+        imports.tenantId,
+        eq(imports.mailboxId, mailboxId),
+        eq(imports.status, 'running'),
+        gte(imports.updatedAt, alive),
+      ),
     )
     .limit(1);
   return row ?? null;

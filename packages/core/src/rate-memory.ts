@@ -713,14 +713,25 @@ export interface ImportProgressInput {
   finishedAt: Date | null;
   /** When the latest email of the import was read for prices. */
   lastReadAt: Date | null;
+  /** When the import row last moved (a page of emails stored). */
+  updatedAt?: Date | null;
 }
+
+/**
+ * Reading the export itself with no page stored for this long: its job gave up after its retries (a
+ * mailbox that kept refusing, a file that crashed the reader), and no state of ours would say so.
+ */
+export const IMPORT_READ_STALL_MINUTES = 30;
 
 export type ImportProgress =
   | { state: 'reading_emails' | 'done' | 'failed' }
   | { state: 'reading_prices' | 'stalled'; read: number; total: number };
 
 export function importProgress(input: ImportProgressInput, now: Date): ImportProgress {
-  if (input.status === 'running') return { state: 'reading_emails' };
+  if (input.status === 'running')
+    return input.updatedAt && now.getTime() - input.updatedAt.getTime() > IMPORT_READ_STALL_MINUTES * 60_000
+      ? { state: 'failed' }
+      : { state: 'reading_emails' };
   if (input.status === 'failed') return { state: 'failed' };
   if (input.pending <= 0) return { state: 'done' };
   const total = input.messagesStored;

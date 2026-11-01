@@ -73,7 +73,7 @@ export async function startMailboxImport(
     now: Date;
   },
 ): Promise<StartImport> {
-  const running = await rateMemoryRepo.runningImportFor(scope, input.mailboxId);
+  const running = await rateMemoryRepo.runningImportFor(scope, input.mailboxId, input.now);
   if (running) return { ok: true, importId: running.id };
   const rules = await tenantsRepo.getRules(scope);
   const imp = await rateMemoryRepo.createImport(scope, {
