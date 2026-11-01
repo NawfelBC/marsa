@@ -237,6 +237,19 @@ describe('rates (03 §5.5–5.6)', () => {
     );
   });
 
+  it('without a normal band, a weight under the first break is charged at that break', () => {
+    // +45 at 9.20, +100 at 8.50, minimum 250: 40 kg is 45 kg × 9.20 (414), never 40 × 9.20 (368).
+    const noNormal: RateRow = {
+      ...lufthansa,
+      breaks: [
+        { minQty: 45, priceMinor: 920 },
+        { minQty: 100, priceMinor: 850 },
+      ],
+      minChargeMinor: 25_000,
+    };
+    expect(freightCharge(noNormal, 40)).toMatchObject({ amountMinor: 41_400, chargedQty: 45 });
+  });
+
   it('describes the charge line', () => {
     expect(freightCharge(lufthansa, 480).basis).toBe('480 kg × AED 9.20');
     expect(freightCharge(lufthansa, 490).basis).toBe('500 kg × AED 8.90 (charged at +500 kg break)');

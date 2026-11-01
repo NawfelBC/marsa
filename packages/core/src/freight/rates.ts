@@ -130,11 +130,14 @@ export function freightCharge(rate: RateRow, qty: number): FreightCharge {
   const bands = rate.breaks.filter((b) => b.priceMinor > 0).sort((a, b) => a.minQty - b.minQty);
   if (bands.length === 0)
     throw new PricingError(`${rate.carrierName ?? 'This rate'} has no price on this lane`);
-  const band = [...bands].reverse().find((b) => b.minQty <= qty) ?? bands[0]!;
-  let amount = Math.round(qty * band.priceMinor);
-  let chargedQty = qty;
+  const covering = [...bands].reverse().find((b) => b.minQty <= qty);
+  // No normal band and a weight under the first break: charged as that break's weight at its rate, never
+  // the break's rate on fewer kilograms.
+  const band = covering ?? bands[0]!;
+  let chargedQty = covering ? qty : band.minQty;
+  let amount = Math.round(chargedQty * band.priceMinor);
   let price = band.priceMinor;
-  let pivot = false;
+  let pivot = !covering;
   const next = bands.find((b) => b.minQty > qty);
   if (next) {
     const atNext = Math.round(next.minQty * next.priceMinor);

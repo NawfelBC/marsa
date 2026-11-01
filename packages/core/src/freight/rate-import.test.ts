@@ -64,6 +64,17 @@ describe('rate sheet import (02 §2.11.2)', () => {
     expect(proposeMapping(['Origin', 'From'])).toEqual({ 0: 'origin', 1: null });
   });
 
+  it('tariff notation: a plain "45" or "100" header is the band from that weight, not the normal rate', () => {
+    expect(proposeMapping(['Origin', 'Destination', 'M', 'N', '45', '100', '300'])).toMatchObject({
+      3: 'break:0',
+      4: 'break:45',
+      5: 'break:100',
+      6: 'break:300',
+    });
+    // Container sizes keep their own meaning.
+    expect(proposeMapping(['POL', 'POD', '20', '40'])).toMatchObject({ 2: 'per_20', 3: 'per_40' });
+  });
+
   it('the signature ignores case and punctuation', () => {
     expect(headerSignature(['Origin ', 'Dest.', '+45 kg'])).toBe(
       headerSignature(['origin', 'DEST', '+45 KG']),

@@ -56,7 +56,7 @@ const RULES: Array<[RegExp, RateField]> = [
   [/^(40hc|40 hc|40hq|40 high cube)$/, 'per_40hc'],
   [/^(per truck|truck rate|rate per truck|price)$/, 'per_shipment'],
   [/^(per wm|w m|wm|rate per wm|rate per w m|per w m)$/, 'per_wm'],
-  [/^(n|normal|-45|45|under 45)$/, 'break:0'],
+  [/^(n|normal|-45|under 45)$/, 'break:0'],
 ];
 
 const stripUnitNote = (header: string) =>
@@ -72,7 +72,8 @@ export function proposeMapping(headers: string[]): ColumnMapping {
     // "Min charge (AED)", "Fuel surcharge /kg": the unit note is not part of the field's name.
     let field: RateField | null = find(h) ?? find(norm(stripUnitNote(raw)));
     const brk = /^\+?\s*(\d{2,4})\s*(kg)?$/.exec(h);
-    if (!field && brk && h.startsWith('+')) field = `break:${Number(brk[1])}`;
+    // "+45", or a plain "45 | 100 | 300" (tariff notation: from that weight up). 20 and 40 are containers.
+    if (!field && brk && (h.startsWith('+') || Number(brk[1]) >= 45)) field = `break:${Number(brk[1])}`;
     if (field && used.has(field)) field = null;
     if (field) used.add(field);
     mapping[i] = field;
