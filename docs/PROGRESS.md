@@ -10,7 +10,7 @@ Done:
 - [x] Removed `GEMINI_PAID_TIER_CONFIRMED`, the refusal in `callAi()`, the `/ops` card, banner and action, and
   the `platform_settings` table (migration `0030_drop_platform_settings`). Client tenants' AI calls now run.
 - [x] `pnpm lint`, `typecheck`, `test`, `test:integration` (ai, db), `build`, `e2e/ops.spec.ts` green.
-- [ ] Not deployed yet (needs migration 0030).
+- [x] Deployed with `infra/scripts/deploy-local.sh demo` (live `3fa7d961`, ready on migration 0030).
 
 ## Search engines (2026-11-01)
 
