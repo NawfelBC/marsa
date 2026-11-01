@@ -305,13 +305,15 @@ Whenever `demo.tfvars` changes, set `TF_VARS` again.
 ### 5. First deploy
 
 Run **Actions › Deploy › Run workflow**, environment `demo` (`gh workflow run deploy.yml -f environment=demo`),
-from a commit that passed CI. The workflow:
+from a commit whose push CI passed. The workflow:
 
-1. builds the three images and pushes them to `ghcr.io/<owner>/marsa-web|worker|tools:<sha>` with the
+1. runs CI's end-to-end job and the offline demo scenarios on that commit (a push doesn't run them, B218)
+   and stops if they fail;
+2. builds the three images and pushes them to `ghcr.io/<owner>/marsa-web|worker|tools:<sha>` with the
    run's own `GITHUB_TOKEN`;
-2. on the first deploy, creates the web app and the jobs with `terraform apply`, then runs the migration
+3. on the first deploy, creates the web app and the jobs with `terraform apply`, then runs the migration
    job (it migrates first on every later deploy);
-3. waits until `/api/health` reports the new commit three times in a row, then for `/api/health/ready`
+4. waits until `/api/health` reports the new commit three times in a row, then for `/api/health/ready`
    (`infra/scripts/wait-for-version.sh`).
 
 Then seed the demo tenant (also the reset before a meeting, see below):

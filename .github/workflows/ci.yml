@@ -4,6 +4,10 @@ name: CI
 # install and rounding to the minute, so checks that share a setup share a job. The Docker images build in
 # images.yml when what they depend on changes, and nightly. Docs-only pushes don't run CI at all; the deploy
 # accepts them when the last code commit passed.
+#
+# A push runs the static and backend jobs (about 13 billed minutes). The browser job (about 22) runs when
+# the Deploy workflow calls it on the commit it deploys, in the nightly run, on a pull request or by hand
+# (B218): end to end on every push spent the month's Actions minutes in about a week.
 
 on:
   push:
@@ -14,9 +18,18 @@ on:
       - '**/*.md'
   pull_request:
     paths-ignore: *docs-only
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      browser-only:
+        description: Only the browser job (the caller checks that this commit's push CI passed)
+        type: boolean
+        default: false
 
+# By caller and trigger too (called, github.workflow and event_name are the caller's): a push to main must not
+# cancel the end-to-end run of a deploy or of the nightly, nor one of those the other.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -35,6 +48,7 @@ env:
 jobs:
   static:
     name: Format, lint, typecheck, unit tests, Terraform
+    if: ${{ !inputs.browser-only }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -70,6 +84,7 @@ jobs:
 
   backend:
     name: Integration tests and AI evals
+    if: ${{ !inputs.browser-only }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
@@ -113,6 +128,7 @@ jobs:
   browser:
     # One Next.js build for both widths and the demo scenarios (they have their own database and server).
     name: End to end and demo scenarios
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     services:

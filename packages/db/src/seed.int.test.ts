@@ -1,7 +1,7 @@
 import { anchorNow, CANONICAL_ANCHOR } from '@marsa/core/anchor';
 import { ALL_DEMO_ORGANIZATIONS, DEMO_TENANT } from '@marsa/fixtures';
 import { and, eq, sql } from 'drizzle-orm';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { TEST_DATABASE_URL } from '../test/db';
 import { createDb } from './client';
 import { verifyPassword } from './passwords';
@@ -19,6 +19,9 @@ import { needsAttention } from '@marsa/core/shipments';
 
 const handle = createDb(TEST_DATABASE_URL, { max: 2 });
 afterAll(() => handle.close());
+// A full demo seed takes 13–16 s on a CI runner and several tests seed two or three times: the suite's 30 s
+// would fail them on a slow run, not on a wrong value.
+vi.setConfig({ testTimeout: 120_000 });
 
 async function counts(tenantId: string) {
   const tables = {
