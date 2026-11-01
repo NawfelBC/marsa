@@ -2,6 +2,22 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Search engines (2026-11-01)
+
+Google had already indexed `/`, `/privacy` and `/terms` from the sitemap, but showed "usemarsa.com" as the
+site name.
+
+Done:
+- [x] Search Console: `usemarsa.com` is a Domain property, verified by a `google-site-verification` TXT
+  record on `@` at Spaceship (Default Record Group, beside the Spacemail SPF record; keep both). Sitemap
+  submitted as `https://usemarsa.com/sitemap.xml` (a Domain property rejects the bare path).
+- [x] The landing page carries JSON-LD (`structuredDataFor` in `lib/site-pages.ts`): WebSite named "Marsa"
+  for the site name, Organization with the 512px logo. Unit tests, `e2e/site.spec.ts` green.
+- [x] Deployed with `infra/scripts/deploy-local.sh` (live was `edbf1463`); the JSON-LD is on the live page.
+
+Left (Nawfel): Bing Webmaster Tools (import from Search Console), a LinkedIn company page. Add its URL to
+the Organization as `sameAs` when it exists.
+
 ## Monthly results email (2026-11-01)
 
 Nawfel's report: the October results email's link (`/app/reports/2026-10`) "doesn't exist". The report was
