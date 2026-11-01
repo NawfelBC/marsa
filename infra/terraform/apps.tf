@@ -86,9 +86,10 @@ resource "azurerm_container_app" "web" {
     container {
       name  = "web"
       image = local.image.web
-      # Room for the worker process too when it runs inside this container.
-      cpu    = var.worker_enabled ? 0.5 : 0.75
-      memory = var.worker_enabled ? "1Gi" : "1.5Gi"
+      # Enough with the worker inside too: the demo measured about 600 MiB in use, peaks near 800 MiB,
+      # and under 0.3 vCPU. The demo bills for every second a replica is up, so size drives its cost.
+      cpu    = 0.5
+      memory = "1Gi"
       dynamic "env" {
         for_each = local.web_plain
         content {

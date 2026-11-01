@@ -28,7 +28,7 @@ variables only (`demo.tfvars.example`); the production shape is unchanged.
 
 | Resource | Demo | Production | Cost in the demo |
 |---|---|---|---|
-| Web app | `web_min_replicas = 0`, `web_max_replicas = 1`: scales to zero after about 5 quiet minutes | at least 1 replica, up to 3 | Inside the Container Apps free grant (180,000 vCPU-seconds and 360,000 GiB-seconds a month) at demo usage |
+| Web app | `web_min_replicas = 0`, `web_max_replicas = 1`: scales to zero after about 5 quiet minutes | at least 1 replica, up to 3 | 0.5 vCPU and 1 GiB. The Container Apps free grant (180,000 vCPU-seconds and 360,000 GiB-seconds a month) covers about 4 days: crawler and test traffic every few minutes kept it awake about 15 hours a day (October 2026), about USD 25 a month after the grant |
 | Worker | `worker_enabled = false`: no worker app. The web container runs it (`RUN_WORKER_IN_WEB=true`) | its own app, always 1 replica | none |
 | Registry | `use_acr = false`: images on `ghcr.io/<owner>` | Azure Container Registry Basic (about USD 5 a month) | none |
 | PostgreSQL Flexible Server | B1ms, 32 GB | same to start | Free for the account's first 12 months (750 hours a month of B1ms and 32 GB), then about USD 15 a month |
