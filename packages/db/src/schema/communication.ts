@@ -99,6 +99,8 @@ export const messages = pgTable(
     source: text().$type<MessageSource>().notNull().default('live'),
     /** The history import that stored it. */
     importId: uuid().references((): AnyPgColumn => imports.id),
+    /** Past mail only: when rate memory finished with it (ignored, nothing to read, or its prices read). */
+    ratesReadAt: ts(),
     aiCallIds: uuid()
       .array()
       .notNull()

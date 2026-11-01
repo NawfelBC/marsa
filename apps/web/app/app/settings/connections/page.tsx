@@ -1,12 +1,15 @@
 import { formatNumber } from '@marsa/core/format';
 import { agoLabel, shortDate } from '@marsa/core/metrics';
+import { importsInProgress } from '@marsa/core/rate-memory';
 import { canEditSettings, canManageTeam } from '@marsa/core/roles';
 import { mailSyncRepo, rateMemoryRepo, tenantsRepo } from '@marsa/db';
 import { Button, DataTable, IconTile, ListRow, Notice, StatusDot } from '@marsa/ui';
 import { BookOpen, CircleCheck, Forward, Mail, MessageCircle, TriangleAlert, Truck } from 'lucide-react';
 import type { Metadata } from 'next';
-import { businessNow, env } from '@/lib/server';
+import { businessNow, clock, env } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
+import { AutoRefresh } from '../../../_components/auto-refresh';
+import { ImportStatus } from '../../../_components/import-status';
 import { SettingsFrame } from '../_components/frame';
 import { SettingsSection } from '../_components/rows';
 import { AddMailboxForm, BackfillButton, ImportUpload, MailboxToggle } from './forms';
@@ -89,6 +92,7 @@ export default async function ConnectionsPage({
     tenantsRepo.getRules(scope),
     tenantsRepo.getTenant(scope),
   ]);
+  const wall = clock.now();
   const canImport = canEditSettings(user, 'sales');
   const backfillDays = rules.pricing.rateMemory.backfillDays;
   const notice = NOTICES[params.connected ?? params.error ?? ''];
@@ -318,6 +322,7 @@ export default async function ConnectionsPage({
         ) : (
           <p className="meta">The owner or a sales manager can import past emails.</p>
         )}
+        {importsInProgress(imports, wall) ? <AutoRefresh seconds={4} /> : null}
         {imports.length > 0 ? (
           <div className="panel">
             <DataTable
@@ -337,14 +342,8 @@ export default async function ConnectionsPage({
                 {
                   key: 'status',
                   header: 'Status',
-                  render: (i) =>
-                    i.status === 'running' ? (
-                      <StatusDot tone="info">Reading</StatusDot>
-                    ) : i.status === 'done' ? (
-                      <StatusDot tone="ok">Done</StatusDot>
-                    ) : (
-                      <StatusDot tone="crit">Stopped</StatusDot>
-                    ),
+                  wrap: true,
+                  render: (i) => <ImportStatus row={i} now={wall} />,
                 },
                 {
                   key: 'read',

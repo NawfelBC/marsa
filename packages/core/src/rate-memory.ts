@@ -1,4 +1,5 @@
 import type {
+  ImportStatus,
   MessageSource,
   Mode,
   ObservationKind,
@@ -680,4 +681,62 @@ export function sourceKindFor(input: {
 /** A reply: In-Reply-To set, or a subject that starts with RE:/AW:/رد: (forwards are not replies). */
 export function isReplyEmail(subject: string | null, inReplyTo: string | null | undefined): boolean {
   return Boolean(inReplyTo?.trim()) || /^\s*(re|aw|sv|رد)\s*:/i.test(subject ?? '');
+}
+
+// ---------- Import progress ----------
+
+/**
+ * An import stores its emails first; each is then read for prices one job at a time, which is most of the
+ * wait. It is done only when every stored email has been read, so "Done" never shows over a few found
+ * prices with most still to come. With no email read for this long, the reading is taken as stopped
+ * (a job that gave up) rather than shown as working for ever.
+ */
+export const IMPORT_STALL_MINUTES = 15;
+
+export interface ImportProgressInput {
+  status: ImportStatus;
+  messagesStored: number;
+  /** Emails of the import not yet read for prices. */
+  pending: number;
+  finishedAt: Date | null;
+  /** When the latest email of the import was read for prices. */
+  lastReadAt: Date | null;
+}
+
+export type ImportProgress =
+  | { state: 'reading_emails' | 'done' | 'failed' }
+  | { state: 'reading_prices' | 'stalled'; read: number; total: number };
+
+export function importProgress(input: ImportProgressInput, now: Date): ImportProgress {
+  if (input.status === 'running') return { state: 'reading_emails' };
+  if (input.status === 'failed') return { state: 'failed' };
+  if (input.pending <= 0) return { state: 'done' };
+  const total = input.messagesStored;
+  const read = Math.max(0, total - input.pending);
+  const last = Math.max(input.lastReadAt?.getTime() ?? 0, input.finishedAt?.getTime() ?? 0);
+  const stalled = now.getTime() - last > IMPORT_STALL_MINUTES * 60_000;
+  return { state: stalled ? 'stalled' : 'reading_prices', read, total };
+}
+
+export function importProgressText(progress: ImportProgress): string {
+  switch (progress.state) {
+    case 'reading_emails':
+      return 'Reading emails';
+    case 'reading_prices':
+      return `Reading prices · ${progress.read} of ${progress.total}`;
+    case 'done':
+      return 'Done';
+    case 'failed':
+      return 'Stopped';
+    case 'stalled':
+      return `Stopped · ${progress.read} of ${progress.total} read`;
+  }
+}
+
+/** Whether a page should keep refreshing, and whether a shadow run would miss prices still to come. */
+export function importsInProgress(rows: readonly ImportProgressInput[], now: Date): boolean {
+  return rows.some((r) => {
+    const { state } = importProgress(r, now);
+    return state === 'reading_emails' || state === 'reading_prices';
+  });
 }

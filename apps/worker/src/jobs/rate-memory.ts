@@ -254,7 +254,7 @@ export function mailBackfillJob(deps: RateMemoryJobDeps) {
 
 /** The history branch of `message.received`: classify, then perhaps `rates.observe`; never the coordinator. */
 export async function readHistoryMessage(
-  deps: Pick<RateMemoryJobDeps, 'ai' | 'log' | 'send'>,
+  deps: Pick<RateMemoryJobDeps, 'ai' | 'log' | 'send' | 'clock'>,
   scope: TenantDb,
   input: { messageId: string; tenantId: string; traceId: string; jobId?: string },
 ): Promise<void> {
@@ -263,16 +263,22 @@ export async function readHistoryMessage(
     input.messageId,
   );
   const rules = await tenantsRepo.getRules(scope);
+  let queued = false;
   if (outcome.kind === 'read' && outcome.observe && rules.pricing.rateMemory.enabled) {
     const m = await inboxRepo.getForProcessing(scope, input.messageId);
     // Belt and braces: past mail may queue nothing but the reading for rate memory.
-    if (m && mayQueueFor(m.source, OBSERVE_JOB))
+    if (m && mayQueueFor(m.source, OBSERVE_JOB)) {
       await deps.send(OBSERVE_JOB, {
         messageId: input.messageId,
         tenantId: input.tenantId,
         traceId: input.traceId,
       });
+      queued = true;
+    }
   }
+  // Nothing more to read in it: the import's progress counts it now (rates.observe marks the others).
+  if (outcome.kind !== 'skipped' && !queued)
+    await rateMemoryRepo.markRatesRead(scope, input.messageId, deps.clock.now());
   deps.log.info({ event: 'history.read', messageId: input.messageId, ...outcome });
 }
 
@@ -281,11 +287,16 @@ export function ratesObserveJob(deps: RateMemoryJobDeps) {
     const data = MessagePayload.parse(job.data);
     const scope = scopeOf(deps, data.tenantId, data.traceId);
     const [rules, tenant] = await Promise.all([tenantsRepo.getRules(scope), tenantsRepo.getTenant(scope)]);
-    if (!rules.pricing.rateMemory.enabled) return;
+    if (!rules.pricing.rateMemory.enabled) {
+      await rateMemoryRepo.markRatesRead(scope, data.messageId, deps.clock.now());
+      return;
+    }
+    // A passing AI outage throws, so the job retries and the email stays unread until it succeeds.
     const outcome = await observeRates(
       { scope, ai: deps.ai, storage: deps.storage, timeZone: tenant.timezone, jobId: job.id, log: deps.log },
       data.messageId,
     );
+    await rateMemoryRepo.markRatesRead(scope, data.messageId, deps.clock.now());
     deps.log.info({ event: 'rates.observe', messageId: data.messageId, ...outcome });
   };
 }
@@ -300,6 +311,7 @@ export function ratesReextractJob(deps: RateMemoryJobDeps) {
     const ids = await rateMemoryRepo.historyMessageIds(scope, { importId: data.importId ?? null });
     for (const id of ids) {
       await rateMemoryRepo.clearObservedFor(scope, id);
+      await rateMemoryRepo.markRatesRead(scope, id, null);
       await deps.send(OBSERVE_JOB, { messageId: id, tenantId: data.tenantId, traceId: data.traceId });
     }
     deps.log.info({ event: 'rates.reextract', count: ids.length, importId: data.importId ?? null });

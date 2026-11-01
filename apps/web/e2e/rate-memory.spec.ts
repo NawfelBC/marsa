@@ -252,11 +252,96 @@ test('/ops: past emails, re-run extraction and the shadow run', async ({ page },
   await signedIn(page, DEMO.operator, `/ops/tenants/${tenant!.id}`);
   const section = page.getByRole('region', { name: 'Past emails and rate memory' });
   await expect(section).toContainText(`${DEMO_RATE_MEMORY.length} rates observed`);
-  await expect(section.getByRole('table', { name: 'Imports' })).toContainText('kanzara-cargo-90d.zip');
+  const imports = section.getByRole('table', { name: 'Imports' });
+  await expect(imports).toContainText('kanzara-cargo-90d.zip');
+  // Every seeded email is read for prices: the import is done.
+  await expect(imports.getByRole('row', { name: /kanzara-cargo-90d\.zip/ })).toContainText('Done');
   await expect(section.getByRole('button', { name: 'Re-run extraction' })).toBeVisible();
   await section.scrollIntoViewIfNeeded();
   await record(page, `m14-ops-past-emails-${testInfo.project.name}.png`, testInfo);
   await section.getByRole('button', { name: 'Shadow run' }).click();
   await confirmDialog(page, 'Shadow run');
   await expect(section.getByText('Shadow run started')).toBeVisible();
+});
+
+/** A small .mbox of past emails (one partner rate, one sent quote), as Gmail Takeout or readpst gives it. */
+function mbox(): Buffer {
+  const email = (from: string, labels: string, subject: string, body: string, day: number) =>
+    [
+      `From ${from} Mon Oct ${day} 08:00:00 2026`,
+      `X-Gmail-Labels: ${labels}`,
+      `Message-ID: <${randomUUID()}@e2e.example>`,
+      `Date: Mon, ${day} Oct 2026 08:00:00 +0400`,
+      `From: ${from}`,
+      'To: ops@e2e-forwarder.example',
+      `Subject: ${subject}`,
+      'Content-Type: text/plain; charset=utf-8',
+      '',
+      body,
+      '',
+    ].join('\n');
+  return Buffer.from(
+    email('rates@sino.example', 'Inbox', 'RE: rates SHA-JEA', 'USD 2,840 per 40HC, valid to 31 Oct.', 12) +
+      email('ops@e2e-forwarder.example', 'Sent', 'Quote SHA-JEA', 'Our offer: USD 3,250 per 40HC.', 13),
+  );
+}
+
+test('/ops: an export uploaded for a new company, read to the end before the shadow run', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'the console is a desktop screen');
+  const db = testDb();
+  const tenant = await createTestTenant(db, { name: `Import E2E ${randomUUID().slice(0, 6)}` });
+  await db.close();
+  await signedIn(page, DEMO.operator, `/ops/tenants/${tenant.id}`);
+  const section = page.getByRole('region', { name: 'Past emails and rate memory' });
+  const shadow = section.getByRole('button', { name: 'Shadow run' });
+  // Nothing imported yet: the shadow run and the re-run wait, and the page says why.
+  await expect(shadow).toBeDisabled();
+  await expect(section.getByRole('button', { name: 'Re-run extraction' })).toBeDisabled();
+  await expect(section.getByText('Import past emails first.')).toBeVisible();
+  const importButton = section.getByRole('button', { name: 'Import past emails' });
+  await expect(importButton).toBeDisabled();
+
+  // The steps read top to bottom: the upload, then the imports, then the shadow run.
+  await section.locator('input[type="file"]').setInputFiles({
+    name: 'past-emails.mbox',
+    mimeType: 'application/mbox',
+    buffer: mbox(),
+  });
+  await expect(section.getByText('past-emails.mbox')).toBeVisible();
+  await importButton.click();
+  await expect(section.getByRole('status')).toContainText('Uploaded.');
+  const row = section.getByRole('table', { name: 'Imports' }).getByRole('row', { name: /past-emails\.mbox/ });
+  await expect(row).toContainText(/Reading emails|Reading prices · \d+ of 2|Done/);
+  const top = async (l: ReturnType<typeof section.locator>) => (await l.boundingBox())!.y;
+  expect(await top(importButton)).toBeLessThan(await top(row));
+  expect(await top(row)).toBeLessThan(await top(shadow));
+
+  // The shadow run opens only once every email is read. Reading to the end is the worker's (its
+  // integration test): the E2E worker starts before global setup recreates the queue schema.
+  if ((await row.innerText()).includes('Done')) await expect(shadow).toBeEnabled();
+  else {
+    await expect(shadow).toBeDisabled();
+    await expect(
+      section.getByText('Wait until the import is done: prices are still being read.'),
+    ).toBeVisible();
+  }
+});
+
+test('Settings › Connections: the export is chosen in the drop area before it can be imported', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'one width is enough for the form');
+  await signedIn(page, DEMO.khalid, '/app/settings/connections#import');
+  const form = page.locator('form.imp-upload');
+  await expect(form).toContainText('Drop the export here or choose a file');
+  await expect(form.getByRole('button', { name: 'Import past emails' })).toBeDisabled();
+  await form.locator('input[type="file"]').setInputFiles({
+    name: 'past-emails.mbox',
+    mimeType: 'application/mbox',
+    buffer: mbox(),
+  });
+  await expect(form).toContainText('past-emails.mbox');
+  await expect(form.getByRole('button', { name: 'Import past emails' })).toBeEnabled();
 });

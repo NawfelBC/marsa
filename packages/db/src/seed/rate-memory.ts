@@ -98,6 +98,7 @@ export async function insertRateMemory(
         organizationId: orgId,
         source: 'upload',
         importId: imp!.id,
+        ratesReadAt: at(anchor, { days: -DEMO_IMPORT.daysAgo, at: '16:20' }),
         createdAt: at(anchor, { days: -DEMO_IMPORT.daysAgo, at: '16:15' }),
       })
       .returning({ id: s.messages.id });

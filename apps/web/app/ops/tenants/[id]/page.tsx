@@ -4,6 +4,7 @@ import { ROLE_LABELS } from '@marsa/core/roles';
 import { debugLoggingActive } from '@marsa/core/rules';
 import { clockTime } from '@marsa/core/metrics';
 import { DEFAULT_MONTHLY_AI_BUDGET_USD } from '@marsa/core/ops/alerts';
+import { importsInProgress } from '@marsa/core/rate-memory';
 import {
   asOperator,
   forTenant,
@@ -35,6 +36,8 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { clock, db } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
+import { AutoRefresh } from '../../../_components/auto-refresh';
+import { ImportStatus } from '../../../_components/import-status';
 import { OpsHead } from '../../_components/ops-head';
 import { TenantHealth } from '../../_components/tenant-health';
 import { tenantCards, thresholds } from '../../_lib/overview';
@@ -99,6 +102,13 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
     rateMemoryRepo.shadowReports(scope, 5),
   ]);
   const row = overview.find((r) => r.id === tenant.id);
+  // Prices still being read: a shadow run now would miss them (the button waits, and so does the action).
+  const reading = importsInProgress(imports, now);
+  const shadowWait = reading
+    ? 'Wait until the import is done: prices are still being read.'
+    : imports.length === 0
+      ? 'Import past emails first.'
+      : null;
   const card = row ? (tenantCards([row], now, thresholds())[0] ?? null) : null;
   const forwardingConn = connections.find((c) => c.kind === 'forwarding' && c.status === 'connected');
   const forwarding = forwardingConn ? forwardingRepo.forwardingConfig(forwardingConn.config) : null;
@@ -581,50 +591,10 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
 
           <Section title="Past emails and rate memory">
             <Panel>
-              <div className="ctl ops-ctl-stack">
-                <div>
-                  <b>Rate memory</b>
-                  <span className="d">
-                    {memory.observed} rates observed · {memory.confirmed} confirmed · {memory.dismissed}{' '}
-                    dismissed
-                    {memory.lastImportAt
-                      ? ` · last import ${memory.lastImportAt.toISOString().slice(0, 10)}`
-                      : ' · no import yet'}
-                  </span>
-                </div>
-                <div className="ops-ctl-actions">
-                  <OpsForm action={reextractRatesAction} hidden={hidden} submit="Re-run extraction" inline />
-                  <OpsForm
-                    action={shadowRunAction}
-                    hidden={hidden}
-                    submit="Shadow run"
-                    inline
-                    confirm={{
-                      title: 'Run the shadow-run report?',
-                      description:
-                        'Every past quote request is priced in a dry run and a PDF is made for you to download. Nothing is sent; it calls the AI once per request.',
-                    }}
-                  />
-                </div>
-              </div>
               <div className="ops-ctl-form ops-ctl-top">
                 <ImportUpload actingAs={null} tenantId={tenant.id} />
               </div>
-              {shadow.length > 0 ? (
-                <div className="ctl">
-                  <div>
-                    <b>Shadow-run reports</b>
-                    <span className="d">Made from the company’s past emails; nothing was sent.</span>
-                  </div>
-                  <span className="ops-right stack" style={{ gap: 4 }}>
-                    {shadow.map((f) => (
-                      <a key={f.id} className="lnk" href={`/api/files/ops/${tenant.id}/${f.id}`}>
-                        {f.filename}
-                      </a>
-                    ))}
-                  </span>
-                </div>
-              ) : null}
+              {reading ? <AutoRefresh seconds={4} /> : null}
               {imports.length > 0 ? (
                 <DataTable
                   caption="Imports"
@@ -639,7 +609,12 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                       render: (i) => i.startedAt.toISOString().slice(0, 16).replace('T', ' '),
                     },
                     { key: 'from', header: 'From', wrap: true, render: (i) => i.filename ?? i.source },
-                    { key: 'status', header: 'Status', render: (i) => i.status },
+                    {
+                      key: 'status',
+                      header: 'Status',
+                      wrap: true,
+                      render: (i) => <ImportStatus row={i} now={now} />,
+                    },
                     { key: 'read', header: 'Read', align: 'right', render: (i) => i.messagesRead },
                     { key: 'stored', header: 'Stored', align: 'right', render: (i) => i.messagesStored },
                     { key: 'rates', header: 'Rates', align: 'right', render: (i) => i.ratesObserved },
@@ -670,6 +645,56 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                     },
                   ]}
                 />
+              ) : null}
+              <div className="ctl ops-ctl-stack">
+                <div>
+                  <b>Rate memory</b>
+                  <span className="d">
+                    {memory.observed} rates observed · {memory.confirmed} confirmed · {memory.dismissed}{' '}
+                    dismissed
+                    {memory.lastImportAt
+                      ? ` · last import ${memory.lastImportAt.toISOString().slice(0, 10)}`
+                      : ' · no import yet'}
+                  </span>
+                </div>
+                <div className="ops-ctl-actions">
+                  <OpsForm
+                    action={shadowRunAction}
+                    hidden={hidden}
+                    submit="Shadow run"
+                    variant="primary"
+                    disabled={shadowWait !== null}
+                    inline
+                    confirm={{
+                      title: 'Run the shadow-run report?',
+                      description:
+                        'Every past quote request is priced in a dry run and a PDF is made for you to download. Nothing is sent; it calls the AI once per request.',
+                    }}
+                  />
+                  <OpsForm
+                    action={reextractRatesAction}
+                    hidden={hidden}
+                    submit="Re-run extraction"
+                    disabled={shadowWait !== null}
+                    inline
+                  />
+                </div>
+                {shadowWait ? <span className="d">{shadowWait}</span> : null}
+              </div>
+              {shadow.length > 0 ? (
+                <div className="ctl">
+                  <div>
+                    <b>Shadow-run reports</b>
+                    <span className="d">Made from the company’s past emails; nothing was sent.</span>
+                  </div>
+                  <span className="ops-right stack" style={{ gap: 4 }}>
+                    {shadow.map((f) => (
+                      <a key={f.id} className="lnk" href={`/api/files/ops/${tenant.id}/${f.id}`}>
+                        {f.filename}
+                      </a>
+                    ))}
+                  </span>
+                </div>
               ) : null}
             </Panel>
           </Section>

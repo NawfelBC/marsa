@@ -14343,9 +14343,12 @@ a.hm-li:hover .x strong {
 }
 .imp-upload {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 10px;
-  align-items: flex-end;
+}
+.imp-upload .filedrop {
+  align-self: stretch;
 }
 .ctl.ops-ctl-stack {
   flex-direction: column;

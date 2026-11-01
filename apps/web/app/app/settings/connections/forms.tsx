@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton, Input, Label, Select, useToast } from '@marsa/ui';
+import { Button, ConfirmButton, FileDrop, Input, Label, Select, useToast } from '@marsa/ui';
 import { useActionState, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -94,6 +94,7 @@ export function MailboxToggle({ id, active, address }: { id: string; active: boo
  */
 export function ImportUpload({ actingAs, tenantId }: { actingAs: string | null; tenantId?: string }) {
   const router = useRouter();
+  const [chosen, setChosen] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -102,8 +103,9 @@ export function ImportUpload({ actingAs, tenantId }: { actingAs: string | null; 
       className="imp-upload"
       onSubmit={async (event) => {
         event.preventDefault();
-        const form = event.currentTarget;
-        const data = new FormData(form);
+        if (!chosen) return setError('Choose an export file (.zip or .mbox).');
+        const data = new FormData(event.currentTarget);
+        data.set('file', chosen);
         setBusy(true);
         setError(null);
         setDone(null);
@@ -113,7 +115,7 @@ export function ImportUpload({ actingAs, tenantId }: { actingAs: string | null; 
           if (!res.ok) setError(body.error ?? 'The upload failed. Try again.');
           else {
             setDone('Uploaded. Marsa is reading the emails: progress shows below.');
-            form.reset();
+            setChosen(null);
             router.refresh();
           }
         } catch {
@@ -124,24 +126,29 @@ export function ImportUpload({ actingAs, tenantId }: { actingAs: string | null; 
       }}
     >
       {tenantId ? <input type="hidden" name="tenantId" value={tenantId} /> : null}
-      <Label
-        label="Export file"
-        help=".zip of .eml files (subfolders are fine) or .mbox · up to 200 MB · .msg files are not read"
-      >
-        <input
-          type="file"
-          name="file"
-          accept=".zip,.mbox,application/zip"
-          required
-          disabled={busy || actingAs !== null}
-        />
-      </Label>
+      <FileDrop
+        label={chosen ? chosen.name : 'Drop the export here or choose a file'}
+        hint=".zip of .eml files (subfolders are fine) or .mbox · up to 200 MB · .msg files are not read"
+        accept=".zip,.mbox,application/zip"
+        maxBytes={200 * 1024 * 1024}
+        disabled={busy || actingAs !== null}
+        onFiles={(files) => {
+          setError(null);
+          setDone(null);
+          setChosen(files[0] ?? null);
+        }}
+        onReject={setError}
+      />
       <Button
         type="submit"
         size="sm"
         loading={busy}
-        disabled={actingAs !== null}
-        disabledReason="Upload as the company's owner or a sales manager."
+        disabled={actingAs !== null || !chosen}
+        disabledReason={
+          actingAs !== null
+            ? "Upload as the company's owner or a sales manager."
+            : 'Choose an export file first.'
+        }
       >
         Import past emails
       </Button>

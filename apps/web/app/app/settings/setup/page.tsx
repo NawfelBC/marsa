@@ -1,11 +1,12 @@
 import { CREW_PROMPTS } from '@marsa/core/crew-modes';
 import { isRoleInPackage, type Package } from '@marsa/core/crew';
 import { weekdaysLabel } from '@marsa/core/metrics';
+import { importProgress } from '@marsa/core/rate-memory';
 import { pricingRepo, rateMemoryRepo, tenantsRepo, usersRepo } from '@marsa/db';
 import { Avatar, Button } from '@marsa/ui';
 import { Check } from 'lucide-react';
 import type { Metadata } from 'next';
-import { businessNow } from '@/lib/server';
+import { businessNow, clock } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { shellData } from '../../_shell/data';
 import { SettingsFrame } from '../_components/frame';
@@ -31,7 +32,9 @@ export default async function SetupPage() {
     tenantsRepo.listCrew(scope),
     rateMemoryRepo.listImports(scope, 20),
   ]);
-  const imported = imports.find((i) => i.status === 'done');
+  // Imported once every email of it is read for prices, not when its emails are merely stored.
+  const wall = clock.now();
+  const imported = imports.find((i) => importProgress(i, wall).state === 'done');
   const pkg = tenant.package as Package;
   const hired = crew.filter((c) => c.enabled && isRoleInPackage(c.roleKey, pkg));
   const since = new Date(now.getTime() - GOLDEN_WINDOW);

@@ -1337,3 +1337,17 @@ Format: date · decision · reason · how to reverse.
   operating rule: never deploy a free-tier key. Supersedes B130 and B168. The demo tenant's daily call cap
   (B94) is unchanged.
   - To reverse: revert the commit and add a migration re-creating `platform_settings`.
+- **B215 (2026-11-01, an import is done when its prices are read; the past-emails panel in order).**
+  Nawfel's local test: the import said "done" with "Rates 1" while 61 emails were still queued for
+  `rates.observe`, which reads as a failure. `imports.status` stays the archive reader's state, and each
+  past email now gets `messages.rates_read_at` (migration 0031, backfilled from `created_at` for past mail
+  already sorted) when rate memory is finished with it: ignored, sorted with nothing to read, or read by
+  `rates.observe` (any outcome; a passing AI outage throws and retries). Core `importProgress` turns that
+  into "Reading emails", "Reading prices · n of N", "Done", or "Stopped · n of N read" after 15 minutes
+  with no email read (a job that gave up). Duplicates set aside on storing are not waited for. "Re-run
+  extraction" clears the marks it re-queues. The lists refresh every 4 s while reading; the Setup step
+  counts an import once it is done. On the /ops company page the steps read top to bottom (upload, imports,
+  then Shadow run as the primary action with Re-run beside it); both wait, with the reason shown, until an
+  import is done, and `shadowRunAction` refuses the same on the server. The upload uses the kit's
+  `FileDrop` on both pages.
+  - To reverse: revert the commit and add a migration dropping `messages.rates_read_at`.

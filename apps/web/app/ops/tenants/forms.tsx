@@ -19,6 +19,8 @@ export function OpsForm({
   size,
   className,
   submitName,
+  disabled,
+  disabledReason,
 }: {
   action: Action;
   hidden: Record<string, string>;
@@ -33,6 +35,9 @@ export function OpsForm({
   className?: string;
   /** The button's accessible name when its text repeats down a table ("Set Pricing Officer's mode"). */
   submitName?: string;
+  disabled?: boolean;
+  /** Said beside a disabled button: why it cannot be used yet. */
+  disabledReason?: string;
 }) {
   const [state, run, pending] = useActionState(action, { error: null });
   const buttonSize = size ?? (inline ? 'sm' : 'md');
@@ -49,12 +54,22 @@ export function OpsForm({
             size={buttonSize}
             loading={pending}
             aria-label={submitName}
+            disabled={disabled}
+            disabledReason={disabledReason}
             {...confirm}
           >
             {submit}
           </ConfirmButton>
         ) : (
-          <Button type="submit" variant={variant} size={buttonSize} loading={pending} aria-label={submitName}>
+          <Button
+            type="submit"
+            variant={variant}
+            size={buttonSize}
+            loading={pending}
+            aria-label={submitName}
+            disabled={disabled}
+            disabledReason={disabledReason}
+          >
             {submit}
           </Button>
         )}

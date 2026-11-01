@@ -8,6 +8,9 @@ import {
   sourceKindFor,
   threadRootOf,
   equipmentCode,
+  importProgress,
+  importProgressText,
+  importsInProgress,
   isUsable,
   laneObservations,
   mayQueueFor,
@@ -736,5 +739,62 @@ describe('branches worth pinning', () => {
       }),
     ).toBe('inbound');
     expect(isReplyEmail(null, '  ')).toBe(false);
+  });
+});
+
+describe('importProgress (the import is done when every email is read for prices)', () => {
+  const now = new Date('2026-11-01T19:00:00Z');
+  const ago = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
+  const base = {
+    status: 'done' as const,
+    messagesStored: 139,
+    pending: 0,
+    finishedAt: ago(5),
+    lastReadAt: ago(1),
+  };
+  it.each([
+    [
+      'still reading the export',
+      { status: 'running' as const, finishedAt: null },
+      'reading_emails',
+      'Reading emails',
+    ],
+    ['prices still being read', { pending: 61 }, 'reading_prices', 'Reading prices · 78 of 139'],
+    ['every email read', {}, 'done', 'Done'],
+    ['an empty export', { messagesStored: 0, lastReadAt: null }, 'done', 'Done'],
+    ['the import itself failed', { status: 'failed' as const, pending: 10 }, 'failed', 'Stopped'],
+    [
+      'no email read for 15 minutes',
+      { pending: 3, lastReadAt: ago(16), finishedAt: ago(20) },
+      'stalled',
+      'Stopped · 136 of 139 read',
+    ],
+    [
+      'just finished storing, nothing read yet',
+      { pending: 139, lastReadAt: null, finishedAt: ago(2) },
+      'reading_prices',
+      'Reading prices · 0 of 139',
+    ],
+    [
+      'nothing read since storing finished 20 minutes ago',
+      { pending: 139, lastReadAt: null, finishedAt: ago(20) },
+      'stalled',
+      'Stopped · 0 of 139 read',
+    ],
+  ] as const)('%s', (_name, over, state, text) => {
+    const progress = importProgress({ ...base, ...over }, now);
+    expect(progress.state).toBe(state);
+    expect(importProgressText(progress)).toBe(text);
+  });
+
+  it('never counts more read than stored (an email of an earlier import read again)', () => {
+    const progress = importProgress({ ...base, messagesStored: 10, pending: 12 }, now);
+    expect(progress).toMatchObject({ state: 'reading_prices', read: 0, total: 10 });
+  });
+
+  it('tells whether any import is still working', () => {
+    expect(importsInProgress([{ ...base }, { ...base, pending: 2 }], now)).toBe(true);
+    expect(importsInProgress([{ ...base }, { ...base, status: 'failed' as const }], now)).toBe(false);
+    expect(importsInProgress([], now)).toBe(false);
   });
 });

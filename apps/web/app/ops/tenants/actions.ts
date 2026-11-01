@@ -4,12 +4,14 @@ import { findRecordingsDir, goldenRoot, goldenSuites } from '@marsa/ai';
 import { PACKAGES, CREW_ROLE_KEYS, isRoleInPackage } from '@marsa/core/crew';
 import { CREW_PROMPTS } from '@marsa/core/crew-modes';
 import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
+import { importsInProgress } from '@marsa/core/rate-memory';
 import { debugLoggingActive, POLICY_KEYS } from '@marsa/core/rules';
 import {
   asOperator,
   forTenant,
   forwardingRepo,
   opsRepo,
+  rateMemoryRepo,
   systemContext,
   tenantAdminRepo,
   tenantsRepo,
@@ -469,6 +471,11 @@ export const shadowRunAction = tracedAction(
   async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
     const ctx = await operatorFor(formData.get('tenantId'));
     if (!ctx) return { error: 'This tenant no longer exists.' };
+    // Prices still being read would be missing from the report.
+    const imports = await rateMemoryRepo.listImports(ctx.scope, 10);
+    if (imports.length === 0) return { error: 'Import past emails first.' };
+    if (importsInProgress(imports, clock.now()))
+      return { error: 'Wait until the import is done: prices are still being read.' };
     const importId = z.uuid().safeParse(formData.get('importId'));
     await runWithContext({ tenantId: ctx.tenant.id }, () =>
       queue().send(

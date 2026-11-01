@@ -49,6 +49,7 @@ export function messageReceivedJob(deps: MessageJobDeps) {
           {
             ai: deps.ai,
             log: deps.log,
+            clock: deps.clock,
             send: (name, payload) =>
               deps.send(name, payload, { tenantId: data.tenantId, traceId: data.traceId, jobId: job.id }),
           },

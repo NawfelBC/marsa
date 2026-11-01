@@ -1,6 +1,7 @@
 import { Writable } from 'node:stream';
 import { promptRegistry, SpendCache, type AiRuntime, type LlmProvider } from '@marsa/ai';
 import { fixedClock } from '@marsa/core/clock';
+import { importProgress } from '@marsa/core/rate-memory';
 import { newTraceId } from '@marsa/core/trace';
 import { processMessage } from '@marsa/crew';
 import {
@@ -205,15 +206,22 @@ function queue() {
   return {
     send,
     ran,
-    async drain() {
+    /** Runs what is queued; jobs named in `hold` wait in the queue for a later drain. */
+    async drain(hold: readonly JobName[] = []) {
+      const held: typeof pending = [];
       for (let i = 0; pending.length > 0 && i < 2_000; i++) {
         const next = pending.shift()!;
+        if (hold.includes(next.name)) {
+          held.push(next);
+          continue;
+        }
         const handler = handlers[next.name];
         // Anything else queued from history would be a crew action: recorded, never run.
         ran.push(next.name);
         if (handler)
           await handler({ id: newTraceId(), data: next.data, retryCount: 0 } as unknown as Job<unknown>);
       }
+      pending.push(...held);
     },
   };
 }
@@ -486,6 +494,29 @@ describe('uploaded export', () => {
     expect((await rateMemoryRepo.listObservations(s, { timeZone: 'Asia/Dubai' })).total).toBe(0);
     expect(await rateMemoryRepo.listImports(s)).toEqual([]);
     expect(await rateMemoryRepo.getImport(s, importId)).toBeNull();
+  });
+});
+
+describe('import progress', () => {
+  it('is done only once every stored email is read for prices', async () => {
+    const fresh = await createTestTenant(db);
+    const s = forTenant(db, systemContext(fresh.id, newTraceId(), 'pricing_officer'));
+    const imp = await upload(fresh, await exportZip());
+    const q = queue();
+    await q.send(HISTORY_IMPORT_JOB, { tenantId: fresh.id, traceId: newTraceId(), importId: imp.id });
+    const listed = async () => (await rateMemoryRepo.listImports(s)).find((i) => i.id === imp.id)!;
+
+    // Stored and sorted, prices not read yet: the import says so, not "Done".
+    await q.drain([OBSERVE_JOB]);
+    const midway = await listed();
+    expect(midway.status).toBe('done');
+    expect(midway.pending).toBeGreaterThan(0);
+    expect(importProgress(midway, clock.now())).toMatchObject({ state: 'reading_prices' });
+
+    await q.drain();
+    const finished = await listed();
+    expect(finished.pending).toBe(0);
+    expect(importProgress(finished, clock.now()).state).toBe('done');
   });
 });
 

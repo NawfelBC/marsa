@@ -162,6 +162,35 @@ describe('imports', () => {
     expect(await rateMemoryRepo.getImport(a.scope, imp.id)).toMatchObject({ status: expect.any(String) });
   });
 
+  it('lists what is still to read for prices, and the latest read', async () => {
+    // A tenant of its own: the isolation test below expects B to have no import.
+    const c = await createTestTenant(db);
+    const imp = await rateMemoryRepo.createImport(c.scope, {
+      source: 'upload',
+      connectionId: await rateMemoryRepo.importConnection(c.scope),
+      filename: 'progress.zip',
+      days: 90,
+      startedBy: null,
+      now,
+    });
+    const conn = await rateMemoryRepo.importConnection(c.scope);
+    const first = (await historyMessage(c, conn, { importId: imp.id })).id;
+    const second = (await historyMessage(c, conn, { importId: imp.id })).id;
+    const listed = async () => (await rateMemoryRepo.listImports(c.scope)).find((i) => i.id === imp.id)!;
+    expect(await listed()).toMatchObject({ pending: 2, lastReadAt: null });
+    await rateMemoryRepo.markRatesRead(c.scope, first, now);
+    expect(await listed()).toMatchObject({ pending: 1, lastReadAt: now });
+    await rateMemoryRepo.markRatesRead(c.scope, second, new Date(now.getTime() + 60_000));
+    expect((await listed()).pending).toBe(0);
+    // "Re-run extraction" puts an email back to read.
+    await rateMemoryRepo.markRatesRead(c.scope, first, null);
+    expect((await listed()).pending).toBe(1);
+    // Another tenant can neither mark its email nor see its import.
+    await rateMemoryRepo.markRatesRead(a.scope, first, now);
+    expect((await listed()).pending).toBe(1);
+    expect((await rateMemoryRepo.listImports(a.scope)).some((i) => i.id === imp.id)).toBe(false);
+  });
+
   it('keeps at most 50 errors', async () => {
     const imp = await rateMemoryRepo.createImport(a.scope, {
       source: 'upload',

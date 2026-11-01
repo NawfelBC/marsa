@@ -136,13 +136,47 @@ export async function getImport(scope: TenantDb, id: string): Promise<ImportRow 
   return row ?? null;
 }
 
-export async function listImports(scope: TenantDb, limit = 20): Promise<ImportRow[]> {
-  return unwrap(scope)
-    .select(importColumns)
+/** An import as listed, with what its progress needs: emails still to read for prices and the latest read. */
+export interface ImportListRow extends ImportRow {
+  pending: number;
+  lastReadAt: Date | null;
+}
+
+export async function listImports(scope: TenantDb, limit = 20): Promise<ImportListRow[]> {
+  const rows = await unwrap(scope)
+    .select({
+      ...importColumns,
+      // Plain names: drizzle leaves a column of a one-table select unqualified, which inside the subquery
+      // would name the message's own column.
+      // An email set aside as it was stored (a duplicate) is never read for prices: not waited for.
+      pending: sql<number>`(select count(*)::int from messages m where m.tenant_id = imports.tenant_id and m.import_id = imports.id and m.rates_read_at is null and m.status <> 'ignored')`,
+      lastReadAt: sql<
+        string | null
+      >`(select max(m.rates_read_at) from messages m where m.tenant_id = imports.tenant_id and m.import_id = imports.id)`,
+    })
     .from(imports)
     .where(tenantWhere(scope, imports.tenantId))
     .orderBy(desc(imports.startedAt))
     .limit(limit);
+  return rows.map((r) => ({ ...r, lastReadAt: r.lastReadAt ? new Date(r.lastReadAt) : null }));
+}
+
+/**
+ * Rate memory is finished with a past email (ignored, nothing to read, or its prices read), or, with
+ * null, it is to be read again ("Re-run extraction"). Live mail is never marked.
+ */
+export async function markRatesRead(scope: TenantDb, messageId: string, at: Date | null): Promise<void> {
+  await unwrap(scope)
+    .update(messages)
+    .set({ ratesReadAt: at })
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        eq(messages.id, messageId),
+        inArray(messages.source, ['history', 'upload']),
+      ),
+    );
 }
 
 /** One page of an import done: the counters move by what it read and stored, the cursor to the next page. */
@@ -730,7 +764,12 @@ export async function soldInThread(
 /** The tenant's shadow-run reports (generated PDFs), newest first. */
 export async function shadowReports(scope: TenantDb, limit = 5) {
   return unwrap(scope)
-    .select({ id: files.id, filename: files.filename, createdAt: files.createdAt, sizeBytes: files.sizeBytes })
+    .select({
+      id: files.id,
+      filename: files.filename,
+      createdAt: files.createdAt,
+      sizeBytes: files.sizeBytes,
+    })
     .from(files)
     .where(
       tenantWhere(

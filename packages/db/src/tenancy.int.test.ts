@@ -2518,6 +2518,15 @@ const CASES: Record<string, Record<string, Case>> = {
         .where(eq(messages.id, sentId));
       expect(m!.c).toBeNull();
     },
+    markRatesRead: async () => {
+      const { messageId } = await aMemory();
+      await repos.rateMemoryRepo.markRatesRead(b.scope, messageId, new Date());
+      const [row] = await unwrap(db)
+        .select({ ratesReadAt: messages.ratesReadAt })
+        .from(messages)
+        .where(eq(messages.id, messageId));
+      expect(row).toEqual({ ratesReadAt: null });
+    },
     clearObservedFor: async () => {
       const { messageId, observationId } = await aMemory();
       await repos.rateMemoryRepo.clearObservedFor(b.scope, messageId);
@@ -4399,7 +4408,10 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.approvalsRepo.pendingForSubject(a.scope, input)).not.toBeNull();
       expect(await repos.approvalsRepo.pendingForSubject(b.scope, input)).toBeNull();
       // Withdrawn again: other cases count A's pending approvals.
-      await unwrap(db).update(approvals).set({ status: 'cancelled' }).where(eq(approvals.subjectId, subjectId));
+      await unwrap(db)
+        .update(approvals)
+        .set({ status: 'cancelled' })
+        .where(eq(approvals.subjectId, subjectId));
     },
     escalateApproval: async () => {
       expect(

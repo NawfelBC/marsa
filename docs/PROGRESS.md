@@ -2,6 +2,30 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Import progress and the past-emails panel (2026-11-01)
+
+Nawfel's local test: "done · Rates 1" while most emails were still being read; the /ops panel listed Shadow
+run before the upload. Decision B215.
+
+Done:
+- [x] Core `importProgress` / `importProgressText` / `importsInProgress` (table-driven tests).
+- [x] `messages.rates_read_at` (migration 0031), `rateMemoryRepo.markRatesRead`, `listImports` with
+  `pending` and `lastReadAt` (plain table names in the subqueries: drizzle leaves a one-table select's
+  columns unqualified). Worker marks each past email when finished; re-run clears the marks.
+- [x] Settings › Connections and /ops: status from progress, refresh while reading, kit `FileDrop`; /ops in
+  order with Shadow run and Re-run waiting (reason shown) and refused on the server; Setup step uses it.
+- [x] Tests: core unit, db int (progress, operator upload, tenancy), worker int (held `rates.observe`:
+  "Reading prices", then "Done"; fails without the worker change), e2e `rate-memory.spec.ts` (new company
+  on /ops, Settings drop area) plus the specs touching these pages. lint, typecheck, test,
+  test:integration, build green. Visual pass at 1440/390 both themes by a separate reviewer: fixed the
+  hidden reasons (now a visible line), Re-run enabled with no import, clipped status (wraps).
+- [ ] Not deployed (migration 0031, together with the /ops upload fix `bee54f8e`).
+
+### Needs Nawfel (import progress)
+- The E2E worker cannot run queued jobs: Playwright starts the web server (with its embedded worker)
+  before `global-setup.ts` drops and recreates the `pgboss` schema, so jobs fail with "Queue … does not
+  exist". E2E specs therefore cannot follow a job to its end; worker integration tests cover that.
+
 ## Import from /ops failed (2026-11-01)
 
 Nawfel's report: "Import past emails" on a company's `/ops` page said "The upload failed. Try again." Cause:
