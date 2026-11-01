@@ -10,8 +10,11 @@ import { Inflate } from 'fflate';
 
 /** One email at most, as for a forwarded message (B102). */
 export const MAX_MESSAGE_BYTES = 30 * 1024 * 1024;
-/** The archive as uploaded. */
-export const MAX_ARCHIVE_BYTES = 200 * 1024 * 1024;
+/**
+ * The archive as uploaded: 100 MB while the upload is held in memory (about three times) in a 1 GiB web
+ * container and each page reads the whole archive again (B222). Streaming both is the fix that raises it.
+ */
+export const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024;
 /** Emails in one archive. */
 export const MAX_ARCHIVE_MESSAGES = 20_000;
 /** Unpacked bytes one page may produce before it stops early (the rest waits for the next page). */
@@ -80,7 +83,7 @@ export function readArchivePage(
   if (bytes.length > MAX_ARCHIVE_BYTES)
     return err({
       reason: 'too_large',
-      message: 'The file is over 200 MB. Split the export into smaller files',
+      message: 'The file is over 100 MB. Split the export into smaller files',
     });
   return kind === 'zip' ? zipPage(bytes, page) : mboxPage(bytes, page);
 }

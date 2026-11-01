@@ -89,7 +89,7 @@ export function MailboxToggle({ id, active, address }: { id: string; active: boo
 }
 
 /**
- * "Import past emails" (M14): the export goes up with fetch to the upload route (up to 200 MB, beyond what a
+ * "Import past emails" (M14): the export goes up with fetch to the upload route (up to 100 MB, beyond what a
  * Server Action takes); the import then runs in the background and its progress shows in the list below.
  */
 export function ImportUpload({ actingAs, tenantId }: { actingAs: string | null; tenantId?: string }) {
@@ -128,9 +128,9 @@ export function ImportUpload({ actingAs, tenantId }: { actingAs: string | null; 
       {tenantId ? <input type="hidden" name="tenantId" value={tenantId} /> : null}
       <FileDrop
         label={chosen ? chosen.name : 'Drop the export here or choose a file'}
-        hint=".zip of .eml files (subfolders are fine) or .mbox · up to 200 MB · .msg files are not read"
+        hint=".zip of .eml files (subfolders are fine) or .mbox · up to 100 MB · .msg files are not read"
         accept=".zip,.mbox,application/zip"
-        maxBytes={200 * 1024 * 1024}
+        maxBytes={100 * 1024 * 1024}
         disabled={busy || actingAs !== null}
         onFiles={(files) => {
           setError(null);

@@ -19,7 +19,7 @@ export async function startUploadImport(
   if (input.bytes.byteLength > MAX_ARCHIVE_BYTES)
     return {
       ok: false,
-      error: 'The file is over 200 MB. Export fewer weeks at a time, or split the folder.',
+      error: 'The file is over 100 MB. Export fewer weeks at a time, or split the folder.',
     };
   const kind = archiveKind(input.filename, input.bytes);
   if (!kind)

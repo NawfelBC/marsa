@@ -27,7 +27,7 @@ Forwarders keep their prices in their mailboxes: every quote they sent and every
 
 **Two ways in.**
 - **A connected mailbox** (Microsoft 365 or Gmail): Settings › Connections › Past emails › "Read the last 90 days". Marsa reads the Inbox and Sent Items, a page at a time. Progress shows in the list below.
-- **An export file** (no mailbox connected, or a shadow run before the client signs up): Settings › Connections › "Import past emails", or the client's page in `/ops`. Up to 200 MB, a `.zip` of `.eml` files or an `.mbox`.
+- **An export file** (no mailbox connected, or a shadow run before the client signs up): Settings › Connections › "Import past emails", or the client's page in `/ops`. Up to 100 MB (B222), a `.zip` of `.eml` files or an `.mbox`.
 
 **How a forwarder exports from Outlook.**
 - **Outlook on the web, new Outlook, Outlook for Mac:** select the emails (or a whole folder), drag them to the desktop: they become `.eml` files. Do it for the Inbox and for Sent Items, each into a folder named like the Outlook folder, then zip both folders together. Marsa knows sent mail by the "Sent Items" folder.

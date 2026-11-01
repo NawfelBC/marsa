@@ -1452,3 +1452,12 @@ Format: date · decision · reason · how to reverse.
   customer (USD, EUR…) are unchanged. Making a tenant's currency the base of every money setting is the
   work to do before the first Saudi or Kuwaiti client.
   - To reverse: drop the `.refine` on `currency` in `NewTenant` (apps/web/app/ops/tenants/actions.ts).
+- **B222 (2026-11-02, pilot readiness: past-email exports up to 100 MB until imports stream).** The
+  upload route holds an export about three times in memory (form data, array buffer, the storage put and
+  its hash), and every page of `history.import` reads the whole archive from storage again. The web
+  container is 1 GiB on demo and production (on demo it also runs the worker), and a peak of 805 MiB was
+  measured (marsa-4e, 2026-11-02): a 200 MB export could restart the app for every company. The limit
+  is 100 MB in the reader, the route, the browser and the docs; a bigger export is split by weeks.
+  - The fix that lifts it: stream the upload to storage and hash it on the way (a raw-body upload, not
+    multipart), and read the archive's central directory once and each entry by range.
+  - To reverse: set `MAX_ARCHIVE_BYTES` back to 200 MB and the hints with it.

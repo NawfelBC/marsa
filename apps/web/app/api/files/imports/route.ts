@@ -9,7 +9,7 @@ import { tracedRoute } from '@/lib/request-context';
 import { businessNow, db } from '@/lib/server';
 import { getCurrentUser, scopeFor } from '@/lib/session';
 
-// "Import past emails" upload (M14). A route, not a Server Action: an export can be up to 200 MB, and the
+// "Import past emails" upload (M14). A route, not a Server Action: an export can be up to 100 MB, and the
 // path sits under /api/files, which the proxy leaves alone. Same rights as the rate sheets.
 
 const json = (status: number, body: unknown) =>
@@ -34,7 +34,7 @@ export const POST = tracedRoute(async (request: NextRequest) => {
   if (!origin || hostOf(origin) !== host) return json(403, { error: 'Forbidden' });
   const user = await getCurrentUser();
   if (!user) return json(404, { error: 'Not found' });
-  // Rights and size before the body is read: nobody else makes the server hold 200 MB.
+  // Rights and size before the body is read: nobody else makes the server hold 100 MB.
   if (user.role !== 'operator') {
     if (!user.tenantId) return json(404, { error: 'Not found' });
     if (user.operator) return json(403, { error: "Import from the company's page in /ops." });
@@ -44,7 +44,7 @@ export const POST = tracedRoute(async (request: NextRequest) => {
   const length = Number(request.headers.get('content-length') ?? 'NaN');
   if (!Number.isFinite(length) || length > MAX_ARCHIVE_BYTES + 1_000_000)
     return json(413, {
-      error: 'The file is over 200 MB. Export fewer weeks at a time, or split the folder.',
+      error: 'The file is over 100 MB. Export fewer weeks at a time, or split the folder.',
     });
   let form: FormData;
   try {
