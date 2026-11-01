@@ -387,6 +387,14 @@ describe('laneObservations and the preference order', () => {
     const sold = row({ id: 's', kind: 'sold' });
     expect(pricingObservation([sold])).toBeNull();
     expect(pricingObservation([sold, row({ id: 'b' })])?.id).toBe('b');
+    // A price whose unit the mode cannot be charged by is not a rate: an air "all-in" total was for
+    // another weight, an LCL price per kg is not per W/M.
+    const air = (unit: ObservationRow['unit'], id: string) => row({ id, mode: 'air', unit, equipment: null });
+    expect(pricingObservation([air('per_shipment', 'total'), air('per_kg', 'kg')])?.id).toBe('kg');
+    const lcl = (unit: ObservationRow['unit'], id: string) =>
+      row({ id, mode: 'sea_lcl', unit, equipment: null });
+    expect(pricingObservation([lcl('per_kg', 'kg')])).toBeNull();
+    expect(pricingObservation([lcl('per_wm', 'wm')])?.id).toBe('wm');
   });
 });
 

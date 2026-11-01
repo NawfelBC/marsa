@@ -404,8 +404,19 @@ export function rankObservations<T extends ObservationRow>(rows: T[]): T[] {
  * forwarder charged, margin included, so pricing on it would add a second margin (B202): it is context only.
  */
 export function pricingObservation<T extends ObservationRow>(ranked: T[]): T | null {
-  return ranked.find((o) => o.kind === 'bought') ?? null;
+  return ranked.find((o) => o.kind === 'bought' && PRICED_BY[o.mode].includes(o.unit)) ?? null;
 }
+
+/**
+ * The units a mode's quantity charges correctly: an air "all-in" total was for another weight, an LCL
+ * price per kg is not per W/M. A remembered price in another unit stays context, never a rate.
+ */
+const PRICED_BY: Record<Mode, readonly RateUnit[]> = {
+  air: ['per_kg'],
+  sea_lcl: ['per_wm', 'per_cbm'],
+  sea_fcl: ['per_20', 'per_40', 'per_40hc'],
+  road: ['per_shipment', 'per_kg'],
+};
 
 /**
  * A bought observation as a rate the pricing engine reads (one band from 0, its minimum and surcharges).
