@@ -19,7 +19,9 @@ export async function POST(request: Request) {
   )
     return NextResponse.json({ error: 'Refused' }, { status: 403 });
   const { user, scope } = await requireAppUser('/app/settings/audit');
-  if (user.role !== 'owner' && user.role !== 'manager' && !user.operator)
+  // The viewed person's role decides, as on every page: an operator viewing as staff sees what staff see
+  // (the operator's own export is on /ops).
+  if (user.role !== 'owner' && user.role !== 'manager')
     return NextResponse.json(
       { error: 'Only owners and managers can export the audit log.' },
       { status: 403 },
