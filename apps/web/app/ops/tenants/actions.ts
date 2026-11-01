@@ -27,7 +27,7 @@ import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
 import { clock, db, env } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
-import { shadowRunBlock } from '../_lib/shadow-run';
+import { shadowRunActive, shadowRunBlock } from '../_lib/shadow-run';
 
 // Setting a client up and running it from the operator console (02 §2.17, 01 §6.6). Operators only; every
 // change is audited (tenantAdminRepo, updateSettings, setCrewMode); credentials are encrypted here and
@@ -453,7 +453,7 @@ export const reextractRatesAction = tracedAction(
     if (!ctx) return { error: 'This tenant no longer exists.' };
     // Re-reading while a shadow run prices from rate memory would change it under the report.
     const shadow = await rateMemoryRepo.shadowRunState(ctx.scope);
-    if (shadow && shadow.state !== 'failed')
+    if (shadowRunActive(shadow, clock.now()))
       return { error: 'A shadow run is in progress: re-run the extraction once its report is ready.' };
     const importId = z.uuid().safeParse(formData.get('importId'));
     await runWithContext({ tenantId: ctx.tenant.id }, () =>

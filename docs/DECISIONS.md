@@ -1383,4 +1383,14 @@ Format: date · decision · reason · how to reverse.
     biggest gaps, and lanes with a bought rate (sold prices alone are none). Lines wrap, not cut.
   - Parties: a sold price is named after the customer of its thread (the name the table shows), then the
     recipient, never the first name its email greeted. Rate book totals say "(total)".
-  - To reverse: revert the commit.
+  - Audit before the first clients (same day): every priced row of Creammi's report recomputed by hand
+    from its rate book. Fixed: (1) one reply can price several lanes, and "You sent" took the cheapest
+    price in the thread whatever its lane (Zenith's Frankfurt request shown with the London price): it is
+    now the first quote on the lane asked (`sentForLane`), and without a lane only when the thread priced
+    one lane; (2) "Biggest gaps" listed a price within 5% of theirs: now only real gaps; (3) a sold and a
+    bought price on the same day are ordered by time, so a rate that came in after the quote is not its
+    cost; (4) "›" was dropped from the PDF; (5) currencies with no exchange rate are named first in the
+    summary; (6) the table says it compares with the first quote in the thread (a later revision is
+    negotiation). `shadow.run` may run 4 hours (a busy forwarder's 90 days), and a run with no AI call on
+    its trace for 10 minutes counts as stopped and no longer holds the B216 lock.
+  - To reverse: revert the commits.

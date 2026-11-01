@@ -8,6 +8,7 @@ import {
   rateBook,
   shadowCurrency,
   shadowLaneKey,
+  sentForLane,
   shadowRows,
   shadowSummary,
   type ShadowObservation,
@@ -170,7 +171,7 @@ export async function shadowReport(
       asked.slice(i, i + width).map(async (m) => {
         const at = m.receivedAt ?? m.createdAt;
         const day = localDateString(at, tz);
-        const sent = await rateMemoryRepo.soldInThread(scope, {
+        const sold = await rateMemoryRepo.soldInThread(scope, {
           threadId: m.threadId,
           after: at,
           timeZone: tz,
@@ -187,7 +188,7 @@ export async function shadowReport(
               shadowCurrency(shadowObs, {
                 lane,
                 before: day,
-                sentCurrency: sent?.currency ?? null,
+                sentCurrency: sentForLane(sold, lane)?.currency ?? null,
                 fallback: '',
               }) || null,
           },
@@ -196,6 +197,8 @@ export async function shadowReport(
         if (!('lane' in result)) return null;
         const lane =
           result.lane && result.lane.originCode && result.lane.destinationCode ? result.lane : null;
+        // Their answer for this lane, not another lane the same reply priced.
+        const sent = sentForLane(sold, lane);
         const request: ShadowRequest = {
           messageId: m.id,
           receivedAt: at,
@@ -253,6 +256,7 @@ export async function shadowReport(
   const summary = shadowSummary(requests, shadowObs, rows, {
     margins,
     defaultMarginPercent: rules.pricing.defaultMarkupPercent,
+    fx,
   });
   const days = [
     ...asked.map((m) => localDateString(m.receivedAt ?? m.createdAt, tz)),

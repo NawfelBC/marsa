@@ -17,6 +17,11 @@ Done:
   separate reviewer: no overlaps or cut text; lane groups spaced a little more.
 - [x] `shadow-run:check` offline: 58/58, report regenerated (`storage/exports/shadow-check.pdf`): 12 of
   the forwarder's quotes comparable, 9 within 5%. lint, typecheck, test, test:integration green.
+- [x] Audit (2026-11-02): all 14 priced rows and every summary figure of Creammi's report recomputed by
+  hand. Fixed the lane of "You sent" (a reply pricing two lanes), real gaps only, same-day ordering by
+  time, "›" in the PDF, a missing-exchange-rate line; 4-hour run limit; a silent run (10 min without an AI
+  call) counts as stopped. 46 core tests, helper tests, repo tests; lint, test, integration, build, e2e
+  (rate-memory, ops) green; `shadow-run:check` 58/58.
 - [ ] Not deployed (with migration 0031, the /ops upload fix and the shadow-run lock).
 
 ## One shadow run at a time (2026-11-01)

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   durationText,
+  currenciesWithoutRate,
   learnedMarginRules,
   learnedMargins,
   rateBook,
+  sentForLane,
   sentTotal,
   shadowCurrency,
   shadowLaneKey,
@@ -55,7 +57,7 @@ const req = (over: Partial<ShadowRequest> = {}): ShadowRequest => ({
   ...over,
 });
 
-const NO_MARGINS = { margins: new Map(), defaultMarginPercent: 14 };
+const NO_MARGINS = { margins: new Map(), defaultMarginPercent: 14, fx };
 
 describe('rateBook', () => {
   it('groups by lane, busiest first, newest first inside a lane', () => {
@@ -368,7 +370,7 @@ describe('shadowSummary', () => {
     ];
     const rows = shadowRows(requests, fx, TZ);
     const margins = new Map([[shadowLaneKey(requests[0]!.lane!), { percent: 13.7, pairs: 3 }]]);
-    const s = shadowSummary(requests, [obs()], rows, { margins, defaultMarginPercent: 14 });
+    const s = shadowSummary(requests, [obs()], rows, { margins, defaultMarginPercent: 14, fx });
     expect(s).toMatchObject({
       requests: 5,
       priced: 3,
@@ -383,7 +385,8 @@ describe('shadowSummary', () => {
       'You replied in 3 h 15 min (the median of the 3 replies found); Marsa drafted in 12 s.',
       'Marsa priced with your own margins: learned on 1 lane from 3 quotes where it saw both your buying and your selling price (typically 14%). Where it had none yet, it used the margins in your settings (14% by default).',
       'Against your own quotes (3 comparable): Marsa within 5% on 1, lower on 1, higher on 1.',
-      'Biggest gaps: Desert Rose, Sea FCL Shanghai → Jebel Ali, 9 Oct (Marsa USD 750 lower); Coral, Sea FCL Shanghai → Jebel Ali, 9 Oct (Marsa USD 350 higher); Al Noor Trading, Sea FCL Shanghai → Jebel Ali, 9 Oct (Marsa USD 20 lower).',
+      // Al Noor's USD 20 (0.6%) is the same answer, not a gap.
+      'Biggest gaps: Desert Rose, Sea FCL Shanghai → Jebel Ali, 9 Oct (Marsa USD 750 lower); Coral, Sea FCL Shanghai → Jebel Ali, 9 Oct (Marsa USD 350 higher).',
       'For 1 request Marsa had no bought rate yet on the day; it now has one for 1 of the 2 lanes asked about.',
     ]);
   });
@@ -467,5 +470,49 @@ describe('report branches', () => {
       TZ,
     );
     expect(row!.difference).toBe('Same');
+  });
+});
+
+describe("the forwarder's quote for the lane asked (sentForLane)", () => {
+  const frankfurt = { mode: 'air' as const, originCode: 'AEDXB', destinationCode: 'DEFRA' };
+  const london = { ...frankfurt, destinationCode: 'GBLHR' };
+  // One reply priced both lanes; the thread is ordered first reply first, cheapest first.
+  const sold = [
+    { ...london, priceMinor: 875 },
+    { ...frankfurt, priceMinor: 960 },
+  ];
+  it('takes the price of the lane asked, not the cheapest in the reply', () => {
+    expect(sentForLane(sold, frankfurt)?.priceMinor).toBe(960);
+    expect(sentForLane(sold, london)?.priceMinor).toBe(875);
+    expect(sentForLane(sold, { ...frankfurt, destinationCode: 'FRCDG' })).toBeNull();
+  });
+  it('without a lane: theirs only when the whole thread priced one lane', () => {
+    expect(sentForLane(sold, null)).toBeNull();
+    expect(sentForLane([sold[1]!, { ...frankfurt, priceMinor: 940 }], null)?.priceMinor).toBe(960);
+    expect(sentForLane([], frankfurt)).toBeNull();
+  });
+});
+
+describe('learnedMargins on the same day', () => {
+  it('a rate that came in after the quote that day was not its cost', () => {
+    const at = (h: number) => new Date(`2026-10-17T${String(h).padStart(2, '0')}:00:00Z`);
+    const lane = shadowLaneKey({ mode: 'sea_fcl', originCode: 'CNSHA', destinationCode: 'AEJEA' });
+    const quote = obs({ kind: 'sold', priceMinor: 300_000, observedOn: '2026-10-17', observedAt: at(9) });
+    const later = obs({ observedOn: '2026-10-17', observedAt: at(15), validTo: null });
+    const earlier = obs({ observedOn: '2026-10-17', observedAt: at(8), validTo: null });
+    expect(learnedMargins([quote, later], fx).get(lane)).toBeUndefined();
+    expect(learnedMargins([quote, earlier], fx).get(lane)).toEqual({ percent: 5.6, pairs: 1 });
+  });
+});
+
+describe('currencies without an exchange rate', () => {
+  it('are listed, and the summary says to add them first', () => {
+    const list = [obs({ currency: 'EUR' }), obs({ currency: 'CNY' }), obs({ currency: 'AED' }), obs()];
+    expect(currenciesWithoutRate(list, { base: 'AED', rates: { USD: 3.6725 } })).toEqual(['CNY', 'EUR']);
+    const s = shadowSummary([], list, [], { ...NO_MARGINS, fx: { base: 'AED', rates: { USD: 3.6725 } } });
+    expect(s.lines[0]).toBe(
+      'Prices in CNY and EUR could not be converted: add their exchange rates in Settings › Invoices and run the shadow run again.',
+    );
+    expect(shadowSummary([], [obs()], [], NO_MARGINS).lines[0]).not.toContain('could not be converted');
   });
 });

@@ -21,6 +21,8 @@ export interface ShadowObservation {
   currency: string;
   validTo: string | null;
   observedOn: string;
+  /** When the email was sent or received: orders a sold and a bought price seen the same day. */
+  observedAt?: Date;
   party: string | null;
 }
 
@@ -114,7 +116,9 @@ export function learnedMargins(
           observationLane(b) === key &&
           b.unit === s.unit &&
           (b.equipment ?? null) === (s.equipment ?? null) &&
-          b.observedOn <= s.observedOn &&
+          // Bought before it was sold: by the hour when both are known (a rate that came in after the
+          // quote that afternoon was not its cost), else by the day.
+          (b.observedAt && s.observedAt ? b.observedAt <= s.observedAt : b.observedOn <= s.observedOn) &&
           daysBetween(b.observedOn, s.observedOn) <= PAIR_WINDOW_DAYS &&
           (b.validTo === null || b.validTo >= s.observedOn),
       )
@@ -189,6 +193,34 @@ export function shadowCurrency(
     usual(sold.filter((o) => o.mode === mode)) ??
     input.fallback
   );
+}
+
+/**
+ * The forwarder's quote for the lane asked: one reply can price several lanes ("Dubai–Frankfurt and
+ * Dubai–London"), so only a price on the same lane is their answer, the first reply's first. Without a lane
+ * it is theirs only when every price in the thread is for one lane.
+ */
+export function sentForLane<
+  T extends { mode: Mode; originCode: string | null; destinationCode: string | null },
+>(sold: readonly T[], lane: { mode: Mode; originCode: string; destinationCode: string } | null): T | null {
+  if (lane)
+    return (
+      sold.find(
+        (o) =>
+          o.mode === lane.mode &&
+          o.originCode === lane.originCode &&
+          o.destinationCode === lane.destinationCode,
+      ) ?? null
+    );
+  const lanes = new Set(sold.map((o) => `${o.mode}|${o.originCode}|${o.destinationCode}`));
+  return lanes.size === 1 ? sold[0]! : null;
+}
+
+/** Currencies in the emails with no exchange rate: their prices can be neither converted nor compared. */
+export function currenciesWithoutRate(observations: readonly ShadowObservation[], fx: FxTable): string[] {
+  return [...new Set(observations.map((o) => o.currency))]
+    .filter((c) => c !== fx.base && fx.rates[c] === undefined)
+    .sort();
 }
 
 // ---------- The rate book ----------
@@ -408,7 +440,7 @@ export function shadowSummary(
   requests: ShadowRequest[],
   observations: ShadowObservation[],
   rows: ShadowRow[],
-  options: { margins: Map<string, LaneMargin>; defaultMarginPercent: number },
+  options: { margins: Map<string, LaneMargin>; defaultMarginPercent: number; fx: FxTable },
 ): ShadowSummary {
   const s = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const count = (outcome: ShadowRequest['outcome']) => requests.filter((r) => r.outcome === outcome).length;
@@ -436,8 +468,14 @@ export function shadowSummary(
   const close = comparable.filter((r) => Math.abs(r.differencePercent!) <= CLOSE_PERCENT).length;
   const lower = comparable.filter((r) => r.differencePercent! < -CLOSE_PERCENT).length;
   const higher = comparable.length - close - lower;
+  // Only real gaps: a price within 5% of theirs is the same answer, however large the shipment.
   const biggest = rows
-    .filter((r) => r.differenceBaseMinor !== null && r.differenceBaseMinor !== 0)
+    .filter(
+      (r) =>
+        r.differenceBaseMinor !== null &&
+        r.differencePercent !== null &&
+        Math.abs(r.differencePercent) > CLOSE_PERCENT,
+    )
     .sort((a, b) => Math.abs(b.differenceBaseMinor!) - Math.abs(a.differenceBaseMinor!))
     .slice(0, 3)
     .map((r) => ({ customer: r.customer, lane: r.lane, date: r.date, difference: r.difference }));
@@ -446,6 +484,7 @@ export function shadowSummary(
   const boughtLanes = new Set(observations.filter((o) => o.kind === 'bought').map(observationLane));
   const lanesWithBought = [...lanes].filter((l) => boughtLanes.has(l)).length;
   const sentFound = requests.filter((r) => r.sent !== null).length;
+  const unconverted = currenciesWithoutRate(observations, options.fx);
 
   return {
     requests: requests.length,
@@ -458,6 +497,11 @@ export function shadowSummary(
     lanesWithBought,
     biggest,
     lines: [
+      ...(unconverted.length
+        ? [
+            `Prices in ${unconverted.join(' and ')} could not be converted: add ${unconverted.length === 1 ? 'its exchange rate' : 'their exchange rates'} in Settings › Invoices and run the shadow run again.`,
+          ]
+        : []),
       `${s(requests.length, 'quote request', 'quote requests')} found: Marsa ${doneText}.`,
       ...(theirs !== null && marsa !== null
         ? [

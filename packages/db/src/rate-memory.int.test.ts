@@ -2,7 +2,7 @@ import { PgBoss } from 'pg-boss';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
 import { writeAudit } from './audit';
-import { filesRepo, inboxRepo, messagesRepo, pricingRepo, rateMemoryRepo } from './repos';
+import { aiCallsRepo, filesRepo, inboxRepo, messagesRepo, pricingRepo, rateMemoryRepo } from './repos';
 import { forTenant, unwrap } from './scope';
 import { files, rateSheets } from './schema';
 import { eq, sql } from 'drizzle-orm';
@@ -400,8 +400,42 @@ describe('shadowRunState', () => {
         );
       expect(await rateMemoryRepo.shadowRunState(c.scope)).toMatchObject({ state: 'queued' });
       expect(await rateMemoryRepo.shadowRunState(d.scope)).toBeNull();
-      await set('active', sql`, started_on = now()`);
-      expect(await rateMemoryRepo.shadowRunState(c.scope)).toMatchObject({ state: 'running' });
+      await set('active', sql`, started_on = now() - interval '20 minutes'`);
+      const silent = await rateMemoryRepo.shadowRunState(c.scope);
+      // No AI call yet: its activity is when it started.
+      expect(silent).toMatchObject({ state: 'running' });
+      expect(silent?.state === 'running' && silent.since.getTime() === silent.lastActivityAt.getTime()).toBe(
+        true,
+      );
+      // Its latest AI call on the job's trace is its activity.
+      await aiCallsRepo.recordAiCall(c.scope, {
+        crewRoleKey: 'pricing_officer',
+        promptKey: 'quote.extract_request',
+        promptVersion: 1,
+        provider: 'fake',
+        model: 'fake',
+        tier: 'fast',
+        input: {},
+        outputRaw: '{}',
+        outputParsed: {},
+        schemaValid: true,
+        repairAttempted: false,
+        errorKind: null,
+        errorMessage: null,
+        tokensIn: 1,
+        tokensOut: 1,
+        costUsd: 0,
+        latencyMs: 1,
+        confidence: null,
+        traceId: 't',
+        jobId: null,
+        subjectType: null,
+        subjectId: null,
+        attempt: 1,
+        replayOfId: null,
+      });
+      const busy = await rateMemoryRepo.shadowRunState(c.scope);
+      expect(busy?.state === 'running' && busy.lastActivityAt > busy.since).toBe(true);
       await set('failed', sql`, completed_on = now(), output = '{"message":"model timed out"}'::jsonb`);
       expect(await rateMemoryRepo.shadowRunState(c.scope)).toMatchObject({
         state: 'failed',

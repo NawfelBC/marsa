@@ -747,14 +747,15 @@ export async function historyQuoteRequests(scope: TenantDb, input: { importId?: 
 }
 
 /**
- * The forwarder's own quote for a request: the first sent email in the same thread after it that carries a
- * sold price (its observation), or null.
+ * The forwarder's own quotes for a request: every sold price in the sent emails of the same thread after
+ * it, first reply first (cheapest first within an email). One reply can quote several lanes, so the caller
+ * picks the one for the lane asked (core `sentForLane`).
  */
 export async function soldInThread(
   scope: TenantDb,
   input: { threadId: string | null; after: Date; timeZone: string },
-): Promise<(ObservationListRow & { sentAt: Date }) | null> {
-  if (!input.threadId) return null;
+): Promise<Array<ObservationListRow & { sentAt: Date }>> {
+  if (!input.threadId) return [];
   const rows = await baseQuery(
     scope,
     eq(messages.threadId, input.threadId),
@@ -763,9 +764,8 @@ export async function soldInThread(
     gte(messages.receivedAt, input.after),
   )
     .orderBy(messages.receivedAt, rateObservations.priceMinor)
-    .limit(1);
-  const r = rows[0];
-  return r ? { ...toRow(r, input.timeZone), sentAt: r.observedAt } : null;
+    .limit(50);
+  return rows.map((r) => ({ ...toRow(r, input.timeZone), sentAt: r.observedAt }));
 }
 
 /** The tenant's shadow-run reports (generated PDFs), newest first. */
@@ -792,7 +792,11 @@ export async function shadowReports(scope: TenantDb, limit = 5) {
 
 /** The company's latest shadow run as the queue holds it: waiting or running, failed, or finished. */
 export type ShadowRunState =
-  { state: 'queued' | 'running'; since: Date } | { state: 'failed'; at: Date; message: string | null } | null;
+  | { state: 'queued'; since: Date }
+  /** `lastActivityAt`: its latest AI call, else when it started; a run silent for long has stopped. */
+  | { state: 'running'; since: Date; lastActivityAt: Date }
+  | { state: 'failed'; at: Date; message: string | null }
+  | null;
 
 /**
  * Read from pg-boss itself, so a retry, an expiry or a crash shows as it is. Null when the company never ran
@@ -810,16 +814,24 @@ export async function shadowRunState(scope: TenantDb): Promise<ShadowRunState> {
     started_on: string | null;
     completed_on: string | null;
     output: unknown;
+    last_call: string | null;
   }>(
-    sql`select state::text as state, created_on, started_on, completed_on, output from pgboss.job
-      where name = 'shadow.run' and data->>'tenantId' = ${scope.tenantId}
-      order by created_on desc limit 1`,
+    sql`select j.state::text as state, j.created_on, j.started_on, j.completed_on, j.output,
+        (select max(c.created_at) from ai_calls c
+          where c.tenant_id = ${scope.tenantId} and c.trace_id = j.data->>'traceId') as last_call
+      from pgboss.job j
+      where j.name = 'shadow.run' and j.data->>'tenantId' = ${scope.tenantId}
+      order by j.created_on desc limit 1`,
   );
   const row = result.rows[0];
   if (!row) return null;
   if (row.state === 'created' || row.state === 'retry')
     return { state: 'queued', since: new Date(row.created_on) };
-  if (row.state === 'active') return { state: 'running', since: new Date(row.started_on ?? row.created_on) };
+  if (row.state === 'active') {
+    const since = new Date(row.started_on ?? row.created_on);
+    const last = row.last_call ? new Date(row.last_call) : null;
+    return { state: 'running', since, lastActivityAt: last && last > since ? last : since };
+  }
   if (row.state === 'failed') {
     const output = row.output as { message?: unknown } | null;
     return {

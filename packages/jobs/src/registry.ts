@@ -212,7 +212,8 @@ export const JOBS = {
     crewRoleKey: 'pricing_officer',
   },
   'rates.reextract': { retryLimit: 1, expireInSeconds: 900, crewRoleKey: 'pricing_officer' },
-  'shadow.run': { retryLimit: 0, expireInSeconds: 3600, crewRoleKey: 'pricing_officer' },
+  // A busy forwarder's 90 days is hundreds of requests at an AI call each (about 15 s, four at once).
+  'shadow.run': { retryLimit: 0, expireInSeconds: 4 * 3600, crewRoleKey: 'pricing_officer' },
   'rates.parse_reply': {
     retryLimit: 4,
     retryDelay: 60,

@@ -15,7 +15,7 @@ const ACCENT = rgb(0.95, 0.42, 0.23);
 
 function pdfText(text: string): string {
   return text
-    .replace(/→/g, '>')
+    .replace(/[→›]/g, '>')
     .replace(/[–—]/g, '-')
     .replace(/[“”]/g, '"')
     .replace(/[‘’]/g, "'")
@@ -149,7 +149,7 @@ export async function shadowReportPdf(input: ShadowReportInput): Promise<Uint8Ar
   };
   heading(
     'What Marsa would have quoted',
-    'Each request as it arrived, priced the way Marsa prices: your rates, your margins, in code. Each price is compared in the currency you quoted.',
+    'Each request as it arrived, priced the way Marsa prices: your rates, your margins, in code. Compared with the first quote you sent in the same thread, in its currency.',
   );
   tableHeader();
   for (const r of input.rows) {

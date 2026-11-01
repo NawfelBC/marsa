@@ -2606,7 +2606,7 @@ const CASES: Record<string, Record<string, Case>> = {
           after: new Date(0),
           timeZone: 'Asia/Dubai',
         }),
-      ).toBeNull();
+      ).toEqual([]);
     },
     shadowReports: async () => {
       expect(await repos.rateMemoryRepo.shadowReports(b.scope)).toEqual([]);

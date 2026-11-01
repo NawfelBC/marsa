@@ -44,7 +44,7 @@ import { tenantCards, thresholds } from '../../_lib/overview';
 import { ViewAsButton } from '../../_components/view-as-button';
 import { demoPresenter } from '../../_lib/demo';
 import { opsAgo, opsShort } from '../../_lib/format';
-import { shadowRunBlock } from '../../_lib/shadow-run';
+import { shadowRunActive, shadowRunBlock, shadowRunStalled } from '../../_lib/shadow-run';
 import {
   disconnectAction,
   inviteLinkAction,
@@ -106,7 +106,8 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
   const row = overview.find((r) => r.id === tenant.id);
   // Prices still being read, or a shadow run already under way: the buttons wait, and so do the actions.
   const reading = importsInProgress(imports, now);
-  const shadowRunning = shadowJob !== null && shadowJob.state !== 'failed';
+  const shadowRunning = shadowRunActive(shadowJob, now);
+  const shadowSilent = shadowRunStalled(shadowJob, now);
   const shadowWait = shadowRunBlock({ imports, shadow: shadowJob }, now);
   const card = row ? (tenantCards([row], now, thresholds())[0] ?? null) : null;
   const forwardingConn = connections.find((c) => c.kind === 'forwarding' && c.status === 'connected');
@@ -681,6 +682,11 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                 </div>
                 {shadowWait ? (
                   <span className="d">{shadowWait}</span>
+                ) : shadowSilent !== null && shadowJob?.state === 'running' ? (
+                  <span className="d">
+                    The shadow run started at {opsShort(shadowJob.since, now)} has made no progress for{' '}
+                    {shadowSilent} minutes: it probably stopped (a restart or a deploy). Run it again.
+                  </span>
                 ) : shadowJob?.state === 'failed' ? (
                   <span className="d">
                     The last shadow run failed at {opsShort(shadowJob.at, now)}
