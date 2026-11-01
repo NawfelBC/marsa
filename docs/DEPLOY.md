@@ -42,6 +42,10 @@ is running. A replica starts when someone opens the app and stops after about 5 
 meeting, open the app a minute early, then reset the demo (below). The first request after a quiet spell
 waits for a cold start of about 10–20 seconds.
 
+**Demo limitation: imports over about 100 MB.** The web container has 1 GiB and also runs the worker. The
+"Import past emails" upload holds the file about three times in memory, so a 200 MB export can restart the
+container (production's web container is 1 GiB too). Until the upload streams, keep exports under 100 MB.
+
 **A budget alert covers the whole subscription.** It is set to USD 5 a month (`budget_amount`), so costs
 made outside Terraform are caught too. It emails `budget_alert_emails` when the actual cost reaches 50%,
 80% and 100% of the budget, and when the forecast reaches 100%. Azure budgets only alert: they never stop
