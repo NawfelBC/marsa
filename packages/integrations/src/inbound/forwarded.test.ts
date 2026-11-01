@@ -113,6 +113,22 @@ describe('reading a forwarded email (B102)', () => {
     expect(email.notes).toEqual([]);
   });
 
+  it('the same original forwarded inline by two people is one email: one quote, not two (pilot readiness)', async () => {
+    const second = OUTLOOK.replace('Imran Qureshi <imran@khaleejcargo.ae>', 'Sara <sara@khaleejcargo.ae>')
+      .replace('Please price.', 'Can someone quote this? Nothing came back yet.')
+      .replace(/Message-ID: <[^>]+>/, 'Message-ID: <other-forward@mail.example>');
+    const a = await read(OUTLOOK);
+    const b = await read(second);
+    expect(b.email.forwardedBy?.address).toBe('sara@khaleejcargo.ae');
+    // The forwards' own Message-IDs differ; the original they carry is the same email.
+    expect(a.parsed.outer.internetMessageId).not.toBe(b.parsed.outer.internetMessageId);
+    expect(a.email.internetMessageId).toBe(b.email.internetMessageId);
+    expect(a.email.internetMessageId).toMatch(/^<fwd-[0-9a-f]{32}@forward\.marsa>$/);
+    // Another original from the same customer is another email.
+    const other = await read(OUTLOOK.replace('kindly quote 480 kg', 'kindly quote 520 kg'));
+    expect(other.email.internetMessageId).not.toBe(a.email.internetMessageId);
+  });
+
   it('forwarded as an attached .eml: the attached email is the original, its attachments are processed', async () => {
     const inner = rawEmail({
       from: 'MSC Documentation <docs@msc.com>',

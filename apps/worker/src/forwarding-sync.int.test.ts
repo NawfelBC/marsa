@@ -92,6 +92,18 @@ function forward(input: {
   ].join('\r\n');
 }
 
+const ANOTHER_REQUEST = [
+  'Please price this one too.',
+  '',
+  '________________________________',
+  'From: Hassan Al Majid <hassan@almajid.test>',
+  'Sent: Monday, October 26, 2026 11:05 AM',
+  'To: quotes@khaleej.test',
+  'Subject: RFQ 2x40HC Jebel Ali to Dammam',
+  '',
+  'Kindly quote 2 x 40HC Jebel Ali to Dammam.',
+].join('\r\n');
+
 function deps(
   mailbox: MemoryForwardingMailbox,
   account = `pilot-${newTraceId().slice(-8).toLowerCase()}@usemarsa.test`,
@@ -271,6 +283,21 @@ describe('forwarding.sync (B102)', () => {
     expect(await messagesOf(a.tenantId)).toHaveLength(2);
   });
 
+  it('the same customer email forwarded by two people is stored once: one quote (pilot readiness)', async () => {
+    const a = await tenantWithAlias('khaleej.test');
+    const box = new MemoryForwardingMailbox();
+    box.moveTo = async () => undefined;
+    box.deliver(forward({ to: a.alias }));
+    box.deliver(forward({ to: a.alias, from: 'Sara <sara@khaleej.test>' }));
+    const account = `pilot-${newTraceId().slice(-8).toLowerCase()}@usemarsa.test`;
+    const { run, sent } = deps(box, account);
+    await run();
+    const stored = await messagesOf(a.tenantId);
+    expect(stored).toHaveLength(2);
+    // The second copy is set aside as a duplicate: only the first goes on to be priced.
+    expect(sent.filter((s) => s.name === 'mail.batch_summary')[0]?.payload.messageIds).toHaveLength(1);
+  });
+
   it('a UIDVALIDITY change reads INBOX again without storing anything twice', async () => {
     const a = await tenantWithAlias('khaleej.test');
     const box = new MemoryForwardingMailbox();
@@ -279,7 +306,8 @@ describe('forwarding.sync (B102)', () => {
     const account = `pilot-${newTraceId().slice(-8).toLowerCase()}@usemarsa.test`;
     await deps(box, account).run();
     box.renumber('2');
-    box.deliver(forward({ to: a.alias }));
+    // Another customer email (the same original forwarded again would be one email, as tested below).
+    box.deliver(forward({ to: a.alias, body: ANOTHER_REQUEST }));
     const { run, sent } = deps(box, account);
     await run();
     expect(await messagesOf(a.tenantId)).toHaveLength(2);

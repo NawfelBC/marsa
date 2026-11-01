@@ -81,6 +81,20 @@ export const NOT_UNWRAPPED_NOTE =
 
 export type UnwrapKind = 'inline' | 'attachment' | 'none';
 
+/** The same original, whoever forwards it and whatever they write above it, gives the same id. */
+function inlineOriginalId(from: string | null, dateText: string | null, body: string): string {
+  const normalised = body
+    .replace(/^>+\s?/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  const hash = createHash('sha256')
+    .update(`${(from ?? '').toLowerCase()}\n${(dateText ?? '').trim()}\n${normalised}`)
+    .digest('hex')
+    .slice(0, 32);
+  return `<fwd-${hash}@forward.marsa>`;
+}
+
 /**
  * The email as Marsa stores it: the original behind the forward when it can be read, the forward as it
  * is otherwise. `isInternal` says whether an address is one of the client's own people, so a forward of
@@ -101,6 +115,9 @@ export async function unwrapForwarded(
       kind: 'inline',
       email: {
         ...outer,
+        // An inline forward has no Message-ID of the original: one made from the original's sender, date
+        // and text, so a second person forwarding the same request stores nothing new (no second quote).
+        internetMessageId: inlineOriginalId(inline.from.address, inline.dateText, inline.body),
         from: inline.from,
         subject: inline.subject ?? stripForwardPrefixes(outer.subject),
         bodyText: joined(inline.note, inline.body),
