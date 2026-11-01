@@ -127,6 +127,36 @@ export async function quoteForMessage(scope: TenantDb, messageId: string) {
   return row ?? null;
 }
 
+/**
+ * A revision of the quote not yet sent ("Can you do better?"), with its pending approval: a retried job or
+ * a second "any update?" must not draft another one for the customer.
+ */
+export async function openRevisionOf(scope: TenantDb, parentQuoteId: string) {
+  const [row] = await unwrap(scope)
+    .select({ id: quotes.id, approvalId: approvals.id })
+    .from(quotes)
+    .leftJoin(
+      approvals,
+      and(
+        eq(approvals.tenantId, quotes.tenantId),
+        eq(approvals.subjectId, quotes.id),
+        eq(approvals.kind, 'send_quote'),
+        eq(approvals.status, 'pending'),
+      ),
+    )
+    .where(
+      tenantWhere(
+        scope,
+        quotes.tenantId,
+        eq(quotes.parentQuoteId, parentQuoteId),
+        inArray(quotes.status, ['extracting', 'pricing', 'needs_rates', 'draft', 'pending_approval']),
+      ),
+    )
+    .orderBy(asc(quotes.createdAt))
+    .limit(1);
+  return row ?? null;
+}
+
 /** Every quote made from one request (several routes in one email make one quote each). */
 export async function quotesForMessage(scope: TenantDb, messageId: string) {
   return unwrap(scope)

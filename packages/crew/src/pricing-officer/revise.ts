@@ -27,6 +27,12 @@ export async function reviseQuote(
   ]);
   if (!quote || !message || !quote.mode || !quote.originCode || !quote.destinationCode)
     return { kind: 'not_found' };
+  // One revision at a time: the job retried, or the customer wrote again while it waits for approval.
+  const open = await quotesRepo.openRevisionOf(scope, quote.id);
+  if (open)
+    return open.approvalId
+      ? { kind: 'revised', quoteId: open.id, approvalId: open.approvalId }
+      : { kind: 'not_found' };
   const options = quote.options as unknown as QuoteOption[];
   const marginRules = await pricingRepo.marginRulesOf(scope);
   const floor = floorFor(

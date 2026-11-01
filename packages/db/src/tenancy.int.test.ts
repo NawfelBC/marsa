@@ -891,6 +891,23 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   quotesRepo: {
+    openRevisionOf: async () => {
+      const [parent] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `Q-P${crypto.randomUUID().slice(0, 6)}`, sourceChannel: 'email' })
+        .returning({ id: quotes.id });
+      await unwrap(db)
+        .insert(quotes)
+        .values({
+          tenantId: a.id,
+          number: `Q-R${crypto.randomUUID().slice(0, 6)}`,
+          sourceChannel: 'email',
+          parentQuoteId: parent!.id,
+          status: 'draft',
+        });
+      expect(await repos.quotesRepo.openRevisionOf(a.scope, parent!.id)).not.toBeNull();
+      expect(await repos.quotesRepo.openRevisionOf(b.scope, parent!.id)).toBeNull();
+    },
     quotesForMessage: async () =>
       expect(await repos.quotesRepo.quotesForMessage(b.scope, crypto.randomUUID())).toEqual([]),
     earlierSameLane: async () =>

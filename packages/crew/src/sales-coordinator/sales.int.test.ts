@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { reviewCheckin, scanQuietCustomers } from './dormant';
 import { draftFollowups, type SalesDeps } from './followups';
 import { handleQuoteReply } from './replies';
+import { reviseQuote } from '../pricing-officer/revise';
 
 // The Sales Coordinator end to end (02 §3.8): a quote nobody answered gets a follow-up after two business
 // days and never twice, one answered gets none, an expired one is closed; the customer's "go ahead with
@@ -399,5 +400,23 @@ describe('customers gone quiet (02 §3.8, D8)', () => {
     // The parent gets no more follow-ups (it is superseded).
     const candidate = (await salesRepo.followupCandidates(scope)).find((c) => c.id === q.id);
     expect(candidate?.superseded).toBe(true);
+    // Pilot readiness: the job retried, or "any update?" while the revision waits: still one revision.
+    const children = async () =>
+      rawDb(db).select().from(schema.quotes).where(eq(schema.quotes.parentQuoteId, q.id));
+    expect(await reviseQuote(deps(), { quoteId: q.id, messageId: reply })).toMatchObject({
+      kind: 'revised',
+      quoteId: child!.id,
+    });
+    const again = await message({
+      threadId: 'thread-5103',
+      subject: 'RE: Q-5103',
+      bodyText: 'Any update on the better price?',
+      receivedAt: now,
+    });
+    expect(await reviseQuote(deps(), { quoteId: q.id, messageId: again })).toMatchObject({
+      kind: 'revised',
+      quoteId: child!.id,
+    });
+    expect(await children()).toHaveLength(1);
   });
 });
