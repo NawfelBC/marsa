@@ -564,8 +564,11 @@ mark {
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
+/* The height is the row's minimum (single-line rows keep the designed height exactly); the vertical padding
+   gives a two-line cell, a wrapped name or a button room above and below instead of touching the lines.
+   Density and screen rules change the sides with padding-inline, so this padding stays. */
 .tbl td {
-  padding: 0 12px;
+  padding: 8px 12px;
   height: 44px;
   border-bottom: 1px solid var(--line);
   font-size: 13.5px;
@@ -591,6 +594,11 @@ mark {
 .tbl th:first-child,
 .tbl td:first-child {
   padding-left: 16px;
+}
+/* The same margin at both ends, so a right-aligned last column (a price, row actions) doesn't hug the edge. */
+.tbl th:last-child,
+.tbl td:last-child {
+  padding-right: 16px;
 }
 .tbl.sticky th {
   position: sticky;
@@ -1740,7 +1748,7 @@ button.side-user-row:hover {
   background: var(--subtle);
 }
 .ops .tbl td {
-  padding: 0 10px;
+  padding: 6px 10px;
   height: 36px;
   font-size: 12.5px;
 }
@@ -3235,14 +3243,17 @@ button.side-user-row:hover {
 }
 .tbl.compact th,
 .tbl.compact td {
-  padding: 0 14px;
+  padding-inline: 14px;
+}
+.tbl.compact td {
+  padding-block: 6px;
 }
 .tbl.compact td {
   height: 40px;
 }
 .tbl tfoot td {
   height: 40px;
-  padding: 0 12px;
+  padding-block: 6px;
   border-top: 1px solid var(--line);
   font-size: 13.5px;
   font-weight: 550;
@@ -4455,7 +4466,7 @@ ul.plain-list {
   color: var(--text);
 }
 .cmp td {
-  padding: 0 14px;
+  padding: 8px 14px;
   height: 44px;
   border-bottom: 1px solid var(--line);
   font-size: 13.5px;
@@ -5537,7 +5548,7 @@ ul.plain-list {
 }
 .tbl.rp-tbl th,
 .tbl.rp-tbl td {
-  padding: 0 16px;
+  padding-inline: 16px;
 }
 .tbl.rp-tbl th {
   height: 36px;
@@ -14256,22 +14267,33 @@ a.hm-li:hover .x strong {
   gap: 2px;
   white-space: nowrap;
 }
-/* Seven columns in the settings width at 1440: tighter sides than compact, long partner names wrap. */
+/* Seven columns in the settings width at 1440: tighter sides than compact (wider ones scroll the owner's
+   table there), long partner names wrap. Every cell but the partner holds two lines, so rows get the room
+   of a two-line list (design/screens/Quotes). */
 .rm-table .tbl.compact th,
 .rm-table .tbl.compact td {
-  padding: 0 8px;
+  padding-inline: 8px;
+}
+.rm-table .tbl.compact td {
+  padding-block: 9px;
 }
 .rm-table .tbl.compact th:first-child,
 .rm-table .tbl.compact td:first-child {
   padding-left: 12px;
+  /* The tick sits by its lane (whose own side keeps them apart). */
+  padding-right: 2px;
 }
-/* Dismiss lines up at the right on a sold row, which has no Confirm. */
-.rm-table .tbl.compact td:last-child {
-  text-align: right;
+/* The price is the row's fact: it reads like the lane, its kind (bought or sold) like the lane's codes. */
+.rm-table td.r .rm-lane {
+  color: var(--text);
+  font-weight: 550;
+}
+.rm-table td.r .rm-lane .meta {
+  font-weight: 400;
 }
 .rm-party {
   display: inline-block;
-  max-width: 132px;
+  max-width: 176px;
 }
 .rm-actions .btn {
   white-space: nowrap;
@@ -14282,8 +14304,11 @@ a.hm-li:hover .x strong {
   gap: 6px;
   align-items: center;
 }
+/* Dismiss lines up at the right on a sold row, which has no Confirm. Aligned here, not on the last cell:
+   without edit rights the last cell is the source and status, which read from the left. */
 .rm-actions {
-  display: inline-flex;
+  display: flex;
+  justify-content: flex-end;
   gap: 4px;
 }
 .rm-card {
