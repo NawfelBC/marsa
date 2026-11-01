@@ -581,7 +581,8 @@ export async function approveApproval(
         return {
           ok: false,
           code: 'changed',
-          message: 'The remembered rate this quote was priced from was dismissed or read again. Re-price the quote.',
+          message:
+            'The remembered rate this quote was priced from was dismissed or read again. Re-price the quote.',
         };
     }
     if (input.editedPayload !== undefined) {

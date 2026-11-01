@@ -129,11 +129,7 @@
           "page": null
         }
       },
-      "missingInfo": [
-        "What is the commodity?",
-        "What are the pallet dimensions?",
-        "Is the cargo hazardous?"
-      ],
+      "missingInfo": ["What is the commodity?", "What are the pallet dimensions?", "Is the cargo hazardous?"],
       "language": "en",
       "notes": null
     },

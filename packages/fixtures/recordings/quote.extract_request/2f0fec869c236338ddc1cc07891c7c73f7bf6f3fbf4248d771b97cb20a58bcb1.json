@@ -129,10 +129,7 @@
           "page": null
         }
       },
-      "missingInfo": [
-        "What is the total weight?",
-        "What are the dimensions of the cartons?"
-      ],
+      "missingInfo": ["What is the total weight?", "What are the dimensions of the cartons?"],
       "language": "en",
       "notes": null
     },

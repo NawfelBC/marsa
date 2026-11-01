@@ -172,10 +172,7 @@
           "page": null
         }
       },
-      "missingInfo": [
-        "What is the commodity being shipped?",
-        "Is the cargo hazardous or dangerous goods?"
-      ],
+      "missingInfo": ["What is the commodity being shipped?", "Is the cargo hazardous or dangerous goods?"],
       "language": "en",
       "notes": "Customer requested pricing for two separate destinations: DXB to FRA and DXB to LHR."
     },

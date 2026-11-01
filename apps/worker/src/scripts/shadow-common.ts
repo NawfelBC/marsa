@@ -18,9 +18,14 @@ export function arg(name: string): string | undefined {
   return at >= 0 && argv[at + 1] && !argv[at + 1]!.startsWith('--') ? argv[at + 1] : undefined;
 }
 
-export function shadowResources(
-  defaultProvider?: 'gemini' | 'fake',
-): { env: Env; db: Db; deps: ShadowDeps; ai: AiRuntime; log: Logger; label: string } {
+export function shadowResources(defaultProvider?: 'gemini' | 'fake'): {
+  env: Env;
+  db: Db;
+  deps: ShadowDeps;
+  ai: AiRuntime;
+  log: Logger;
+  label: string;
+} {
   const env = loadEnv();
   const record = process.argv.includes('--record');
   const provider = record
@@ -42,7 +47,11 @@ export function shadowResources(
     clock: systemClock,
     log,
     provider,
-    ...(record ? { fakeMode: 'record' as const } : provider === 'fake' ? { fakeMode: 'replay' as const } : {}),
+    ...(record
+      ? { fakeMode: 'record' as const }
+      : provider === 'fake'
+        ? { fakeMode: 'replay' as const }
+        : {}),
   });
   const label = record ? 'gemini (recording)' : provider === 'fake' ? 'recorded answers (offline)' : provider;
   return {
@@ -51,6 +60,13 @@ export function shadowResources(
     ai,
     log,
     label,
-    deps: { db, ai, storage: createStorage(env), clock: systemClock, log, concurrency: env.AI_MAX_CONCURRENCY },
+    deps: {
+      db,
+      ai,
+      storage: createStorage(env),
+      clock: systemClock,
+      log,
+      concurrency: env.AI_MAX_CONCURRENCY,
+    },
   };
 }

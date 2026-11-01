@@ -106,7 +106,10 @@ test('what the audience sees after the scenarios', async ({ page }) => {
   await expect(main.getByText('Q-1194')).toHaveCount(0);
   // 10 (M14): Q-1197 priced from rate memory; Approve waits for "I confirm this rate".
   await page.goto('/app/approvals');
-  await main.getByRole('link', { name: /^Quote ready: Sea FCL SHK → KLF/ }).first().click();
+  await main
+    .getByRole('link', { name: /^Quote ready: Sea FCL SHK → KLF/ })
+    .first()
+    .click();
   await expect(main.getByRole('link', { name: 'Q-1197' }).first()).toBeVisible({ timeout: WAIT });
   const memory = main.getByRole('status').filter({ hasText: 'Price from rate memory' }).first();
   await expect(memory).toBeVisible({ timeout: WAIT });

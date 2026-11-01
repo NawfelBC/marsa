@@ -129,11 +129,7 @@
           "page": null
         }
       },
-      "missingInfo": [
-        "Which container type?",
-        "What is the commodity?",
-        "What is the gross weight?"
-      ],
+      "missingInfo": ["Which container type?", "What is the commodity?", "What is the gross weight?"],
       "language": "en",
       "notes": null
     },

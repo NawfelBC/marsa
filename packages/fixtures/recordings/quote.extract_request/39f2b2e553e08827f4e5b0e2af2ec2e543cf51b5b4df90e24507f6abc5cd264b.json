@@ -148,10 +148,7 @@
           "page": null
         }
       },
-      "missingInfo": [
-        "What is the total gross weight of the cargo?",
-        "What is the exact cargo ready date?"
-      ],
+      "missingInfo": ["What is the total gross weight of the cargo?", "What is the exact cargo ready date?"],
       "language": "en",
       "notes": "Customer requested rates for two routes: Jebel Ali to Nhava Sheva, and Jebel Ali to Mombasa."
     },

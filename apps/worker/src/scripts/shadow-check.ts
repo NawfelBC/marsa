@@ -21,7 +21,13 @@ import { shadowResources } from './shadow-common';
 export const SHADOW_THRESHOLDS = { precision: 0.9, recall: 0.8 } as const;
 /** The gate: the whole run offline in under 5 minutes. */
 const MAX_SECONDS = 300;
-const OWN = ['ops@kanzara-cargo.example', 'sales@kanzara-cargo.example', 'imran@kanzara-cargo.example', 'reema@kanzara-cargo.example', 'hr@kanzara-cargo.example'];
+const OWN = [
+  'ops@kanzara-cargo.example',
+  'sales@kanzara-cargo.example',
+  'imran@kanzara-cargo.example',
+  'reema@kanzara-cargo.example',
+  'hr@kanzara-cargo.example',
+];
 
 // Offline by default: the gate scores the recorded answers; `--provider gemini` scores the live model.
 const { db, deps, label } = shadowResources('fake');
@@ -35,7 +41,9 @@ for (const old of await rawDb(db)
   .from(schema.tenants)
   .where(like(schema.tenants.slug, 'shadow-check-%'))) {
   await rawDb(db).transaction(async (tx) => deleteTenantData(tx, old.id));
-  await rawDb(db).delete(schema.tenants).where(sql`${schema.tenants.id} = ${old.id}`);
+  await rawDb(db)
+    .delete(schema.tenants)
+    .where(sql`${schema.tenants.id} = ${old.id}`);
 }
 
 const suffix = randomUUID().slice(0, 8);
@@ -55,17 +63,30 @@ const tenantId = tenant!.id;
 // The company's own people: an export without folders tells sent mail by them, and their forwards unwrap.
 await rawDb(db)
   .insert(schema.users)
-  .values(OWN.map((email) => ({ tenantId, email, name: email.split('@')[0]!, role: 'staff', department: 'operations' })) as never);
+  .values(
+    OWN.map((email) => ({
+      tenantId,
+      email,
+      name: email.split('@')[0]!,
+      role: 'staff',
+      department: 'operations',
+    })) as never,
+  );
 
 try {
   await inShadowContext(tenantId, newTraceId(), async () => {
     const scope = shadowScope(db, tenantId);
     const { entries, key } = await buildKanzaraExport();
     const files: Record<string, [Uint8Array, { mtime: Date }]> = {};
-    for (const e of entries) files[`Kanzara Cargo/${e.file}`] = [buildEml(e.email), { mtime: new Date('2026-10-27T00:00:00Z') }];
+    for (const e of entries)
+      files[`Kanzara Cargo/${e.file}`] = [buildEml(e.email), { mtime: new Date('2026-10-27T00:00:00Z') }];
     const zip = zipSync(files, { level: 6 });
     process.stdout.write(`Shadow run check: ${entries.length} emails with ${label}\n`);
-    const importId = await importExport(deps, scope, { bytes: zip, filename: 'kanzara-cargo-30d.zip', days: 90 });
+    const importId = await importExport(deps, scope, {
+      bytes: zip,
+      filename: 'kanzara-cargo-30d.zip',
+      days: 90,
+    });
     const result = await shadowReport(deps, scope, { importId });
     const out = resolve(process.env.INIT_CWD ?? process.cwd(), 'storage/exports/shadow-check.pdf');
     mkdirSync(resolve(out, '..'), { recursive: true });
@@ -100,15 +121,21 @@ try {
     const lines = [
       `Overall: precision ${pct(score.overall.precision)} (${score.overall.matched}/${score.overall.found}), recall ${pct(score.overall.recall)} (${score.overall.matched}/${score.overall.expected})`,
       ...score.bySourceKind.map(
-        (k) => `  ${k.sourceKind.padEnd(22)} precision ${pct(k.precision).padStart(6)}  recall ${pct(k.recall).padStart(6)}  (${k.matched} of ${k.expected} expected, ${k.found} found)`,
+        (k) =>
+          `  ${k.sourceKind.padEnd(22)} precision ${pct(k.precision).padStart(6)}  recall ${pct(k.recall).padStart(6)}  (${k.matched} of ${k.expected} expected, ${k.found} found)`,
       ),
       ...(score.misses.length ? ['Misses:', ...score.misses.map((m) => `  - ${describe(m)}`)] : []),
-      ...(score.falsePositives.length ? ['False positives:', ...score.falsePositives.map((m) => `  + ${describe(m)}`)] : []),
+      ...(score.falsePositives.length
+        ? ['False positives:', ...score.falsePositives.map((m) => `  + ${describe(m)}`)]
+        : []),
       `Requests: ${result.summary.lines[0]}`,
       `Report: ${out}`,
     ];
     process.stdout.write(`${lines.join('\n')}\n`);
-    if (score.overall.precision < SHADOW_THRESHOLDS.precision || score.overall.recall < SHADOW_THRESHOLDS.recall) {
+    if (
+      score.overall.precision < SHADOW_THRESHOLDS.precision ||
+      score.overall.recall < SHADOW_THRESHOLDS.recall
+    ) {
       process.stderr.write(
         `Below the thresholds: precision ${pct(SHADOW_THRESHOLDS.precision)}, recall ${pct(SHADOW_THRESHOLDS.recall)} (10-testing §4.4)\n`,
       );
@@ -117,7 +144,9 @@ try {
   });
 } finally {
   await rawDb(db).transaction(async (tx) => deleteTenantData(tx, tenantId));
-  await rawDb(db).delete(schema.tenants).where(sql`${schema.tenants.id} = ${tenantId}`);
+  await rawDb(db)
+    .delete(schema.tenants)
+    .where(sql`${schema.tenants.id} = ${tenantId}`);
   await db.close();
 }
 const seconds = Math.round((Date.now() - started) / 1000);

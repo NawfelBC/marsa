@@ -12,7 +12,9 @@ import { arg, shadowResources } from './shadow-common';
 const tenantId = arg('tenant');
 const input = arg('input');
 if (!tenantId || !input) {
-  process.stderr.write('Usage: pnpm shadow-run --tenant <id> --input <export.zip|export.mbox> [--days 90] [--out file.pdf]\n');
+  process.stderr.write(
+    'Usage: pnpm shadow-run --tenant <id> --input <export.zip|export.mbox> [--days 90] [--out file.pdf]\n',
+  );
   process.exit(2);
 }
 const root = resolve(process.env.INIT_CWD ?? process.cwd());

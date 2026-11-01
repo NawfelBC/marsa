@@ -701,7 +701,10 @@ function rateMemory() {
           scorer: 'setMatch',
           critical: true,
         };
-        fields['observations.*.mode'] = { value: [...new Set(c.expected.map((o) => o.mode))], scorer: 'setMatch' };
+        fields['observations.*.mode'] = {
+          value: [...new Set(c.expected.map((o) => o.mode))],
+          scorer: 'setMatch',
+        };
         const validTo = [...new Set(c.expected.map((o) => o.validTo ?? null).filter(Boolean))];
         if (validTo.length) fields['observations.*.validTo'] = { value: validTo, scorer: 'setMatch' };
       }

@@ -60,18 +60,17 @@ export default async function OpsOverview() {
   const t = thresholds();
   const e = env();
   const day = new Date(now.getTime() - 86_400_000);
-  const [rows, problems, beats, alerts, listed, aiCalls, errorGroups, queues, jobRuns] =
-    await Promise.all([
-      opsConsoleRepo.overview(op, now, startOfLocalDay(now, OPS_TIME_ZONE)),
-      opsConsoleRepo.recentProblems(op, { tenantId, limit: 50 }),
-      opsConsoleRepo.listHeartbeats(op),
-      opsAlertsRepo.listAlerts(op, { tenantId, limit: 20 }),
-      opsRepo.listTenantsForOps(op),
-      opsConsoleRepo.listAiCalls(op, { tenantId }, { limit: 5 }),
-      opsConsoleRepo.listErrorGroups(op, { now, tenantId, status: 'open', limit: 5 }),
-      opsConsoleRepo.queueByName(op, { now, tenantId }),
-      opsConsoleRepo.jobEventsByName(op, day, tenantId),
-    ]);
+  const [rows, problems, beats, alerts, listed, aiCalls, errorGroups, queues, jobRuns] = await Promise.all([
+    opsConsoleRepo.overview(op, now, startOfLocalDay(now, OPS_TIME_ZONE)),
+    opsConsoleRepo.recentProblems(op, { tenantId, limit: 50 }),
+    opsConsoleRepo.listHeartbeats(op),
+    opsAlertsRepo.listAlerts(op, { tenantId, limit: 20 }),
+    opsRepo.listTenantsForOps(op),
+    opsConsoleRepo.listAiCalls(op, { tenantId }, { limit: 5 }),
+    opsConsoleRepo.listErrorGroups(op, { now, tenantId, status: 'open', limit: 5 }),
+    opsConsoleRepo.queueByName(op, { now, tenantId }),
+    opsConsoleRepo.jobEventsByName(op, day, tenantId),
+  ]);
   const cards = tenantCards(tenantId ? rows.filter((r) => r.id === tenantId) : rows, now, t);
   const latestBeat = beats[0]?.lastBeatAt ?? null;
   const workerSilent = !latestBeat || now.getTime() - latestBeat.getTime() > t.workerSilentMinutes * 60_000;

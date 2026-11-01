@@ -129,10 +129,7 @@
           "page": null
         }
       },
-      "missingInfo": [
-        "What is the commodity or nature of goods?",
-        "What are the dimensions of each pallet?"
-      ],
+      "missingInfo": ["What is the commodity or nature of goods?", "What are the dimensions of each pallet?"],
       "language": "en",
       "notes": null
     },

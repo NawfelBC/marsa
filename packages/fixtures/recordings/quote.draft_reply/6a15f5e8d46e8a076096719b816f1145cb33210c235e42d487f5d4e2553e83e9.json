@@ -25,9 +25,7 @@
   "recordedAt": "2026-10-31T00:17:34.106Z",
   "latencyMs": 10199,
   "input": {
-    "assumptions": [
-      "Rates subject to space and final dimensions"
-    ],
+    "assumptions": ["Rates subject to space and final dimensions"],
     "channel": "email",
     "customer": {
       "contactName": "Daniel Costa",
@@ -37,9 +35,7 @@
     "missingInfo": [],
     "options": [
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "Delivery by Rift Valley Forwarders",
           "Bill of lading fee",
@@ -57,9 +53,7 @@
         "transitDays": "23 days"
       },
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "Delivery by Nairobi Freight Partners",
           "Bill of lading fee",
@@ -81,9 +75,7 @@
     "originalSubject": "Rate request: Sea Jebel Ali to Nairobi",
     "request": "Jebel Ali → Nairobi, ready {{day+0}}",
     "signature": "Sara Thomas\nKanzara Cargo Services",
-    "styleRules": [
-      "Write \"all-in\" next to every price"
-    ],
+    "styleRules": ["Write \"all-in\" next to every price"],
     "tone": "formal",
     "validUntil": "{{day+7}}"
   },

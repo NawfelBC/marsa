@@ -8,9 +8,7 @@
       "subject": "Re: Rate request 1x40HC Shekou to Khor Fakkan",
       "body": "Dear Crescent Auto Parts team,\n\nThank you for your request for sea freight (FCL) Shekou (Shenzhen) to Khor Fakkan (1 × 40HC, 18,000 kg, auto parts, ready Wed 28 Oct). Our offer is below:\n\nOption A · direct\nRouting: direct\nPrice: AED 12,392 all-in\nInclusions: Sea freight\nExclusions: Duties and taxes\n\nThis offer is valid until Tue 3 Nov.\n\nAssumptions:\n- Rates subject to space and final dimensions\n- Ready date not given: priced for Wed 28 Oct\n\nPlease let us know if you would like to confirm this option.\n\nSara Thomas\nKanzara Cargo Services",
       "language": "en",
-      "usedOptionLabels": [
-        "Option A · direct"
-      ],
+      "usedOptionLabels": ["Option A · direct"],
       "notes": null
     },
     "rawText": "{\n  \"subject\": \"Re: Rate request 1x40HC Shekou to Khor Fakkan\",\n  \"body\": \"Dear Crescent Auto Parts team,\\n\\nThank you for your request for sea freight (FCL) Shekou (Shenzhen) to Khor Fakkan (1 × 40HC, 18,000 kg, auto parts, ready Wed 28 Oct). Our offer is below:\\n\\nOption A · direct\\nRouting: direct\\nPrice: AED 12,392 all-in\\nInclusions: Sea freight\\nExclusions: Duties and taxes\\n\\nThis offer is valid until Tue 3 Nov.\\n\\nAssumptions:\\n- Rates subject to space and final dimensions\\n- Ready date not given: priced for Wed 28 Oct\\n\\nPlease let us know if you would like to confirm this option.\\n\\nSara Thomas\\nKanzara Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct\"\n  ],\n  \"notes\": null\n}"
@@ -37,12 +35,8 @@
     "missingInfo": [],
     "options": [
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
-        "keyInclusions": [
-          "Sea freight"
-        ],
+        "keyExclusions": ["Duties and taxes"],
+        "keyInclusions": ["Sea freight"],
         "label": "Option A · direct",
         "routing": "direct",
         "sellTotal": "AED 12,392",
@@ -53,9 +47,7 @@
     "originalSubject": "Rate request 1x40HC Shekou to Khor Fakkan",
     "request": "Sea freight (FCL) Shekou (Shenzhen) → Khor Fakkan, 1 × 40HC, 18,000 kg, auto parts, ready {{day+1}}",
     "signature": "Sara Thomas\nKanzara Cargo Services",
-    "styleRules": [
-      "Write \"all-in\" next to every price"
-    ],
+    "styleRules": ["Write \"all-in\" next to every price"],
     "tone": "formal",
     "validUntil": "{{day+7}}"
   },

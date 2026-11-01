@@ -132,10 +132,7 @@ export async function ReportPage({
   const canAct = hasAtLeast(user.role, 'manager');
   const today = localDateString(now, tenant.timezone);
   // The period the Chief of Staff would write next: the last full week, or last month.
-  const lastStart =
-    kind === 'week'
-      ? addDays(weekStartDate(today), -7)
-      : lastMonthStart(today);
+  const lastStart = kind === 'week' ? addDays(weekStartDate(today), -7) : lastMonthStart(today);
   const kindTitle = kind === 'week' ? 'Weekly results' : 'Monthly results';
   const phoneTitle = kind === 'week' ? 'Weekly report' : 'Monthly report';
   const kindSwitch = (fullWidth = false) => (

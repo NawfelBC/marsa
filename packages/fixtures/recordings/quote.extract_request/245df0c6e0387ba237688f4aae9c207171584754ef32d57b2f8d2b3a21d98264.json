@@ -172,11 +172,7 @@
           "page": null
         }
       },
-      "missingInfo": [
-        "What is the total weight?",
-        "What is the commodity?",
-        "When is the cargo ready?"
-      ],
+      "missingInfo": ["What is the total weight?", "What is the commodity?", "When is the cargo ready?"],
       "language": "en",
       "notes": null
     },

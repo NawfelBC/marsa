@@ -148,9 +148,7 @@
           "page": null
         }
       },
-      "missingInfo": [
-        "What is the total gross weight of the cargo?"
-      ],
+      "missingInfo": ["What is the total gross weight of the cargo?"],
       "language": "en",
       "notes": null
     },
