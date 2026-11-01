@@ -54,7 +54,11 @@ test.describe('Operator: a new client', () => {
     const crew = main(page).getByRole('region', { name: 'Crew members' });
     const modeOfCoordinator = crew.getByLabel('Mode of Operations Coordinator');
     await expect(modeOfCoordinator).toHaveValue('draft_only');
+    // Active needs the company's golden test (D9), from the console as from the crew page.
     await modeOfCoordinator.selectOption('normal');
+    await modeOfCoordinator.locator('xpath=ancestor::form').getByRole('button', { name: 'Set' }).click();
+    await expect(crew.getByText(/Run this company's golden test first/)).toBeVisible();
+    await modeOfCoordinator.selectOption('paused');
     await modeOfCoordinator.locator('xpath=ancestor::form').getByRole('button', { name: 'Set' }).click();
     await expect(crew.getByText('Mode saved.')).toBeVisible();
 

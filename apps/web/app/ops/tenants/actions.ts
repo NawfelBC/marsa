@@ -2,7 +2,7 @@
 
 import { findRecordingsDir, goldenRoot, goldenSuites } from '@marsa/ai';
 import { PACKAGES, CREW_ROLE_KEYS, isRoleInPackage } from '@marsa/core/crew';
-import { CREW_PROMPTS } from '@marsa/core/crew-modes';
+import { CREW_PROMPTS, canSwitchMode } from '@marsa/core/crew-modes';
 import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
 import { debugLoggingActive, POLICY_KEYS } from '@marsa/core/rules';
 import { normalizeDomain } from '@marsa/core/forwarding';
@@ -131,6 +131,24 @@ export const setCrewModeOpsAction = tracedAction(
     const role = z.enum(CREW_ROLE_KEYS).safeParse(formData.get('roleKey'));
     const mode = z.enum(CREW_MODES).safeParse(formData.get('mode'));
     if (!ctx || !role.success || !mode.success) return { error: 'Pick a mode.' };
+    // The same rule as the crew page (D9): Active only once the company's golden test passed in 30 days.
+    const from = await tenantsRepo.crewMode(ctx.scope, role.data);
+    if (from === null) return { error: 'This crew member is not hired: change the package first.' };
+    const now = clock.now();
+    const decision = canSwitchMode({
+      from,
+      to: mode.data,
+      actor: 'operator',
+      isDemo: ctx.tenant.isDemo,
+      goldenPassed:
+        mode.data === 'normal' && !ctx.tenant.isDemo
+          ? await tenantsRepo.goldenTestPassed(ctx.scope, {
+              suites: CREW_PROMPTS[role.data],
+              since: new Date(now.getTime() - 30 * 86_400_000),
+            })
+          : false,
+    });
+    if (!decision.ok) return { error: decision.reason };
     const before = await tenantsRepo.setCrewMode(ctx.scope, {
       roleKey: role.data,
       mode: mode.data,
