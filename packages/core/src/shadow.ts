@@ -2,6 +2,7 @@ import type { Mode, ObservationKind, RateUnit } from './enums';
 import type { Surcharge } from './freight/rates';
 import { convertMinor, type FxTable, type MarginRule } from './freight/quote';
 import { formatMoney, formatNumber } from './format';
+import { LOCODES } from './locodes';
 import { observationPrice, shortDay } from './rate-memory';
 
 // The shadow run's report (M14 §5, the sales tool): a forwarder's past emails become (a) their rate book,
@@ -283,6 +284,13 @@ export interface RateBookLane {
   rows: Array<{ kind: 'Sold' | 'Bought'; party: string; price: string; date: string; validity: string }>;
 }
 
+// The report's fonts are Latin: words written only in Arabic would print as nothing.
+const hasLatin = (text: string | null | undefined) => Boolean(text && /[A-Za-z]/.test(text));
+const LOCODE_NAME = new Map(LOCODES.map((l) => [l.code, l.name]));
+/** A place as written, else the name of its code, else a note that it was written in Arabic. */
+const placeText = (text: string, code: string | null) =>
+  hasLatin(text) ? text : ((code && LOCODE_NAME.get(code)) ?? code ?? '(written in Arabic)');
+
 const MODE_TEXT: Record<Mode, string> = { air: 'Air', sea_fcl: 'Sea FCL', sea_lcl: 'Sea LCL', road: 'Road' };
 
 /** A price as written; a whole-shipment total says so, so it is not read as a rate per kg or container. */
@@ -301,7 +309,7 @@ export function rateBook(
     const entry = lanes.get(key) ?? {
       lane: {
         key,
-        title: `${o.originText} → ${o.destinationText}`,
+        title: `${placeText(o.originText, o.originCode)} → ${placeText(o.destinationText, o.destinationCode)}`,
         mode: o.mode,
         modeText: MODE_TEXT[o.mode],
         marginText: margin ? `your margin ${percentText(margin.percent)}` : null,
@@ -328,7 +336,7 @@ export function rateBook(
         .sort((a, b) => b.observedOn.localeCompare(a.observedOn))
         .map((o) => ({
           kind: o.kind === 'sold' ? ('Sold' as const) : ('Bought' as const),
-          party: o.party ?? '-',
+          party: hasLatin(o.party) ? o.party! : '-',
           price: bookPrice(o),
           date: shortDay(o.observedOn),
           validity: o.validTo ? `to ${shortDay(o.validTo)}` : '-',

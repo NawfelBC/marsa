@@ -148,11 +148,9 @@ export async function shadowReport(
   const live = observations.filter((o) => o.status !== 'dismissed' && o.confidence >= accepted);
   const asked = await rateMemoryRepo.historyQuoteRequests(scope, { importId: input.importId ?? null });
   // The report's fonts are Latin: a name without Latin letters is shown by its address.
+  const latin = (name: string | null) => (name && /[A-Za-z]/.test(name) ? name : null);
   const customerOf = (m: (typeof asked)[number]) =>
-    m.organizationName ??
-    (m.fromName && /[A-Za-z]/.test(m.fromName) ? m.fromName : null) ??
-    m.fromAddress ??
-    'Unknown';
+    latin(m.organizationName) ?? latin(m.fromName) ?? m.fromAddress ?? 'Unknown';
   // A sold price is named like the request it answered, not by the name its email greeted.
   const threadCustomer = new Map(
     asked.flatMap((m) => (m.threadId ? [[m.threadId, customerOf(m)] as const] : [])),

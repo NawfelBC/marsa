@@ -60,6 +60,22 @@ const req = (over: Partial<ShadowRequest> = {}): ShadowRequest => ({
 const NO_MARGINS = { margins: new Map(), defaultMarginPercent: 14, fx };
 
 describe('rateBook', () => {
+  it('a lane or party written only in Arabic is named by its code (the report font is Latin)', () => {
+    const [lane] = rateBook([
+      obs({
+        originCode: 'AEJEA',
+        originText: 'جبل علي',
+        destinationCode: 'SADMM',
+        destinationText: 'الدمام',
+        party: 'شركة البركة',
+      }),
+    ]);
+    expect(lane!.title).toBe('Jebel Ali → Dammam');
+    expect(lane!.rows[0]!.party).toBe('-');
+    const [unknown] = rateBook([obs({ originCode: null, originText: 'جبل علي' })]);
+    expect(unknown!.title).toBe('(written in Arabic) → Jebel Ali');
+  });
+
   it('groups by lane, busiest first, newest first inside a lane', () => {
     const book = rateBook([
       obs(),
