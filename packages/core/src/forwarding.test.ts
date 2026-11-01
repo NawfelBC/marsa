@@ -87,6 +87,12 @@ describe('sender allowlist (B102)', () => {
     ['', false],
     [null, false],
   ])('%s → %s', (address, allowed) => expect(senderAllowed(address, list)).toBe(allowed));
+
+  it('a free-mail domain in the domain list allows nobody: everyone in the world has an address there', () => {
+    const wide = { allowedSenderDomains: ['gmail.com', 'hotmail.co.uk'], allowedSenderAddresses: [] };
+    expect(senderAllowed('stranger@gmail.com', wide)).toBe(false);
+    expect(senderAllowed('stranger@hotmail.co.uk', wide)).toBe(false);
+  });
 });
 
 describe('Authentication-Results (B102)', () => {

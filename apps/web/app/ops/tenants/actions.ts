@@ -5,6 +5,8 @@ import { PACKAGES, CREW_ROLE_KEYS, isRoleInPackage } from '@marsa/core/crew';
 import { CREW_PROMPTS } from '@marsa/core/crew-modes';
 import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
 import { debugLoggingActive, POLICY_KEYS } from '@marsa/core/rules';
+import { normalizeDomain } from '@marsa/core/forwarding';
+import { isFreeMailDomain } from '@marsa/core/inbound';
 import {
   asOperator,
   forTenant,
@@ -308,7 +310,15 @@ const Forwarding = z.object({
     .email('The alias, like company@usemarsa.com.')
     .refine((a) => a.endsWith('@usemarsa.com'), 'The alias is on usemarsa.com (created in Spacemail first).'),
   allowedSenderDomains: z
-    .array(z.string().regex(/^@?[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Domains like company.ae.'))
+    .array(
+      z
+        .string()
+        .regex(/^@?[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Domains like company.ae.')
+        .refine(
+          (d) => !isFreeMailDomain(normalizeDomain(d)),
+          'A free-mail domain (gmail.com, outlook.com…) would let anyone forward. List those people by their address.',
+        ),
+    )
     .max(20),
   allowedSenderAddresses: z.array(z.email('Addresses like owner@gmail.com.')).max(50),
 });

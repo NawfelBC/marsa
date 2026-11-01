@@ -1,4 +1,4 @@
-import { emailDomain } from './inbound';
+import { emailDomain, isFreeMailDomain } from './inbound';
 
 // Email forwarding intake for pilots (B102): a client's staff forward emails to their alias on Marsa's
 // shared mailbox (khaleej@usemarsa.com). Everything here is pure: which tenant a message is for, whether
@@ -62,7 +62,10 @@ export function senderAllowed(address: string | null | undefined, list: SenderAl
   if (!a) return false;
   if (list.allowedSenderAddresses.some((x) => x.trim().toLowerCase() === a)) return true;
   const domain = emailDomain(a);
-  return domain !== null && list.allowedSenderDomains.some((d) => normalizeDomain(d) === domain);
+  // A free-mail domain names no company: listing gmail.com would let anyone in. Those people are listed
+  // by their own address.
+  if (domain === null || isFreeMailDomain(domain)) return false;
+  return list.allowedSenderDomains.some((d) => normalizeDomain(d) === domain);
 }
 
 /** "@KhaleejCargo.ae " → "khaleejcargo.ae". */
