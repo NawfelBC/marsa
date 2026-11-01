@@ -82,18 +82,20 @@ describe('worker', () => {
 
   it('refuses to start against a database without the schema', async () => {
     const admin = handleOf(worker.db).pool;
-    await admin.query('drop database if exists marsa_empty');
-    await admin.query('create database marsa_empty');
+    // Named per process: two sessions running this suite on one Postgres must not share it.
+    const name = `marsa_empty_${process.pid}`;
+    await admin.query(`drop database if exists ${name}`);
+    await admin.query(`create database ${name}`);
     const empty = createWorker({
       // Whatever the test database is called (a session may run on its own copy).
-      databaseUrl: TEST_DATABASE_URL.replace(/\/[^/?]+(\?|$)/, '/marsa_empty$1'),
+      databaseUrl: TEST_DATABASE_URL.replace(/\/[^/?]+(\?|$)/, `/${name}$1`),
       log: createLogger({ service: 'test', env: 'test', level: 'fatal', destination }),
       version: 'test',
       healthPort: 0,
     });
     await expect(empty.start()).rejects.toThrow(/pnpm db:migrate/);
     await empty.db.close();
-    await admin.query('drop database if exists marsa_empty');
+    await admin.query(`drop database if exists ${name}`);
   });
 
   it('registers the heartbeat schedule', async () => {

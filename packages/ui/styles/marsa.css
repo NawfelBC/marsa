@@ -4808,6 +4808,15 @@ ul.plain-list {
 .actionbar .bar-side.fit {
   flex: 0 0 auto;
 }
+/* Two worded buttons ("Post corrected", "Ask supplier to correct") fill a 360 px phone to the pixel with
+   Linux's fonts: narrower sides and gap there, the 390 px design unchanged. */
+@media (max-width: 379px) {
+  .actionbar {
+    gap: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
 .seg.nowrap > * {
   white-space: nowrap;
   padding-left: 6px;
