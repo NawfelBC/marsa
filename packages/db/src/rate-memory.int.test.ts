@@ -1,10 +1,11 @@
+import { PgBoss } from 'pg-boss';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
 import { writeAudit } from './audit';
 import { filesRepo, inboxRepo, messagesRepo, pricingRepo, rateMemoryRepo } from './repos';
 import { forTenant, unwrap } from './scope';
 import { files, rateSheets } from './schema';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 // Rate memory storage (M14): an import's progress, observations stored once per dedupe key, the lane
 // lookup the Pricing Officer reads, confirm (a rate on the system sheet) and dismiss, history kept out of
@@ -379,5 +380,37 @@ describe('review fixes', () => {
       externalId: `live-${Math.random()}`,
     });
     expect(live).toMatchObject({ created: true, duplicate: false, status: 'new' });
+  });
+});
+
+describe('shadowRunState', () => {
+  it("follows the company's latest shadow.run job through the queue, and only its own", async () => {
+    const url = process.env.TEST_DATABASE_URL ?? 'postgres://marsa:marsa@localhost:5433/marsa_test';
+    const boss = new PgBoss({ connectionString: url, supervise: false, schedule: false });
+    await boss.start();
+    try {
+      await boss.createQueue('shadow.run').catch(() => undefined);
+      const c = await createTestTenant(db);
+      const d = await createTestTenant(db);
+      expect(await rateMemoryRepo.shadowRunState(c.scope)).toBeNull();
+      const id = (await boss.send('shadow.run', { tenantId: c.id, traceId: 't' }))!;
+      const set = (state: string, extra = sql``) =>
+        unwrap(db).execute(
+          sql`update pgboss.job set state = ${state}::pgboss.job_state ${extra} where id = ${id}`,
+        );
+      expect(await rateMemoryRepo.shadowRunState(c.scope)).toMatchObject({ state: 'queued' });
+      expect(await rateMemoryRepo.shadowRunState(d.scope)).toBeNull();
+      await set('active', sql`, started_on = now()`);
+      expect(await rateMemoryRepo.shadowRunState(c.scope)).toMatchObject({ state: 'running' });
+      await set('failed', sql`, completed_on = now(), output = '{"message":"model timed out"}'::jsonb`);
+      expect(await rateMemoryRepo.shadowRunState(c.scope)).toMatchObject({
+        state: 'failed',
+        message: 'model timed out',
+      });
+      await set('completed', sql`, completed_on = now()`);
+      expect(await rateMemoryRepo.shadowRunState(c.scope)).toBeNull();
+    } finally {
+      await boss.stop({ graceful: false, timeout: 2000 });
+    }
   });
 });

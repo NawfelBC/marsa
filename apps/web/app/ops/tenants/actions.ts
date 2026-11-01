@@ -4,7 +4,6 @@ import { findRecordingsDir, goldenRoot, goldenSuites } from '@marsa/ai';
 import { PACKAGES, CREW_ROLE_KEYS, isRoleInPackage } from '@marsa/core/crew';
 import { CREW_PROMPTS } from '@marsa/core/crew-modes';
 import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
-import { importsInProgress } from '@marsa/core/rate-memory';
 import { debugLoggingActive, POLICY_KEYS } from '@marsa/core/rules';
 import {
   asOperator,
@@ -28,6 +27,7 @@ import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
 import { clock, db, env } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
+import { shadowRunBlock } from '../_lib/shadow-run';
 
 // Setting a client up and running it from the operator console (02 §2.17, 01 §6.6). Operators only; every
 // change is audited (tenantAdminRepo, updateSettings, setCrewMode); credentials are encrypted here and
@@ -451,6 +451,10 @@ export const reextractRatesAction = tracedAction(
   async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
     const ctx = await operatorFor(formData.get('tenantId'));
     if (!ctx) return { error: 'This tenant no longer exists.' };
+    // Re-reading while a shadow run prices from rate memory would change it under the report.
+    const shadow = await rateMemoryRepo.shadowRunState(ctx.scope);
+    if (shadow && shadow.state !== 'failed')
+      return { error: 'A shadow run is in progress: re-run the extraction once its report is ready.' };
     const importId = z.uuid().safeParse(formData.get('importId'));
     await runWithContext({ tenantId: ctx.tenant.id }, () =>
       queue().send('rates.reextract', { importId: importId.success ? importId.data : null }),
@@ -471,11 +475,13 @@ export const shadowRunAction = tracedAction(
   async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
     const ctx = await operatorFor(formData.get('tenantId'));
     if (!ctx) return { error: 'This tenant no longer exists.' };
-    // Prices still being read would be missing from the report.
-    const imports = await rateMemoryRepo.listImports(ctx.scope, 10);
-    if (imports.length === 0) return { error: 'Import past emails first.' };
-    if (importsInProgress(imports, clock.now()))
-      return { error: 'Wait until the import is done: prices are still being read.' };
+    // One run at a time, and none while prices are still being read (the page's buttons say the same).
+    const [imports, shadow] = await Promise.all([
+      rateMemoryRepo.listImports(ctx.scope, 10),
+      rateMemoryRepo.shadowRunState(ctx.scope),
+    ]);
+    const blocked = shadowRunBlock({ imports, shadow }, clock.now());
+    if (blocked) return { error: blocked };
     const importId = z.uuid().safeParse(formData.get('importId'));
     await runWithContext({ tenantId: ctx.tenant.id }, () =>
       queue().send(

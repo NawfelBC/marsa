@@ -2,6 +2,19 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## One shadow run at a time (2026-11-01)
+
+Nawfel: show that a shadow run is in progress and never run two for the same company. Decision B216.
+
+Done:
+- [x] `rateMemoryRepo.shadowRunState` (pg-boss job state, tenant-filtered; int test through queued,
+  running, failed and completed with a real pg-boss; tenancy case).
+- [x] `ops/_lib/shadow-run.ts` `shadowRunBlock` (unit tests) shared by the /ops page and both actions;
+  page refreshes while a run is under way; failed run shown with its reason.
+- [x] e2e `rate-memory.spec.ts`: after starting a run, Shadow run and Re-run extraction wait with the
+  reason. lint, typecheck, test, test:integration, build, rate-memory + ops e2e green.
+- [ ] Not deployed (with migration 0031 and the /ops upload fix).
+
 ## Import progress and the past-emails panel (2026-11-01)
 
 Nawfel's local test: "done · Rates 1" while most emails were still being read; the /ops panel listed Shadow

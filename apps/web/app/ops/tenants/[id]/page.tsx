@@ -43,7 +43,8 @@ import { TenantHealth } from '../../_components/tenant-health';
 import { tenantCards, thresholds } from '../../_lib/overview';
 import { ViewAsButton } from '../../_components/view-as-button';
 import { demoPresenter } from '../../_lib/demo';
-import { opsAgo } from '../../_lib/format';
+import { opsAgo, opsShort } from '../../_lib/format';
+import { shadowRunBlock } from '../../_lib/shadow-run';
 import {
   disconnectAction,
   inviteLinkAction,
@@ -91,7 +92,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
   if (!tenant) notFound();
   const scope = forTenant(db(), systemContext(tenant.id, currentTraceId()));
   const now = clock.now();
-  const [users, crew, rules, connections, overview, memory, imports, shadow] = await Promise.all([
+  const [users, crew, rules, connections, overview, memory, imports, shadow, shadowJob] = await Promise.all([
     opsRepo.listTenantUsersForOps(op, tenant.id),
     tenantsRepo.listCrew(scope),
     tenantsRepo.getRules(scope),
@@ -100,15 +101,13 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
     rateMemoryRepo.memoryStats(scope),
     rateMemoryRepo.listImports(scope, 10),
     rateMemoryRepo.shadowReports(scope, 5),
+    rateMemoryRepo.shadowRunState(scope),
   ]);
   const row = overview.find((r) => r.id === tenant.id);
-  // Prices still being read: a shadow run now would miss them (the button waits, and so does the action).
+  // Prices still being read, or a shadow run already under way: the buttons wait, and so do the actions.
   const reading = importsInProgress(imports, now);
-  const shadowWait = reading
-    ? 'Wait until the import is done: prices are still being read.'
-    : imports.length === 0
-      ? 'Import past emails first.'
-      : null;
+  const shadowRunning = shadowJob !== null && shadowJob.state !== 'failed';
+  const shadowWait = shadowRunBlock({ imports, shadow: shadowJob }, now);
   const card = row ? (tenantCards([row], now, thresholds())[0] ?? null) : null;
   const forwardingConn = connections.find((c) => c.kind === 'forwarding' && c.status === 'connected');
   const forwarding = forwardingConn ? forwardingRepo.forwardingConfig(forwardingConn.config) : null;
@@ -594,7 +593,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
               <div className="ops-ctl-form ops-ctl-top">
                 <ImportUpload actingAs={null} tenantId={tenant.id} />
               </div>
-              {reading ? <AutoRefresh seconds={4} /> : null}
+              {reading || shadowRunning ? <AutoRefresh seconds={4} /> : null}
               {imports.length > 0 ? (
                 <DataTable
                   caption="Imports"
@@ -639,6 +638,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                           hidden={{ ...hidden, importId: i.id }}
                           submit="Re-run"
                           submitName={`Re-run the extraction of ${i.filename ?? i.source}`}
+                          disabled={shadowRunning}
                           inline
                         />
                       ),
@@ -679,7 +679,18 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                     inline
                   />
                 </div>
-                {shadowWait ? <span className="d">{shadowWait}</span> : null}
+                {shadowWait ? (
+                  <span className="d">{shadowWait}</span>
+                ) : shadowJob?.state === 'failed' ? (
+                  <span className="d">
+                    The last shadow run failed at {opsShort(shadowJob.at, now)}
+                    {shadowJob.message ? `: ${shadowJob.message}` : ''}. Run it again, or see{' '}
+                    <a className="lnk" href="/ops/jobs">
+                      Jobs
+                    </a>
+                    .
+                  </span>
+                ) : null}
               </div>
               {shadow.length > 0 ? (
                 <div className="ctl">

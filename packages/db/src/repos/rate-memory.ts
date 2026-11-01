@@ -782,3 +782,44 @@ export async function shadowReports(scope: TenantDb, limit = 5) {
     .orderBy(desc(files.createdAt))
     .limit(limit);
 }
+
+/** The company's latest shadow run as the queue holds it: waiting or running, failed, or finished. */
+export type ShadowRunState =
+  { state: 'queued' | 'running'; since: Date } | { state: 'failed'; at: Date; message: string | null } | null;
+
+/**
+ * Read from pg-boss itself, so a retry, an expiry or a crash shows as it is. Null when the company never ran
+ * one, its latest finished, or the queue does not exist yet (a fresh database).
+ */
+export async function shadowRunState(scope: TenantDb): Promise<ShadowRunState> {
+  // cross-tenant: whether the queue's table exists at all (no tenant data).
+  const queue = await unwrap(scope).execute<{ exists: boolean }>(
+    sql`select to_regclass('pgboss.job') is not null as exists`,
+  );
+  if (!queue.rows[0]?.exists) return null;
+  const result = await unwrap(scope).execute<{
+    state: string;
+    created_on: string;
+    started_on: string | null;
+    completed_on: string | null;
+    output: unknown;
+  }>(
+    sql`select state::text as state, created_on, started_on, completed_on, output from pgboss.job
+      where name = 'shadow.run' and data->>'tenantId' = ${scope.tenantId}
+      order by created_on desc limit 1`,
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+  if (row.state === 'created' || row.state === 'retry')
+    return { state: 'queued', since: new Date(row.created_on) };
+  if (row.state === 'active') return { state: 'running', since: new Date(row.started_on ?? row.created_on) };
+  if (row.state === 'failed') {
+    const output = row.output as { message?: unknown } | null;
+    return {
+      state: 'failed',
+      at: new Date(row.completed_on ?? row.created_on),
+      message: typeof output?.message === 'string' ? output.message.slice(0, 200) : null,
+    };
+  }
+  return null;
+}

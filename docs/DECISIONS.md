@@ -1351,3 +1351,15 @@ Format: date · decision · reason · how to reverse.
   import is done, and `shadowRunAction` refuses the same on the server. The upload uses the kit's
   `FileDrop` on both pages.
   - To reverse: revert the commit and add a migration dropping `messages.rates_read_at`.
+- **B216 (2026-11-01, one shadow run at a time per company).** Nawfel asked to see a running shadow run
+  and to stop a second one starting. The queue's own job is the lock: `rateMemoryRepo.shadowRunState`
+  reads the company's latest `shadow.run` job in pg-boss (queued, running, failed, or nothing), so a retry,
+  an expiry or a crash shows as it is and no state of ours can drift. pg-boss has no "one queued or running
+  per key" policy (`stately` lets one wait behind one running), and a queue's policy is fixed when it is
+  created, so the check is ours: `shadowRunBlock` (web `ops/_lib`) gives the reason the /ops page shows
+  under the disabled Shadow run and Re-run extraction buttons and the actions refuse with ("A shadow run
+  is in progress (started 19:58)…"). Re-extraction waits too: it would change rate memory under the
+  report. The page refreshes every 4 s while a run is under way, so the report appears on its own; a
+  failed last run is said with its reason and a link to Jobs. The 60-second singleton throttle stays as
+  the backstop for two clicks in the same instant.
+  - To reverse: revert the commit.

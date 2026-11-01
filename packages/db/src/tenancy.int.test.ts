@@ -1,5 +1,6 @@
 import { newTraceId } from '@marsa/core/trace';
 import { and, eq, gte, sql } from 'drizzle-orm';
+import { PgBoss } from 'pg-boss';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, dbErrorText, testDb, type TestTenant } from '../test/factories';
 import * as audit from './audit';
@@ -2609,6 +2610,23 @@ const CASES: Record<string, Record<string, Case>> = {
     },
     shadowReports: async () => {
       expect(await repos.rateMemoryRepo.shadowReports(b.scope)).toEqual([]);
+    },
+    shadowRunState: async () => {
+      const boss = new PgBoss({
+        connectionString: process.env.TEST_DATABASE_URL ?? 'postgres://marsa:marsa@localhost:5433/marsa_test',
+        supervise: false,
+        schedule: false,
+      });
+      await boss.start();
+      try {
+        await boss.createQueue('shadow.run').catch(() => undefined);
+        const c = await createTestTenant(db);
+        await boss.send('shadow.run', { tenantId: c.id, traceId: newTraceId() });
+        expect(await repos.rateMemoryRepo.shadowRunState(c.scope)).toMatchObject({ state: 'queued' });
+        expect(await repos.rateMemoryRepo.shadowRunState(b.scope)).toBeNull();
+      } finally {
+        await boss.stop({ graceful: false, timeout: 2000 });
+      }
     },
   },
   rateRequestsRepo: {

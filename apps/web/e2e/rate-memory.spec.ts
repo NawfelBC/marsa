@@ -262,6 +262,15 @@ test('/ops: past emails, re-run extraction and the shadow run', async ({ page },
   await section.getByRole('button', { name: 'Shadow run' }).click();
   await confirmDialog(page, 'Shadow run');
   await expect(section.getByText('Shadow run started')).toBeVisible();
+  // One at a time: until its report is ready, a second run (and a re-extraction) waits, and says why.
+  await page.reload();
+  const shadow = section.getByRole('button', { name: 'Shadow run' });
+  const report = section.getByRole('link', { name: /^Shadow run \d{4}-\d{2}-\d{2}\.pdf$/ });
+  if ((await report.count()) === 0) {
+    await expect(shadow).toBeDisabled();
+    await expect(section.getByRole('button', { name: 'Re-run extraction' })).toBeDisabled();
+    await expect(section.getByText(/^A shadow run is in progress \(started /)).toBeVisible();
+  }
 });
 
 /** A small .mbox of past emails (one partner rate, one sent quote), as Gmail Takeout or readpst gives it. */
