@@ -63,7 +63,10 @@ const runtime: AiRuntime = {
       AI_FAKE_MODE: RECORD ? 'record' : 'replay',
       GEMINI_INLINE_MAX_BYTES: 20_000_000,
     },
-    { fixtureStore: new DirectoryFixtureStore(`${FIXTURES}recordings`) },
+    {
+      fixtureStore: new DirectoryFixtureStore(`${FIXTURES}recordings`),
+      recordOnlyMissing: process.env.AI_RECORD_ONLY_MISSING === '1',
+    },
   ),
   registry: promptRegistry(),
   pricing: {},
@@ -144,6 +147,20 @@ describe('morning brief at the brief time (M8 gate)', () => {
   it('not before 07:30 local time', async () => {
     await run();
     expect(sent).toHaveLength(0);
+  });
+
+  it('"Send me a test" before brief time does not take the place of the real brief (pilot readiness)', async () => {
+    current = new Date('2026-10-27T03:00:00Z'); // 07:00 Dubai: the owner is setting up
+    await briefJob({ db, system: () => asSystem(db, newTraceId()), ai: runtime, notifier, clock, log })({
+      id: newTraceId(),
+      name: 'brief.compose_and_send',
+      data: { tenantId: t.id, testFor: t.owner.id },
+    } as unknown as Job<unknown>);
+    expect(sent).toHaveLength(1);
+    const scope = forTenant(db, systemContext(t.id, newTraceId()));
+    // Nothing is stored as today's brief: the 07:30 run still finds none.
+    expect(await briefsRepo.briefOn(scope, { userId: t.owner.id, forDate: '2026-10-27' })).toBeNull();
+    sent.length = 0;
   });
 
   it('at 07:30 it goes out once, with the Mission Control numbers of the same day', async () => {

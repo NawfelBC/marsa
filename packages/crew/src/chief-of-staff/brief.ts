@@ -195,6 +195,34 @@ export async function composeAndSendBrief(
     }
     const template = briefTemplate({ salutation, period, figures, decisions, currency: tenant.currency });
     const text = renderBrief(template);
+    // "Send me a test" is not today's brief: stored as one, it would stop the real 07:30 brief ("already
+    // sent") or overwrite the one the owner's WhatsApp replies are read against.
+    if (input.testFor) {
+      await deps.notifier.notify({
+        tenantId: scope.tenantId,
+        recipients: [{ userId: user.id }],
+        channels: brief.channel === 'whatsapp' ? ['whatsapp'] : ['email'],
+        kind: 'system',
+        title: `Morning brief (test) · ${period.label}`,
+        body: text,
+        link: '/app',
+        email: {
+          subject: `Morning brief (test) · ${period.label}`,
+          heading: `Good morning, ${salutation}`,
+          paragraphs: text.split('\n').slice(1),
+          action: { label: 'Open Mission Control', url: '/app' },
+        },
+        whatsapp: {
+          template: { name: template.template, language: 'en', params: template.params },
+          text,
+          key: `brief-test:${scope.tenantId}:${user.id}:${now.getTime()}`,
+        },
+        traceId: scope.ctx.traceId,
+      });
+      sent += 1;
+      last = { briefId: '', text };
+      continue;
+    }
     const saved = await briefsRepo.saveBrief(scope, {
       forDate: today,
       periodStart: period.start,
