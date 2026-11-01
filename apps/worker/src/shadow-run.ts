@@ -14,6 +14,7 @@ import {
   type ShadowObservation,
   type ShadowRequest,
 } from '@marsa/core/shadow';
+import { aiThresholds } from '@marsa/core/thresholds';
 import { localDateString } from '@marsa/core/time';
 import { newTraceId } from '@marsa/core/trace';
 import { dryRunQuote, shadowReportPdf } from '@marsa/crew';
@@ -141,7 +142,10 @@ export async function shadowReport(
   const tz = tenant.timezone;
   const fx = rules.invoices.fx;
   const { rows: observations } = await rateMemoryRepo.listObservations(scope, { timeZone: tz, limit: 5_000 });
-  const live = observations.filter((o) => o.status !== 'dismissed');
+  // As live pricing: a price the operator dismissed, or read with less than "accepted" confidence, is
+  // neither a margin, a currency habit nor what they sent.
+  const accepted = aiThresholds((tenant.aiConfig as Record<string, unknown>).thresholds).accepted;
+  const live = observations.filter((o) => o.status !== 'dismissed' && o.confidence >= accepted);
   const asked = await rateMemoryRepo.historyQuoteRequests(scope, { importId: input.importId ?? null });
   // The report's fonts are Latin: a name without Latin letters is shown by its address.
   const customerOf = (m: (typeof asked)[number]) =>
@@ -166,6 +170,12 @@ export async function shadowReport(
   }));
   const requests: ShadowRequest[] = [];
   const width = Math.max(1, deps.concurrency ?? 4);
+  // Margins as of a day are the same for every request that day: learned once per day.
+  const marginsByDay = new Map<string, ReturnType<typeof learnedMargins>>();
+  const marginsOn = (day: string) => {
+    if (!marginsByDay.has(day)) marginsByDay.set(day, learnedMargins(shadowObs, fx, day));
+    return marginsByDay.get(day)!;
+  };
   for (let i = 0; i < asked.length; i += width) {
     const batch = await Promise.all(
       asked.slice(i, i + width).map(async (m) => {
@@ -175,10 +185,13 @@ export async function shadowReport(
           threadId: m.threadId,
           after: at,
           timeZone: tz,
+          minConfidence: accepted,
         });
         // What Marsa knew on the day: margins learned from quotes sold before it, never from this answer.
-        const margins = learnedMargins(shadowObs, fx, day);
+        const margins = marginsOn(day);
         const started = Date.now();
+        // One request the AI cannot answer (an outage longer than callAi's retries) is reported as not
+        // priced, with the reason; it never throws away the hours of the rest of the run.
         const result = await dryRunQuote(
           { scope, ai: deps.ai, rules, timeZone: tz, storage: deps.storage },
           {
@@ -192,7 +205,14 @@ export async function shadowReport(
                 fallback: '',
               }) || null,
           },
-        );
+        ).catch((error: unknown): Awaited<ReturnType<typeof dryRunQuote>> => {
+          deps.log.warn({ event: 'shadow.request_failed', messageId: m.id, err: error });
+          return {
+            kind: 'hand_to_person' as const,
+            reason: 'Not read: the AI service did not answer in time. Run the shadow run again to include it',
+            lane: null,
+          };
+        });
         const draftMs = Date.now() - started;
         if (!('lane' in result)) return null;
         const lane =

@@ -489,6 +489,17 @@ describe('uploaded export', () => {
     expect((await rateMemoryRepo.listObservations(scope, { timeZone: 'Asia/Dubai' })).total).toBe(n);
   });
 
+  it('a shadow run still writes its report when the AI fails on a request (pilot readiness)', async () => {
+    // The scripted AI does not answer quote.extract_request: as a Gemini outage longer than callAi's
+    // retries. One request must not throw away the run: it is reported as not priced, with the reason.
+    const { shadowReport } = await import('./shadow-run');
+    const result = await shadowReport({ db, ai, storage, clock, log }, scope, { importId });
+    expect(result.requests).toHaveLength(1);
+    expect(result.requests[0]).toMatchObject({ outcome: 'hand_to_person', marsa: null });
+    expect(result.requests[0]!.note).toMatch(/AI service did not answer/);
+    expect(result.pdf.byteLength).toBeGreaterThan(1_000);
+  });
+
   it('another company sees none of it', async () => {
     const s = forTenant(db, systemContext(other.id, newTraceId(), 'pricing_officer'));
     expect((await rateMemoryRepo.listObservations(s, { timeZone: 'Asia/Dubai' })).total).toBe(0);
