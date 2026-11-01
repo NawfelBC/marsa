@@ -84,4 +84,37 @@ describe('newMessagesToRetry', () => {
       .onConflictDoUpdate({ target: [tenantCrew.tenantId, tenantCrew.roleKey], set: { mode: 'off' } });
     expect(await ids()).not.toContain(stuck);
   });
+
+  it('live mail comes before past emails, and says which is which (pilot readiness)', async () => {
+    // During a 90-day import thousands of past emails are still `new`: the 200 picked must not all be them.
+    const t = await createTestTenant(db);
+    const [conn] = await unwrap(db)
+      .insert(connections)
+      .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'Mail' })
+      .returning({ id: connections.id });
+    const insert = (source: 'live' | 'upload', createdAt: Date) =>
+      unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: t.id,
+          connectionId: conn!.id,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: newTraceId(),
+          status: 'new',
+          source,
+          createdAt,
+        })
+        .returning({ id: messages.id })
+        .then((r) => r[0]!.id);
+    const past = await insert('upload', new Date(Date.now() - 7_200_000));
+    const live = await insert('live', new Date(Date.now() - 3_600_000));
+    const rows = (await repo.newMessagesToRetry(asSystem(db), new Date(), 5000)).filter((r) =>
+      [past, live].includes(r.id),
+    );
+    expect(rows).toEqual([
+      { id: live, tenantId: t.id, history: false },
+      { id: past, tenantId: t.id, history: true },
+    ]);
+  });
 });

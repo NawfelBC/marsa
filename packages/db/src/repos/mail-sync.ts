@@ -38,24 +38,28 @@ export const CREW_OFF_NOTE =
  */
 export async function newMessagesToRetry(system: SystemDb, before: Date, limit = 200) {
   // cross-tenant: recovery covers every tenant.
-  return unwrap(system)
-    .select({ id: messages.id, tenantId: messages.tenantId })
-    .from(messages)
-    .leftJoin(
-      tenantCrew,
-      and(eq(tenantCrew.tenantId, messages.tenantId), eq(tenantCrew.roleKey, 'operations_coordinator')),
-    )
-    .where(
-      and(
-        eq(messages.direction, 'inbound'),
-        eq(messages.status, 'new'),
-        lte(messages.createdAt, before),
-        or(isNull(messages.processingError), eq(messages.processingError, CREW_OFF_NOTE)),
-        or(isNull(tenantCrew.mode), ne(tenantCrew.mode, 'off')),
-      ),
-    )
-    .orderBy(asc(messages.createdAt))
-    .limit(limit);
+  const history = sql<boolean>`${messages.source} in ('history', 'upload')`;
+  return (
+    unwrap(system)
+      .select({ id: messages.id, tenantId: messages.tenantId, history })
+      .from(messages)
+      .leftJoin(
+        tenantCrew,
+        and(eq(tenantCrew.tenantId, messages.tenantId), eq(tenantCrew.roleKey, 'operations_coordinator')),
+      )
+      .where(
+        and(
+          eq(messages.direction, 'inbound'),
+          eq(messages.status, 'new'),
+          lte(messages.createdAt, before),
+          or(isNull(messages.processingError), eq(messages.processingError, CREW_OFF_NOTE)),
+          or(isNull(tenantCrew.mode), ne(tenantCrew.mode, 'off')),
+        ),
+      )
+      // Live mail first: during a big import thousands of past emails wait their turn (B215).
+      .orderBy(asc(history), asc(messages.createdAt))
+      .limit(limit)
+  );
 }
 
 /** The mailbox a Graph notification is for (the webhook knows only the subscription id). */

@@ -31,7 +31,7 @@ import type { JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
 import { z } from 'zod';
-import { INITIAL_SYNC_DAYS } from './mail-sync';
+import { HISTORY_PRIORITY, INITIAL_SYNC_DAYS } from './mail-sync';
 
 // Rate memory (M14): past emails in, prices out. `history.import` reads an uploaded export and
 // `mail.backfill` a mailbox's Inbox and Sent Items, one bounded page per run, each re-queueing itself until
@@ -53,7 +53,12 @@ export const IMPORT_PAGE = 250;
 type Send = (
   job: JobName,
   payload: Record<string, unknown>,
-  options?: { singletonKey?: string; singletonSeconds?: number; startAfterSeconds?: number },
+  options?: {
+    singletonKey?: string;
+    singletonSeconds?: number;
+    startAfterSeconds?: number;
+    priority?: number;
+  },
 ) => Promise<void>;
 
 export interface RateMemoryJobDeps {
@@ -97,7 +102,7 @@ async function queueRead(
   await deps.send(
     MESSAGE_JOB,
     { messageId, tenantId, traceId },
-    { singletonKey: `message:${messageId}`, singletonSeconds: 300 },
+    { singletonKey: `message:${messageId}`, singletonSeconds: 300, priority: HISTORY_PRIORITY },
   );
 }
 

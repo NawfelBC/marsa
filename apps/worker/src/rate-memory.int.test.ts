@@ -517,6 +517,34 @@ describe('uploaded export', () => {
   });
 });
 
+describe('past emails wait behind live mail (pilot readiness)', () => {
+  it('a history import queues its emails at a lower priority than live mail', async () => {
+    // One worker reads message.received oldest first: 5,000 past emails at the same priority would hold
+    // every company's live quote requests for hours.
+    const fresh = await createTestTenant(db, { name: 'Priority Freight' });
+    const imp = await upload(fresh, await exportZip());
+    const sends: Array<{ name: string; options: Record<string, unknown> | undefined }> = [];
+    const job = historyImportJob({
+      db,
+      ai,
+      storage,
+      clock,
+      log,
+      send: async (name, _data, options) => {
+        sends.push({ name, options: options as Record<string, unknown> | undefined });
+      },
+    });
+    await job({
+      id: newTraceId(),
+      data: { tenantId: fresh.id, traceId: newTraceId(), importId: imp.id },
+      retryCount: 0,
+    } as unknown as Job<unknown>);
+    const reads = sends.filter((s) => s.name === 'message.received');
+    expect(reads.length).toBeGreaterThan(0);
+    expect(reads.every((s) => typeof s.options?.priority === 'number' && s.options.priority < 0)).toBe(true);
+  });
+});
+
 describe('import progress', () => {
   it('is done only once every stored email is read for prices', async () => {
     const fresh = await createTestTenant(db);

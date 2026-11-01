@@ -44,7 +44,12 @@ export const RECOVER_MESSAGES_JOB = 'messages.recover' satisfies JobName;
 type Send = (
   job: JobName,
   payload: Record<string, unknown>,
-  options?: { singletonKey?: string; singletonSeconds?: number; startAfterSeconds?: number },
+  options?: {
+    singletonKey?: string;
+    singletonSeconds?: number;
+    startAfterSeconds?: number;
+    priority?: number;
+  },
 ) => Promise<void>;
 
 export interface MailDeps {
@@ -206,13 +211,24 @@ export async function queueProcessing(
   messageId: string,
   tenantId: string,
   traceId: string,
+  priority?: number,
 ) {
   await deps.send(
     MESSAGE_RECEIVED,
     { messageId, tenantId, traceId },
-    { singletonKey: `message:${messageId}`, singletonSeconds: 300 },
+    {
+      singletonKey: `message:${messageId}`,
+      singletonSeconds: 300,
+      ...(priority !== undefined ? { priority } : {}),
+    },
   );
 }
+
+/**
+ * Past emails share message.received with live mail, read one at a time oldest first: below live mail's
+ * priority (0) a 90-day import never holds a company's new quote request behind thousands of old ones.
+ */
+export const HISTORY_PRIORITY = -10;
 
 // ---------- messages.recover (every 10 minutes) ----------
 
@@ -225,7 +241,9 @@ export function messagesRecoverJob(deps: Pick<MailDeps, 'system' | 'clock' | 'se
       deps.system(),
       new Date(deps.clock.now().getTime() - STUCK_NEW_MS),
     );
-    for (const m of stuck) await queueProcessing(deps, m.id, m.tenantId, newTraceId());
+    // A past email waits behind live mail here too (HISTORY_PRIORITY), as when its import queued it.
+    for (const m of stuck)
+      await queueProcessing(deps, m.id, m.tenantId, newTraceId(), m.history ? HISTORY_PRIORITY : undefined);
     if (stuck.length > 0) deps.log.warn({ event: 'messages.recover.requeued', count: stuck.length });
   };
 }

@@ -293,13 +293,19 @@ export function createWorker(options: WorkerOptions): Worker {
           send: async (
             name: JobName,
             payload: Record<string, unknown>,
-            options: { singletonKey?: string; singletonSeconds?: number; startAfterSeconds?: number } = {},
+            options: {
+              singletonKey?: string;
+              singletonSeconds?: number;
+              startAfterSeconds?: number;
+              priority?: number;
+            } = {},
           ) => {
             await boss.send(name, payload, {
               ...queuePolicy(name),
               singletonKey: options.singletonKey,
               singletonSeconds: options.singletonSeconds,
               startAfter: options.startAfterSeconds,
+              ...(options.priority !== undefined ? { priority: options.priority } : {}),
             });
           },
         };
