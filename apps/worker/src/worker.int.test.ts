@@ -85,7 +85,8 @@ describe('worker', () => {
     await admin.query('drop database if exists marsa_empty');
     await admin.query('create database marsa_empty');
     const empty = createWorker({
-      databaseUrl: TEST_DATABASE_URL.replace(/\/marsa_test$/, '/marsa_empty'),
+      // Whatever the test database is called (a session may run on its own copy).
+      databaseUrl: TEST_DATABASE_URL.replace(/\/[^/?]+(\?|$)/, '/marsa_empty$1'),
       log: createLogger({ service: 'test', env: 'test', level: 'fatal', destination }),
       version: 'test',
       healthPort: 0,
