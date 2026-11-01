@@ -49,6 +49,8 @@ describe('ignore rules (02 §3.1 step 2)', () => {
   it.each([
     [{ 'Auto-Submitted': 'auto-replied' }, 'Re: KCS-10318', true],
     [{ 'auto-submitted': 'no' }, 'Re: KCS-10318', false],
+    // RFC 3834 "auto-generated": billing systems sending invoices, carrier booking confirmations.
+    [{ 'Auto-Submitted': 'auto-generated' }, 'Invoice INV-20931 for KCS-10318', false],
     [{ 'X-Autoreply': 'yes' }, 'Hello', true],
     [{ Precedence: 'auto_reply' }, 'Hello', true],
     [{}, 'Automatic reply: KCS-10318 documents', true],

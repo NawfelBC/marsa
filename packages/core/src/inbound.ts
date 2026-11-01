@@ -66,7 +66,9 @@ const header = (headers: Headers, name: string) =>
 /** Out-of-office and other automatic replies (rule 2): headers first, then the subject. */
 export function isAutoReply(headers: Headers, subject: string | null): boolean {
   const auto = header(headers, 'Auto-Submitted');
-  if (auto && auto.toLowerCase() !== 'no') return true;
+  // Only a reply made automatically hides an email: "auto-generated" is how billing systems send invoices
+  // and carriers their booking confirmations (RFC 3834).
+  if (auto && /^\s*auto-replied/i.test(auto)) return true;
   if (header(headers, 'X-Autoreply') || header(headers, 'X-Autorespond')) return true;
   const precedence = header(headers, 'Precedence')?.toLowerCase();
   if (precedence === 'auto_reply') return true;
