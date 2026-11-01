@@ -3436,6 +3436,11 @@ button.side-user-row:hover {
   justify-content: space-between;
   gap: 8px;
 }
+/* The age keeps its line ("1 h", not "1" over "h"); a long title wraps beside it instead. */
+.q-top > .meta {
+  flex: none;
+  white-space: nowrap;
+}
 .q-title {
   font-size: 13.5px;
   font-weight: 600;
