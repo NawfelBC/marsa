@@ -1394,20 +1394,21 @@ Format: date · decision · reason · how to reverse.
     negotiation). `shadow.run` may run 4 hours (a busy forwarder's 90 days), and a run with no AI call on
     its trace for 10 minutes counts as stopped and no longer holds the B216 lock.
   - To reverse: revert the commits.
-- **B218 (2026-11-02, end-to-end tests run before a deploy and nightly, not on every push).** After the
-  Actions minutes reset, one day of pushes (11 CI runs) used about 330 of the month's 2,000 minutes: a CI
-  run bills about 35 minutes, 22 of them the browser job (build, e2e at both widths, `seed:verify`,
-  offline `demo:check`). Decisions:
-  - A push to main runs the static and backend jobs only (about 13 billed minutes). The browser job runs
-    when `ci.yml` is called (`workflow_call`, `browser-only: true`) by the Deploy workflow on the commit it
-    deploys and by the nightly on days with new commits, on a pull request, or by hand.
-  - Deploy: a first short job checks that the commit's push CI passed (as before, docs-only commits fall
-    back to the last code commit), then the browser job, then the deploy. Nothing reaches the demo without
-    the full suite passing on that commit.
-  - CI's concurrency group carries the caller and the event, so a push can't cancel a deploy's or the
-    nightly's end-to-end run.
+- **B218 (2026-11-02, CI runs when we deploy, not on every push; checks run locally before a push).**
+  After the Actions minutes reset, one day of pushes (11 CI runs) used about 330 of the month's 2,000
+  minutes: a CI run bills about 35 minutes (static 2, backend 11, browser 22). Nawfel's call: run CI only
+  when deploying, run the checks locally before every commit and push, and fix what a deploy finds.
+  - `ci.yml` has no push or pull-request trigger: it runs when the Deploy workflow calls it
+    (`workflow_call`) on the commit it deploys, or by hand. Deploy runs the whole of CI first and deploys
+    only if every job passes, so nothing reaches an environment without the full suite on that commit.
+  - `images.yml` runs by hand only: the deploy builds the same images before it migrates or changes
+    anything. The nightly keeps its performance budgets and live evals (days with new commits only).
+  - Before every push: `pnpm format:check lint typecheck test`, plus `pnpm test:integration` when
+    `packages/db`, the worker or the jobs change and the affected e2e specs when a screen changes. A red
+    main is found at the next deploy at the latest.
+  - CI's concurrency group carries the caller and the environment, so a hand-run CI doesn't cancel a
+    deploy's checks, nor a demo deploy a production one's.
   - The seed integration tests get a 120 s timeout: a demo seed takes 13–16 s on a runner and several
     tests seed two or three times, so the suite's 30 s failed them on slow runs.
-  - Run the affected e2e specs locally before pushing a UI change: CI no longer catches them on the push.
-  - To reverse: remove the browser job's `if` in `ci.yml` and the `browser` job in `deploy.yml` and
-    `nightly.yml`.
+  - To reverse: give `ci.yml` back its `push` trigger (and `images.yml` its paths), and have Deploy check
+    the commit's push run instead of calling CI.

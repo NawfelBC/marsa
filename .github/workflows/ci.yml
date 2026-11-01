@@ -2,34 +2,25 @@ name: CI
 
 # Three jobs instead of eight (B95 in docs/DECISIONS.md): every job pays for its own runner,
 # install and rounding to the minute, so checks that share a setup share a job. The Docker images build in
-# images.yml when what they depend on changes, and nightly. Docs-only pushes don't run CI at all; the deploy
-# accepts them when the last code commit passed.
+# the deploy (images.yml by hand).
 #
-# A push runs the static and backend jobs (about 13 billed minutes). The browser job (about 22) runs when
-# the Deploy workflow calls it on the commit it deploys, in the nightly run, on a pull request or by hand
-# (B218): end to end on every push spent the month's Actions minutes in about a week.
+# Not on push (B218): checks run locally before every push (`pnpm lint typecheck test`, plus the affected
+# e2e specs), and this whole workflow runs when the Deploy workflow calls it on the commit it deploys, or by
+# hand. CI on every push spent the month's Actions minutes in about a week.
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: &docs-only
-      - 'docs/**'
-      - 'design/**'
-      - '**/*.md'
-  pull_request:
-    paths-ignore: *docs-only
   workflow_dispatch:
   workflow_call:
     inputs:
-      browser-only:
-        description: Only the browser job (the caller checks that this commit's push CI passed)
-        type: boolean
-        default: false
+      environment:
+        description: The environment the caller deploys to (keeps two deploys' runs apart)
+        type: string
+        default: ''
 
-# By caller and trigger too (called, github.workflow and event_name are the caller's): a push to main must not
-# cancel the end-to-end run of a deploy or of the nightly, nor one of those the other.
+# By caller and environment (called, the github context is the caller's): a hand-run CI doesn't cancel a
+# deploy's, nor a demo deploy's a production one.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.environment }}
   cancel-in-progress: true
 
 env:
@@ -48,7 +39,6 @@ env:
 jobs:
   static:
     name: Format, lint, typecheck, unit tests, Terraform
-    if: ${{ !inputs.browser-only }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -84,7 +74,6 @@ jobs:
 
   backend:
     name: Integration tests and AI evals
-    if: ${{ !inputs.browser-only }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
@@ -128,7 +117,6 @@ jobs:
   browser:
     # One Next.js build for both widths and the demo scenarios (they have their own database and server).
     name: End to end and demo scenarios
-    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     services:

@@ -26,48 +26,18 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Only main, and only a commit CI passed (protect the environments with required reviewers too). A push
-  # runs CI's static and backend jobs; the end-to-end job runs here, on the commit deployed (B218).
-  ci-passed:
+  # Only main, and only after the whole of CI passes on the commit deployed (B218: pushes don't run CI).
+  # Protect the environments with required reviewers too.
+  ci:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 50
-
-      - name: CI passed for this commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.sha }}
-        # Docs-only commits have no CI run (ci.yml paths-ignore): then the last commit with a run must have
-        # passed, and only docs may have changed since.
-        run: |
-          for sha in $(git rev-list --max-count=50 "$TAG"); do
-            conclusion=$(gh run list --workflow CI --commit "$sha" --event push --json conclusion --jq '.[0].conclusion')
-            [ -n "$conclusion" ] && break
-          done
-          echo "CI for $sha: ${conclusion:-none}"
-          [ "$conclusion" = "success" ]
-          if [ "$sha" != "$TAG" ]; then
-            changed=$(git diff --name-only "$sha" "$TAG" | grep -vE '^(docs|design)/|\.md$' || true)
-            [ -z "$changed" ] || { echo "Changed since $sha without CI:"; echo "$changed"; exit 1; }
-          fi
-
-  browser:
-    needs: ci-passed
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
     with:
-      browser-only: true
+      environment: ${{ inputs.environment }}
 
   deploy:
-    needs: browser
+    needs: ci
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     timeout-minutes: 45

@@ -305,10 +305,9 @@ Whenever `demo.tfvars` changes, set `TF_VARS` again.
 ### 5. First deploy
 
 Run **Actions › Deploy › Run workflow**, environment `demo` (`gh workflow run deploy.yml -f environment=demo`),
-from a commit whose push CI passed. The workflow:
+on main. The workflow:
 
-1. runs CI's end-to-end job and the offline demo scenarios on that commit (a push doesn't run them, B218)
-   and stops if they fail;
+1. runs the whole of CI on that commit (pushes don't run CI, B218) and stops if any job fails;
 2. builds the three images and pushes them to `ghcr.io/<owner>/marsa-web|worker|tools:<sha>` with the
    run's own `GITHUB_TOKEN`;
 3. on the first deploy, creates the web app and the jobs with `terraform apply`, then runs the migration
@@ -499,4 +498,4 @@ for Docker. On a smaller VM pass `--build-arg BUILD_CPUS=1 --build-arg BUILD_HEA
 least: a 2 GB VM is killed during `next build` with exit 137).
 
 `infra/docker/smoke-web.sh [image]` runs the web image as the demo does and checks the host routing,
-`/api/health`, the worker inside the container and a clean stop on SIGTERM. CI runs it on every push.
+`/api/health`, the worker inside the container and a clean stop on SIGTERM. The Images workflow runs it.

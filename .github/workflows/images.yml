@@ -5,21 +5,7 @@ name: Images
 # alone still shows up at the deploy, which builds the images before it migrates or changes anything.
 
 on:
-  push:
-    branches: [main]
-    paths: &image-inputs
-      - 'infra/docker/**'
-      - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
-      - '.nvmrc'
-      - 'apps/*/package.json'
-      - 'packages/*/package.json'
-      - 'apps/web/next.config.ts'
-      - '.dockerignore'
-      - '.github/workflows/images.yml'
-  pull_request:
-    paths: *image-inputs
+  # By hand only (B218): the Deploy workflow builds the same images before it migrates or changes anything.
   workflow_dispatch:
 
 concurrency:
