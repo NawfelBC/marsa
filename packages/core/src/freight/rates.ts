@@ -48,6 +48,8 @@ export interface RateRow {
   validFrom: string;
   validTo: string;
   sheetName?: string | null;
+  /** When its sheet was imported (ISO): of two rows starting the same day, the later import corrects the other. */
+  importedAt?: string;
 }
 
 /** A quote the engine cannot price safely: it goes to a person with this message (02 §3.6). */

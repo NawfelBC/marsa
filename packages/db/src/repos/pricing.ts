@@ -40,6 +40,7 @@ export async function ratesForLane(
       validFrom: rates.validFrom,
       validTo: rates.validTo,
       sheetName: rateSheets.name,
+      sheetCreatedAt: rateSheets.createdAt,
     })
     .from(rates)
     .innerJoin(rateSheets, and(eq(rateSheets.id, rates.rateSheetId), eq(rateSheets.tenantId, rates.tenantId)))
@@ -68,10 +69,11 @@ export async function ratesForLane(
       asc(rates.transitDays),
       asc(rates.id),
     );
-  return rows.map((r) => ({
+  return rows.map(({ sheetCreatedAt, ...r }) => ({
     ...r,
     minChargeMinor: r.minChargeMinor === null ? null : Number(r.minChargeMinor),
     viaName: r.routing?.startsWith('via ') ? r.routing.slice(4) : null,
+    importedAt: sheetCreatedAt.toISOString(),
   }));
 }
 

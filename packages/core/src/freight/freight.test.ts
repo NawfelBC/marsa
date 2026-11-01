@@ -780,6 +780,30 @@ describe('overlapping rates (10-testing #29)', () => {
     });
     expect(options.map((o) => o.rateRefs)).toEqual([['r-new']]);
   });
+
+  it('same start date: the sheet imported later is the correction and wins, even when dearer', () => {
+    // A carrier re-issues its 1 Nov sheet with a GRI: the old copy is still active (not Replaced).
+    const old: RateRow = { ...lufthansa, id: 'r-old', importedAt: '2026-10-20T08:00:00.000Z' };
+    const corrected: RateRow = {
+      ...lufthansa,
+      id: 'r-fixed',
+      importedAt: '2026-10-28T08:00:00.000Z',
+      breaks: lufthansa.breaks.map((b) => ({ ...b, priceMinor: b.priceMinor + 100 })),
+    };
+    const build = (rates: RateRow[]) =>
+      buildOptions({
+        ...q1194,
+        rates,
+        marginRules,
+        defaultMarkupPercent: 14,
+        roundSellTo: 1,
+        maxOptions: 3,
+        order: 'cheapest_first',
+        usualPick: 'cheapest',
+      }).map((o) => o.rateRefs);
+    expect(build([old, corrected])).toEqual([['r-fixed']]);
+    expect(build([corrected, old])).toEqual([['r-fixed']]);
+  });
 });
 
 describe('M9 review fixes (pricing engine)', () => {

@@ -524,10 +524,14 @@ export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
     // A rate without a known carrier is its own option: unknown carriers are not one carrier.
     const key = `${p.rate.carrierName ?? `rate:${p.rate.id}`}|${routingOf(p.rate)}`;
     const seen = distinct.get(key);
-    // Two overlapping rows for one carrier and routing: the newer one wins, then the cheaper (10-testing #29).
+    // Two overlapping rows for one carrier and routing: the newer one wins (10-testing #29). On the same
+    // start day the later import is a corrected sheet (a GRI, a typo) and wins; within one import, the cheaper.
     const newer = seen && p.rate.validFrom > seen.rate.validFrom;
     const same = seen && p.rate.validFrom === seen.rate.validFrom;
-    if (!seen || newer || (same && p.totalMinor < seen.totalMinor)) distinct.set(key, p);
+    const imported = (r: RateRow) => r.importedAt ?? '';
+    const laterImport = same && imported(p.rate) > imported(seen.rate);
+    const sameImport = same && imported(p.rate) === imported(seen.rate);
+    if (!seen || newer || laterImport || (sameImport && p.totalMinor < seen.totalMinor)) distinct.set(key, p);
   }
   const byPrice = (a: (typeof priced)[number], b: (typeof priced)[number]) => a.totalMinor - b.totalMinor;
   const bySpeed = (a: (typeof priced)[number], b: (typeof priced)[number]) =>
