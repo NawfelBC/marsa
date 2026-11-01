@@ -461,6 +461,21 @@ describe('shadowSummary', () => {
     ]);
   });
 
+  it('speaks of the margins the rows were priced with, not those learned after them', () => {
+    // Every pair falls after the requests: each row carries the settings' 14%, so the summary says so.
+    const requests = [req({ marsa: { ...req().marsa!, marginPercent: 14, marginLearned: false } })];
+    const margins = new Map([[shadowLaneKey(requests[0]!.lane!), { percent: 55, pairs: 3 }]]);
+    const s = shadowSummary(requests, [obs()], shadowRows(requests, fx, TZ), {
+      margins,
+      defaultMarginPercent: 14,
+      fx,
+    });
+    expect(s.lines).toContain(
+      'Marsa saw both your buying and your selling price on 1 lane only after these requests, so it priced them with the margins in your settings (14% by default).',
+    );
+    expect(s.lines.join(' ')).not.toContain('typically 55%');
+  });
+
   it('with no learned margin it says the settings were used; a sold price alone is no bought rate', () => {
     const requests = [req({ outcome: 'no_rate', marsa: null })];
     const s = shadowSummary(requests, [obs({ kind: 'sold' })], shadowRows(requests, fx, TZ), NO_MARGINS);

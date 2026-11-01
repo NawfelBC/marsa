@@ -537,8 +537,13 @@ export function shadowSummary(
   const theirs = median(replies);
   const marsa = median(requests.map((r) => r.draftMs));
 
-  const pairs = [...options.margins.values()].reduce((n, m) => n + m.pairs, 0);
-  const typical = median([...options.margins.values()].map((m) => m.percent));
+  // The margins the drafts carry, not those learned after the last request: a lane counts once a row was
+  // priced with its learned margin, and "typically" is the median margin of those rows.
+  const learnedRows = requests.filter((r) => r.marsa?.marginLearned && r.lane);
+  const usedLanes = new Set(learnedRows.map((r) => shadowLaneKey(r.lane!)));
+  const used = [...options.margins].filter(([key]) => usedLanes.has(key)).map(([, m]) => m);
+  const pairs = used.reduce((n, m) => n + m.pairs, 0);
+  const typical = median(learnedRows.map((r) => r.marsa!.marginPercent));
 
   const comparable = rows.filter((r) => r.differencePercent !== null);
   const close = comparable.filter((r) => Math.abs(r.differencePercent!) <= CLOSE_PERCENT).length;
@@ -584,9 +589,11 @@ export function shadowSummary(
             `You replied in ${durationText(theirs)} (the median of the ${s(sentFound, 'reply', 'replies')} found); Marsa drafted in ${durationText(marsa)}.`,
           ]
         : []),
-      options.margins.size > 0
-        ? `Marsa priced with your own margins: learned on ${s(options.margins.size, 'lane', 'lanes')} from ${s(pairs, 'quote', 'quotes')} where it saw both your buying and your selling price (typically ${percentText(typical!)}). Where it had none yet, it used the margins in your settings (${percentText(options.defaultMarginPercent)} by default).`
-        : `No lane had both your buying and your selling price yet, so Marsa used the margins in your settings (${percentText(options.defaultMarginPercent)} by default).`,
+      usedLanes.size > 0
+        ? `Marsa priced with your own margins: learned on ${s(usedLanes.size, 'lane', 'lanes')} from ${s(pairs, 'quote', 'quotes')} where it saw both your buying and your selling price (typically ${percentText(typical!)}). Where it had none yet, it used the margins in your settings (${percentText(options.defaultMarginPercent)} by default).`
+        : options.margins.size > 0
+          ? `Marsa saw both your buying and your selling price on ${s(options.margins.size, 'lane', 'lanes')} only after these requests, so it priced them with the margins in your settings (${percentText(options.defaultMarginPercent)} by default).`
+          : `No lane had both your buying and your selling price yet, so Marsa used the margins in your settings (${percentText(options.defaultMarginPercent)} by default).`,
       ...(comparable.length > 0
         ? [
             `Against your own quotes (${comparable.length} comparable): Marsa within ${CLOSE_PERCENT}% on ${close}, lower on ${lower}, higher on ${higher}.`,
