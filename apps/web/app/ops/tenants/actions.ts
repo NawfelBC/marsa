@@ -27,7 +27,7 @@ import { sendInviteEmail } from '@/lib/invite-email';
 import { appUrl } from '@/lib/notify';
 import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
-import { clock, db, env } from '@/lib/server';
+import { clock, db, env, logger } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
 import { shadowRunActive, shadowRunBlock } from '../_lib/shadow-run';
 
@@ -102,14 +102,27 @@ export const createTenantAction = tracedAction(
         error:
           'The company was created, but that owner email is already a Marsa user. Open it from Tenants and use “Invite a user” with another email.',
       };
-    await sendInviteEmail({
+    // The company and its owner exist now: a mail server that fails must not show an error page, or the
+    // form sent again says "short name taken" and invites a second company under another name.
+    const emailed = await sendInviteEmail({
       userId: invited.userId,
       tenantId: created.tenantId,
       name: parsed.data.ownerName,
       inviterName: operator.name,
       tenantName: parsed.data.name,
       rawToken: invited.rawToken,
-    });
+    }).then(
+      () => true,
+      (err: unknown) => {
+        logger().error({ event: 'ops.invite_email_failed', tenantId: created.tenantId, err });
+        return false;
+      },
+    );
+    if (!emailed)
+      return {
+        error:
+          'The company was created, but the invite email could not be sent. Open it from Tenants and use “Get invite link” for the owner.',
+      };
     redirect(`/ops/tenants/${created.tenantId}`);
   },
 );
@@ -393,15 +406,25 @@ export const inviteTenantUserAction = tracedAction(
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the form.' };
     const invited = await usersRepo.inviteUser(ctx.scope, { ...parsed.data, department: null }, clock.now());
     if (!invited.ok) return { error: 'That email is already a user.' };
-    await sendInviteEmail({
+    const emailed = await sendInviteEmail({
       userId: invited.userId,
       tenantId: ctx.tenant.id,
       name: parsed.data.name,
       inviterName: ctx.operator.name,
       tenantName: ctx.tenant.name,
       rawToken: invited.rawToken,
-    });
+    }).then(
+      () => true,
+      (err: unknown) => {
+        logger().error({ event: 'ops.invite_email_failed', tenantId: ctx.tenant.id, err });
+        return false;
+      },
+    );
     revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    if (!emailed)
+      return {
+        error: `${parsed.data.name} was added, but the invite email could not be sent. Use “Get invite link” in the users table.`,
+      };
     return { error: null, done: `Invited ${parsed.data.name}.` };
   },
 );

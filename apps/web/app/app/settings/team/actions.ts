@@ -93,6 +93,7 @@ export const resendInviteAction = tracedAction(async (formData: FormData): Promi
   if (!member) notFound();
   const reissued = await usersRepo.reissueInvite(scope, userId, clock.now());
   if (reissued) {
+    // A mail server that fails is logged (and in /ops errors), not an error page: the owner can resend.
     await sendInviteEmail({
       userId,
       tenantId: scope.tenantId,
@@ -100,7 +101,7 @@ export const resendInviteAction = tracedAction(async (formData: FormData): Promi
       inviterName: user.name,
       tenantName: user.tenantName ?? 'your company',
       rawToken: reissued.rawToken,
-    });
+    }).catch((err: unknown) => logger().error({ event: 'team.invite_email_failed', err }));
   }
   revalidatePath('/app/settings/team');
 });
