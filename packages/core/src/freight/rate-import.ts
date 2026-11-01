@@ -155,8 +155,36 @@ const isoDate = (cell: string | undefined): string | null | false => {
   return date.toISOString().slice(0, 10);
 };
 
+/** Fields whose cells are amounts of money. */
+const PRICE_FIELD = /^(break:\d+|per_20|per_40|per_40hc|per_shipment|per_wm|min|fsc|ssc)$/;
+
 /** An ISO 4217 code the runtime knows (so "TBA" and "XXX" are not currencies). */
 const CURRENCIES = new Set(Intl.supportedValuesOf('currency'));
+
+/**
+ * Currencies a freight sheet's headers name ("20GP (USD)", "Rate in EUR"). Only the ones forwarders quote
+ * in: "All in" or "Min" are three letters too, and "ALL" is a currency code.
+ */
+const HEADER_CURRENCIES = [
+  'USD',
+  'EUR',
+  'AED',
+  'SAR',
+  'KWD',
+  'BHD',
+  'OMR',
+  'QAR',
+  'GBP',
+  'CNY',
+  'INR',
+  'JPY',
+];
+const headerCurrencies = (header: string) =>
+  HEADER_CURRENCIES.filter((c) => new RegExp(`(^|[^A-Za-z])${c}([^A-Za-z]|$)`, 'i').test(header));
+
+/** "EUR 1,200" → "EUR": the code written in front of a price. */
+const prefixCurrency = (cell: string | undefined) =>
+  /^\s*([A-Za-z]{3})\s?(?=[\d.,-])/.exec(cell ?? '')?.[1]?.toUpperCase();
 
 /**
  * Every data row through the mapping (02 §2.11.2 step 5): places to UN/LOCODE for the sheet's mode,
@@ -176,10 +204,33 @@ export function parseRateRows(
     rowNumbers?: number[];
     /** A semicolon CSV writes decimals with a comma. */
     decimalComma?: boolean;
+    /** The header row: a currency named on the price columns must be the sheet's. */
+    headers?: string[];
   },
 ): ImportResult {
   const decimalComma = sheet.decimalComma ?? false;
   const col = (field: RateField) => Object.entries(mapping).find(([, f]) => f === field)?.[0];
+  // A USD sheet imported with the AED the form starts on would cost every quote 3.67 times too little.
+  if (sheet.headers && col('currency') === undefined) {
+    const named = new Set(
+      Object.entries(mapping)
+        .filter(([, f]) => f !== null && f !== undefined && PRICE_FIELD.test(f))
+        .flatMap(([c]) => headerCurrencies(sheet.headers![Number(c)] ?? '')),
+    );
+    const other = [...named].find((c) => c !== sheet.currency.toUpperCase());
+    if (named.size === 1 && other)
+      return {
+        rates: [],
+        errors: [
+          {
+            // The header's own line, as the spreadsheet numbers it (the data starts on the line after).
+            row: sheet.headerRow + 1,
+            message: `The price columns say ${other}, but the sheet's currency is ${sheet.currency.toUpperCase()}. Choose ${other} and import again`,
+          },
+        ],
+        lanes: 0,
+      };
+  }
   const cell = (row: string[], field: RateField) => {
     const c = col(field);
     return c === undefined ? undefined : row[Number(c)]?.trim();
@@ -208,7 +259,33 @@ export function parseRateRows(
       });
       return;
     }
-    const currency = (cell(row, 'currency') || sheet.currency).toUpperCase();
+    // A code written on the prices ("USD 42") is the row's currency when no column says otherwise; one
+    // that contradicts the currency column fails the row instead of being dropped.
+    const written = [
+      ...new Set(
+        row
+          .filter((_, k) => {
+            const f = mapping[k];
+            return f !== null && f !== undefined && PRICE_FIELD.test(f);
+          })
+          .map(prefixCurrency)
+          .filter((c): c is string => c !== undefined && CURRENCIES.has(c)),
+      ),
+    ];
+    if (written.length > 1) {
+      errors.push({
+        row: line,
+        message: `Prices on this row are in ${written.join(' and ')}: one currency per row`,
+      });
+      return;
+    }
+    const column = cell(row, 'currency')?.toUpperCase() || null;
+    if (column && written[0] && written[0] !== column) {
+      const price = row.find((c) => prefixCurrency(c) === written[0])!.trim();
+      errors.push({ row: line, message: `Price ${price} is not in the row currency (${column})` });
+      return;
+    }
+    const currency = (column ?? written[0] ?? sheet.currency).toUpperCase();
     if (!/^[A-Z]{3}$/.test(currency) || !CURRENCIES.has(currency)) {
       errors.push({ row: line, message: `Unknown currency: ${currency}` });
       return;

@@ -122,6 +122,7 @@ async function sheetObservations(
       headerRow: h,
       rowNumbers: table.rowNumbers.slice(h + 1),
       decimalComma: table.delimiter === ';',
+      headers: table.rows[h] ?? [],
     });
     return result.rates.flatMap((r) => {
       const band = [...r.breaks].sort((a, b) => a.minQty - b.minQty)[0];

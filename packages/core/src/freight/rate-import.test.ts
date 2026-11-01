@@ -215,6 +215,8 @@ describe('rate sheet import (02 §2.11.2)', () => {
     expect(r.rates).toHaveLength(1);
     expect(r.rates[0]).toMatchObject({
       unit: 'per_wm',
+      // "USD 42" on a sheet set to AED is USD: the code written on the price wins over the form.
+      currency: 'USD',
       breaks: [{ minQty: 0, priceMinor: 4200 }],
       transitDays: null,
       minChargeMinor: null,
@@ -268,6 +270,55 @@ describe('rate sheet import (02 §2.11.2)', () => {
       { ...sheet, mode: 'sea_fcl' },
     );
     expect(none.errors).toEqual([{ row: 3, message: 'No price on this row' }]);
+  });
+
+  it('a currency in the price headers must match the sheet: USD prices are never stored as AED', () => {
+    const headers = ['POL', 'POD', '20GP (USD)', '40GP (USD)'];
+    const map = { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'per_40' } as const;
+    const rows = [['Shanghai', 'Jebel Ali', '1,200', '2,100']];
+    const wrong = parseRateRows(rows, map, { ...sheet, mode: 'sea_fcl', currency: 'AED', headers });
+    expect(wrong.rates).toEqual([]);
+    expect(wrong.errors).toEqual([
+      {
+        row: 2,
+        message: "The price columns say USD, but the sheet's currency is AED. Choose USD and import again",
+      },
+    ]);
+    const right = parseRateRows(rows, map, { ...sheet, mode: 'sea_fcl', currency: 'USD', headers });
+    expect(right.rates.map((r) => r.currency)).toEqual(['USD', 'USD']);
+    // "All in" is not the Albanian lek.
+    expect(
+      parseRateRows(rows, map, {
+        ...sheet,
+        mode: 'sea_fcl',
+        headers: ['POL', 'POD', '20GP all in', '40GP all in'],
+      }).errors,
+    ).toEqual([]);
+  });
+
+  it('a currency written on a price is kept; one that contradicts its row fails the row', () => {
+    const r = parseRateRows(
+      [
+        ['Shanghai', 'Jebel Ali', 'EUR 1,200', ''],
+        ['Ningbo', 'Jebel Ali', 'EUR 1,300', 'USD'],
+        ['Qingdao', 'Jebel Ali', 'EUR 1,400', ''],
+      ],
+      { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'currency' },
+      { ...sheet, mode: 'sea_fcl', currency: 'USD' },
+    );
+    expect(r.rates.map((x) => [x.breaks[0]!.priceMinor, x.currency])).toEqual([
+      [120_000, 'EUR'],
+      [140_000, 'EUR'],
+    ]);
+    expect(r.errors).toEqual([{ row: 4, message: 'Price EUR 1,300 is not in the row currency (USD)' }]);
+    const mixed = parseRateRows(
+      [['Shanghai', 'Jebel Ali', 'EUR 1,200', 'USD 2,000']],
+      { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'per_40' },
+      { ...sheet, mode: 'sea_fcl', currency: 'USD' },
+    );
+    expect(mixed.errors).toEqual([
+      { row: 3, message: 'Prices on this row are in EUR and USD: one currency per row' },
+    ]);
   });
 
   it('M9 review: real row numbers, decimal commas, dates, currencies, minimums and surcharge units', () => {

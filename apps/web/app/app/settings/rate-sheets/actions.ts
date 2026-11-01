@@ -211,6 +211,7 @@ export const importRateSheetAction = tracedAction(
       headerRow: h,
       rowNumbers: table.rowNumbers.slice(h + 1),
       decimalComma: table.delimiter === ';',
+      headers: table.rows[h] ?? [],
     });
     if (table.truncated) {
       result.errors.push({
