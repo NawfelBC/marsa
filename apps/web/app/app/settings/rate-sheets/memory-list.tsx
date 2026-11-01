@@ -193,7 +193,9 @@ export function MemoryList({
               },
               {
                 key: 'party',
-                header: 'Partner or customer',
+                // The partner (bought) or customer (sold), as the price's kind says. A short header: the
+                // column's width is the header's when it can't wrap, and the table must fit at 1440.
+                header: 'Company',
                 wrap: true,
                 render: (r) => <span className="rm-party">{r.party}</span>,
               },
