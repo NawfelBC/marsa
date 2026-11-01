@@ -3,6 +3,7 @@ import { zonedTime } from '../time';
 import { DEFAULT_OPS_THRESHOLDS, opsThresholds } from './alerts';
 import {
   bandLevel,
+  briefCron,
   briefMissed,
   cronTimeOn,
   businessMinutesBetween,
@@ -123,4 +124,25 @@ describe('briefMissed', () => {
   ])('%s', (_name, now, lastSentAt, missed) =>
     expect(briefMissed({ ...base, now, lastSentAt })).toBe(missed),
   );
+});
+
+describe("briefCron (brief.missed from the tenant's own brief settings)", () => {
+  const brief = { enabled: true, time: '07:30', days: ['mon', 'tue', 'wed', 'thu', 'fri'] };
+  it('is the brief time on its days, and nothing when off or on a public holiday', () => {
+    expect(briefCron(brief, [], '2026-11-02')).toBe('30 7 * * 1,2,3,4,5');
+    expect(briefCron({ ...brief, days: ['sun', 'mon', 'tue', 'wed', 'thu'] }, [], '2026-11-02')).toBe(
+      '30 7 * * 0,1,2,3,4',
+    );
+    expect(briefCron({ ...brief, enabled: false }, [], '2026-11-02')).toBeNull();
+    expect(briefCron(brief, ['2026-12-02'], '2026-12-02')).toBeNull();
+  });
+
+  it('a brief not sent 30 minutes after its time is missed', () => {
+    const cron = briefCron(brief, [], '2026-11-02')!;
+    const missed = (now: string, lastSentAt: Date | null) =>
+      briefMissed({ cron, timeZone: 'Asia/Dubai', now: new Date(now), lastSentAt, graceMinutes: 30 });
+    expect(missed('2026-11-02T04:10:00Z', null)).toBe(true); // 08:10 Dubai, Monday
+    expect(missed('2026-11-02T03:50:00Z', null)).toBe(false);
+    expect(missed('2026-11-02T04:10:00Z', new Date('2026-11-02T03:31:00Z'))).toBe(false);
+  });
 });

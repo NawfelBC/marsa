@@ -140,6 +140,36 @@ describe('ops.alerts_check', () => {
     expect(await boxes()).toBe(1);
   });
 
+  it("a company's brief schedule comes from its own brief settings (pilot readiness)", async () => {
+    // brief.missed read a `schedules` table nothing writes: the alert could never fire.
+    const [tenant] = await rawDb(db)
+      .insert(schema.tenants)
+      .values({
+        name: `Brief ${newTraceId().slice(-6)}`,
+        slug: `brief-${newTraceId().slice(-8).toLowerCase()}`,
+        refPrefix: 'BRF',
+        timezone: 'Asia/Dubai',
+        settings: { brief: { time: '07:30', days: ['mon', 'tue', 'wed', 'thu', 'fri'] } },
+      })
+      .returning({ id: schema.tenants.id });
+    await rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: tenant!.id, roleKey: 'chief_of_staff', enabled: true, mode: 'normal' });
+    const monday = new Date('2026-11-02T05:00:00Z'); // 09:00 Dubai
+    const snap = await opsAlertsRepo.alertSnapshot(asSystem(db), monday, DEFAULT_OPS_THRESHOLDS);
+    expect(snap.tenants.find((t) => t.id === tenant!.id)!.briefSchedule).toEqual({
+      cron: '30 7 * * 1,2,3,4,5',
+      timezone: 'Asia/Dubai',
+    });
+    // The Chief of Staff off: no brief is due, none is missed.
+    await rawDb(db)
+      .update(schema.tenantCrew)
+      .set({ mode: 'off' })
+      .where(eq(schema.tenantCrew.tenantId, tenant!.id));
+    const off = await opsAlertsRepo.alertSnapshot(asSystem(db), monday, DEFAULT_OPS_THRESHOLDS);
+    expect(off.tenants.find((t) => t.id === tenant!.id)!.briefSchedule).toBeNull();
+  });
+
   it('keeps the alert unsent and retries when the operator address is not configured', async () => {
     const [tenant] = await rawDb(db)
       .insert(schema.tenants)

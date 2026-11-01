@@ -1,11 +1,25 @@
 import type { AlertCondition, AlertSnapshot, StoredAlert } from '@marsa/core/ops/evaluate';
 import { DEFAULT_MONTHLY_AI_BUDGET_USD, type OpsThresholds } from '@marsa/core/ops/alerts';
+import { briefCron } from '@marsa/core/ops/health';
+import { parseRules } from '@marsa/core/rules';
+import { localDateString } from '@marsa/core/time';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { unwrap, type OperatorDb, type SystemDb } from '../scope';
 import { opsAlerts, tenants } from '../schema';
 
 // Operator alerts (07 §5): the snapshot the ops.alerts_check job evaluates, and the alert state it keeps
 // for deduplication and "resolved" messages. Cross-tenant by design (SystemDb), read by the console.
+
+function briefScheduleOf(settings: unknown, timezone: string, now: Date) {
+  const parsed = parseRules(settings);
+  if (!parsed.ok) return null;
+  const cron = briefCron(
+    parsed.rules.brief,
+    parsed.rules.general.publicHolidays,
+    localDateString(now, timezone),
+  );
+  return cron ? { cron, timezone } : null;
+}
 
 export async function alertSnapshot(system: SystemDb, now: Date, t: OpsThresholds): Promise<AlertSnapshot> {
   const db = unwrap(system);
@@ -59,9 +73,14 @@ export async function alertSnapshot(system: SystemDb, now: Date, t: OpsThreshold
       run<{ tenant_id: string; n: number }>(sql`
       select tenant_id, count(*)::int as n from error_events
       where kind = 'webhook.signature' and created_at >= ${webhookSince} and tenant_id is not null group by tenant_id`),
-      run<{ tenant_id: string; cron: string; timezone: string; last_sent: Date | null }>(sql`
-      select s.tenant_id, s.cron, s.timezone, (select max(sent_at) from briefs b where b.tenant_id = s.tenant_id) as last_sent
-      from schedules s where s.job_key = 'brief.compose_and_send' and s.enabled`),
+      // The brief's schedule is the tenant's own settings (Settings › Owner's brief) while its Chief of Staff
+      // works; the demo company is left out (its clock is shifted).
+      run<{ tenant_id: string; timezone: string; settings: unknown; last_sent: Date | null }>(sql`
+      select t.id as tenant_id, t.timezone, t.settings,
+        -- A brief skipped for a quiet day was handled (the operator hears about that on its own).
+        (select max(coalesce(sent_at, case when status = 'skipped' then created_at end)) from briefs b where b.tenant_id = t.id) as last_sent
+      from tenants t join tenant_crew c on c.tenant_id = t.id and c.role_key = 'chief_of_staff'
+      where c.enabled and c.mode <> 'off' and not t.is_demo`),
       // Approvals left failed after their last attempt (a non-retryable error ends them early too).
       run<{ tenant_id: string; n: number }>(sql`
       select tenant_id, count(*)::int as n from approvals
@@ -93,7 +112,7 @@ export async function alertSnapshot(system: SystemDb, now: Date, t: OpsThreshold
         spendMonthUsd: Number(one(spend, tenant.id)?.usd ?? 0),
         budgetUsd: typeof budget === 'number' ? budget : DEFAULT_MONTHLY_AI_BUDGET_USD,
         webhookSignatureFailures: one(webhooks, tenant.id)?.n ?? 0,
-        briefSchedule: brief ? { cron: brief.cron, timezone: brief.timezone } : null,
+        briefSchedule: brief ? briefScheduleOf(brief.settings, brief.timezone, now) : null,
         lastBriefSentAt: brief?.last_sent ? new Date(brief.last_sent) : null,
         executeFailures: one(executes, tenant.id)?.n ?? 0,
         connectionsInError: conns.filter((c) => c.tenant_id === tenant.id).map((c) => c.display_name),

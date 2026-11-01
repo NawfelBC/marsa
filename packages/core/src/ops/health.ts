@@ -142,6 +142,21 @@ export function cronTimeOn(cron: string, date: string): string | null {
 }
 
 /**
+ * The brief's schedule as cron, from the tenant's own brief settings (Settings › Owner's brief): null when it
+ * is off or today is a public holiday (no brief is due, so none is missed).
+ */
+export function briefCron(
+  brief: { enabled: boolean; time: string; days: readonly string[] },
+  holidays: readonly string[],
+  today: string,
+): string | null {
+  if (!brief.enabled || brief.days.length === 0 || holidays.includes(today)) return null;
+  const [hour, minute] = brief.time.split(':');
+  const days = brief.days.map((d) => DOW.indexOf(d as (typeof DOW)[number])).filter((d) => d >= 0);
+  return `${Number(minute)} ${Number(hour)} * * ${days.join(',')}`;
+}
+
+/**
  * Today's brief was due (its scheduled time plus the grace period has passed) and none was sent since
  * the scheduled time (07 §5 brief.missed).
  */
