@@ -1,24 +1,31 @@
 import ExcelJS from 'exceljs';
 import { Zip, ZipDeflate, ZipPassThrough } from 'fflate';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { preprocessFile } from './preprocess';
 import { readTables } from './table';
 import { readTenderWorkbook } from './tender-workbook';
 import { checkOfficeZip, MAX_UNZIPPED_BYTES, TOO_LARGE_UNZIPPED } from './zip-guard';
 
 // Zip bombs dressed as Office files (B122): built by streaming zeros through the compressor, so the test
-// itself never holds the unpacked size in memory.
+// itself never holds the unpacked size in memory. Building one (260 MB through the compressor) takes
+// seconds on a CI runner, so each is built once, before the tests, at level 1 (zeros pack as tightly as at
+// level 9): the tests' own time limit then measures the guard, not the setup. The guard itself inflates up
+// to 200 MB per call (it counts, it doesn't trust the header), so the tests that call it on a bomb get 30 s.
 
 const MB = 1024 * 1024;
+const built = new Map<string, Uint8Array>();
 
 /** A zip whose first part is named like an Excel sheet and unpacks to `unpackedMb` of zeros. */
 function bomb(unpackedMb: number, name = 'xl/worksheets/sheet1.xml'): Uint8Array {
+  const key = `${unpackedMb}:${name}`;
+  const cached = built.get(key);
+  if (cached) return cached;
   const out: Uint8Array[] = [];
   const zip = new Zip((error, chunk) => {
     if (error) throw error;
     out.push(chunk);
   });
-  const part = new ZipDeflate(name, { level: 9 });
+  const part = new ZipDeflate(name, { level: 1 });
   zip.add(part);
   const zeros = new Uint8Array(MB);
   for (let i = 0; i < unpackedMb; i++) part.push(zeros, i === unpackedMb - 1);
@@ -29,6 +36,7 @@ function bomb(unpackedMb: number, name = 'xl/worksheets/sheet1.xml'): Uint8Array
     all.set(c, at);
     at += c.length;
   }
+  built.set(key, all);
   return all;
 }
 
@@ -41,6 +49,13 @@ async function realXlsx(): Promise<Uint8Array> {
 }
 
 describe('checkOfficeZip (B122)', () => {
+  beforeAll(() => {
+    bomb(260);
+    bomb(260, 'word/document.xml');
+    bomb(20);
+    bomb(2);
+  }, 120_000);
+
   it('a real spreadsheet passes, with its unpacked size counted', async () => {
     const r = checkOfficeZip(await realXlsx());
     expect(r.ok && r.value.unzippedBytes).toBeGreaterThan(1000);
@@ -54,7 +69,7 @@ describe('checkOfficeZip (B122)', () => {
       error: { reason: 'too_large', message: TOO_LARGE_UNZIPPED },
     });
     expect(MAX_UNZIPPED_BYTES).toBe(200 * MB);
-  });
+  }, 30_000);
 
   it('a small file that unpacks over 100 times its size past 10 MB is refused', () => {
     expect(checkOfficeZip(bomb(20)).ok).toBe(false);
@@ -93,5 +108,5 @@ describe('checkOfficeZip (B122)', () => {
       ok: false,
       error: { message: TOO_LARGE_UNZIPPED },
     });
-  });
+  }, 30_000);
 });

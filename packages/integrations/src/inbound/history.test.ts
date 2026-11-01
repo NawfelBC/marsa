@@ -85,6 +85,7 @@ describe('readArchivePage (.zip of .eml)', () => {
     expect(second.ok && second.value.next).toBeNull();
   });
 
+  // 31 MB through the compressor and back: close to the default 5 s on a CI runner.
   it('refuses an email that unpacks past 30 MB without unpacking it all', () => {
     const bomb = zip([{ name: 'Inbox/huge.eml', bytes: new Uint8Array(31 * 1024 * 1024) }]);
     expect(bomb.length).toBeLessThan(1024 * 1024);
@@ -92,7 +93,7 @@ describe('readArchivePage (.zip of .eml)', () => {
     expect(page.ok && page.value.issues).toEqual([
       { path: 'Inbox/huge.eml', message: 'The email is over 30 MB: skipped' },
     ]);
-  });
+  }, 30_000);
 
   it('refuses a damaged zip', () => {
     const page = readArchivePage(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3]), 'zip', {
