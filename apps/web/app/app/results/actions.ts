@@ -35,16 +35,17 @@ export const sendResultsToOwnerAction = tracedAction(
       tenantCreatedAt: tenant.createdAt,
     });
     if (!r.owner) return { ok: false, message: 'There is no owner to send it to.' };
-    const lines = [
-      `Results · ${r.label}`,
+    const figures = [
       `${r.tasks.toLocaleString('en-US')} tasks handled by the crew`,
       `${formatMoney(r.overcharges, r.currency)} caught before payment`,
       r.reply.baseline
         ? `Median first reply ${r.reply.baseline.now}, down from ${r.reply.baseline.before} before Marsa`
         : null,
-      `${env().APP_URL.replace(/\/$/, '')}/app/results?period=${parsed.data.kind}`,
-    ].filter(Boolean);
-    const text = lines.join('\n');
+    ].filter((line): line is string => Boolean(line));
+    const path = `/app/results?period=${parsed.data.kind}`;
+    const text = [`Results · ${r.label}`, ...figures, `${env().APP_URL.replace(/\/$/, '')}${path}`].join(
+      '\n',
+    );
     await notifier().notify({
       tenantId: scope.tenantId,
       recipients: [{ userId: r.owner.id }],
@@ -52,7 +53,14 @@ export const sendResultsToOwnerAction = tracedAction(
       kind: 'system',
       title: `Results · ${r.label}`,
       body: text,
-      link: `/app/results?period=${parsed.data.kind}`,
+      link: path,
+      // Without a WhatsApp number it arrives by email: one paragraph per figure, the button for the link.
+      email: {
+        subject: `Results · ${r.label}`,
+        heading: `Results · ${r.label}`,
+        paragraphs: figures,
+        action: { label: 'Open results', url: path },
+      },
       whatsapp: { text, key: `results:${parsed.data.kind}:${now.toISOString().slice(0, 13)}` },
       traceId: scope.ctx.traceId,
     });

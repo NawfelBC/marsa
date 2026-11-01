@@ -164,6 +164,13 @@ describe('weekly results (02 §2.12)', () => {
     // The report's own page: Results would show the week so far, not week 43.
     expect(sent[0]!.body).toContain('https://app.marsa.example/app/reports/2026-W43');
     expect(sent[0]!.body).not.toMatch(/staff time|hours? freed/i);
+    // By email: the period as the heading, one paragraph per line, the button instead of the bare link.
+    expect(sent[0]!.email).toMatchObject({
+      subject: 'Results · Week 43 · 19 to 25 October',
+      heading: 'Results · Week 43 · 19 to 25 October',
+      paragraphs: ['85 tasks · AED 2,150 in errors caught before payment', expect.any(String)],
+      action: { label: 'Open the report', url: '/app/reports/2026-W43' },
+    });
     // Yesterday's snapshot is kept (metrics.rollup).
     expect((await reportsRepo.snapshotOn(scope, '2026-10-25'))?.metrics).toMatchObject({ tasks: 0 });
   });

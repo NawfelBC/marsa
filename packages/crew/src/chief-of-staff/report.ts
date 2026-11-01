@@ -134,11 +134,13 @@ export async function sendReportToOwner(
   const link = `${deps.appUrl.replace(/\/$/, '')}${path}`;
   for (const language of rules.brief.weeklyReportLanguages) {
     const headline = narrative?.[language]?.headline ?? null;
-    const lines =
+    const title = language === 'ar' ? `نتائج ${label}` : `Results · ${label}`;
+    const summary =
       language === 'ar'
-        ? [`نتائج ${label}`, `${tasks} مهمة · ${caught} أخطاء اكتُشفت قبل الدفع`, headline, link]
-        : [label, `${tasks} tasks · ${caught} in errors caught before payment`, headline, link];
-    const text = lines.filter(Boolean).join('\n');
+        ? `${tasks} مهمة · ${caught} أخطاء اكتُشفت قبل الدفع`
+        : `${tasks} tasks · ${caught} in errors caught before payment`;
+    const paragraphs = [summary, headline].filter((p): p is string => Boolean(p));
+    const text = [language === 'ar' ? title : label, ...paragraphs, link].join('\n');
     await deps.notifier.notify({
       tenantId: scope.tenantId,
       recipients: recipients.map((u) => ({ userId: u.id })),
@@ -147,6 +149,13 @@ export async function sendReportToOwner(
       title: `Results · ${label}`,
       body: text,
       link: path,
+      // The email has its own layout: one paragraph per line, and the button instead of the bare link.
+      email: {
+        subject: title,
+        heading: title,
+        paragraphs,
+        action: { label: language === 'ar' ? 'فتح التقرير' : 'Open the report', url: path },
+      },
       whatsapp: { text, key: `${input.key}:${language}` },
       traceId: scope.ctx.traceId,
     });
