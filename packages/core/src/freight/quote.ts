@@ -489,6 +489,17 @@ export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
     markupValue: input.defaultMarkupPercent,
     minMarginMinor: null,
   };
+  // Trucks priced per truck in several types ("3 ton", "40ft trailer"): the request does not say which
+  // truck the cargo needs, and the cheapest is the smallest. A person picks it (02 §3.6 step 5).
+  const truckTypes = [
+    ...new Set(
+      input.rates.filter((r) => r.mode === 'road' && r.unit === 'per_shipment').map((r) => r.service),
+    ),
+  ];
+  if (truckTypes.length > 1)
+    throw new PricingError(
+      `This lane has several truck types (${truckTypes.join(', ')}): a person picks the truck`,
+    );
   // A rate in a currency without an exchange rate is left out (one bad row must not stop the lane);
   // when nothing is left the error names the currency.
   let lastError: PricingError | null = null;
