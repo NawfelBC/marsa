@@ -2,7 +2,7 @@ import { Zip, ZipDeflate, ZipPassThrough } from 'fflate';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { archiveKind, folderOf, readArchivePage } from './archive';
+import { archiveKind, archiveSentSenders, folderOf, readArchivePage } from './archive';
 import { GmailMailboxReader } from './gmail';
 import { GraphMailboxReader } from './graph';
 
@@ -101,6 +101,26 @@ describe('readArchivePage (.zip of .eml)', () => {
       limit: 10,
     });
     expect(page).toMatchObject({ ok: false, error: { reason: 'corrupt' } });
+  });
+});
+
+describe('archiveSentSenders (pilot readiness)', () => {
+  it("whoever sent the Sent folder's emails is the forwarder, before a single user of theirs exists", () => {
+    const sent = (from: string, subject: string) =>
+      new TextEncoder().encode(
+        `From: ${from}\r\nTo: c@customer.example\r\nSubject: ${subject}\r\n\r\nPrice.\r\n`,
+      );
+    const archive = zip([
+      { name: 'Export/Inbox/1.eml', bytes: eml('RFQ') },
+      { name: 'Export/Sent Items/1.eml', bytes: sent('Pricing <pricing@saqr.example>', 'RE: RFQ') },
+      { name: 'Export/Sent Items/2.eml', bytes: sent('ops@saqr.example', 'RE: RFQ 2') },
+      { name: 'Export/Sent Items/3.eml', bytes: sent('"Pricing" <PRICING@saqr.example>', 'RE: RFQ 3') },
+    ]);
+    expect([...archiveSentSenders(archive, 'zip')].sort()).toEqual([
+      'ops@saqr.example',
+      'pricing@saqr.example',
+    ]);
+    expect([...archiveSentSenders(zip([{ name: 'Inbox/1.eml', bytes: eml('x') }]), 'zip')]).toEqual([]);
   });
 });
 

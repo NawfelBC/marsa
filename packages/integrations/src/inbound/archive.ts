@@ -303,3 +303,31 @@ function mboxPage(b: Uint8Array, page: { from: number; limit: number }): Result<
   }
   return ok({ entries, issues, next: i < starts.length ? i : null, total: starts.length });
 }
+
+/**
+ * The addresses that sent the archive's Sent folder (at most `limit`): the forwarder's own people. A shadow
+ * run happens before the client has users or a mailbox in Marsa, so their own addresses come from here;
+ * without them a colleague's forward in the Inbox is filed under the colleague, not the customer.
+ */
+export function archiveSentSenders(bytes: Uint8Array, kind: ArchiveKind, limit = 50): Set<string> {
+  const found = new Set<string>();
+  let from = 0;
+  for (let pages = 0; pages < 200 && found.size < limit; pages++) {
+    const page = readArchivePage(bytes, kind, { from, limit: 200 });
+    if (!page.ok) break;
+    for (const e of page.value.entries) {
+      if (e.folder !== 'sent') continue;
+      const head =
+        new TextDecoder('latin1').decode(e.bytes.subarray(0, 16 * 1024)).split(/\r?\n\r?\n/)[0] ?? '';
+      const line = /^from:[ \t]*(.*(?:\r?\n[ \t].*)*)/im.exec(head)?.[1] ?? '';
+      const address = (
+        /<([^<>\s]+@[^<>\s]+)>/.exec(line)?.[1] ?? /([^\s<>"]+@[^\s<>"]+)/.exec(line)?.[1]
+      )?.toLowerCase();
+      if (address) found.add(address);
+      if (found.size >= limit) break;
+    }
+    if (page.value.next === null) break;
+    from = page.value.next;
+  }
+  return found;
+}

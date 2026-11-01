@@ -34,6 +34,8 @@ export interface ImportCursor {
   /** Uploads: the next entry of the archive to read, and how many it holds. */
   next?: number;
   total?: number;
+  /** Uploads: who sent the archive's Sent folder (the forwarder's own addresses), read on the first page. */
+  sentBy?: string[];
 }
 
 export interface ImportError {

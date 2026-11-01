@@ -18,6 +18,7 @@ import {
 } from '@marsa/db';
 import {
   archiveKind,
+  archiveSentSenders,
   createMailboxReader,
   importArchivePage,
   storeHistoryEmail,
@@ -135,6 +136,18 @@ export function historyImportJob(deps: RateMemoryJobDeps) {
       return;
     }
     const from = imp.cursor.next ?? 0;
+    // Who sent the export's Sent folder is the forwarder: read once, kept with the import. A shadow run
+    // comes before the client has users or a mailbox here, so their own addresses would be unknown.
+    const senders =
+      imp.cursor.sentBy && from > 0 ? imp.cursor.sentBy : [...archiveSentSenders(stored.bytes, kind)];
+    const known = await ownOf(scope);
+    const own = {
+      addresses: new Set([...known.addresses, ...senders]),
+      domains: new Set([
+        ...known.domains,
+        ...senders.map((a) => a.split('@')[1] ?? '').filter((d) => d && !isFreeMailDomain(d)),
+      ]),
+    };
     const page = await importArchivePage(
       { scope, storage: deps.storage },
       {
@@ -143,7 +156,7 @@ export function historyImportJob(deps: RateMemoryJobDeps) {
         kind,
         from,
         limit: IMPORT_PAGE,
-        own: await ownOf(scope),
+        own,
       },
     );
     if (!page.ok) {
@@ -155,7 +168,12 @@ export function historyImportJob(deps: RateMemoryJobDeps) {
     await rateMemoryRepo.recordImportPage(scope, imp.id, {
       read: page.value.read,
       stored: page.value.stored.filter((s) => s.created).length,
-      cursor: { ...imp.cursor, next: page.value.next ?? page.value.total, total: page.value.total },
+      cursor: {
+        ...imp.cursor,
+        next: page.value.next ?? page.value.total,
+        total: page.value.total,
+        sentBy: senders,
+      },
       errors: page.value.issues.map((i) => ({ at: now.toISOString(), message: i.message, item: i.path })),
       now,
     });

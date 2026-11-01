@@ -38,6 +38,7 @@ export { createSubscription, renewSubscription, SUBSCRIPTION_LIFETIME_MS } from 
 export { ingestEmail, type IngestDeps, type IngestTarget } from './inbound/ingest';
 export {
   archiveKind,
+  archiveSentSenders,
   folderOf,
   readArchivePage,
   MAX_ARCHIVE_BYTES,
