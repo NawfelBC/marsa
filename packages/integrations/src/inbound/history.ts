@@ -60,6 +60,7 @@ export async function storeHistoryEmail(
     fromAddress: email.from.address,
     ownAddresses: own.addresses,
     ownDomains: own.domains,
+    subject: email.subject,
   });
   let stored = email;
   // A colleague's forward of a customer's request: received mail, or (no folder known) sent only to colleagues.

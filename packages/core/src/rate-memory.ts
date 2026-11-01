@@ -596,23 +596,28 @@ export function scoreObservations(expected: KeyObservation[], found: KeyObservat
 
 /**
  * Whether a past email was sent by the forwarder or to them: the folder it was saved from decides (a Sent
- * folder is outbound, an Inbox inbound); without one, a sender at one of the tenant's own addresses or
- * domains sent it. A colleague's forward found in the Inbox stays inbound (it is unwrapped to the customer).
+ * folder is outbound, an Inbox inbound unless the forwarder sent it); without one, a sender at one of the
+ * tenant's own addresses or domains sent it. A colleague's forward found in the Inbox stays inbound (it is
+ * unwrapped to the customer).
  */
 export function historyDirection(input: {
   folder: 'inbox' | 'sent' | null;
   fromAddress: string | null;
   ownAddresses: ReadonlySet<string>;
   ownDomains: ReadonlySet<string>;
+  subject?: string | null;
 }): 'inbound' | 'outbound' {
   if (input.folder === 'sent') return 'outbound';
-  if (input.folder === 'inbox') return 'inbound';
   const from = input.fromAddress?.trim().toLowerCase() ?? '';
-  if (!from) return 'inbound';
-  if (input.ownAddresses.has(from)) return 'outbound';
-  const domain = from.split('@')[1] ?? '';
-  return input.ownDomains.has(domain) ? 'outbound' : 'inbound';
+  const own = from !== '' && (input.ownAddresses.has(from) || input.ownDomains.has(from.split('@')[1] ?? ''));
+  // In the Inbox, the forwarder's own email is theirs unless it forwards someone else's: a quote they
+  // copied to themselves or a sales@ list is a price they sold, never a partner's cost.
+  if (input.folder === 'inbox')
+    return own && !FORWARD_SUBJECT.test(input.subject ?? '') ? 'outbound' : 'inbound';
+  return own ? 'outbound' : 'inbound';
 }
+
+const FORWARD_SUBJECT = /^\s*(fwd?|fw|tr|wg|إعادة توجيه)\s*:/i;
 
 const firstId = (value: string | null | undefined) =>
   /<[^<>\s]+>/.exec(value ?? '')?.[0]?.toLowerCase() ?? null;

@@ -512,7 +512,17 @@ describe('historyDirection', () => {
   const own = { ownAddresses: new Set(['sales@kanzara.example']), ownDomains: new Set(['kanzara.example']) };
   it.each([
     ['a Sent folder', { folder: 'sent' as const, fromAddress: 'someone@else.example' }, 'outbound'],
-    ['an Inbox', { folder: 'inbox' as const, fromAddress: 'sales@kanzara.example' }, 'inbound'],
+    ['an Inbox, from outside', { folder: 'inbox' as const, fromAddress: 'rates@agent.example' }, 'inbound'],
+    [
+      "a colleague's forward in the Inbox (unwrapped to the customer)",
+      { folder: 'inbox' as const, fromAddress: 'sales@kanzara.example', subject: 'FW: RFQ 2x40HC' },
+      'inbound',
+    ],
+    [
+      "their own quote in the Inbox (cc to themselves): sold, never a partner's cost",
+      { folder: 'inbox' as const, fromAddress: 'sales@kanzara.example', subject: 'RE: RFQ 2x40HC' },
+      'outbound',
+    ],
     ['no folder, own address', { folder: null, fromAddress: 'Sales@Kanzara.example' }, 'outbound'],
     ['no folder, own domain', { folder: null, fromAddress: 'imran@kanzara.example' }, 'outbound'],
     ['no folder, a customer', { folder: null, fromAddress: 'buyer@customer.example' }, 'inbound'],
