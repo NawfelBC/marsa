@@ -465,25 +465,6 @@ describe('callAi with Gemini (mocked, 10-testing §1)', () => {
     expect(first!.costUsd).toBeGreaterThan(0);
   });
 
-  it('refuses client tenants until the paid tier is confirmed, but not demo tenants (06 §3)', async () => {
-    server.use(http.post('https://generativelanguage.googleapis.com/*', () => ok()));
-    const guarded = () => ({ ...geminiRuntime(), requirePaidTier: true });
-    const client = await createTestTenant(db);
-    const refused = await callAi(guarded(), {
-      ctx: { tenantId: client.id, traceId: newTraceId() },
-      promptKey: 'message.classify',
-      input,
-    });
-    expect(refused).toMatchObject({ ok: false, error: { kind: 'auth' } });
-    const demo = await createTestTenant(db, { isDemo: true });
-    const allowed = await callAi(guarded(), {
-      ctx: { tenantId: demo.id, traceId: newTraceId() },
-      promptKey: 'message.classify',
-      input,
-    });
-    expect(allowed.ok).toBe(true);
-  });
-
   it('repairs malformed JSON', async () => {
     let calls = 0;
     server.use(

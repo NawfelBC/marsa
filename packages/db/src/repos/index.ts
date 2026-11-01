@@ -46,7 +46,6 @@ export * as retentionRepo from './retention';
 export * as whatsappSystemRepo from './whatsapp-system';
 export * as tenantAdminRepo from './tenant-admin';
 export * as forwardingRepo from './forwarding';
-export * as platformSettingsRepo from './platform-settings';
 export * as liveRepo from './live';
 export * as trackingRepo from './tracking';
 export * as rateMemoryRepo from './rate-memory';

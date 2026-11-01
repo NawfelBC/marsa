@@ -86,7 +86,6 @@ const EnvSchema = z.object({
   AI_OFFLINE_MIN_LATENCY_MS: int(0).default(1500),
   /** Debugging offline misses: the hashed input of every call with no recording is written here. */
   AI_FIXTURE_MISS_DIR: z.string().optional(),
-  GEMINI_PAID_TIER_CONFIRMED: bool.default(false),
   GEMINI_INLINE_MAX_BYTES: int(1).default(15 * 1024 * 1024),
   AI_MAX_PDF_PAGES_PER_CALL: int(1).default(30),
   AI_MAX_CONCURRENCY: int(1).default(4),

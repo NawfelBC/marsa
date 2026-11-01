@@ -100,7 +100,7 @@ Verify every SDK call below against the current `@google/genai` documentation at
 
 **Client.** `new GoogleGenAI({ apiKey: env.GEMINI_API_KEY })`. One instance per process.
 
-**Requirement: paid tier.** The key must be on a paid (billing-enabled) Google AI Studio project before any real client data is processed, because free-tier data may be used by Google to improve its products. Add a startup check in production: if `GEMINI_PAID_TIER_CONFIRMED !== 'true'`, refuse to run non-demo tenants and show the reason in the Operator Console.
+**Requirement: paid tier.** The key is always on a paid (billing-enabled) Google AI Studio project, because free-tier data may be used by Google to improve its products. This is an operating rule for whoever issues the key, not a check in code: there is no switch or env flag (B214).
 
 **Structured output.**
 
@@ -1002,7 +1002,7 @@ A daily cost report per tenant and per prompt key is shown in the Operator Conso
 
 ## 13. Privacy and data handling
 
-- **Gemini API key on a paid tier only** for real client data (section 3). The demo tenant may run on any tier with synthetic data.
+- **Gemini API key on a paid tier only** (section 3). No key on the free tier is ever deployed (B214).
 - **Prompts are not redacted:** the model needs the real names and numbers. Instead, restrict who can see stored AI inputs and outputs:
   - `ai_calls` is visible only to `operator` users;
   - client users see evidence snippets on their own items, never raw prompts.

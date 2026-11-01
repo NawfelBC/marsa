@@ -4,7 +4,7 @@ import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, testDb } from '@marsa/db/testing';
 import { eq } from 'drizzle-orm';
 import { expect, test, type Page } from '@playwright/test';
-import { confirmDialog, DEMO, signedIn } from './helpers';
+import { DEMO, signedIn } from './helpers';
 
 // M3 operator console (07 §4): overview, AI calls with replay, trace by short code, errors triage,
 // audit with CSV, requests, jobs, and access rules. Overview and trace must work on a phone.
@@ -165,37 +165,9 @@ test.describe('Operator console', () => {
     await expect(page.getByRole('region', { name: 'Workers' })).toBeVisible();
     const alerts = page.getByRole('region', { name: 'Alerts' });
     await expect(alerts.getByRole('link', { name: `E2E alert ${seeded.fingerprint}` })).toBeVisible();
+    // The key is always on a paid tier (B214): no switch, no banner.
+    await expect(page.getByRole('region', { name: 'Gemini paid tier' })).toHaveCount(0);
     await noHorizontalScroll(page);
-  });
-
-  test('the Gemini paid tier switch turns on and off, audited (B168)', async ({ page }, info) => {
-    test.skip(info.project.name !== 'desktop', 'one run is enough');
-    await withDb((db) => rawDb(db).delete(schema.platformSettings));
-    try {
-      await operator(page);
-      const card = page.getByRole('region', { name: 'Gemini paid tier' });
-      await expect(card).toContainText('Not confirmed');
-      await expect(card).toContainText('GEMINI_PAID_TIER_CONFIRMED=false');
-      await card.getByRole('button', { name: 'Confirm paid tier' }).click();
-      await confirmDialog(page, 'Confirm paid tier');
-      await expect(card.getByRole('status')).toContainText('Confirmed.');
-      await expect(card).toContainText('set in /ops');
-      await card.getByRole('button', { name: 'Withdraw confirmation' }).click();
-      await confirmDialog(page, 'Withdraw confirmation');
-      await expect(card.getByRole('status')).toContainText('Withdrawn.');
-      await expect(card).toContainText('Not confirmed');
-      const audited = await withDb((db) =>
-        rawDb(db)
-          .select({ details: schema.auditLog.details })
-          .from(schema.auditLog)
-          .where(eq(schema.auditLog.action, 'operator.gemini_paid_tier_set')),
-      );
-      expect(audited.map((a) => a.details)).toEqual(
-        expect.arrayContaining([{ confirmed: true }, { confirmed: false }]),
-      );
-    } finally {
-      await withDb((db) => rawDb(db).delete(schema.platformSettings));
-    }
   });
 
   test('the tenant switcher narrows the console to one tenant', async ({ page }, info) => {

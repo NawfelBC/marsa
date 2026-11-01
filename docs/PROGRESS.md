@@ -2,6 +2,16 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Gemini paid tier: no switch (2026-11-01)
+
+Nawfel: the key is always on a paid tier, so remove the check, the switch and the env var (B214).
+
+Done:
+- [x] Removed `GEMINI_PAID_TIER_CONFIRMED`, the refusal in `callAi()`, the `/ops` card, banner and action, and
+  the `platform_settings` table (migration `0030_drop_platform_settings`). Client tenants' AI calls now run.
+- [x] `pnpm lint`, `typecheck`, `test`, `test:integration` (ai, db), `build`, `e2e/ops.spec.ts` green.
+- [ ] Not deployed yet (needs migration 0030).
+
 ## Search engines (2026-11-01)
 
 Google had already indexed `/`, `/privacy` and `/terms` from the sitemap, but showed "usemarsa.com" as the
@@ -991,7 +1001,7 @@ Working notes (redesign):
 
 ## Current state
 
-- **Current milestone:** none: M0–M14 are complete (M14, rate memory, verified 2026-10-31 locally; see its section at the top). M14 is not deployed (migrations 0028–0029).
+- **Current milestone:** none: M0–M14 are complete (M14, rate memory, verified 2026-10-31 locally; see its section at the top). M14 is deployed (live on migration 0029 since 2026-11-01).
 - **Last verified state:** 2026-10-28, commit `0fd62a1` (the readiness review below); locally only, because CI cannot run (billing). Before that, 2026-10-26, commit `1bab857` and its CI run. Every local check is green: lint, typecheck, unit, integration, build, the full e2e suite at 1440 and 390, `pnpm demo:check` (live, offline, ±28 days, 15:30), and the live eval of all 32 suites.
 - **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app). Deployed 2026-10-28 from commit `8dd403e`, which includes the readiness-review fixes, with `infra/scripts/deploy-local.sh demo`. `/api/health` reports `8dd403e`; `/api/health/ready` is ready on migration 0022.
 - **Next concrete step:** work through "Before the first pilot" under "Needs Nawfel", which starts with choosing the pilot environment.
@@ -1122,7 +1132,7 @@ Resolved on 2026-10-28 (B166): the integration row, the system FAQ, the training
 
 - **"Data stored in the UAE" (hero, Open Graph text, Trust card, `DATA_LOCATION_STATEMENT`).** True for what Marsa stores: Terraform `location = uaenorth` holds the database, files and logs. But the page does not say that AI processing goes to Google's Gemini API, whose servers may be outside the UAE. The privacy page says so. Consider adding that to the Trust card.
 - **"The AI providers we use don't keep it for training" / "Never used for training".**
-  - This holds only on Gemini's paid tier, and `GEMINI_PAID_TIER_CONFIRMED` has not been confirmed yet (see the Needs Nawfel item below).
+  - This holds only on Gemini's paid tier; the key is assumed to be on it (B214).
   - Even on the paid tier, Google keeps prompts for a limited time to detect abuse, so "don't keep it" can be read as a stronger claim than Google's terms make. A safer wording: "don't use it for training".
 - **"…and leaves with you if you go".** There is no self-service export of all of a client's data. Today this is a manual commitment: return or delete on request, as the privacy page says.
 - **"Does it understand Arabic? Yes. The crew reads and writes Arabic emails and documents."**
@@ -1475,7 +1485,7 @@ Nawfel chose to decide the pilot environment later. When deciding:
 - [x] **Marsa's own emails (B190, 2026-10-31):** mailbox `no-reply@usemarsa.com`, Key Vault `SMTP-PASSWORD` (SMTP login checked), `_dmarc` TXT at Spaceship, deployed. The deploy was tag `deploy-demo-smtp` (`96d4c64b` = live `e5b4f3ce` + the notify change, so unfinished M14 stayed off the demo); the state upload timed out and `errored.tfstate` was pushed by hand, then deleted. Then B191 (`DEMO_OPERATOR_EMAIL`), deployed as tag `deploy-demo-operator` (`01b78eee`). Verified live 2026-10-31: after a demo reset the operator signs in as `nawfel@usemarsa.com`, and a password reset email arrived.
 - [ ] **Postgres:** turn storage auto-grow on (a full disk makes the server read-only), set a maintenance window outside Gulf hours, add a `CanNotDelete` lock, and do one test restore. The 14-day point-in-time restore is already on.
 - [ ] **Monitoring:** an availability test on `/api/health/ready`, plus alerts on restarts, failed image pulls and Postgres storage, CPU and connections, sent to email or SMS. Set `OPERATOR_ALERT_EMAIL`.
-- [ ] **Gemini:** confirm billing on the AI Studio project, then turn on "Gemini paid tier" on `/ops` (or set `GEMINI_PAID_TIER_CONFIRMED=true`). Since B130 a pilot's AI calls are refused on `demo` too until then.
+- [x] **Gemini:** the key is on a paid tier; the switch and the refusal were removed (B214, 2026-11-01).
 - [ ] **Deploy script:** add a pre-flight check to `infra/scripts/deploy-local.sh`: a clean tree, on `main`, pushed, and `pnpm lint typecheck test` passing. Sync `TF_VARS` from `demo.tfvars` before Actions comes back.
 - [ ] **The client's email domain** must have DKIM or SPF set up for forwarding to work (B120). Check it with them before the first day.
 - [ ] **On `/ops` › the tenant:** create it, send the owner the invite link, add the forwarding alias and senders, add their customers and rate sheets, then press "Run the golden test (live)". Only raise crew modes after it passes.
@@ -1519,7 +1529,7 @@ Nawfel chose to decide the pilot environment later. When deciding:
   - Bilingual drafts (Arabic and English in one message) and instant WhatsApp prices on regular routes are refused by the settings until they are built. They need bilingual prompts, and an owner-approved list of lanes with prices.
   - Several routes in one email: the first is priced, the others wait for a person. A v2 extraction prompt could price them all.
 - **Private demo link (B94):** set `DEMO-LOGIN-KEY` in Key Vault and add it to `TF_VARS` (see "Website and login fixes" above). Then send `https://app.usemarsa.com/login?demo=<key>` only to the people you meet. Review `/privacy` and `/terms` with a UAE lawyer before the first client contract, and decide on the "Claims to verify".
-- **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
+- **Gemini paid tier:** the key is on a paid tier; Marsa no longer checks it (B214).
 
 ## Milestone log
 

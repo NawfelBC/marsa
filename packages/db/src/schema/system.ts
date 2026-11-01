@@ -1,6 +1,5 @@
 import {
   bigint,
-  boolean,
   index,
   integer,
   pgTable,
@@ -54,11 +53,3 @@ export const forwardingRejections = pgTable(
     index('forwarding_rejections_created_idx').on(t.createdAt),
   ],
 );
-
-// Not tenant-owned: platform switches the operator flips in /ops. A missing row means "use the env default".
-export const platformSettings = pgTable('platform_settings', {
-  key: text('key').primaryKey(),
-  enabled: boolean('enabled').notNull(),
-  updatedBy: uuid('updated_by'),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-});

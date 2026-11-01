@@ -1,8 +1,7 @@
-import { paidTierRequired } from '@marsa/ai';
 import { CREW } from '@marsa/core/crew';
 import { DEFAULT_MONTHLY_AI_BUDGET_USD } from '@marsa/core/ops/alerts';
 import { startOfLocalDay } from '@marsa/core/time';
-import { demoAdminRepo, opsAlertsRepo, opsConsoleRepo, opsRepo, platformSettingsRepo } from '@marsa/db';
+import { demoAdminRepo, opsAlertsRepo, opsConsoleRepo, opsRepo } from '@marsa/db';
 import { DEMO_SCENARIOS, DEMO_USERS } from '@marsa/fixtures';
 import { Badge, Button, DataTable, Fact, FactsStrip, Notice, Panel, Section, StatusDot } from '@marsa/ui';
 import { AlertTriangle } from 'lucide-react';
@@ -10,7 +9,6 @@ import type { Metadata } from 'next';
 import { isOfflineDemo } from '@/lib/ai';
 import { env } from '@/lib/server';
 import { ForwardingCard } from './_components/forwarding-card';
-import { GeminiTierCard } from './_components/gemini-tier-card';
 import { OfflineBadge, OpsHead } from './_components/ops-head';
 import { ViewAsButton } from './_components/view-as-button';
 import { opsContext } from './_lib/context';
@@ -62,13 +60,12 @@ export default async function OpsOverview() {
   const t = thresholds();
   const e = env();
   const day = new Date(now.getTime() - 86_400_000);
-  const [rows, problems, beats, alerts, paidTier, listed, aiCalls, errorGroups, queues, jobRuns] =
+  const [rows, problems, beats, alerts, listed, aiCalls, errorGroups, queues, jobRuns] =
     await Promise.all([
       opsConsoleRepo.overview(op, now, startOfLocalDay(now, OPS_TIME_ZONE)),
       opsConsoleRepo.recentProblems(op, { tenantId, limit: 50 }),
       opsConsoleRepo.listHeartbeats(op),
       opsAlertsRepo.listAlerts(op, { tenantId, limit: 20 }),
-      platformSettingsRepo.getSetting(op, 'gemini_paid_tier_confirmed'),
       opsRepo.listTenantsForOps(op),
       opsConsoleRepo.listAiCalls(op, { tenantId }, { limit: 5 }),
       opsConsoleRepo.listErrorGroups(op, { now, tenantId, status: 'open', limit: 5 }),
@@ -130,16 +127,6 @@ export default async function OpsOverview() {
           </>
         }
       />
-      {paidTierRequired(e, paidTier?.enabled ?? null) ? (
-        <Notice
-          icon={<AlertTriangle size={16} aria-hidden />}
-          tone="crit"
-          title="Gemini paid tier not confirmed"
-        >
-          AI calls for client tenants are refused; demo tenants still work. Confirm it under Gemini paid tier
-          once billing is enabled.
-        </Notice>
-      ) : null}
       {workerSilent ? (
         <Notice icon={<AlertTriangle size={16} aria-hidden />} tone="crit" title="Jobs are not running">
           No worker heartbeat {latestBeat ? `since ${opsTime(latestBeat)}` : 'yet'}: start the worker (
@@ -531,8 +518,6 @@ export default async function OpsOverview() {
               />
             </Panel>
           </Section>
-
-          <GeminiTierCard op={op} now={now} />
         </div>
       </div>
     </>

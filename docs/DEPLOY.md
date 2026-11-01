@@ -56,7 +56,7 @@ Every other secret is set by hand, so its value never reaches the Terraform stat
 
 | Key Vault name | What it is |
 |---|---|
-| `GEMINI-API-KEY` | The Google AI Studio key (on a paid tier before any real client data, B42) |
+| `GEMINI-API-KEY` | The Google AI Studio key, always on a paid tier (B42, B214) |
 | `DEMO-PASSWORD` | The demo users' password, at least 8 characters |
 | `DEMO-LOGIN-KEY` | The key of the private demo link (at least 16 characters, e.g. `openssl rand -base64 24 \| tr '+/' '-_'`). Without it the demo sign-in button is off everywhere (B94) |
 | `FORWARDING-IMAP-PASSWORD` | The password of the shared forwarding mailbox `pilot@usemarsa.com` on Spacemail (email forwarding for pilots, B102). Without it `forwarding.sync` does nothing |
@@ -484,7 +484,7 @@ refuses `production` without the worker app or with zero web replicas), or flip 
 | `worker_enabled = true` | Scheduled jobs (brief, mail sync, reminders, approval expiry) must run while nobody is signed in |
 | `web_min_replicas = 1` | No cold starts; webhooks (Graph, WhatsApp) answered at once |
 | `use_acr = true` (optional) | Images in the same Azure tenant, pulled with the managed identity; no GitHub token to rotate |
-| Gemini key on a paid tier, then confirm it with the "Gemini paid tier" switch on `/ops` (or `GEMINI_PAID_TIER_CONFIRMED=true` in `plain_settings`) | The free tier may use prompts for training (B42) |
+| Gemini key on a paid tier (no switch: Marsa assumes it, B214) | The free tier may use prompts for training (B42) |
 | Real connections (Microsoft 365, WhatsApp, Zoho) with their secrets in `secret_names` | The client's own systems instead of the demo adapters |
 | `budget_amount` raised to the expected spend | So the alerts stay meaningful |
 | `location = "uaenorth"` if the demo fell back to `westeurope` | Client data stays in the UAE |

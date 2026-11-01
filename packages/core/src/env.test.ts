@@ -41,7 +41,6 @@ describe('parseEnv', () => {
     expect(env.AI_MAX_CONCURRENCY).toBe(4);
     expect(env.SMTP_PORT).toBe(1025);
     expect(env.LOG_LEVEL).toBe('info');
-    expect(env.GEMINI_PAID_TIER_CONFIRMED).toBe(false);
     expect(env.DEMO_SEED).toBe(43);
     expect(env.WORKER_HEALTH_PORT).toBe(3001);
   });
@@ -86,11 +85,11 @@ describe('parseEnv', () => {
     const env = parseEnv({
       ...minimal,
       AI_OFFLINE_MODE: 'true',
-      GEMINI_PAID_TIER_CONFIRMED: 'true',
+      AI_RECORD_ONLY_MISSING: 'true',
       EMBED_DIM: '1536',
     });
     expect(env.AI_OFFLINE_MODE).toBe(true);
-    expect(env.GEMINI_PAID_TIER_CONFIRMED).toBe(true);
+    expect(env.AI_RECORD_ONLY_MISSING).toBe(true);
     expect(env.EMBED_DIM).toBe(1536);
   });
 

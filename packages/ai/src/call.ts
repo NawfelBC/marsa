@@ -39,11 +39,6 @@ export interface AiRuntime {
   timeouts?: Partial<Record<Tier, number>>;
   memoryExampleMaxChars?: number;
   spendCache?: SpendCache;
-  /**
-   * Deployed without the Gemini paid tier confirmed (env or the /ops switch): Gemini calls for client
-   * tenants are refused (06 §3). A function is asked on each such call, so a flip in /ops applies live.
-   */
-  requirePaidTier?: boolean | (() => Promise<boolean>);
   /** Live calls a demo tenant may make per UTC day (DEMO_DAILY_AI_CALL_LIMIT, B94); unset or 0: no cap. */
   demoDailyCallLimit?: number;
 }
@@ -199,34 +194,6 @@ export async function callAi<K extends PromptKey>(
       tenantConfig,
       escalated ? { ...args.overrides, model: undefined } : args.overrides,
     );
-
-    // 06 §3: client data reaches Gemini only once the paid tier is confirmed (free-tier data may be used
-    // for training). Demo tenants and system calls are exempt.
-    if (
-      resolved.provider.id === 'gemini' &&
-      tenantRow &&
-      !tenantRow.isDemo &&
-      (typeof runtime.requirePaidTier === 'function'
-        ? await runtime.requirePaidTier()
-        : runtime.requirePaidTier)
-    ) {
-      const error = new LlmError(
-        'auth',
-        'Gemini paid tier not confirmed (GEMINI_PAID_TIER_CONFIRMED or /ops): calls for client tenants are refused',
-        false,
-      );
-      attemptNo++;
-      const id = await record({
-        resolved,
-        prompt,
-        input,
-        schemaValid: false,
-        repairAttempted: false,
-        error,
-        attempt: attemptNo,
-      });
-      return { ok: false, error, aiCallId: id };
-    }
 
     // 4. Budget guard. A demo tenant is anyone's with the private link, on our paid key: it gets a daily
     // cap on live calls (replays are free) and then waits, like a budget hold, until the next UTC day.

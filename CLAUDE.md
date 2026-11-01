@@ -84,7 +84,7 @@ pnpm design:shots        # screenshot a route at 1440/390 in both themes and pix
 
 ## Environment notes
 
-- AI: Google Gemini via `GEMINI_API_KEY` (AI Studio key; must be on a paid tier before any real client data). Models are configured by tier (`AI_MODEL_FAST`, `AI_MODEL_SMART`, `AI_MODEL_EMBED`); pick current production Gemini models at build time and record them in `docs/DECISIONS.md`. `AI_OFFLINE_MODE=true` forces recorded responses.
+- AI: Google Gemini via `GEMINI_API_KEY` (AI Studio key, always on a paid tier; no switch or flag in code, B214). Models are configured by tier (`AI_MODEL_FAST`, `AI_MODEL_SMART`, `AI_MODEL_EMBED`); pick current production Gemini models at build time and record them in `docs/DECISIONS.md`. `AI_OFFLINE_MODE=true` forces recorded responses.
 - Deployment target: Azure UAE North via Terraform (milestone M13). Keep everything portable (Docker, Postgres, storage interface).
 
 ## Definition of done (whole project)
