@@ -1,5 +1,5 @@
 import type { MarginScope, Mode, ShipmentDirection, VatCategory } from '../enums';
-import { currencyExponent, formatMoney } from '../format';
+import { currencyExponent, formatMoney, formatNumber } from '../format';
 import { addDays } from '../time';
 import { quantityText } from './chargeable';
 import {
@@ -483,23 +483,47 @@ export interface BuildOptionsInput extends PricingInput {
  * One option per rate, distinct by carrier and routing (the newest of duplicates, then the cheapest), ordered by the rule,
  * capped at `maxOptions`, lettered A, B, C, with the customer's usual pick recommended (else the cheapest).
  */
+/** "3-tonne pickup" → 3; a 40′/45′ trailer, flatbed, curtain-sider or lowbed → 25 (a Gulf trailer's load). */
+function truckTonnes(service: string): number | null {
+  const t = /(\d+(?:\.\d+)?)\s*-?\s*(t|ton|tons|tonne|tonnes|mt)\b/i.exec(service);
+  if (t) return Number(t[1]);
+  return /\b(40|45)\s*(ft|')|trailer|flatbed|flat bed|curtain|lowbed|low bed/i.test(service) ? 25 : null;
+}
+
+/**
+ * Trucks priced per truck in several types ("3-tonne pickup", "40ft flatbed"): the cheapest is the
+ * smallest, so only the types that carry the weight are offered (02 §3.6 step 5). A type whose size
+ * cannot be read, a weight not known, or cargo heavier than every truck goes to a person.
+ */
+function trucksThatFit(rates: RateRow[], kg: number | null): RateRow[] {
+  const trucks = rates.filter((r) => r.mode === 'road' && r.unit === 'per_shipment');
+  const types = [...new Set(trucks.map((r) => r.service))];
+  if (types.length < 2) return rates;
+  const tonnes = new Map(types.map((t) => [t, truckTonnes(t)]));
+  if (kg === null || [...tonnes.values()].some((t) => t === null))
+    throw new PricingError(
+      `This lane has several truck types (${types.join(', ')}): a person picks the truck`,
+    );
+  const fits = (r: RateRow) =>
+    r.mode !== 'road' || r.unit !== 'per_shipment' || tonnes.get(r.service)! * 1000 >= kg;
+  const kept = rates.filter(fits);
+  if (!kept.some((r) => r.mode === 'road' && r.unit === 'per_shipment'))
+    throw new PricingError(
+      `${formatNumber(kg)} kg is more than one truck on this lane carries: a person plans it`,
+    );
+  return kept;
+}
+
 export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
   const rule = marginRuleFor(input.marginRules, input) ?? {
     markupType: 'percent' as const,
     markupValue: input.defaultMarkupPercent,
     minMarginMinor: null,
   };
-  // Trucks priced per truck in several types ("3 ton", "40ft trailer"): the request does not say which
-  // truck the cargo needs, and the cheapest is the smallest. A person picks it (02 §3.6 step 5).
-  const truckTypes = [
-    ...new Set(
-      input.rates.filter((r) => r.mode === 'road' && r.unit === 'per_shipment').map((r) => r.service),
-    ),
-  ];
-  if (truckTypes.length > 1)
-    throw new PricingError(
-      `This lane has several truck types (${truckTypes.join(', ')}): a person picks the truck`,
-    );
+  const rates = trucksThatFit(
+    input.rates,
+    input.chargeableKg ?? (input.mode === 'road' ? input.chargeableQty : null),
+  );
   // A rate in a currency without an exchange rate is left out (one bad row must not stop the lane);
   // when nothing is left the error names the currency.
   let lastError: PricingError | null = null;
@@ -507,7 +531,7 @@ export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
   const bundles =
     input.legs && input.legs.length > 1
       ? bundlesOf(input.legs)
-      : input.rates.map((rate) => [{ rate, count: input.chargeableQty }]);
+      : rates.map((rate) => [{ rate, count: input.chargeableQty }]);
   const priced = bundles.flatMap((legs) => {
     try {
       const { lines, pivot } =

@@ -861,11 +861,12 @@ describe('M9 review fixes (pricing engine)', () => {
     expect(costLines(fuel, roadInput).lines[1]!.costMinor).toBe(10_000);
   });
 
-  it('several truck types on a lane go to a person: the cheapest truck is not the one that fits', () => {
+  it('several truck types: only trucks that can carry the weight are offered (02 §3.6 step 5)', () => {
     const truck = (id: string, service: string, priceMinor: number): RateRow => ({
       ...road,
       id,
       service,
+      carrierName: `Carrier ${id}`,
       unit: 'per_shipment',
       breaks: [{ minQty: 0, priceMinor }],
       minChargeMinor: null,
@@ -879,15 +880,23 @@ describe('M9 review fixes (pricing engine)', () => {
       order: 'cheapest_first' as const,
       usualPick: 'cheapest' as const,
     };
-    // 18 tonnes of steel: a 3-ton pickup at AED 1,200 must not be the recommended option.
+    const fleet = [truck('t3', '3-tonne pickup', 120_000), truck('t40', '40ft flatbed', 450_000)];
+    // 18 tonnes of steel: the AED 1,200 pickup is not an option.
+    expect(buildOptions({ ...input, chargeableKg: 18_000, rates: fleet }).map((o) => o.rateRefs)).toEqual([
+      ['t40'],
+    ]);
+    // 2 tonnes fit both: both are offered, the pickup first.
+    expect(buildOptions({ ...input, chargeableKg: 2_000, rates: fleet }).map((o) => o.rateRefs)).toEqual([
+      ['t3'],
+      ['t40'],
+    ]);
+    // A truck whose size cannot be read, or cargo heavier than every truck, goes to a person.
     expect(() =>
-      buildOptions({
-        ...input,
-        rates: [truck('t3', '3 ton', 120_000), truck('t40', '40ft trailer', 450_000)],
-      }),
-    ).toThrow('This lane has several truck types (3 ton, 40ft trailer): a person picks the truck');
-    // One truck type is priced as before.
-    expect(buildOptions({ ...input, rates: [truck('t40', '40ft trailer', 450_000)] })).toHaveLength(1);
+      buildOptions({ ...input, rates: [truck('a', 'Type A', 100_000), truck('b', 'Type B', 200_000)] }),
+    ).toThrow('This lane has several truck types (Type A, Type B): a person picks the truck');
+    expect(() => buildOptions({ ...input, chargeableKg: 40_000, rates: fleet })).toThrow(
+      '40,000 kg is more than one truck on this lane carries: a person plans it',
+    );
   });
 
   it('per-size container charges: 40′ and 40′ HC take their own amount', () => {
