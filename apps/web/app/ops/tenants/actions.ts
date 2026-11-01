@@ -493,13 +493,21 @@ export const shadowRunAction = tracedAction(
     const blocked = shadowRunBlock({ imports, shadow }, clock.now());
     if (blocked) return { error: blocked };
     const importId = z.uuid().safeParse(formData.get('importId'));
-    await runWithContext({ tenantId: ctx.tenant.id }, () =>
+    const jobId = await runWithContext({ tenantId: ctx.tenant.id }, () =>
       queue().send(
         'shadow.run',
         { importId: importId.success ? importId.data : null },
         { singletonKey: `shadow:${ctx.tenant.id}`, singletonSeconds: 60 },
       ),
     );
+    // The 60-second throttle took a second click: the first one's run is the one under way.
+    if (jobId === null) {
+      revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+      return {
+        error: null,
+        done: 'A shadow run was started a moment ago: its report appears here when ready.',
+      };
+    }
     await opsRepo.writeOperatorAudit(ctx.op, {
       tenantId: ctx.tenant.id,
       action: 'operator.shadow_run',
