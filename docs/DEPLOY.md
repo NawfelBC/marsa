@@ -40,7 +40,8 @@ There is no Front Door, Application Gateway, private endpoint or anything else b
 scheduled jobs (the morning brief, mail sync, overdue scans) and queued jobs run only while a web replica
 is running. A replica starts when someone opens the app and stops after about 5 quiet minutes. Before a
 meeting, open the app a minute early, then reset the demo (below). The first request after a quiet spell
-waits for a cold start of about 10–20 seconds.
+waits for a cold start of about 45 seconds: Azure finding a node and pulling the image (about 630 MB) take
+most of it, and the app itself is ready in about a second.
 
 **Demo limitation: imports over about 100 MB.** The web container has 1 GiB and also runs the worker. The
 "Import past emails" upload holds the file about three times in memory, so a 200 MB export can restart the

@@ -109,10 +109,15 @@ resource "azurerm_container_app" "web" {
         port      = 3000
         path      = "/api/health"
       }
+      # The defaults (3 passes, 10 s apart, 1 s each) held a ready replica back about 30 s on every cold
+      # start; the first check opens the database and storage connections, so it gets 3 s.
       readiness_probe {
-        transport = "HTTP"
-        port      = 3000
-        path      = "/api/health/ready"
+        transport               = "HTTP"
+        port                    = 3000
+        path                    = "/api/health/ready"
+        interval_seconds        = 3
+        timeout                 = 3
+        success_count_threshold = 1
       }
     }
   }
