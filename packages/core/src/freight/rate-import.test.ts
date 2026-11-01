@@ -236,6 +236,40 @@ describe('rate sheet import (02 §2.11.2)', () => {
     expect(r.errors).toEqual([{ row: 3, message: 'Price not a positive number (20)' }]);
   });
 
+  it('a 0 price means "not offered": the cell is skipped, never stored as a price', () => {
+    const air = parseRateRows(
+      [['DXB', 'FRA', 'USD', '250', '12.50', '10.20', '9.80', '8.50', '0', '0']],
+      {
+        0: 'origin',
+        1: 'destination',
+        2: 'currency',
+        3: 'min',
+        4: 'break:0',
+        5: 'break:45',
+        6: 'break:100',
+        7: 'break:300',
+        8: 'break:500',
+        9: 'break:1000',
+      },
+      sheet,
+    );
+    expect(air.errors).toEqual([]);
+    expect(air.rates[0]!.breaks.map((b) => b.minQty)).toEqual([0, 45, 100, 300]);
+    const fcl = parseRateRows(
+      [['Shanghai', 'Jebel Ali', '0', '2,320', 'USD']],
+      { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'per_40', 4: 'currency' },
+      { ...sheet, mode: 'sea_fcl' },
+    );
+    expect(fcl.errors).toEqual([]);
+    expect(fcl.rates.map((x) => x.unit)).toEqual(['per_40']);
+    const none = parseRateRows(
+      [['Shanghai', 'Jebel Ali', '0', '0']],
+      { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'per_40' },
+      { ...sheet, mode: 'sea_fcl' },
+    );
+    expect(none.errors).toEqual([{ row: 3, message: 'No price on this row' }]);
+  });
+
   it('M9 review: real row numbers, decimal commas, dates, currencies, minimums and surcharge units', () => {
     const map = {
       0: 'origin',

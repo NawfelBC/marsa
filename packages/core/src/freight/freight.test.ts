@@ -222,6 +222,21 @@ describe('rates (03 §5.5–5.6)', () => {
     expect(c.pivot).toBe(pivot);
   });
 
+  it('a band priced at 0 ("not offered") is never charged, nor pivoted onto', () => {
+    // Carriers write 0 for a break they do not sell: 480 kg must stay on +300, not fall to the minimum.
+    const withZero: RateRow = {
+      ...lufthansa,
+      breaks: [...lufthansa.breaks.filter((b) => b.minQty < 500), { minQty: 500, priceMinor: 0 }],
+    };
+    const c = freightCharge(withZero, 480);
+    expect(c.amountMinor).toBe(441_600);
+    expect(c.pivot).toBe(false);
+    expect(c.minimumApplied).toBe(false);
+    expect(() => freightCharge({ ...lufthansa, breaks: [{ minQty: 0, priceMinor: 0 }] }, 10)).toThrow(
+      PricingError,
+    );
+  });
+
   it('describes the charge line', () => {
     expect(freightCharge(lufthansa, 480).basis).toBe('480 kg × AED 9.20');
     expect(freightCharge(lufthansa, 490).basis).toBe('500 kg × AED 8.90 (charged at +500 kg break)');

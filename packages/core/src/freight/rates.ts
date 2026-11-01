@@ -124,8 +124,10 @@ const rateText = (minor: number, currency: string) => formatMoney(minor, currenc
  * its rate is cheaper (break-point rule); never below the minimum charge (03 §5.5).
  */
 export function freightCharge(rate: RateRow, qty: number): FreightCharge {
-  const bands = [...rate.breaks].sort((a, b) => a.minQty - b.minQty);
-  if (bands.length === 0) throw new Error(`rate ${rate.id} has no price`);
+  // A band at 0 is a break the carrier does not sell (a sheet's "0"), never a price to charge or pivot onto.
+  const bands = rate.breaks.filter((b) => b.priceMinor > 0).sort((a, b) => a.minQty - b.minQty);
+  if (bands.length === 0)
+    throw new PricingError(`${rate.carrierName ?? 'This rate'} has no price on this lane`);
   const band = [...bands].reverse().find((b) => b.minQty <= qty) ?? bands[0]!;
   let amount = Math.round(qty * band.priceMinor);
   let chargedQty = qty;

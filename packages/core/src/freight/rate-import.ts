@@ -274,7 +274,8 @@ export function parseRateRows(
       let bad: string | null = null;
       for (const b of breakCols) {
         const v = money(row[b.c]);
-        if (v === null) continue;
+        // 0 is how carriers write a break they do not sell: no price, as an empty cell.
+        if (v === null || v === 0) continue;
         if (Number.isNaN(v) || v < 0)
           bad = unclear(row[b.c]) ?? `Price not a positive number at +${b.minQty}`;
         else breaks.push({ minQty: b.minQty, priceMinor: minor(v) });
@@ -303,7 +304,7 @@ export function parseRateRows(
     }
     for (const u of unitCols) {
       const v = money(cell(row, u));
-      if (v === null) continue;
+      if (v === null || v === 0) continue;
       if (Number.isNaN(v) || v < 0) {
         errors.push({
           row: line,
