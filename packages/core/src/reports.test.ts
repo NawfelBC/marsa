@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   beforeAfter,
   durationText,
+  lastMonthStart,
   parsePeriod,
   periodEnd,
   periodLabel,
@@ -72,6 +73,14 @@ describe('report periods (09 §1.4: ISO weeks)', () => {
     expect(periodEnd('week', '2026-10-19')).toBe('2026-10-26');
     expect(periodEnd('month', '2026-10-01')).toBe('2026-11-01');
     expect(periodEnd('month', '2026-12-01')).toBe('2027-01-01');
+  });
+  it('last month from any day of this one, across the year', () => {
+    expect(lastMonthStart('2026-11-01')).toBe('2026-10-01');
+    // The catch-up days (2nd to 7th) are still about last month, never the one in progress.
+    expect(lastMonthStart('2026-11-02')).toBe('2026-10-01');
+    expect(lastMonthStart('2026-11-07')).toBe('2026-10-01');
+    expect(lastMonthStart('2027-01-03')).toBe('2026-12-01');
+    expect(lastMonthStart('2026-03-31')).toBe('2026-02-01');
   });
 });
 

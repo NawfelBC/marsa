@@ -151,6 +151,11 @@ export function periodEnd(kind: ReportPeriodKind, start: string): string {
   return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
 }
 
+/** The 1st of the month before `date`'s month: the month a report written on any day of `date`'s month is about. */
+export function lastMonthStart(date: string): string {
+  return `${addDays(`${date.slice(0, 8)}01`, -1).slice(0, 8)}01`;
+}
+
 /** The period's instants in the tenant's time zone, and the one before it (for "previous" comparisons). */
 export function reportPeriods(kind: ReportPeriodKind, start: string, timeZone: string) {
   const end = periodEnd(kind, start);

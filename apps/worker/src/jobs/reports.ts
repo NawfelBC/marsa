@@ -1,6 +1,7 @@
 import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
 import { clockTime, weekStartDate } from '@marsa/core/metrics';
+import { lastMonthStart } from '@marsa/core/reports';
 import { addDays, localDateString, weekdayOf } from '@marsa/core/time';
 import type { Rules } from '@marsa/core/rules';
 import { composeReport, sendReportToOwner } from '@marsa/crew';
@@ -107,7 +108,7 @@ export function reportsJob(deps: ReportsJobDeps) {
       // The 1st from 06:00, caught up during the first week of the month.
       const dayOfMonth = Number(today.slice(8, 10));
       if ((morning || dayOfMonth > 1) && dayOfMonth <= 7) {
-        const start = `${addDays(today, -1).slice(0, 8)}01`;
+        const start = lastMonthStart(today);
         if (!(await reportsRepo.getReport(scope, { periodKind: 'month', periodStart: start }))) {
           await composeReport(crewDeps, { kind: 'month', start, timeZone: tz });
           await sendScheduled(scope, rules, tenant.currency, { kind: 'month', start });

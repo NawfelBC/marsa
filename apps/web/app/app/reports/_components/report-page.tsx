@@ -1,5 +1,6 @@
 import 'server-only';
 import { hasAtLeast } from '@marsa/core/roles';
+import { lastMonthStart } from '@marsa/core/reports';
 import { localDateString, addDays, zonedTime } from '@marsa/core/time';
 import { weekStartDate } from '@marsa/core/metrics';
 import { isRoleInPackage } from '@marsa/core/crew';
@@ -134,7 +135,7 @@ export async function ReportPage({
   const lastStart =
     kind === 'week'
       ? addDays(weekStartDate(today), -7)
-      : `${addDays(`${today.slice(0, 8)}01`, -1).slice(0, 8)}01`;
+      : lastMonthStart(today);
   const kindTitle = kind === 'week' ? 'Weekly results' : 'Monthly results';
   const phoneTitle = kind === 'week' ? 'Weekly report' : 'Monthly report';
   const kindSwitch = (fullWidth = false) => (
