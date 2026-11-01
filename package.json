@@ -13,6 +13,7 @@
     "test": "turbo run test && node --test --test-reporter=dot scripts/*.test.mjs",
     "test:integration": "turbo run test:integration --concurrency=1",
     "e2e": "pnpm --filter @marsa/web e2e",
+    "verify": "sh scripts/verify.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "env:init": "node scripts/init-env.mjs",

@@ -1430,3 +1430,15 @@ Format: date · decision · reason · how to reverse.
   Prices change on the quote (re-price it), not in the text". Pilots that send from their own mailbox
   (B102) can still change their copy there; Marsa's record stays what it priced.
   - To reverse: drop the `newAmounts` check in `mergeEdit`.
+- **B250 (2026-11-02, `pnpm verify`: a laptop run of the whole of CI lets a deploy skip CI).** With CI only
+  at deploy time (B218), every deploy waited about 31 minutes and billed about 44 Actions minutes, most of
+  it the free runner's speed (the e2e suite takes 22 minutes there and 2–3 on a Mac). Decisions:
+  - `pnpm verify [commit]` (`scripts/verify.sh`) runs every CI step on a clean worktree of the commit:
+    UTC, CI's dummy environment, no `.env`, its own databases (`marsa_verify`, `marsa_verify_scenarios`)
+    and ports (3130/3132, 3230/3232), Azurite in Docker. On success it pushes the tag `verified/<sha>`.
+  - Deploy: a first short job looks for that tag. Found, CI is skipped and the deploy starts (about 9
+    minutes). Not found, or `full-ci` ticked, the whole of CI runs first as in B218. A deploy never runs
+    without the full suite passing on that exact commit, on a laptop or on GitHub.
+  - The tag is the laptop's word, not GitHub's: a Mac can pass where a Linux runner fails (fonts, timing),
+    as the Home pixel test and the zip-bomb timeouts showed. Run with `full-ci` before an important demo.
+  - To reverse: delete the `verified` job in `deploy.yml` and its condition on the `ci` and `deploy` jobs.

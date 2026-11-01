@@ -70,6 +70,7 @@ pnpm dev                 # web + worker with hot reload (needs docker compose up
 pnpm db:migrate          # apply migrations
 pnpm db:seed             # deterministic demo seed (pnpm db:seed --anchor=2026-10-27 to fix "today")
 pnpm lint | typecheck | test | test:integration | e2e | build
+pnpm verify [commit]     # every CI step on a clean worktree of the commit; on success tags verified/<sha> so Deploy skips CI
 pnpm eval [--suite name] [--provider gemini|fake]   # AI evaluation runs + markdown report
 pnpm fixtures:generate   # synthetic PDFs/Excel used by tests, evals and the demo
 pnpm fixtures:record     # record live AI responses for offline demo mode (AI_FAKE_MODE=record → packages/fixtures/recordings/)

@@ -307,7 +307,9 @@ Whenever `demo.tfvars` changes, set `TF_VARS` again.
 Run **Actions › Deploy › Run workflow**, environment `demo` (`gh workflow run deploy.yml -f environment=demo`),
 on main. The workflow:
 
-1. runs the whole of CI on that commit (pushes don't run CI, B218) and stops if any job fails;
+1. runs the whole of CI on that commit (pushes don't run CI, B218) and stops if any job fails, unless
+   `pnpm verify` already passed that commit on a laptop and tagged it `verified/<sha>` (B250); tick
+   `full-ci` (`-f full-ci=true`) to run CI anyway;
 2. builds the three images and pushes them to `ghcr.io/<owner>/marsa-web|worker|tools:<sha>` with the
    run's own `GITHUB_TOKEN`;
 3. on the first deploy, creates the web app and the jobs with `terraform apply`, then runs the migration

@@ -14,6 +14,10 @@ on:
         required: true
         type: choice
         options: [demo, production]
+      full-ci:
+        description: Run CI even if `pnpm verify` passed for this commit
+        type: boolean
+        default: false
 
 permissions:
   id-token: write
@@ -26,10 +30,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Only main, and only after the whole of CI passes on the commit deployed (B218: pushes don't run CI).
-  # Protect the environments with required reviewers too.
-  ci:
+  # Only main, and only a commit the whole of CI passed (B218: pushes don't run CI). Either `pnpm verify`
+  # passed it on a laptop and tagged it verified/<sha> (B250), or CI runs here first. Protect the
+  # environments with required reviewers too.
+  verified:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.found }}
+    steps:
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.sha }}
+          FULL_CI: ${{ inputs.full-ci }}
+        run: |
+          if [ "$FULL_CI" != "true" ] && gh api "repos/${{ github.repository }}/git/ref/tags/verified/$TAG" >/dev/null 2>&1; then
+            echo "pnpm verify passed $TAG: CI skipped"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  ci:
+    needs: verified
+    if: needs.verified.outputs.tag != 'true'
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
@@ -37,7 +65,9 @@ jobs:
       environment: ${{ inputs.environment }}
 
   deploy:
-    needs: ci
+    needs: [verified, ci]
+    # CI skipped is fine only because the commit is tagged verified (the verified job decided it).
+    if: always() && needs.verified.result == 'success' && (needs.ci.result == 'success' || needs.ci.result == 'skipped')
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     timeout-minutes: 45
