@@ -28,3 +28,35 @@ export function sitemapFor(kind: HostKind, marketingOrigin: string): MetadataRou
     lastModified: page.lastModified,
   }));
 }
+
+/**
+ * The landing page's JSON-LD. Google takes the site name shown above each result from the WebSite
+ * entry (without it, results read "usemarsa.com"), and links the brand to the logo from Organization.
+ */
+export function structuredDataFor(marketingOrigin: string) {
+  const home = `${marketingOrigin}/`;
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${home}#website`,
+        name: 'Marsa',
+        url: home,
+        publisher: { '@id': `${home}#organization` },
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${home}#organization`,
+        name: 'Marsa',
+        url: home,
+        logo: `${marketingOrigin}/brand/icon-512.png`,
+      },
+    ],
+  };
+}
+
+/** JSON for a `<script type="application/ld+json">`, with "<" escaped so no value can end the element. */
+export function structuredDataScript(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}

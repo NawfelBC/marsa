@@ -1,7 +1,9 @@
 import { Check, MessageCircle } from 'lucide-react';
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 import { env } from '@/lib/server';
+import { structuredDataFor, structuredDataScript } from '@/lib/site-pages';
 import { requestTheme } from '@/lib/theme';
 import { HeroGlobe } from './_components/hero-globe';
 import { InsideClips, type Clip } from './_components/inside-clips';
@@ -202,8 +204,14 @@ export default async function HomePage() {
     : null;
   const contactEmail = e.SITE_CONTACT_EMAIL;
   const mailHref = `mailto:${contactEmail}?subject=${encodeURIComponent('A 20-minute visit')}`;
+  const structuredData = structuredDataFor(new URL(e.MARKETING_URL ?? e.APP_URL).origin);
   return (
     <div className="site">
+      <script
+        type="application/ld+json"
+        nonce={(await headers()).get('x-nonce') ?? undefined}
+        dangerouslySetInnerHTML={{ __html: structuredDataScript(structuredData) }}
+      />
       <SiteHeader onLanding />
       <main id="main">
         <div className="site-hero">

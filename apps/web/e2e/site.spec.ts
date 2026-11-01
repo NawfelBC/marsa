@@ -45,6 +45,17 @@ test.describe('Crawlers (B94)', () => {
     expect(favicon.headers()['content-type']).toBe('image/x-icon');
   });
 
+  test('the landing page names the site and the organisation for search results', async ({ page }) => {
+    await page.goto('/');
+    const json = await page.locator('script[type="application/ld+json"]').textContent();
+    type Graph = { '@graph': Array<{ '@type': string; name: string }> };
+    const graph = (JSON.parse(json ?? '{}') as Graph)['@graph'];
+    expect(graph.map((t) => [t['@type'], t.name])).toEqual([
+      ['WebSite', 'Marsa'],
+      ['Organization', 'Marsa'],
+    ]);
+  });
+
   test('app pages carry noindex', async ({ page }) => {
     const response = await page.goto('/login');
     expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
