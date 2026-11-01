@@ -272,6 +272,21 @@ export function currenciesWithoutRate(observations: readonly ShadowObservation[]
     .sort();
 }
 
+/**
+ * The requests a shadow run compares: the first in each thread. A later message in the thread ("can you do
+ * better?", "any update?") is negotiation, and the forwarder's answer compared is the thread's first quote
+ * anyway. A request with no thread stands alone. Input in the order the requests arrived.
+ */
+export function firstRequestPerThread<T extends { threadId: string | null }>(requests: readonly T[]): T[] {
+  const seen = new Set<string>();
+  return requests.filter((r) => {
+    if (!r.threadId) return true;
+    if (seen.has(r.threadId)) return false;
+    seen.add(r.threadId);
+    return true;
+  });
+}
+
 // ---------- The rate book ----------
 
 export interface RateBookLane {
@@ -472,7 +487,10 @@ export function shadowRows(requests: ShadowRequest[], fx: FxTable, timeZone: str
           : 'Not found',
         marsa: r.marsa
           ? formatMoney(r.marsa.totalMinor, r.marsa.currency)
-          : OUTCOME[r.outcome as keyof typeof OUTCOME],
+          : // A lane with a rate that could not be used (sizes, dates) is not "no bought rate yet".
+            r.outcome === 'no_rate' && r.note
+            ? 'See below'
+            : OUTCOME[r.outcome as keyof typeof OUTCOME],
         margin: r.marsa
           ? `${percentText(r.marsa.marginPercent)} ${r.marsa.marginLearned ? '(learned)' : '(settings)'}`
           : '-',
@@ -522,8 +540,10 @@ export function shadowSummary(
   const count = (outcome: ShadowRequest['outcome']) => requests.filter((r) => r.outcome === outcome).length;
   const priced = count('priced');
   const asked = count('ask_customer');
-  const handed = count('hand_to_person');
-  const noRate = count('no_rate');
+  // A rate it could not use (container sizes, dates) is for a person, not "no bought rate yet".
+  const blocked = requests.filter((r) => r.outcome === 'no_rate' && r.note).length;
+  const handed = count('hand_to_person') + blocked;
+  const noRate = count('no_rate') - blocked;
   const did = [
     priced ? `drafted a price for ${priced}` : null,
     asked ? `asked the customer for details on ${asked}` : null,

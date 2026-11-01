@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   durationText,
+  firstRequestPerThread,
   currenciesWithoutRate,
   learnedMarginRules,
   learnedMargins,
@@ -235,6 +236,13 @@ describe('shadowRows', () => {
           note: 'Asked for: weight',
         }),
         req({ messageId: 'c', outcome: 'hand_to_person', marsa: null, note: 'No exchange rate for EUR' }),
+        // A rate existed but could not be used: the cell says so, the reason goes under the table.
+        req({
+          messageId: 'd',
+          outcome: 'no_rate',
+          marsa: null,
+          note: 'Several container sizes (40HC, 20GP): a remembered rate prices one size, a person the rest',
+        }),
       ],
       fx,
       TZ,
@@ -245,6 +253,15 @@ describe('shadowRows', () => {
       ['No bought rate yet', 'USD 3,250', '1 × 40HC', '-', '-', '3 h 15 min', null],
       ['Asks for details', 'Not found', '-', '-', '-', '-', 'Asked for: weight'],
       ['Left to a person', 'USD 3,250', '1 × 40HC', '-', '-', '3 h 15 min', 'No exchange rate for EUR'],
+      [
+        'See below',
+        'USD 3,250',
+        '1 × 40HC',
+        '-',
+        '-',
+        '3 h 15 min',
+        'Several container sizes (40HC, 20GP): a remembered rate prices one size, a person the rest',
+      ],
     ]);
   });
 
@@ -476,6 +493,13 @@ describe('shadowSummary', () => {
     expect(s.lines.join(' ')).not.toContain('typically 55%');
   });
 
+  it('a rate it could not use counts as left to a person, not as no bought rate', () => {
+    const requests = [req({ outcome: 'no_rate', marsa: null, note: 'Several container sizes (40HC, 20GP)' })];
+    const s = shadowSummary(requests, [obs()], shadowRows(requests, fx, TZ), NO_MARGINS);
+    expect(s.lines[0]).toBe('1 quote request found: Marsa left 1 to a person.');
+    expect(s.noRate).toBe(0);
+  });
+
   it('with no learned margin it says the settings were used; a sold price alone is no bought rate', () => {
     const requests = [req({ outcome: 'no_rate', marsa: null })];
     const s = shadowSummary(requests, [obs({ kind: 'sold' })], shadowRows(requests, fx, TZ), NO_MARGINS);
@@ -599,5 +623,18 @@ describe('currencies without an exchange rate', () => {
       'Prices in CNY and EUR could not be converted: add their exchange rates in Settings › Invoices and run the shadow run again.',
     );
     expect(shadowSummary([], [obs()], [], NO_MARGINS).lines[0]).not.toContain('could not be converted');
+  });
+});
+
+describe('firstRequestPerThread', () => {
+  it('keeps the first request of each thread; a request with no thread stands alone', () => {
+    const rows = [
+      { id: 'a', threadId: 't1' },
+      { id: 'b', threadId: 't2' },
+      { id: 'c', threadId: 't1' }, // "Can you do better?" in the same thread
+      { id: 'd', threadId: null },
+      { id: 'e', threadId: null },
+    ];
+    expect(firstRequestPerThread(rows).map((r) => r.id)).toEqual(['a', 'b', 'd', 'e']);
   });
 });

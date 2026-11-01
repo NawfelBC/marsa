@@ -3,6 +3,7 @@ import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
 import { shortDay, type ObservationRow } from '@marsa/core/rate-memory';
 import {
+  firstRequestPerThread,
   learnedMarginRules,
   learnedMargins,
   rateBook,
@@ -150,7 +151,9 @@ export async function shadowReport(
   // neither a margin, a currency habit nor what they sent.
   const accepted = aiThresholds((tenant.aiConfig as Record<string, unknown>).thresholds).accepted;
   const live = observations.filter((o) => o.status !== 'dismissed' && o.confidence >= accepted);
-  const asked = await rateMemoryRepo.historyQuoteRequests(scope, { importId: input.importId ?? null });
+  const asked = firstRequestPerThread(
+    await rateMemoryRepo.historyQuoteRequests(scope, { importId: input.importId ?? null }),
+  );
   // The report's fonts are Latin: a name without Latin letters is shown by its address.
   const latin = (name: string | null) => (name && /[A-Za-z]/.test(name) ? name : null);
   const customerOf = (m: (typeof asked)[number]) =>

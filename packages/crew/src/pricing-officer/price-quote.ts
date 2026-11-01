@@ -698,9 +698,14 @@ export async function priceLane(
       : starts
         ? `this lane's rates start ${dayText(starts)}, after the cargo is ready on ${dayText(req.readyDate)}`
         : null;
+    // A remembered bought rate that cannot price several container sizes says so: "no bought rate yet"
+    // would be untrue (a shadow run showed exactly that to the forwarder).
+    const sizes = [...new Set(req.mode === 'sea_fcl' ? req.containers.map((c) => c.type) : [])];
+    const mixedFromMemory = sizes.length > 1 && remembered.some((o) => o.kind === 'bought');
     // A mixed-size FCL request with a size the lane has no rate for says which size (B150).
-    const note =
-      fcl && fcl.legs.length > 0
+    const note = mixedFromMemory
+      ? `Several container sizes (${sizes.join(', ')}): a remembered rate prices one size only`
+      : fcl && fcl.legs.length > 0
         ? `No rate for ${fcl.missing.join(' or ')} on this lane`
         : why
           ? `No rate for the ready date: ${why}`
