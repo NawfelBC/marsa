@@ -331,7 +331,7 @@ export function floorFor(
 
 const SCOPE_RANK: Record<MarginScope, number> = { lane: 0, customer: 1, mode: 2, default: 3 };
 
-/** The margin rule that applies: lane > customer > mode > default, then the highest priority (02 §3.6 step 9). */
+/** The margin rule that applies: lane > customer > mode > default, then the highest priority (02 §3.6 step 9), then the most specific. */
 export function marginRuleFor(
   rules: MarginRule[],
   q: { mode: Mode; customerId: string | null; originCode: string; destinationCode: string },
@@ -353,8 +353,14 @@ export function marginRuleFor(
         return true;
     }
   });
+  // At equal rank and priority the more specific rule wins: one naming the customer, then one for this mode
+  // (a customer's own 8% on a lane is not lost to the lane's 14% for everyone created before it).
+  const specific = (r: MarginRule) => (r.customerId !== null ? 2 : 0) + (r.mode !== null ? 1 : 0);
   return (
-    matches.sort((a, b) => SCOPE_RANK[a.scope] - SCOPE_RANK[b.scope] || b.priority - a.priority)[0] ?? null
+    matches.sort(
+      (a, b) =>
+        SCOPE_RANK[a.scope] - SCOPE_RANK[b.scope] || b.priority - a.priority || specific(b) - specific(a),
+    )[0] ?? null
   );
 }
 

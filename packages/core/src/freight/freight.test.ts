@@ -411,6 +411,33 @@ describe('quote options (03 §5.7, D1, D2)', () => {
     expect(marginFloor(marginRules, 'someone-else', 8)).toBe(8);
   });
 
+  it("at equal priority, the customer's own lane rule wins over the lane's rule for everyone", () => {
+    const lane: MarginRule = {
+      ...marginRules[0]!,
+      scope: 'lane',
+      customerId: null,
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+      markupValue: 14,
+      priority: 0,
+    };
+    const theirs: MarginRule = { ...lane, customerId: AL_MAJID, markupValue: 8 };
+    const q = { mode: 'air' as const, customerId: AL_MAJID, originCode: 'AEDXB', destinationCode: 'DEFRA' };
+    expect(marginRuleFor([lane, theirs], q)?.markupValue).toBe(8);
+    expect(marginRuleFor([theirs, lane], q)?.markupValue).toBe(8);
+    // A rule for one mode is more specific than one for every mode.
+    const anyMode: MarginRule = {
+      ...marginRules[0]!,
+      scope: 'customer',
+      customerId: AL_MAJID,
+      mode: null,
+      markupValue: 20,
+      priority: 0,
+    };
+    const airOnly: MarginRule = { ...anyMode, mode: 'air', markupValue: 11 };
+    expect(marginRuleFor([anyMode, airOnly], q)?.markupValue).toBe(11);
+  });
+
   it('local charges follow the direction and the incoterm', () => {
     expect(chargeSides('export', null)).toEqual({ origin: true, destination: false });
     expect(chargeSides('export', 'DAP')).toEqual({ origin: true, destination: true });
