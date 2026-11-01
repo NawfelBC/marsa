@@ -12,8 +12,8 @@ on every lane with a surcharge, invoices that could never be posted on a new cli
 for hours behind an import. The code is not the blocker. **The live environment is**: it scales to zero
 and runs the worker inside the web app, so forwarded mail is read only while someone has Marsa open, and a
 long shadow run dies when the tab is closed; and since the Actions deploy of 1 November the live app sends
-no email at all (a stale `TF_VARS` secret, now updated by Nawfel, restored by the next deploy). Both must be
-settled before a client depends on it.
+no email at all: Deploy reads the `demo` **environment** secret `TF_VARS`, still the 27 October version.
+Both must be settled before a client depends on it.
 
 | Area | Verdict |
 |---|---|
@@ -319,19 +319,19 @@ the deploy, reissue any pending invite (`/ops` › the company › "Get invite l
 
 **Not ready.** Review only; nothing was changed.
 
-- **Deployed:** another session deployed `d6707654` on 2026-11-01 22:04 UTC (migration 0031, the shadow-run
-  lock, learned margins and this review's fixes up to `67de46d1`). marsa-4e is deploying `main` again now;
-  every fix of this review from `bd25de12` on reaches the live app with the first deploy after it (see
-  "Needs a deploy").
+- **Deployed:** `565c2a1a` (2026-11-02, by marsa-4e: web at 0.5 vCPU / 1 GiB, a faster readiness probe, and
+  this review's fixes up to `a134b21d`-era commits before `1fc972b7`). The last batch (`1fc972b7` to
+  `f9e822dd`) waits for the next deploy, with Nawfel's OK.
 - **Scale to zero, worker in the web app** (`web_min_replicas = 0`, `worker_enabled = false`): forwarded mail
   is read only while someone has the app open, the 07:30 brief goes out when someone opens Marsa, and a
   shadow run dies when its tab closes. A cold start took 31 s today.
 - **Mail: off since 2026-11-01 22:21 UTC.** The Actions deploy of `d6707654` ran on the 27 October
   `TF_VARS` secret and removed `MAILER_DRIVER=smtp`, the SMTP password, Microsoft 365, PostHog,
-  `OPERATOR_ALERT_EMAIL` and `DEMO_OPERATOR_EMAIL` (found by marsa-4e). Nawfel has since updated the secret
-  from `infra/terraform/demo.tfvars`; the next deploy restores them. Rule: after any local `terraform apply`
-  with `demo.tfvars`, run `gh secret set TF_VARS < infra/terraform/demo.tfvars`, or the next Actions deploy
-  reverts it.
+  `OPERATOR_ALERT_EMAIL` and `DEMO_OPERATOR_EMAIL` (found by marsa-4e). Still off after the deploy of
+  `565c2a1a` (2026-11-02): Deploy reads the `demo` environment secret, not the repository secret that was
+  updated. Fix: `gh secret set TF_VARS --env demo < infra/terraform/demo.tfvars`, then deploy. Rule: after
+  any local `terraform apply` with `demo.tfvars`, update that environment secret too, or the next Actions
+  deploy reverts it.
 - **Memory:** the web container is 0.5 vCPU / 1 GiB on demo and production (marsa-4e, `53e06079`). With the
   100 MB export limit (B222) the measured peak stays under it.
 - **Monitoring:** none outside the app. No availability test, no alert on restarts or Postgres.
@@ -342,8 +342,8 @@ the deploy, reissue any pending invite (`/ops` › the company › "Get invite l
 
 ## Remaining risks, most likely to hurt a pilot first
 
-1. **No email from the live app** until the next deploy (invites, password resets, operator alerts).
-   Certain until then; fixed by the deploy, verify with one invite.
+1. **No email from the live app** (invites, password resets, operator alerts) until the `demo` environment
+   secret is set and the app deployed again. Verify with one invite.
 2. **The environment sleeps** (above): a forwarded quote request waits until someone opens Marsa, which
    defeats "fastest reply wins". Certain to happen on the demo environment.
 3. **A rate sheet in an unusual layout** (hidden rows, serial dates, "45HC" headers, Format B) prices
@@ -359,8 +359,10 @@ the deploy, reissue any pending invite (`/ops` › the company › "Get invite l
 
 ## Before the first client (in order)
 
-1. **Deploy** `main` (after `pnpm verify` or the Deploy workflow's CI). Then check `/api/health` shows the
-   new commit, **and send one invite or password reset to yourself to prove email works again**.
+1. **Set the environment secret, then deploy**: `gh secret set TF_VARS --env demo <
+   infra/terraform/demo.tfvars`, then `main` through `pnpm verify` and the Deploy workflow. Check
+   `/api/health` shows the new commit, **and send one invite or password reset to yourself to prove email
+   works again**.
 2. **Change the environment for a client**: worker app on and web minimum one replica (or the production
    Terraform), as in `docs/DEPLOY.md` › "Upgrade path". Until then, do not promise reply times.
 3. **Upgrade the Azure subscription to pay-as-you-go** before 2026-11-20.
@@ -417,6 +419,8 @@ an out-of-office and a newsletter.
 
 ## Needs a deploy
 
-Every commit of this review from `bd25de12` to the end of `main` (the fixes after `67de46d1`), including
-B219 (forwarding authentication), B220 (edited prices), B221 (AED companies), B222 (100 MB exports) and the
-token-logging fix. No migration is added by this review. Nothing was deployed by this session.
+Live is `565c2a1a`, which carries this review's fixes up to the AED-only, audit-export, brief-alert and
+operator-form fixes. Still to deploy: `1fc972b7` to `f9e822dd` (the rehearsal's fixes: own addresses from
+the Sent folder, LOCODE names, forward threading, the KWD message, the shadow run's per-thread rows, and
+B222's 100 MB export limit) and the docs. No migration is added by this review. Nothing was deployed by
+this session.
