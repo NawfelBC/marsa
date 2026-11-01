@@ -335,7 +335,7 @@ export function shadowRunJob(deps: RateMemoryJobDeps) {
     const result = await shadowReport(
       { db: deps.db, ai: deps.ai, storage: deps.storage, clock: deps.clock, log: deps.log },
       scope,
-      { importId: data.importId ?? null },
+      { importId: data.importId ?? null, signal: job.signal },
     );
     const sha = createHash('sha256').update(result.pdf).digest('hex');
     const day = deps.clock.now().toISOString().slice(0, 10);

@@ -500,6 +500,15 @@ describe('uploaded export', () => {
     expect(result.pdf.byteLength).toBeGreaterThan(1_000);
   });
 
+  it('a shadow run past its time limit stops instead of running on behind a failed job', async () => {
+    // pg-boss fails the job at its expiry and aborts job.signal; the handler must stop and free the queue.
+    const { shadowReport } = await import('./shadow-run');
+    const expired = AbortSignal.abort();
+    await expect(
+      shadowReport({ db, ai, storage, clock, log }, scope, { importId, signal: expired }),
+    ).rejects.toThrow(/stopped/);
+  });
+
   it('another company sees none of it', async () => {
     const s = forTenant(db, systemContext(other.id, newTraceId(), 'pricing_officer'));
     expect((await rateMemoryRepo.listObservations(s, { timeZone: 'Asia/Dubai' })).total).toBe(0);

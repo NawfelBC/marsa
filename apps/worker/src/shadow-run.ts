@@ -136,7 +136,11 @@ export interface ShadowResult {
 export async function shadowReport(
   deps: ShadowDeps,
   scope: TenantDb,
-  input: { importId?: string | null },
+  input: {
+    importId?: string | null;
+    /** pg-boss aborts it when the job expires (4 hours): the run stops instead of holding the queue. */
+    signal?: AbortSignal;
+  },
 ): Promise<ShadowResult> {
   const [tenant, rules] = await Promise.all([tenantsRepo.getTenant(scope), tenantsRepo.getRules(scope)]);
   const tz = tenant.timezone;
@@ -175,6 +179,10 @@ export async function shadowReport(
     return marginsByDay.get(day)!;
   };
   for (let i = 0; i < asked.length; i += width) {
+    if (input.signal?.aborted)
+      throw new Error(
+        `The shadow run was stopped at its time limit after ${i} of ${asked.length} requests. Import fewer weeks and run it again`,
+      );
     const batch = await Promise.all(
       asked.slice(i, i + width).map(async (m) => {
         const at = m.receivedAt ?? m.createdAt;
