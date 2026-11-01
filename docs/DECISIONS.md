@@ -1421,3 +1421,12 @@ Format: date · decision · reason · how to reverse.
   only the topmost header is trusted. Unpinned (tests, another server) keeps the per-check run.
   - To reverse: drop the `if (pinnedServId) return [top]` line. If Spacemail ever splits its checks into
     several headers, pin and trust them by their position in the full header list instead.
+- **B220 (2026-11-02, pilot readiness: an edited quote reply may not state a new price).** B-entry M9 says
+  "the approval edit keeps prices as drafted", but only the structured fields were kept: the text the
+  customer reads could be edited from "AED 5,816" to "AED 4,900", below cost, and approved by a staff
+  member, with the quote, its margin check and the approval limit still saying 5,816. `mergeEdit` now
+  refuses a `send_quote` edit whose body states an amount (an ISO currency code next to a number) that the
+  drafted body did not; removing an amount is allowed. The approver sees "AED 4,900 is not on the quote.
+  Prices change on the quote (re-price it), not in the text". Pilots that send from their own mailbox
+  (B102) can still change their copy there; Marsa's record stays what it priced.
+  - To reverse: drop the `newAmounts` check in `mergeEdit`.

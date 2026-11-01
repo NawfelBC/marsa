@@ -144,6 +144,31 @@ export function parsePayload<K extends ApprovalKind>(kind: K, payload: unknown):
 
 type Issue = { path: string; message: string };
 
+const CURRENCIES = new Set(Intl.supportedValuesOf('currency'));
+const AMOUNT = /\b([A-Z]{3})\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?([A-Z]{3})\b/g;
+
+/** The money amounts a text states ("AED 5,816", "4,900 USD"), as "AED 5816": one per currency and value. */
+function amountsIn(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const m of text.matchAll(AMOUNT)) {
+    const currency = m[1] ?? m[4]!;
+    if (!CURRENCIES.has(currency)) continue;
+    const value = Number((m[2] ?? m[3]!).replace(/,/g, ''));
+    if (Number.isFinite(value)) out.add(`${currency} ${value}`);
+  }
+  return out;
+}
+
+/**
+ * A quote's prices are code's (D3): an edited reply may drop an amount, never state one the draft did
+ * not. Repricing goes through the quote ("Can you do better?", Re-price), so the quote, its margin check
+ * and the approver's limit always describe what the customer reads.
+ */
+function newAmounts(storedBody: string, editedBody: string): string[] {
+  const drafted = amountsIn(storedBody);
+  return [...amountsIn(editedBody)].filter((a) => !drafted.has(a));
+}
+
 /**
  * A message as edited: recipients, subject, body and language come from the edit; the channel, the
  * sending mailbox, the thread and the contact stay as drafted, and attachments may only be removed.
@@ -258,6 +283,14 @@ export function mergeEdit<K extends ApprovalKind>(
         : null;
       break;
     default:
+      if (kind === 'send_quote' && s.message && e.message) {
+        const added = newAmounts((s.message as MessageDraft).body, (e.message as MessageDraft).body);
+        if (added.length > 0)
+          issues.push({
+            path: 'message.body',
+            message: `${added.join(', ')} is not on the quote. Prices change on the quote (re-price it), not in the text`,
+          });
+      }
       if ('message' in s && e.message) {
         merged.message = mergeMessage(
           s.message as MessageDraft,

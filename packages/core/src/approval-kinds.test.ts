@@ -155,6 +155,25 @@ describe('mergeEdit (02 §2.5.3: what an edit may change)', () => {
     });
   });
 
+  it('the text may not carry a price the quote does not: prices change on the quote (02 §3.6 edge case 14)', () => {
+    const priced = {
+      ...quote,
+      message: { ...quote.message, body: 'Option A: AED 6,692. Option B: AED 5,816.' },
+    };
+    const cut = mergeEdit('send_quote', priced, {
+      ...priced,
+      message: { ...priced.message, body: 'Option B: AED 5,816 all in.' },
+    });
+    expect(cut.ok).toBe(true);
+    for (const body of ['Option B: AED 4,900 all in.', 'Option B: 4,900 AED.', 'Option B: AED 5,816.50']) {
+      const changed = mergeEdit('send_quote', priced, { ...priced, message: { ...priced.message, body } });
+      expect(changed).toMatchObject({
+        ok: false,
+        errors: [{ path: 'message.body', message: expect.stringMatching(/not on the quote/) }],
+      });
+    }
+  });
+
   it('keeps ids, flags, the mailbox and attachments as drafted', () => {
     const r = mergeEdit('send_quote', quote, {
       quoteId: ID2,
