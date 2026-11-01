@@ -1066,6 +1066,15 @@ describe('can you do better (02 §3.6 edge case 11)', () => {
     expect(revised.lines.reduce((n, l) => n + l.sellMinor, 0)).toBe(revised.totalMinor);
   });
 
+  it("keeps the rule's minimum margin: never a revision under it, even above the floor percent", () => {
+    // Cost 5,102; 10% floor gives 5,613 (margin 511), but the rule asks at least AED 600 of margin.
+    const revised = reviseToFloor(option, 10, 1, 60_000)!;
+    expect(revised.marginMinor).toBeGreaterThanOrEqual(60_000);
+    expect(revised.totalMinor).toBe(570_200);
+    // A minimum the current price barely meets leaves nothing to offer.
+    expect(reviseToFloor(option, 10, 1, option.marginMinor)).toBeNull();
+  });
+
   it('nothing to offer when the option is already at the floor', () => {
     expect(reviseToFloor(option, 14, 1)).toBeNull();
     expect(reviseToFloor(option, 20, 1)).toBeNull();

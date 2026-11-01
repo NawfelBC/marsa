@@ -431,10 +431,12 @@ export function reviseToFloor(
   option: QuoteOption,
   floorPercent: number,
   roundSellTo: number,
+  /** The pricing rule's minimum margin in the quote's currency: a revision keeps it too. */
+  minMarginMinor: number | null = null,
 ): QuoteOption | null {
   const revised = applyMargin(
     option.lines.map(({ sellMinor: _sell, ...cost }) => cost),
-    { markupType: 'percent', markupValue: floorPercent, minMarginMinor: null },
+    { markupType: 'percent', markupValue: floorPercent, minMarginMinor },
     roundSellTo,
     10 ** currencyExponent(option.currency),
     floorPercent,

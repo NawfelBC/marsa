@@ -1,4 +1,11 @@
-import { floorFor, quoteChecks, reviseToFloor, type QuoteOption } from '@marsa/core/freight';
+import {
+  floorFor,
+  marginRuleFor,
+  marginRulesIn,
+  quoteChecks,
+  reviseToFloor,
+  type QuoteOption,
+} from '@marsa/core/freight';
 import { formatMoney } from '@marsa/core/format';
 import { displayOrganizationName } from '@marsa/core/names';
 import { localDateString } from '@marsa/core/time';
@@ -45,11 +52,23 @@ export async function reviseQuote(
     },
     rules.pricing.minimumMarginPercent,
   );
+  const tenant = await tenantsRepo.getTenant(scope);
+  // The rule's minimum margin (in the tenant's currency) holds for a revision as for the first price.
+  const rule = marginRuleFor(
+    marginRulesIn(marginRules, tenant.currency, quote.currency ?? tenant.currency, rules.invoices.fx),
+    {
+      mode: quote.mode,
+      customerId: quote.customerId,
+      originCode: quote.originCode,
+      destinationCode: quote.destinationCode,
+    },
+  );
   const revised = options.flatMap((o) => {
-    const r = Array.isArray(o.lines) ? reviseToFloor(o, floor, rules.pricing.roundSellTo) : null;
+    const r = Array.isArray(o.lines)
+      ? reviseToFloor(o, floor, rules.pricing.roundSellTo, rule?.minMarginMinor ?? null)
+      : null;
     return r ? [r] : [];
   });
-  const tenant = await tenantsRepo.getTenant(scope);
   const customer = quote.customerName ? displayOrganizationName(quote.customerName) : 'Customer';
   const language = message.language === 'ar' ? 'ar' : 'en';
 
