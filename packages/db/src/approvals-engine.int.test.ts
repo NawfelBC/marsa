@@ -276,6 +276,37 @@ describe('approveApproval', () => {
     expect(await decide(id, staff, undefined, true)).toMatchObject({ ok: true, status: 'approved' });
   });
 
+  it('a quote below the margin floor asks "Approve anyway?" as the Pricing Officer writes it (warn)', async () => {
+    const [q] = await unwrap(db)
+      .insert(quotes)
+      .values({ tenantId: t.id, number: `Q-${newTraceId().slice(-5)}`, sourceChannel: 'email' })
+      .returning({ id: quotes.id });
+    // core quoteChecks stores the floor as a warning, not a fail: it still needs the confirmation.
+    await unwrap(db).insert(checks).values({
+      tenantId: t.id,
+      kind: 'margin_floor',
+      subjectType: 'quote',
+      subjectId: q!.id,
+      result: 'warn',
+      severity: 'warn',
+      message: 'Margin below the 10% floor on option B',
+    });
+    const { id } = await repo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_quote',
+        title: 'Thin margin',
+        payload: { quoteId: q!.id, message: email() },
+        amountMinor: 1000,
+        idempotencyKey: newTraceId(),
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    expect(await decide(id, staff)).toMatchObject({ ok: false, code: 'confirm_checks' });
+    expect(await decide(id, staff, undefined, true)).toMatchObject({ ok: true, status: 'approved' });
+  });
+
   it('refuses an expired approval', async () => {
     const { id } = await quoteApproval(1000);
     await unwrap(db)

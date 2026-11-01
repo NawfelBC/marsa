@@ -471,7 +471,9 @@ export async function failedChecksOf(
       tenantWhere(
         scope,
         checks.tenantId,
-        eq(checks.result, 'fail'),
+        // A quote under the margin floor is stored as a warning (core quoteChecks) and still needs
+        // "Approve anyway?" (02 §2.5.2), on every channel that approves.
+        or(eq(checks.result, 'fail'), and(eq(checks.result, 'warn'), eq(checks.kind, 'margin_floor'))),
         eq(checks.status, 'open'),
         or(...subjects.map((x) => and(eq(checks.subjectType, x.type), eq(checks.subjectId, x.id)))),
       ),
