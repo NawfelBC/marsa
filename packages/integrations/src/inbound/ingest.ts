@@ -143,7 +143,8 @@ export async function ingestEmail(
             threadId: threadRootOf({
               references: email.headers['references'],
               inReplyTo: email.headers['in-reply-to'],
-              messageId: email.internetMessageId,
+              // A reply answers the forward it was written to, not the id made for its original.
+              messageId: email.forwardMessageId ?? email.internetMessageId,
             }),
           }
         : {}),

@@ -33,6 +33,8 @@ export interface InboundEmail {
   raw: { contentType: string; extension: 'eml' | 'json'; bytes: Uint8Array } | null;
   /** Forwarding intake (B102): the client's staff member who forwarded it; `from` is the original sender. */
   forwardedBy?: { address: string; name: string | null } | null;
+  /** An inline forward's own Message-ID (the original gets one made from its content): replies thread on it. */
+  forwardMessageId?: string | null;
   /** What ingestion should note on the message (an unwrapping that failed, a .msg nobody can open). */
   notes?: string[];
 }

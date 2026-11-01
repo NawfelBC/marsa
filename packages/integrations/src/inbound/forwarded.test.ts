@@ -124,6 +124,8 @@ describe('reading a forwarded email (B102)', () => {
     expect(a.parsed.outer.internetMessageId).not.toBe(b.parsed.outer.internetMessageId);
     expect(a.email.internetMessageId).toBe(b.email.internetMessageId);
     expect(a.email.internetMessageId).toMatch(/^<fwd-[0-9a-f]{32}@forward\.marsa>$/);
+    // The forward's own id stays known: a reply to the forward is threaded with it (past emails).
+    expect(a.email.forwardMessageId).toBe(a.parsed.outer.internetMessageId);
     // Another original from the same customer is another email.
     const other = await read(OUTLOOK.replace('kindly quote 480 kg', 'kindly quote 520 kg'));
     expect(other.email.internetMessageId).not.toBe(a.email.internetMessageId);

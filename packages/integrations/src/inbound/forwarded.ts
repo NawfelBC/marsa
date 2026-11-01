@@ -121,6 +121,7 @@ export async function unwrapForwarded(
         // An inline forward has no Message-ID of the original: one made from the original's sender, date
         // and text, so a second person forwarding the same request stores nothing new (no second quote).
         internetMessageId: inlineOriginalId(inline.from.address, inline.dateText, inline.body),
+        forwardMessageId: outer.internetMessageId,
         from: inline.from,
         subject: inline.subject ?? stripForwardPrefixes(outer.subject),
         bodyText: joined(inline.note, inline.body),
