@@ -321,6 +321,16 @@ describe('rate sheet import (02 §2.11.2)', () => {
     ]);
   });
 
+  it('LCL: a "Rate per W/M" column keeps the sheet\'s minimum charge', () => {
+    const r = parseRateRows(
+      [['Jebel Ali', 'Mombasa', '45', '120']],
+      { 0: 'origin', 1: 'destination', 2: 'per_wm', 3: 'min' },
+      { ...sheet, mode: 'sea_lcl', currency: 'USD' },
+    );
+    expect(r.errors).toEqual([]);
+    expect(r.rates[0]).toMatchObject({ unit: 'per_wm', minChargeMinor: 12_000 });
+  });
+
   it('M9 review: real row numbers, decimal commas, dates, currencies, minimums and surcharge units', () => {
     const map = {
       0: 'origin',

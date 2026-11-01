@@ -379,6 +379,12 @@ export function parseRateRows(
           surcharges,
         });
     }
+    // A minimum charge belongs to a price per W/M ("Rate per W/M | Min"); a container or truck has none.
+    const unitMin = money(cell(row, 'min'));
+    if (unitCols.includes('per_wm') && unitMin !== null && (Number.isNaN(unitMin) || unitMin < 0)) {
+      errors.push({ row: line, message: 'Minimum charge is not a positive number' });
+      return;
+    }
     for (const u of unitCols) {
       const v = money(cell(row, u));
       if (v === null || v === 0) continue;
@@ -394,7 +400,7 @@ export function parseRateRows(
         service: cell(row, 'service') || (via ? 'transshipment' : 'direct'),
         unit: u,
         breaks: [{ minQty: 0, priceMinor: minor(v) }],
-        minChargeMinor: null,
+        minChargeMinor: u === 'per_wm' && unitMin !== null && unitMin > 0 ? minor(unitMin) : null,
         surcharges,
       });
     }
