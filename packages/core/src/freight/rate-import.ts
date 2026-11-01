@@ -153,14 +153,14 @@ const DATE = /^(\d{4})-(\d{2})-(\d{2})$|^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/;
  * A validity date: ISO, or day/month/year as the Gulf writes it, month/day/year when the second number
  * cannot be a month ("12/31/2026"). A date that does not exist is `false` (the row fails); empty is null.
  */
-const isoDate = (cell: string | undefined): string | null | false => {
+const isoDate = (cell: string | undefined, monthFirst = false): string | null | false => {
   const text = (cell ?? '').trim();
   if (text === '') return null;
   const m = DATE.exec(text);
   if (!m) return false;
   const [y, mo, d] = m[1]
     ? [Number(m[1]), Number(m[2]), Number(m[3])]
-    : Number(m[5]) > 12
+    : Number(m[5]) > 12 || (monthFirst && Number(m[4]) <= 12)
       ? [Number(m[6]), Number(m[4]), Number(m[5])]
       : [Number(m[6]), Number(m[5]), Number(m[4])];
   const date = new Date(Date.UTC(y, mo - 1, d));
@@ -255,6 +255,18 @@ export function parseRateRows(
   const unitCols = (['per_20', 'per_40', 'per_40hc', 'per_shipment', 'per_wm'] as const).filter(
     (u) => col(u) !== undefined,
   );
+  // One order per date column: a column that writes "11/30/2026" anywhere writes month/day on every row,
+  // so its "11/12/2026" is 12 November, not 11 December. Unless a cell says so, day/month (the Gulf's).
+  const monthFirst = (field: RateField) => {
+    const c = col(field);
+    if (c === undefined) return false;
+    const parts = rows.map((r) => /^(\d{1,2})[/.](\d{1,2})[/.]\d{4}$/.exec(r[Number(c)]?.trim() ?? ''));
+    const md = parts.some((p) => p && Number(p[2]) > 12);
+    const dm = parts.some((p) => p && Number(p[1]) > 12);
+    return md && !dm;
+  };
+  const fromMonthFirst = monthFirst('validFrom');
+  const toMonthFirst = monthFirst('validTo');
   const rates: ParsedRate[] = [];
   const errors: ImportResult['errors'] = [];
   const lanes = new Set<string>();
@@ -311,8 +323,8 @@ export function parseRateRows(
       ambiguousDot(c, decimalComma, threeDecimals)
         ? `Price ${c!.trim()} is unclear: 1,450 or 1.45? Write it as 1450 or 1.45`
         : null;
-    const from = isoDate(cell(row, 'validFrom'));
-    const to = isoDate(cell(row, 'validTo'));
+    const from = isoDate(cell(row, 'validFrom'), fromMonthFirst);
+    const to = isoDate(cell(row, 'validTo'), toMonthFirst);
     if (from === false || to === false) {
       errors.push({
         row: line,

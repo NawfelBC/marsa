@@ -343,6 +343,25 @@ describe('rate sheet import (02 §2.11.2)', () => {
     expect(r.rates[0]).toMatchObject({ unit: 'per_wm', minChargeMinor: 12_000 });
   });
 
+  it('a date column written month/day is read month/day on every row, not only where the day is over 12', () => {
+    const r = parseRateRows(
+      [
+        ['Shanghai', 'Jebel Ali', '1200', '11/30/2026'],
+        ['Ningbo', 'Jebel Ali', '1300', '11/12/2026'],
+      ],
+      { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'validTo' },
+      { ...sheet, mode: 'sea_fcl', currency: 'USD', validTo: '2026-12-31' },
+    );
+    expect(r.rates.map((x) => x.validTo)).toEqual(['2026-11-30', '2026-11-12']);
+    // The Gulf's day/month stays the default when nothing in the column says otherwise.
+    const gulf = parseRateRows(
+      [['Ningbo', 'Jebel Ali', '1300', '11/12/2026']],
+      { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'validTo' },
+      { ...sheet, mode: 'sea_fcl', currency: 'USD', validTo: '2026-12-31' },
+    );
+    expect(gulf.rates[0]!.validTo).toBe('2026-12-11');
+  });
+
   it('M9 review: real row numbers, decimal commas, dates, currencies, minimums and surcharge units', () => {
     const map = {
       0: 'origin',
