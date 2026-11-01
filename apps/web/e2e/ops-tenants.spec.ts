@@ -27,6 +27,12 @@ test.describe('Operator: a new client', () => {
     await m.getByLabel('Shipment reference prefix').fill('GFL');
     await m.getByLabel("Owner's name").fill('Omar Haddad');
     await m.getByLabel("Owner's email").fill(ownerEmail);
+    // A refused form keeps what was typed: only the currency needs changing (B221, pilot readiness).
+    await m.getByLabel('Currency').fill('SAR');
+    await m.getByRole('button', { name: 'Create and invite the owner' }).click();
+    await expect(m.getByRole('alert')).toContainText('Marsa runs companies in AED');
+    await expect(m.getByLabel('Company name')).toHaveValue(`Gulf Forwarding ${suffix}`);
+    await m.getByLabel('Currency').fill('AED');
     await m.getByRole('button', { name: 'Create and invite the owner' }).click();
     await expect(page).toHaveURL(/\/ops\/tenants\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Gulf Forwarding ${suffix}`);

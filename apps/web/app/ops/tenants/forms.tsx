@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, ConfirmButton, cx } from '@marsa/ui';
-import { useActionState, type ReactNode } from 'react';
+import { startTransition, useActionState, useEffect, useRef, type ReactNode } from 'react';
 import { CopyButton } from '../_components/copy-button';
 import type { OpsFormState } from './actions';
 
@@ -41,8 +41,23 @@ export function OpsForm({
 }) {
   const [state, run, pending] = useActionState(action, { error: null });
   const buttonSize = size ?? (inline ? 'sm' : 'md');
+  const form = useRef<HTMLFormElement>(null);
+  // Submitted by hand, not as <form action>: React resets a form after every action, so a refused form
+  // ("Marsa runs companies in AED") lost everything typed. Cleared only once the action succeeded.
+  useEffect(() => {
+    if (state.done) form.current?.reset();
+  }, [state]);
   return (
-    <form action={run} className={cx(inline ? 'ops-form inline' : 'ops-form', className)}>
+    <form
+      ref={form}
+      onSubmit={(event) => {
+        event.preventDefault();
+        // With the button that submitted it (ConfirmButton passes its name and value).
+        const data = new FormData(event.currentTarget, event.nativeEvent.submitter);
+        startTransition(() => run(data));
+      }}
+      className={cx(inline ? 'ops-form inline' : 'ops-form', className)}
+    >
       {Object.entries(hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
