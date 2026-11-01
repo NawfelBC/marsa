@@ -136,9 +136,9 @@ export function authServId(value: string): string | null {
 }
 
 /**
- * The headers our receiving server added: the topmost one and every one directly below it with the same
- * server id (Postfix with OpenDKIM and OpenDMARC adds one per check). The first header from another
- * server ends them: it came with the message and could be forged.
+ * The headers our receiving server added. With its id pinned (production: Spacemail), only the topmost
+ * header. Without a pin, the topmost and every one directly below it with the same server id (Postfix with
+ * OpenDKIM and OpenDMARC adds one per check); the first header from another server ends them.
  */
 export function trustedAuthHeaders(
   headersTopFirst: readonly string[],
@@ -149,6 +149,9 @@ export function trustedAuthHeaders(
   const id = authServId(top);
   // With the receiving server's id pinned, a topmost header from anyone else is not ours: none is trusted.
   if (pinnedServId && id !== pinnedServId.toLowerCase()) return [];
+  // Spacemail writes one combined header. A second one carrying its id below it came with the message:
+  // anyone can write "asp-relay-spacemail…; dmarc=pass" into their own email (B219).
+  if (pinnedServId) return [top];
   const out = [top];
   for (const h of rest) {
     if (id === null || authServId(h) !== id) break;

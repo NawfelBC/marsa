@@ -476,6 +476,21 @@ describe('trusted Authentication-Results headers (B102 review)', () => {
     expect(trustedAuthHeaders(['spf=pass', 'spf=fail'])).toEqual(['spf=pass']);
   });
 
+  it('with our server pinned, only its topmost header counts: one below it carrying our id can be forged', () => {
+    // Spacemail writes one combined header (B102). A sender can add their own "Authentication-Results:
+    // asp-relay-spacemail…; dmarc=pass" below it; with no DMARC record on the domain it would pass.
+    const id = SPACEMAIL_AUTHSERV_ID;
+    const trusted = trustedAuthHeaders(
+      [
+        `${id}; dmarc=none header.from=khaleej.ae; spf=softfail smtp.mailfrom=khaleej.ae`,
+        `${id}; dmarc=pass header.from=khaleej.ae`,
+      ],
+      id,
+    );
+    expect(trusted).toHaveLength(1);
+    expect(authVerdict(trusted, 'khaleej.ae').kind).not.toBe('pass');
+  });
+
   it('a header without a server id keeps its first method', () => {
     expect(
       parseAuthenticationResults('spf=fail smtp.mailfrom=a@x.test; dkim=fail header.d=x.test'),

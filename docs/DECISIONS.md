@@ -1412,3 +1412,12 @@ Format: date · decision · reason · how to reverse.
     tests seed two or three times, so the suite's 30 s failed them on slow runs.
   - To reverse: give `ci.yml` back its `push` trigger (and `images.yml` its paths), and have Deploy check
     the commit's push run instead of calling CI.
+- **B219 (2026-11-02, pilot readiness: only our server's topmost Authentication-Results counts).** An
+  independent review found that a sender could add "Authentication-Results: asp-relay-spacemail…;
+  dmarc=pass header.from=<client domain>" to their own email: `trustedAuthHeaders` trusted every header
+  with our pinned server id directly below the topmost one, so on a client domain with no DMARC record a
+  spoofed sender passed B120. Spacemail writes one combined header (the real delivery of 2026-10-27), so
+  with the server id pinned (always in production: `FORWARDING_AUTHSERV_ID` or the Spacemail default)
+  only the topmost header is trusted. Unpinned (tests, another server) keeps the per-check run.
+  - To reverse: drop the `if (pinnedServId) return [top]` line. If Spacemail ever splits its checks into
+    several headers, pin and trust them by their position in the full header list instead.
