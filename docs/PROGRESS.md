@@ -20,10 +20,11 @@ Done:
 - [x] Before each push: format:check, lint, typecheck, test, test:integration (on a session database,
   `TEST_DATABASE_URL=…/marsa_test_7d`), build, the affected e2e specs, `TZ=UTC demo:check`, `seed:verify`,
   `shadow-run:check`.
-- [ ] Last batch (`1fc972b7`…`64ede08e`, the readiness doc and this entry): unit tests and typecheck green;
-  integration and e2e to run once marsa-4e's `pnpm verify` frees the test Postgres, then push (marsa-4e asked
-  for no push to `main` until its Deploy workflow has started).
-- [ ] Not deployed by this session (the other sessions deployed `d6707654` and are deploying again).
+- [x] Last batch checked (format, lint, typecheck, test, integration, build, 86 e2e, demo:check, seed:verify,
+  shadow-run:check) and pushed.
+- [x] Deployed by marsa-4e as `ebf6d8d5` (2026-11-02, after `pnpm verify`): every fix live, email restored.
+  Open for Nawfel: confirm the 23:54 UTC reset email arrived; break the lease on `demo.tfstate`; the deploy
+  principal cannot write the budget (the run went red on that alone).
 
 Next concrete step: run the full checks on the last batch, push, then go down "Before the first client" in
 `docs/PILOT-READINESS.md`. Open items worth doing next, in order: stream the import upload and reader (lifts
