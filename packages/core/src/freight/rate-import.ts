@@ -85,6 +85,19 @@ export function headerSignature(headers: string[]): string {
   return headers.map(norm).filter(Boolean).join('|');
 }
 
+/**
+ * Whether a saved template's column positions still hold: the signature leaves blank headers out, so a
+ * spacer column added before a mapped one would move every price one column over (a 40′ priced at the
+ * 20′ rate). Then the mapping is proposed again for the person to confirm.
+ */
+export function templateFits(headers: string[], mapping: ColumnMapping): boolean {
+  const mapped = Object.entries(mapping)
+    .filter(([, f]) => f !== null && f !== undefined)
+    .map(([c]) => Number(c));
+  const last = Math.max(-1, ...mapped);
+  return headers.slice(0, last + 1).every((h) => norm(h) !== '');
+}
+
 export interface ParsedRate {
   originCode: string;
   destinationCode: string;

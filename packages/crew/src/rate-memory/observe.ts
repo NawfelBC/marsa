@@ -1,6 +1,12 @@
 import { createHash } from 'node:crypto';
 import { callAi, type AiRuntime, type PromptOutput } from '@marsa/ai';
-import { headerSignature, parseRateRows, type ColumnMapping, type RateField } from '@marsa/core/freight';
+import {
+  headerSignature,
+  parseRateRows,
+  templateFits,
+  type ColumnMapping,
+  type RateField,
+} from '@marsa/core/freight';
 import type { Mode } from '@marsa/core/enums';
 import {
   dedupeMaterial,
@@ -109,7 +115,7 @@ async function sheetObservations(
   for (const table of tables.value) {
     const h = headerRowIndex(table.rows);
     const template = await pricingRepo.templateBySignature(deps.scope, headerSignature(table.rows[h] ?? []));
-    if (!template) continue;
+    if (!template || !templateFits(table.rows[h] ?? [], template.mapping as ColumnMapping)) continue;
     const mapping = template.mapping as ColumnMapping;
     const mode = modeOfMapping(mapping);
     if (!mode || !Object.values(mapping).includes('currency')) return null;

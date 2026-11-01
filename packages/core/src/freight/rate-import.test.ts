@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { headerSignature, parseRateRows, proposeMapping } from './rate-import';
+import { headerSignature, parseRateRows, proposeMapping, templateFits } from './rate-import';
 
 const AIR_HEADERS = [
   'Origin',
@@ -68,6 +68,18 @@ describe('rate sheet import (02 §2.11.2)', () => {
     expect(headerSignature(['Origin ', 'Dest.', '+45 kg'])).toBe(
       headerSignature(['origin', 'DEST', '+45 KG']),
     );
+  });
+
+  it('a saved template is not applied when a blank column shifts the mapped ones', () => {
+    const saved = { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'per_40', 4: 'per_40hc' } as const;
+    expect(templateFits(['POL', 'POD', '20GP', '40GP', '40HC'], saved)).toBe(true);
+    // Same signature (blanks are not part of it), but 20GP now sits in column 3.
+    expect(headerSignature(['POL', 'POD', '', '20GP', '40GP', '40HC'])).toBe(
+      headerSignature(['POL', 'POD', '20GP', '40GP', '40HC']),
+    );
+    expect(templateFits(['POL', 'POD', '', '20GP', '40GP', '40HC'], saved)).toBe(false);
+    // A blank column after the last mapped one moves nothing.
+    expect(templateFits(['POL', 'POD', '20GP', '40GP', '40HC', ''], saved)).toBe(true);
   });
 
   it('parses the Q-1194 rows into rates with surcharges', () => {

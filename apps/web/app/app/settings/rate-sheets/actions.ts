@@ -4,6 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { MODES } from '@marsa/core/enums';
 import {
   headerSignature,
+  templateFits,
   parseRateRows,
   proposeMapping,
   type ColumnMapping,
@@ -78,7 +79,8 @@ export const uploadRateSheetAction = tracedAction(
     const headers = table.rows[h] ?? [];
     const fileId = source.fileId ?? (await storeUpload(e.scope, source.file, bytes));
     // A carrier's known format: its saved mapping, else a first guess from the headers.
-    const template = await pricingRepo.templateBySignature(e.scope, headerSignature(headers));
+    const saved = await pricingRepo.templateBySignature(e.scope, headerSignature(headers));
+    const template = saved && templateFits(headers, saved.mapping as ColumnMapping) ? saved : null;
     const mapping = template ? (template.mapping as ColumnMapping) : proposeMapping(headers);
     return {
       error: null,
