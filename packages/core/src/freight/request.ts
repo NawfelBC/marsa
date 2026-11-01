@@ -78,6 +78,8 @@ export function containerUnit(type: string): RateUnit | null {
 }
 
 const REEFER = /rf|reefer|rh/i;
+/** Open top, flat rack, tank, platform and 45′: a dry container's rate is not their price. */
+const SPECIAL = /^45|ot$|opentop|fr$|flatrack|tank|tk$|platform|pl$/i;
 
 /** The next working day after `today` ("ready ASAP" and dates in the past are priced for it). */
 export function nextWorkingDay(today: string, workingDays: Weekday[]): string {
@@ -150,7 +152,9 @@ export function prepareRequest(
       missing.push({ field: 'container type and number', why: 'FCL is priced per container' });
     for (const c of facts.containers) {
       const unit = c.type ? containerUnit(c.type) : null;
-      if (!c.type || !unit)
+      if (c.type && SPECIAL.test(c.type.replace(/['′’\s-]/g, '')))
+        hand ??= `Special equipment (${c.type}): priced by a person`;
+      else if (!c.type || !unit)
         missing.push({ field: 'container type', why: '20′, 40′ or 40′ high cube changes the price' });
       else if (REEFER.test(c.type)) hand ??= 'Temperature-controlled cargo';
       else containers.push({ type: c.type, count: c.count ?? 1, unit });

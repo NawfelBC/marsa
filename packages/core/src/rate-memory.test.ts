@@ -195,6 +195,14 @@ describe('normaliseObservation', () => {
     ['no destination', { destination: f<string>(null, 0) }, 'no_lane'],
     ['no mode', { mode: f<'air'>(null, 0) }, 'no_mode'],
     ['FCL without a container size', { equipment: f<string>(null, 0) }, 'no_unit'],
+    [
+      'a reefer price (never a dry 40′ cost)',
+      { equipment: f('40RF'), unit: f('per_40' as const) },
+      'no_unit',
+    ],
+    ['an open top', { equipment: f("40' open top"), unit: f('per_40' as const) }, 'no_unit'],
+    ['a flat rack', { equipment: f('20FR'), unit: f('per_20' as const) }, 'no_unit'],
+    ['a 45′ high cube', { equipment: f('45HC'), unit: f('per_40hc' as const) }, 'no_unit'],
   ] as const)('refuses %s', (_, over, reason) => {
     const r = normaliseObservation(extracted(over as Partial<ExtractedObservation>));
     expect(r).toEqual({ ok: false, reason });

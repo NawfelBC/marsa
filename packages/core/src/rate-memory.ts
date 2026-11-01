@@ -108,6 +108,8 @@ const EQUIPMENT_UNIT: Record<string, RateUnit> = {
   '40HQ': 'per_40hc',
 };
 
+const SPECIAL_EQUIPMENT = /^(\d+x)?45|rf$|reefer|rh$|ot$|opentop|fr$|flatrack|tank|tk$|platform|pl$/i;
+
 /** "40'HC", "40 hc", "1x40HQ" → "40HC"; anything else that is not a container size → null. */
 export function equipmentCode(text: string | null | undefined): string | null {
   if (!text) return null;
@@ -171,6 +173,13 @@ export function normaliseObservation(x: ExtractedObservation): NormaliseResult {
   const originText = x.origin.value?.trim() ?? '';
   const destinationText = x.destination.value?.trim() ?? '';
   if (!originText || !destinationText) return { ok: false, reason: 'no_lane' };
+  // A reefer, open top, flat rack, tank or 45′ price is not what a dry 20′/40′ costs: never remembered as one.
+  if (
+    mode === 'sea_fcl' &&
+    x.equipment.value &&
+    SPECIAL_EQUIPMENT.test(x.equipment.value.replace(/['’\s-]/g, ''))
+  )
+    return { ok: false, reason: 'no_unit' };
   const equipment = mode === 'sea_fcl' ? equipmentCode(x.equipment.value) : null;
   // A quote's total for the whole shipment ("2 × 40HC, total USD 4,900") stays a total: filed per
   // container it would read as twice the price in the shadow run and teach a margin of 200%.

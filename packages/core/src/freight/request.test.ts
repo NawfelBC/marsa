@@ -135,6 +135,22 @@ describe('prepareRequest (02 §3.6 steps 3–5)', () => {
     );
   });
 
+  it.each(['40OT', '20 open top', '40FR', "40' flat rack", '45HC', '20 tank', '40 platform'])(
+    'special equipment (%s) goes to a person: it is never priced at a dry container rate',
+    (type) => {
+      const fcl = {
+        ...q1194,
+        mode: 'sea_fcl' as const,
+        origin: 'Shanghai',
+        destination: 'Jebel Ali',
+        dimensions: [],
+        grossWeight: null,
+      };
+      const r = prepareRequest({ ...fcl, containers: [{ type, count: 1 }] }, ctx);
+      expect(r.handToPerson).toBe(`Special equipment (${type}): priced by a person`);
+    },
+  );
+
   it.each([
     ['hazardous', { isHazardous: 'yes' as const }, 'Hazardous cargo'],
     ['temperature', { temperatureControlled: 'yes' as const }, 'Temperature-controlled cargo'],
