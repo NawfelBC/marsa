@@ -19,6 +19,7 @@ import {
   eq,
   gte,
   inArray,
+  isNull,
   like,
   ne,
   or,
@@ -186,7 +187,8 @@ export async function earlierInvoices(
           input.supplierId
             ? and(
                 eq(supplierInvoices.supplierId, input.supplierId),
-                gte(supplierInvoices.invoiceDate, input.since),
+                // An invoice whose date could not be read is still a possible original.
+                or(gte(supplierInvoices.invoiceDate, input.since), isNull(supplierInvoices.invoiceDate)),
               )
             : undefined,
           input.fileSha256 ? eq(files.sha256, input.fileSha256) : undefined,

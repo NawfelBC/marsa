@@ -37,8 +37,8 @@ async function invoice(over: {
   status: 'ready_to_post' | 'posted' | 'flagged' | 'rejected' | 'pending_approval';
   lines?: SupplierInvoiceLine[];
   documentKind?: 'invoice' | 'credit_note';
-  invoiceDate?: string;
-  shipmentId?: string;
+  invoiceDate?: string | null;
+  shipmentId?: string | null;
   supplierId?: string;
   receivedAt?: Date;
   tenant?: TestTenant;
@@ -50,11 +50,11 @@ async function invoice(over: {
     fileId: null,
     documentId: null,
     supplierId: over.supplierId ?? supplierId,
-    shipmentId: over.shipmentId ?? shipmentId,
+    shipmentId: over.shipmentId === undefined ? shipmentId : over.shipmentId,
     quoteId: null,
     invoiceNumber: over.number,
     invoiceNumberNormalized: over.number.replace(/[^A-Z0-9]/gi, '').toUpperCase(),
-    invoiceDate: over.invoiceDate ?? '2026-10-20',
+    invoiceDate: over.invoiceDate === undefined ? '2026-10-20' : over.invoiceDate,
     dueDate: null,
     currency: 'AED',
     subtotalMinor: total,
@@ -512,5 +512,20 @@ describe('the invoice list (02 §2.8)', () => {
     expect(
       await supplierInvoicesRepo.pendingBilling(t.scope, { shipmentId, chargeCode: 'WAITING' }),
     ).toBeNull();
+  });
+});
+
+describe('duplicate candidates (pilot readiness)', () => {
+  it('an earlier invoice whose date could not be read is still compared', async () => {
+    // A scan with no readable date: excluded by the date window, the same invoice sent again passed.
+    await invoice({ number: 'GLH-7781', status: 'ready_to_post', invoiceDate: null, shipmentId: null });
+    const earlier = await supplierInvoicesRepo.earlierInvoices(t.scope, {
+      supplierId,
+      excludeId: null,
+      since: '2026-10-01',
+      fileSha256: null,
+      shipmentId: null,
+    });
+    expect(earlier.map((e) => e.invoiceNumber)).toContain('GLH-7781');
   });
 });
