@@ -1,4 +1,5 @@
 import type { Mode } from './enums';
+import { exactLocode } from './locodes';
 
 // Locations for pricing (02 §3.6 steps 2 and 6, 05 `locations`): what customers write ("DXB", "Frankfurt",
 // "Jebel Ali", "دبي") to the UN/LOCODE the rate sheets use, by mode: a city means its airport for air and
@@ -196,7 +197,9 @@ export function resolveLocation(text: string | null | undefined, mode: Mode): st
   const inside = all
     .filter((n) => n.name.length > 2 && new RegExp(`(^|\\s)${n.name}(\\s|$)`, 'u').test(words))
     .sort((a, b) => b.name.length - a.name.length)[0];
-  return inside?.code ?? null;
+  if (inside) return inside.code;
+  // A port or airport not on the pricing list, by its exact UN/LOCODE name ("Chennai", "Shuwaikh").
+  return exactLocode(text, mode === 'air' ? 'air' : mode === 'road' ? 'road' : 'sea');
 }
 
 /** UAE codes start with AE: a lane from the UAE is an export, into it an import (02 §3.6 step 8). */

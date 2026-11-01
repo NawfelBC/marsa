@@ -22,6 +22,10 @@ describe('resolveLocation (02 §3.6 step 2)', () => {
     ['جبل علي', 'sea_fcl', 'AEJEA'],
     ['القاهرة', 'air', 'EGCAI'],
     ['AEJEA', 'sea_lcl', 'AEJEA'],
+    // Not on the pricing list but in the UN/LOCODE table, by its exact name, of the right kind of place.
+    ['Chennai', 'sea_fcl', 'INMAA'],
+    ['Shuwaikh', 'sea_fcl', 'KWSWK'],
+    ['Shuwaikh port', 'sea_fcl', 'KWSWK'],
     ['Atlantis', 'air', null],
     ['', 'air', null],
   ] as const)('%s by %s → %s', (text, mode, code) => {
