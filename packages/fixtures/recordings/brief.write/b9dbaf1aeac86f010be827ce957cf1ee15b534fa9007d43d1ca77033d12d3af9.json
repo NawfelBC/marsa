@@ -5,9 +5,7 @@
   "inputPreview": "{\"decisions\":[{\"facts\":\"Quote ready: Air DXB → FRA: Al Majid Trading · best AED 5,816\",\"index\":1}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":0,\"delivered\":0,\"flaggedInvoices\":0,\"medianFirstReply\":\"—\",\"quoteRequests\":0,\"quotesWon\":0,\"shipmentsMoved\":0},\"ownerSalutation\":\"Mr. Khalid\",\"perio",
   "response": {
     "data": {
-      "decisionTitles": [
-        "Al Majid Trading quote, AED 5,816"
-      ],
+      "decisionTitles": ["Al Majid Trading quote, AED 5,816"],
       "highlight": null,
       "notes": null
     },

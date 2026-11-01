@@ -58,7 +58,7 @@ test.describe('Operator: a new client', () => {
     await modeOfCoordinator.selectOption('normal');
     await modeOfCoordinator.locator('xpath=ancestor::form').getByRole('button', { name: 'Set' }).click();
     await expect(crew.getByText(/Run this company's golden test first/)).toBeVisible();
-    await modeOfCoordinator.selectOption('paused');
+    await modeOfCoordinator.selectOption('off');
     await modeOfCoordinator.locator('xpath=ancestor::form').getByRole('button', { name: 'Set' }).click();
     await expect(crew.getByText('Mode saved.')).toBeVisible();
 

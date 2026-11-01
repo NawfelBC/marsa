@@ -88,8 +88,13 @@ test.describe('server actions refuse another tenant’s ids', () => {
     });
     await signIn(page, DEMO.khalid, undefined, '/app/settings/team');
     const row = page.getByRole('row').filter({ hasText: 'Sara Thomas' });
-    await row.getByRole('button', { name: 'Edit' }).click();
     const dialog = page.getByRole('dialog');
+    // Under a loaded parallel run the first click can land before the page is interactive: click again
+    // until the dialog is open (what the test checks is the server's answer, not the click).
+    await expect(async () => {
+      if (!(await dialog.isVisible())) await row.getByRole('button', { name: 'Edit' }).click();
+      await expect(dialog.getByLabel('Role')).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 20_000 });
     await dialog.getByLabel('Role').selectOption('owner');
     // Swap the hidden id for the other tenant's user, as a hand-crafted request would.
     await dialog
