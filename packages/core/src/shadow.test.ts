@@ -135,6 +135,33 @@ describe('sentTotal', () => {
       null,
     ],
     ['nothing sent', { sent: null }, null],
+    [
+      'their surcharges count: 2 × (USD 3,000 + THC USD 150) + B/L USD 50',
+      {
+        quantity: { qty: 2, unit: 'per_40hc' as const },
+        sent: {
+          ...req().sent!,
+          priceMinor: 300_000,
+          surcharges: [
+            {
+              code: 'THC',
+              name: 'THC',
+              basis: 'per_container' as const,
+              amountMinor: 15_000,
+              currency: 'USD',
+            },
+            {
+              code: 'BL',
+              name: 'B/L fee',
+              basis: 'per_shipment' as const,
+              amountMinor: 5_000,
+              currency: 'USD',
+            },
+          ],
+        },
+      },
+      635_000,
+    ],
   ])('%s', (_, over, total) => {
     expect(sentTotal({ ...req(), ...over })).toBe(total);
   });
@@ -280,6 +307,33 @@ describe('learnedMargins', () => {
     expect(margin([obs({ observedOn: '2026-10-01' }), sold(200_000)])).toBeUndefined();
     expect(margin([obs({ observedOn: '2026-10-01' }), sold(2_000_000)])).toBeUndefined();
     expect(margin([obs({ observedOn: '2026-10-01', currency: 'CNY' }), sold(300_000)])).toBeUndefined();
+  });
+
+  it('compares all-in prices: a surcharge on the bought rate is cost, as the engine marks it up', () => {
+    // Bought USD 1,500 + BAF 300, sold USD 2,100 all-in: 2,100 / 1,800 → 16.7%, not 2,100 / 1,500 → 40%.
+    const lane = shadowLaneKey({ mode: 'sea_fcl', originCode: 'CNSHA', destinationCode: 'AEJEA' });
+    const baf = {
+      code: 'BAF',
+      name: 'BAF',
+      basis: 'per_container' as const,
+      amountMinor: 30_000,
+      currency: 'USD',
+    };
+    const list = [
+      obs({ priceMinor: 150_000, observedOn: '2026-10-01', validTo: null, surcharges: [baf] }),
+      obs({ kind: 'sold', priceMinor: 210_000, observedOn: '2026-10-05' }),
+    ];
+    expect(learnedMargins(list, fx).get(lane)).toEqual({ percent: 16.7, pairs: 1 });
+    // The same currency on both sides needs no exchange rate.
+    expect(learnedMargins(list, { base: 'AED', rates: {} }).get(lane)).toEqual({
+      percent: 16.7,
+      pairs: 1,
+    });
+    // A charge that is not per container cannot be folded into a container price: no pair, no guess.
+    const perShipment = { ...baf, basis: 'per_shipment' as const };
+    expect(
+      learnedMargins([{ ...list[0]!, surcharges: [perShipment] }, list[1]!], fx).get(lane),
+    ).toBeUndefined();
   });
 
   it('becomes lane rules above every configured rule; a lane known only by words has none', () => {

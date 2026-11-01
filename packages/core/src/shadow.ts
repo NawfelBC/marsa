@@ -1,4 +1,5 @@
 import type { Mode, ObservationKind, RateUnit } from './enums';
+import type { Surcharge } from './freight/rates';
 import { convertMinor, type FxTable, type MarginRule } from './freight/quote';
 import { formatMoney, formatNumber } from './format';
 import { observationPrice, shortDay } from './rate-memory';
@@ -24,6 +25,8 @@ export interface ShadowObservation {
   /** When the email was sent or received: orders a sold and a bought price seen the same day. */
   observedAt?: Date;
   party: string | null;
+  /** Charges on top of the price (BAF, THC, FSC): part of the cost, and of what the customer paid. */
+  surcharges?: readonly Surcharge[];
 }
 
 export interface ShadowRequest {
@@ -51,6 +54,7 @@ export interface ShadowRequest {
     unit: RateUnit;
     equipment: string | null;
     sentAt: Date;
+    surcharges?: readonly Surcharge[];
   } | null;
   /** Why Marsa did not price: the hand-over reason, or what it asked the customer for. */
   note: string | null;
@@ -91,6 +95,49 @@ const PAIR_WINDOW_DAYS = 45;
 /** Outside this, the two prices are not the same service (a typo, another unit written alike). */
 const PLAUSIBLE_MARKUP = { min: 0, max: 300 };
 
+/** Surcharges charged per unit of each rate unit: they fold into the price per unit. */
+const PER_UNIT_BASIS: Record<RateUnit, Surcharge['basis']> = {
+  per_kg: 'per_kg',
+  per_cbm: 'per_cbm',
+  per_wm: 'per_wm',
+  per_20: 'per_container',
+  per_40: 'per_container',
+  per_40hc: 'per_container',
+  per_shipment: 'per_shipment',
+};
+
+/**
+ * The price per unit with its surcharges, in the price's currency: the engine marks up every cost line,
+ * so a margin is learned on all-in prices. Null when a charge is on another basis (a per-shipment fee on a
+ * container price) or in a currency that cannot be converted: such a price is not compared.
+ */
+function allInPerUnit(o: ShadowObservation, fx: FxTable): number | null {
+  let total = o.priceMinor;
+  for (const c of o.surcharges ?? []) {
+    if (c.basis === 'percent_of_freight') {
+      total += (o.priceMinor * (c.percent ?? 0)) / 100;
+      continue;
+    }
+    if (c.basis !== PER_UNIT_BASIS[o.unit] && !(o.unit === 'per_wm' && c.basis === 'per_cbm')) return null;
+    const amount =
+      c.currency === o.currency ? c.amountMinor : convertMinor(c.amountMinor, c.currency, o.currency, fx);
+    if (amount === null) return null;
+    total += amount;
+  }
+  return total;
+}
+
+/** Sold and bought prices in one currency: as they are when they share one, else in the base currency. */
+function comparable(sell: ShadowObservation, buy: ShadowObservation, fx: FxTable): [number, number] | null {
+  const s = allInPerUnit(sell, fx);
+  const b = allInPerUnit(buy, fx);
+  if (s === null || b === null) return null;
+  if (sell.currency === buy.currency) return [s, b];
+  const sb = convertMinor(Math.round(s), sell.currency, fx.base, fx);
+  const bb = convertMinor(Math.round(b), buy.currency, fx.base, fx);
+  return sb === null || bb === null ? null : [sb, bb];
+}
+
 const daysBetween = (a: string, b: string) =>
   Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
@@ -124,9 +171,10 @@ export function learnedMargins(
       )
       .sort((a, b) => b.observedOn.localeCompare(a.observedOn))[0];
     if (!cost) continue;
-    const sell = convertMinor(s.priceMinor, s.currency, fx.base, fx);
-    const buy = convertMinor(cost.priceMinor, cost.currency, fx.base, fx);
-    if (sell === null || buy === null || buy <= 0) continue;
+    const pair = comparable(s, cost, fx);
+    if (!pair) continue;
+    const [sell, buy] = pair;
+    if (buy <= 0) continue;
     const markup = (sell / buy - 1) * 100;
     if (markup <= PLAUSIBLE_MARKUP.min || markup > PLAUSIBLE_MARKUP.max) continue;
     markups.set(key, [...(markups.get(key) ?? []), markup]);
@@ -304,14 +352,34 @@ const QTY_UNITS: Record<Mode, RateUnit[]> = {
  */
 export function sentTotal(r: Pick<ShadowRequest, 'sent' | 'quantity' | 'lane'>): number | null {
   if (!r.sent) return null;
-  if (r.sent.unit === 'per_shipment') return r.sent.priceMinor;
+  // Their own surcharges are part of what the customer paid; one in another currency cannot be added.
+  const charges = r.sent.surcharges ?? [];
+  if (charges.some((c) => c.currency !== r.sent!.currency && c.basis !== 'percent_of_freight')) return null;
+  const perShipment = charges
+    .filter((c) => c.basis === 'per_shipment')
+    .reduce((t, c) => t + c.amountMinor, 0);
+  const percent = charges
+    .filter((c) => c.basis === 'percent_of_freight')
+    .reduce((t, c) => t + (c.percent ?? 0), 0);
+  if (r.sent.unit === 'per_shipment') {
+    if (charges.some((c) => c.basis !== 'per_shipment' && c.basis !== 'percent_of_freight')) return null;
+    return Math.round(r.sent.priceMinor * (1 + percent / 100)) + perShipment;
+  }
   if (!r.quantity || !r.lane || r.quantity.qty <= 0) return null;
   const sameUnit =
     r.quantity.unit === r.sent.unit ||
     (r.quantity.unit === null && QTY_UNITS[r.lane.mode].includes(r.sent.unit));
-  return sameUnit && QTY_UNITS[r.lane.mode].includes(r.sent.unit)
-    ? Math.round(r.sent.priceMinor * r.quantity.qty)
-    : null;
+  if (!sameUnit || !QTY_UNITS[r.lane.mode].includes(r.sent.unit)) return null;
+  const perUnit = charges.filter((c) => c.basis !== 'per_shipment' && c.basis !== 'percent_of_freight');
+  const sentUnit = r.sent.unit;
+  if (
+    perUnit.some(
+      (c) => c.basis !== PER_UNIT_BASIS[sentUnit] && !(sentUnit === 'per_wm' && c.basis === 'per_cbm'),
+    )
+  )
+    return null;
+  const unitPrice = r.sent.priceMinor * (1 + percent / 100) + perUnit.reduce((t, c) => t + c.amountMinor, 0);
+  return Math.round(unitPrice * r.quantity.qty) + perShipment;
 }
 
 const CONTAINER: Partial<Record<RateUnit, string>> = { per_20: '20GP', per_40: '40GP', per_40hc: '40HC' };

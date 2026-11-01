@@ -254,6 +254,7 @@ export async function shadowReport(
                 unit: sent.unit,
                 equipment: sent.equipment,
                 sentAt: sent.sentAt,
+                surcharges: sent.surcharges,
               }
             : null,
           note:
