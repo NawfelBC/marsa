@@ -362,6 +362,21 @@ describe('rate sheet import (02 §2.11.2)', () => {
     expect(gulf.rates[0]!.validTo).toBe('2026-12-11');
   });
 
+  it("a price column that does not fit the sheet's mode refuses the import (an FCL sheet left on Air)", () => {
+    const r = parseRateRows(
+      [['CNSHA', 'AEJEA', '1200', '2100']],
+      { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'per_40' },
+      { ...sheet, mode: 'air', currency: 'USD' },
+    );
+    expect(r.rates).toEqual([]);
+    expect(r.errors).toEqual([
+      {
+        row: 2,
+        message: "A 20' column is not an Air price: choose the sheet's mode (Sea FCL?) and import again",
+      },
+    ]);
+  });
+
   it('M9 review: real row numbers, decimal commas, dates, currencies, minimums and surcharge units', () => {
     const map = {
       0: 'origin',

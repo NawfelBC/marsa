@@ -168,6 +168,33 @@ const isoDate = (cell: string | undefined, monthFirst = false): string | null | 
   return date.toISOString().slice(0, 10);
 };
 
+const UNITS_BY_MODE: Record<Mode, readonly string[]> = {
+  air: [],
+  road: ['per_shipment'],
+  sea_lcl: ['per_wm'],
+  sea_fcl: ['per_20', 'per_40', 'per_40hc'],
+};
+const UNIT_COLUMN_TEXT: Record<string, string> = {
+  per_20: "20'",
+  per_40: "40'",
+  per_40hc: "40' HC",
+  per_shipment: 'per truck',
+  per_wm: 'per W/M',
+};
+const MODE_FOR_UNIT: Record<string, string> = {
+  per_20: 'Sea FCL',
+  per_40: 'Sea FCL',
+  per_40hc: 'Sea FCL',
+  per_shipment: 'Road',
+  per_wm: 'Sea LCL',
+};
+const MODE_ARTICLE: Record<Mode, string> = {
+  air: 'an Air',
+  road: 'a Road',
+  sea_lcl: 'a Sea LCL',
+  sea_fcl: 'a Sea FCL',
+};
+
 /** Fields whose cells are amounts of money. */
 const PRICE_FIELD = /^(break:\d+|per_20|per_40|per_40hc|per_shipment|per_wm|min|fsc|ssc)$/;
 
@@ -267,6 +294,20 @@ export function parseRateRows(
   };
   const fromMonthFirst = monthFirst('validFrom');
   const toMonthFirst = monthFirst('validTo');
+  // A column's unit must be one the mode prices with: an FCL sheet left on the form's Air would make air
+  // rates per container, and an air quote would then charge each kilogram a container's price.
+  const misfit = unitCols.find((u) => !UNITS_BY_MODE[sheet.mode].includes(u));
+  if (misfit)
+    return {
+      rates: [],
+      errors: [
+        {
+          row: sheet.headerRow + 1,
+          message: `A ${UNIT_COLUMN_TEXT[misfit]} column is not ${MODE_ARTICLE[sheet.mode]} price: choose the sheet's mode (${MODE_FOR_UNIT[misfit]}?) and import again`,
+        },
+      ],
+      lanes: 0,
+    };
   const rates: ParsedRate[] = [];
   const errors: ImportResult['errors'] = [];
   const lanes = new Set<string>();
