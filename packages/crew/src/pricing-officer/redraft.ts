@@ -68,6 +68,9 @@ export async function redraftForRule(
         ...approval.evidence,
         redraftedForRule: item.instruction ?? item.title,
         draftSimplified: reply.simplified,
+        // The quote is saved again below at `now`: that is the version this draft shows. Keeping the first
+        // draft's version would refuse every approve as "changed since it was drafted".
+        subjectVersion: now.toISOString(),
       },
       now,
     });

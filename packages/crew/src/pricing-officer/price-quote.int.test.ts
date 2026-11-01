@@ -13,7 +13,7 @@ import {
   type TenantDb,
 } from '@marsa/db';
 import { rawDb, schema } from '@marsa/db/admin';
-import { createTestTenant, testDb, type TestTenant } from '@marsa/db/testing';
+import { createTestTenant, createTestUser, testDb, type TestTenant } from '@marsa/db/testing';
 import { DEMO_LOCAL_CHARGES, Q1194_RATES } from '@marsa/fixtures';
 import type { Notifier } from '@marsa/integrations';
 import { eq } from 'drizzle-orm';
@@ -270,7 +270,9 @@ describe('the Pricing Officer (02 §3.6)', () => {
       })
       .returning({ id: schema.memoryItems.id });
     const before = await approvalsRepo.getApproval(scope, q1194!.approvalId);
-    const out = await redraftForRule(deps(), { memoryId: rule!.id });
+    // The rule is confirmed an hour after the first draft: the redraft runs then.
+    const later = new Date(now.getTime() + 3_600_000);
+    const out = await redraftForRule({ ...deps(), now: later }, { memoryId: rule!.id });
     expect(out.redrafted).toEqual([q1194!.approvalId]);
     const quote = await quotesRepo.getQuoteDetail(scope, q1194!.quoteId);
     // The options move, their letters and prices stay (D3): B (AED 5,816) first, then A (AED 6,692).
@@ -284,6 +286,17 @@ describe('the Pricing Officer (02 §3.6)', () => {
     expect(body.indexOf('5,816')).toBeLessThan(body.indexOf('6,692'));
     expect(after).toMatchObject({ status: 'pending', amountMinor: 581_600 });
     expect(after!.evidence.redraftedForRule).toBe('Put the cheapest option first for Al Majid Trading');
+    // The redrafted version is the one shown: it can be approved, not refused as "changed since drafted".
+    const owner = await createTestUser(db, t.id, { role: 'owner', name: 'Omar Owner' });
+    const approved = await approvalsRepo.approveApproval(scope, {
+      id: q1194!.approvalId,
+      user: { id: owner.id, name: owner.name, role: 'owner', approvalLimitMinor: null },
+      rules: DEFAULT_RULES,
+      now: new Date(later.getTime() + 60_000),
+      timeZone: 'Asia/Dubai',
+      checksConfirmed: true,
+    });
+    expect(approved).toMatchObject({ ok: true });
     // Already in order: nothing to draft again. A rule switched off is not applied.
     expect((await redraftForRule(deps(), { memoryId: rule!.id })).redrafted).toEqual([]);
     await memoryRepo.setRuleActive(scope, { id: rule!.id, active: false, now });
