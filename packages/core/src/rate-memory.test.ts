@@ -200,6 +200,24 @@ describe('normaliseObservation', () => {
     expect(r).toEqual({ ok: false, reason });
   });
 
+  it('an FCL sold total stays a total: "2 × 40HC, total USD 4,900" is not USD 4,900 per container', () => {
+    const r = normaliseObservation(
+      extracted({
+        kind: 'sold',
+        unit: f('per_shipment' as const),
+        price: f(4900, 0.95, 'Total USD 4,900 for 2 x 40HC'),
+      }),
+    );
+    expect(r.ok && r.observation).toMatchObject({
+      unit: 'per_shipment',
+      equipment: '40HC',
+      priceMinor: 490_000,
+    });
+    // A bought FCL rate is a price per container: a partner's total is not a rate to price with.
+    const bought = normaliseObservation(extracted({ unit: f('per_shipment' as const) }));
+    expect(bought.ok && bought.observation.unit).toBe('per_40hc');
+  });
+
   it('air defaults to per kg; three-decimal currencies keep their exponent', () => {
     const r = normaliseObservation(
       extracted({

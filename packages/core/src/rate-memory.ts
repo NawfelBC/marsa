@@ -172,9 +172,12 @@ export function normaliseObservation(x: ExtractedObservation): NormaliseResult {
   const destinationText = x.destination.value?.trim() ?? '';
   if (!originText || !destinationText) return { ok: false, reason: 'no_lane' };
   const equipment = mode === 'sea_fcl' ? equipmentCode(x.equipment.value) : null;
-  const unit = unitFor(mode, x.unit.value, equipment);
+  // A quote's total for the whole shipment ("2 × 40HC, total USD 4,900") stays a total: filed per
+  // container it would read as twice the price in the shadow run and teach a margin of 200%.
+  const soldTotal = x.kind === 'sold' && mode === 'sea_fcl' && x.unit.value === 'per_shipment' && equipment;
+  const unit = soldTotal ? 'per_shipment' : unitFor(mode, x.unit.value, equipment);
   if (!unit) return { ok: false, reason: 'no_unit' };
-  if (mode === 'sea_fcl' && !['per_20', 'per_40', 'per_40hc'].includes(unit))
+  if (mode === 'sea_fcl' && !soldTotal && !['per_20', 'per_40', 'per_40hc'].includes(unit))
     return { ok: false, reason: 'no_unit' };
   const surcharges: Surcharge[] = x.surcharges.flatMap((s) => {
     const cur = normalizeCurrency(s.currency) ?? currency;
