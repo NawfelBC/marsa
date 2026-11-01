@@ -320,7 +320,7 @@ the deploy, reissue any pending invite (`/ops` › the company › "Get invite l
 **Not ready.** Review only; nothing was changed.
 
 - **Deployed:** `565c2a1a` (2026-11-02, by marsa-4e: web at 0.5 vCPU / 1 GiB, a faster readiness probe, and
-  this review's fixes up to `a134b21d`-era commits before `1fc972b7`). The last batch (`1fc972b7` to
+  this review's fixes up to `10bb01f4`). The last batch (`1fc972b7` to
   `f9e822dd`) waits for the next deploy, with Nawfel's OK.
 - **Scale to zero, worker in the web app** (`web_min_replicas = 0`, `worker_enabled = false`): forwarded mail
   is read only while someone has the app open, the 07:30 brief goes out when someone opens Marsa, and a
