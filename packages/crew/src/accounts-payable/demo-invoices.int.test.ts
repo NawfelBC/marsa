@@ -62,7 +62,10 @@ const runtime: AiRuntime = {
       AI_FAKE_MODE: RECORD ? 'record' : 'replay',
       GEMINI_INLINE_MAX_BYTES: 20_000_000,
     },
-    { fixtureStore: new DirectoryFixtureStore(`${FIXTURES}recordings`) },
+    {
+      fixtureStore: new DirectoryFixtureStore(`${FIXTURES}recordings`),
+      recordOnlyMissing: process.env.AI_RECORD_ONLY_MISSING === '1',
+    },
   ),
   registry: promptRegistry(),
   pricing: {},
@@ -220,5 +223,56 @@ describe('demo invoices from the generated PDFs (M7 gate)', () => {
     expect(message.body).toContain('3,328.50');
     expect(message.body).toContain('5,478.50');
     expect(message.attachments.map((a) => a.filename)).toEqual(['inv-20931.pdf']);
+  });
+});
+
+describe('a new client: the supplier is not on file yet (pilot readiness)', () => {
+  it('the supplier is created from the invoice, so it can be posted and checked for duplicates', async () => {
+    // A pilot's first week: no suppliers on file. Without one an invoice could never be posted ("match
+    // the supplier before posting"), and the duplicate check could only compare file hashes.
+    const fresh = await createTestTenant(db, { name: 'Saqr Logistics' });
+    const s2 = forTenant(db, systemContext(fresh.id, newTraceId(), 'accounts_payable_officer'));
+    const [conn] = await rawDb(db)
+      .insert(schema.connections)
+      .values({ tenantId: fresh.id, kind: 'demo_email', status: 'connected', displayName: 'accounts@' })
+      .returning({ id: schema.connections.id });
+    const bytes = pdf('inv-20931.pdf');
+    const stored = await inboxRepo.storeInbound(s2, {
+      connectionId: conn!.id,
+      mailboxId: null,
+      channel: 'email',
+      externalId: newTraceId(),
+      internetMessageId: `<${newTraceId()}@supplier.example>`,
+      threadExternalId: null,
+      fromAddress: 'billing@gulflinehaulage.ae',
+      fromName: 'Accounts',
+      to: ['accounts@saqr.example'],
+      cc: [],
+      subject: 'Invoice INV-20931',
+      bodyText: 'Please find our invoice attached.',
+      bodyHtmlSanitized: null,
+      receivedAt: now,
+      headers: {},
+      rawStorageKey: null,
+    });
+    const key = `test/${fresh.id}/${newTraceId()}/inv-20931.pdf`;
+    await storage.put(key, bytes, 'application/pdf');
+    const fileId = await inboxRepo.attachFile(s2, {
+      messageId: stored.id,
+      storageKey: key,
+      filename: 'inv-20931.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: bytes.length,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      source: 'email_attachment',
+    });
+    const outcome = await processInvoiceFile({ ...deps(), scope: s2 }, { fileId });
+    expect(outcome.kind).toBe('checked');
+    if (outcome.kind !== 'checked') return;
+    const invoice = await supplierInvoicesRepo.getInvoice(s2, outcome.invoiceId);
+    expect(invoice!.supplierId).not.toBeNull();
+    const supplier = await organizationsRepo.getOrganization(s2, invoice!.supplierId!);
+    expect(supplier).toMatchObject({ kind: 'supplier', trn: '100234567800003' });
+    expect(supplier!.name).toMatch(/Gulf Line Haulage/i);
   });
 });

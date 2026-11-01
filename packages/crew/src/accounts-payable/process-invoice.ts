@@ -222,7 +222,7 @@ async function checkFile(
   const currency = readCurrency ?? deps.rules.invoices.fx.base;
   const trn = normalizeTrn(value<string>(data.supplierTrn));
   const name = value<string>(data.supplierName);
-  const supplier = await supplierInvoicesRepo.findSupplier(scope, {
+  const matched = await supplierInvoicesRepo.findSupplier(scope, {
     trn,
     nameNormalized: name ? normalizeOrganizationName(name) : null,
     emailDomain: domain,
@@ -231,6 +231,22 @@ async function checkFile(
         ? (known[candidates.findIndex((c) => c.id === data.matchedSupplierId)]?.id ?? null)
         : null,
   });
+  // A new client has no suppliers on file: the one named on the invoice is created (02 §3.4 edge case
+  // "not in the accounting system": the vendor is created, behind the posting approval). Without it the
+  // invoice could never be posted, and duplicates could only be found by file hash.
+  const supplier =
+    matched ??
+    (name && name.trim().length >= 2
+      ? await organizationsRepo
+          .createOrganization(scope, {
+            name: name.trim().slice(0, 200),
+            kind: 'supplier',
+            trn,
+            ...(trn ? { country: 'AE' } : {}),
+            notes: 'Created by the Accounts Payable Officer from its first invoice.',
+          })
+          .then((o) => ({ id: o.id, name: o.name, country: o.country, trn: o.trn, usualCurrency: null }))
+      : null);
 
   // The shipment: the email's link first, else the references printed on the invoice (unique match).
   const rawLines = Array.isArray(data.lines) ? (data.lines as Array<Record<string, unknown>>) : [];
