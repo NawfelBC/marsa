@@ -2,6 +2,21 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Monthly results email (2026-11-01)
+
+Nawfel's report: the October results email's link (`/app/reports/2026-10`) "doesn't exist". The report was
+written and sent at 03:10 UTC for his own tenant (4 tasks); the page 404s only when opened in the demo
+tenant (signed in as a demo user, or the operator viewing as one), whose shifted clock is still in October.
+No code change for that.
+
+Done:
+- [x] Fixed: on the 2nd to the 7th the job took the current month (`lastMonthStart` in core, shared with the
+  Reports page), which would have sent a one-day November report on 2 November and skipped the real one.
+- [x] The report and Results emails get their own layout: the period as heading, one paragraph per line,
+  the button instead of the bare link (WhatsApp text unchanged). Core unit test, worker integration test,
+  `e2e/m8.spec.ts` green.
+- [x] Deployed with `infra/scripts/deploy-local.sh` (live was `ad303796`).
+
 ## Phone tabs that answer at once (2026-10-31, branch `mobile-instant-tabs`)
 
 Nawfel's report: on a phone, tapping Approvals, Shipments and the other tabs felt slow; it should switch on
