@@ -1363,3 +1363,24 @@ Format: date · decision · reason · how to reverse.
   failed last run is said with its reason and a link to Jobs. The 60-second singleton throttle stays as
   the backstop for two clicks in the same instant.
   - To reverse: revert the commit.
+- **B217 (2026-11-02, the shadow run prices with the forwarder's own margins; report fixes).** Nawfel's
+  review of a shadow run: Marsa drafted well under the forwarder's quotes because the company had no
+  margin rules (default 14%, while their emails showed about +55% on Jebel Ali → Nhava Sheva and +70% on
+  Jebel Ali → Dammam LCL), and the report read that as "Marsa would have lost you money". Decisions:
+  - Learned margin (core `learnedMargins`): each sold price is paired with the latest bought price on
+    the same lane, unit and equipment, seen on or before it, within 45 days and still valid; the lane's
+    margin is the median markup (pairs outside 0–300% are not the same service). It is learned as of each
+    request's day (only sold prices before it), so no request is priced with its own answer, and passed to
+    the dry run as lane margin rules above every configured rule. Elsewhere the tenant's settings apply.
+    Live quoting is unchanged: margins there stay the tenant's rules.
+  - Currency (`shadowCurrency`): the currency the forwarder answered in, else the one they usually quote
+    the lane (then the mode) in before that day, else the customer's as usual.
+  - The table: a Shipment column ("1 × 40HC", "7.2 W/M", "480 kg"), totals where comparable, the margin
+    each draft carries ("54% (learned)", "14% (settings)"), "Marsa vs you" as "USD 186 lower" / "higher",
+    accent only beyond 5%. "No bought rate yet" replaces "No price in memory".
+  - Why not priced: a section listing the hand-over reason or the details asked for.
+  - Summary: what Marsa did, reply times (median) against Marsa's, whose margins, how many within 5%, the
+    biggest gaps, and lanes with a bought rate (sold prices alone are none). Lines wrap, not cut.
+  - Parties: a sold price is named after the customer of its thread (the name the table shows), then the
+    recipient, never the first name its email greeted. Rate book totals say "(total)".
+  - To reverse: revert the commit.

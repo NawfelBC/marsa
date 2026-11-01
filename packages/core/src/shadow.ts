@@ -1,12 +1,12 @@
 import type { Mode, ObservationKind, RateUnit } from './enums';
-import { convertMinor, type FxTable } from './freight/quote';
-import { formatMoney } from './format';
+import { convertMinor, type FxTable, type MarginRule } from './freight/quote';
+import { formatMoney, formatNumber } from './format';
 import { observationPrice, shortDay } from './rate-memory';
 
 // The shadow run's report (M14 §5, the sales tool): a forwarder's past emails become (a) their rate book,
 // (b) what Marsa would have quoted next to what they sent, (c) a plain summary. Every number here is code's:
-// totals and differences are computed from stored prices and the tenant's exchange rates, never read
-// from the AI.
+// totals, margins and differences are computed from stored prices and the tenant's exchange rates, never
+// read from the AI.
 
 export interface ShadowObservation {
   kind: ObservationKind;
@@ -31,9 +31,16 @@ export interface ShadowRequest {
   lane: { mode: Mode; originCode: string; destinationCode: string } | null;
   laneText: string;
   outcome: 'priced' | 'no_rate' | 'ask_customer' | 'hand_to_person';
-  /** What Marsa drafted (the recommended option), when it priced. */
-  marsa: { totalMinor: number; currency: string; fromMemory: boolean } | null;
-  /** The chargeable quantity priced (kg, W/M or containers) and its unit, to compare a per-unit price. */
+  /** What Marsa drafted (the recommended option), when it priced, and the margin that price carries. */
+  marsa: {
+    totalMinor: number;
+    currency: string;
+    fromMemory: boolean;
+    marginPercent: number;
+    /** The margin was learned from the forwarder's own past quotes, not their configured one. */
+    marginLearned: boolean;
+  } | null;
+  /** The chargeable quantity (kg, W/M or containers) and its unit, whenever the request was complete. */
   quantity: { qty: number; unit: RateUnit | null } | null;
   /** The forwarder's own quote in the same thread, if found. */
   sent: {
@@ -43,38 +50,181 @@ export interface ShadowRequest {
     equipment: string | null;
     sentAt: Date;
   } | null;
+  /** Why Marsa did not price: the hand-over reason, or what it asked the customer for. */
+  note: string | null;
   /** How long Marsa took to draft it. */
   draftMs: number;
 }
 
 const laneKey = (mode: Mode, o: string, d: string) => `${mode}|${o}|${d}`;
 const place = (code: string | null, text: string) => code ?? text.trim().toLowerCase();
+const observationLane = (o: ShadowObservation) =>
+  laneKey(o.mode, place(o.originCode, o.originText), place(o.destinationCode, o.destinationText));
+
+/** A request's lane as the margins and the rate book key it. */
+export function shadowLaneKey(lane: { mode: Mode; originCode: string; destinationCode: string }): string {
+  return laneKey(lane.mode, lane.originCode, lane.destinationCode);
+}
+
+const median = (values: number[]): number | null => {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+};
+
+const percentText = (p: number) => `${formatNumber(Math.round(p))}%`;
+
+// ---------- Learned margins ----------
+
+export interface LaneMargin {
+  /** The median markup on cost, in percent. */
+  percent: number;
+  /** Sold prices it was learned from. */
+  pairs: number;
+}
+
+/** A bought price older than this no longer says what the sold price was bought at. */
+const PAIR_WINDOW_DAYS = 45;
+/** Outside this, the two prices are not the same service (a typo, another unit written alike). */
+const PLAUSIBLE_MARKUP = { min: 0, max: 300 };
+
+const daysBetween = (a: string, b: string) =>
+  Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+
+/**
+ * The forwarder's own margin per lane, from their emails: each price they sold is paired with the latest
+ * price they bought on the same lane and unit, on or before that day and still valid then; the lane's
+ * margin is the median markup of those pairs. With `before`, only sold prices seen before that day count,
+ * so a past request is never priced with a margin learned from its own answer.
+ */
+export function learnedMargins(
+  observations: readonly ShadowObservation[],
+  fx: FxTable,
+  before?: string,
+): Map<string, LaneMargin> {
+  const bought = observations.filter((o) => o.kind === 'bought');
+  const markups = new Map<string, number[]>();
+  for (const s of observations) {
+    if (s.kind !== 'sold' || (before && s.observedOn >= before)) continue;
+    const key = observationLane(s);
+    const cost = bought
+      .filter(
+        (b) =>
+          observationLane(b) === key &&
+          b.unit === s.unit &&
+          (b.equipment ?? null) === (s.equipment ?? null) &&
+          b.observedOn <= s.observedOn &&
+          daysBetween(b.observedOn, s.observedOn) <= PAIR_WINDOW_DAYS &&
+          (b.validTo === null || b.validTo >= s.observedOn),
+      )
+      .sort((a, b) => b.observedOn.localeCompare(a.observedOn))[0];
+    if (!cost) continue;
+    const sell = convertMinor(s.priceMinor, s.currency, fx.base, fx);
+    const buy = convertMinor(cost.priceMinor, cost.currency, fx.base, fx);
+    if (sell === null || buy === null || buy <= 0) continue;
+    const markup = (sell / buy - 1) * 100;
+    if (markup <= PLAUSIBLE_MARKUP.min || markup > PLAUSIBLE_MARKUP.max) continue;
+    markups.set(key, [...(markups.get(key) ?? []), markup]);
+  }
+  return new Map(
+    [...markups].map(([key, values]) => [
+      key,
+      { percent: Math.round(median(values)! * 10) / 10, pairs: values.length },
+    ]),
+  );
+}
+
+/**
+ * Learned margins as lane margin rules for the pricing engine: above every configured rule, so the dry run
+ * prices with what the forwarder actually charges. Lanes known only by their words have no rule.
+ */
+export function learnedMarginRules(margins: Map<string, LaneMargin>): MarginRule[] {
+  return [...margins].flatMap(([key, m]) => {
+    const [mode, originCode, destinationCode] = key.split('|') as [Mode, string, string];
+    if (!/^[A-Z]{5}$/.test(originCode) || !/^[A-Z]{5}$/.test(destinationCode)) return [];
+    return [
+      {
+        scope: 'lane' as const,
+        mode,
+        customerId: null,
+        originCode,
+        destinationCode,
+        markupType: 'percent' as const,
+        markupValue: m.percent,
+        minMarginMinor: null,
+        floorPercent: null,
+        priority: Number.MAX_SAFE_INTEGER,
+      },
+    ];
+  });
+}
+
+/**
+ * The currency Marsa quotes a past request in: the one the forwarder answered it in, else the one they
+ * usually quote the lane in, else the mode, before that day; else the tenant's. Sea freight in the Gulf is
+ * quoted in USD, so a draft in AED would be compared with nothing the customer saw.
+ */
+export function shadowCurrency(
+  observations: readonly ShadowObservation[],
+  input: {
+    lane: { mode: Mode; originCode: string; destinationCode: string } | null;
+    before: string;
+    sentCurrency: string | null;
+    fallback: string;
+  },
+): string {
+  if (input.sentCurrency) return input.sentCurrency;
+  if (!input.lane) return input.fallback;
+  const sold = observations.filter((o) => o.kind === 'sold' && o.observedOn < input.before);
+  const usual = (list: readonly ShadowObservation[]) => {
+    const counts = new Map<string, number>();
+    for (const o of list) counts.set(o.currency, (counts.get(o.currency) ?? 0) + 1);
+    return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
+  };
+  const key = shadowLaneKey(input.lane);
+  const mode = input.lane.mode;
+  return (
+    usual(sold.filter((o) => observationLane(o) === key)) ??
+    usual(sold.filter((o) => o.mode === mode)) ??
+    input.fallback
+  );
+}
+
+// ---------- The rate book ----------
 
 export interface RateBookLane {
   key: string;
   title: string;
   mode: Mode;
   modeText: string;
+  /** "your margin 54%" when Marsa learned one on this lane. */
+  marginText: string | null;
   rows: Array<{ kind: 'Sold' | 'Bought'; party: string; price: string; date: string; validity: string }>;
 }
 
 const MODE_TEXT: Record<Mode, string> = { air: 'Air', sea_fcl: 'Sea FCL', sea_lcl: 'Sea LCL', road: 'Road' };
 
+/** A price as written; a whole-shipment total says so, so it is not read as a rate per kg or container. */
+const bookPrice = (o: ShadowObservation) =>
+  o.unit === 'per_shipment' ? `${observationPrice(o)} (total)` : observationPrice(o);
+
 /** Observations grouped by lane, busiest lanes first, each lane newest first. */
-export function rateBook(observations: ShadowObservation[]): RateBookLane[] {
+export function rateBook(
+  observations: ShadowObservation[],
+  margins: Map<string, LaneMargin> = new Map(),
+): RateBookLane[] {
   const lanes = new Map<string, { lane: RateBookLane; latest: string; seen: ShadowObservation[] }>();
   for (const o of observations) {
-    const key = laneKey(
-      o.mode,
-      place(o.originCode, o.originText),
-      place(o.destinationCode, o.destinationText),
-    );
+    const key = observationLane(o);
+    const margin = margins.get(key);
     const entry = lanes.get(key) ?? {
       lane: {
         key,
         title: `${o.originText} → ${o.destinationText}`,
         mode: o.mode,
         modeText: MODE_TEXT[o.mode],
+        marginText: margin ? `your margin ${percentText(margin.percent)}` : null,
         rows: [],
       },
       latest: '',
@@ -99,12 +249,14 @@ export function rateBook(observations: ShadowObservation[]): RateBookLane[] {
         .map((o) => ({
           kind: o.kind === 'sold' ? ('Sold' as const) : ('Bought' as const),
           party: o.party ?? '-',
-          price: observationPrice(o),
+          price: bookPrice(o),
           date: shortDay(o.observedOn),
           validity: o.validTo ? `to ${shortDay(o.validTo)}` : '-',
         })),
     }));
 }
+
+// ---------- What Marsa would have quoted ----------
 
 const QTY_UNITS: Record<Mode, RateUnit[]> = {
   air: ['per_kg'],
@@ -130,6 +282,21 @@ export function sentTotal(r: Pick<ShadowRequest, 'sent' | 'quantity' | 'lane'>):
     : null;
 }
 
+const CONTAINER: Partial<Record<RateUnit, string>> = { per_20: '20GP', per_40: '40GP', per_40hc: '40HC' };
+
+/** The shipment priced: "1 × 40HC", "7.2 W/M", "480 kg"; "-" when the request was not complete. */
+export function shipmentText(r: Pick<ShadowRequest, 'quantity' | 'lane'>): string {
+  if (!r.quantity || r.quantity.qty <= 0 || !r.lane) return '-';
+  const { qty, unit } = r.quantity;
+  // As many decimals as the quantity has, up to two: 7.2 W/M, 480 kg, 12.75 kg.
+  const n = formatNumber(qty, { decimals: Number.isInteger(qty) ? 0 : Number.isInteger(qty * 10) ? 1 : 2 });
+  const container = unit ? CONTAINER[unit] : undefined;
+  if (container) return `${n} × ${container}`;
+  if (r.lane.mode === 'sea_lcl') return `${n} W/M`;
+  if (unit === 'per_kg' || r.lane.mode === 'air') return `${n} kg`;
+  return '-';
+}
+
 /** "45 min", "3 h 10 min", "2 days". */
 export function durationText(ms: number): string {
   const min = Math.max(0, Math.round(ms / 60_000));
@@ -144,17 +311,27 @@ export interface ShadowRow {
   date: string;
   customer: string;
   lane: string;
+  shipment: string;
   sent: string;
   marsa: string;
+  /** The margin Marsa's price carries: "54% (learned)", or "14% (settings)" from the tenant's rules. */
+  margin: string;
+  /** "USD 186 lower", "USD 18 higher", "Same", or "-". */
   difference: string;
-  /** In the tenant's currency, sent − Marsa (positive: Marsa would have been cheaper). Null: not comparable. */
+  /** Marsa − sent, in Marsa's currency (negative: Marsa lower). Null: not comparable. */
   differenceMinor: number | null;
+  /** The same in the tenant's currency, to rank differences across currencies. */
+  differenceBaseMinor: number | null;
+  /** Marsa − sent as a share of what was sent, in percent. */
+  differencePercent: number | null;
   theirTime: string;
   marsaTime: string;
+  /** Why Marsa did not price, said under the table. */
+  note: string | null;
 }
 
 const OUTCOME: Record<Exclude<ShadowRequest['outcome'], 'priced'>, string> = {
-  no_rate: 'No price in memory',
+  no_rate: 'No bought rate yet',
   ask_customer: 'Asks for details',
   hand_to_person: 'Left to a person',
 };
@@ -165,84 +342,146 @@ export function shadowRows(requests: ShadowRequest[], fx: FxTable, timeZone: str
     .sort((a, b) => a.receivedAt.getTime() - b.receivedAt.getTime())
     .map((r) => {
       const total = sentTotal(r);
-      const sentInBase = total !== null && r.sent ? convertMinor(total, r.sent.currency, fx.base, fx) : null;
-      const marsaInBase = r.marsa ? convertMinor(r.marsa.totalMinor, r.marsa.currency, fx.base, fx) : null;
-      const differenceMinor = sentInBase !== null && marsaInBase !== null ? sentInBase - marsaInBase : null;
+      // Compared in Marsa's currency, which is the forwarder's own when their quote was found.
+      const sentInMarsa =
+        total !== null && r.sent && r.marsa
+          ? convertMinor(total, r.sent.currency, r.marsa.currency, fx)
+          : null;
+      const differenceMinor = sentInMarsa !== null && r.marsa ? r.marsa.totalMinor - sentInMarsa : null;
+      const differenceBaseMinor =
+        differenceMinor !== null && r.marsa
+          ? convertMinor(differenceMinor, r.marsa.currency, fx.base, fx)
+          : null;
       return {
         date: day(r.receivedAt),
         customer: r.customer,
         lane: r.laneText,
+        shipment: shipmentText(r),
         sent: r.sent
           ? total !== null
             ? formatMoney(total, r.sent.currency)
             : observationPrice({ ...r.sent })
           : 'Not found',
         marsa: r.marsa
-          ? `${formatMoney(r.marsa.totalMinor, r.marsa.currency)}${r.marsa.fromMemory ? ' (memory)' : ''}`
+          ? formatMoney(r.marsa.totalMinor, r.marsa.currency)
           : OUTCOME[r.outcome as keyof typeof OUTCOME],
+        margin: r.marsa
+          ? `${percentText(r.marsa.marginPercent)} ${r.marsa.marginLearned ? '(learned)' : '(settings)'}`
+          : '-',
         difference:
-          differenceMinor === null
+          differenceMinor === null || !r.marsa
             ? '-'
             : differenceMinor === 0
               ? 'Same'
-              : `${differenceMinor > 0 ? '+' : '-'}${formatMoney(Math.abs(differenceMinor), fx.base)}`,
+              : `${formatMoney(Math.abs(differenceMinor), r.marsa.currency)} ${differenceMinor < 0 ? 'lower' : 'higher'}`,
         differenceMinor,
+        differenceBaseMinor,
+        differencePercent:
+          differenceMinor !== null && sentInMarsa ? (differenceMinor / sentInMarsa) * 100 : null,
         theirTime: r.sent ? durationText(r.sent.sentAt.getTime() - r.receivedAt.getTime()) : '-',
         marsaTime: durationText(r.draftMs),
+        note: r.outcome === 'priced' ? null : r.note,
       };
     });
 }
 
+// ---------- The summary ----------
+
 export interface ShadowSummary {
   requests: number;
   priced: number;
-  lanesWithMemory: number;
-  lanesWithout: number;
+  asked: number;
+  handed: number;
+  noRate: number;
   sentFound: number;
+  lanesAsked: number;
+  lanesWithBought: number;
   biggest: Array<{ customer: string; lane: string; date: string; difference: string }>;
   lines: string[];
 }
 
-/** The plain summary: requests, lanes with and without a price in memory, the three biggest differences. */
+/** Within this share of what the forwarder sent, Marsa's price counts as the same answer. */
+const CLOSE_PERCENT = 5;
+
+/** The plain summary: what Marsa did, how fast against them, whose margins, how close, the gaps, the lanes. */
 export function shadowSummary(
   requests: ShadowRequest[],
   observations: ShadowObservation[],
   rows: ShadowRow[],
+  options: { margins: Map<string, LaneMargin>; defaultMarginPercent: number },
 ): ShadowSummary {
-  const remembered = new Set(
-    observations.map((o) =>
-      laneKey(o.mode, place(o.originCode, o.originText), place(o.destinationCode, o.destinationText)),
-    ),
-  );
-  const lanes = new Map<string, boolean>();
-  for (const r of requests)
-    if (r.lane) {
-      const key = laneKey(r.lane.mode, r.lane.originCode, r.lane.destinationCode);
-      lanes.set(key, remembered.has(key));
-    }
-  const withMemory = [...lanes.values()].filter(Boolean).length;
+  const s = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const count = (outcome: ShadowRequest['outcome']) => requests.filter((r) => r.outcome === outcome).length;
+  const priced = count('priced');
+  const asked = count('ask_customer');
+  const handed = count('hand_to_person');
+  const noRate = count('no_rate');
+  const did = [
+    priced ? `drafted a price for ${priced}` : null,
+    asked ? `asked the customer for details on ${asked}` : null,
+    handed ? `left ${handed} to a person` : null,
+    noRate ? `had no bought rate yet for ${noRate}` : null,
+  ].filter((p): p is string => p !== null);
+  const doneText =
+    did.length > 1 ? `${did.slice(0, -1).join(', ')} and ${did.at(-1)}` : (did[0] ?? 'priced none');
+
+  const replies = requests.flatMap((r) => (r.sent ? [r.sent.sentAt.getTime() - r.receivedAt.getTime()] : []));
+  const theirs = median(replies);
+  const marsa = median(requests.map((r) => r.draftMs));
+
+  const pairs = [...options.margins.values()].reduce((n, m) => n + m.pairs, 0);
+  const typical = median([...options.margins.values()].map((m) => m.percent));
+
+  const comparable = rows.filter((r) => r.differencePercent !== null);
+  const close = comparable.filter((r) => Math.abs(r.differencePercent!) <= CLOSE_PERCENT).length;
+  const lower = comparable.filter((r) => r.differencePercent! < -CLOSE_PERCENT).length;
+  const higher = comparable.length - close - lower;
   const biggest = rows
-    .filter((r) => r.differenceMinor !== null && r.differenceMinor !== 0)
-    .sort((a, b) => Math.abs(b.differenceMinor!) - Math.abs(a.differenceMinor!))
+    .filter((r) => r.differenceBaseMinor !== null && r.differenceBaseMinor !== 0)
+    .sort((a, b) => Math.abs(b.differenceBaseMinor!) - Math.abs(a.differenceBaseMinor!))
     .slice(0, 3)
     .map((r) => ({ customer: r.customer, lane: r.lane, date: r.date, difference: r.difference }));
-  const priced = requests.filter((r) => r.outcome === 'priced').length;
+
+  const lanes = new Set(requests.flatMap((r) => (r.lane ? [shadowLaneKey(r.lane)] : [])));
+  const boughtLanes = new Set(observations.filter((o) => o.kind === 'bought').map(observationLane));
+  const lanesWithBought = [...lanes].filter((l) => boughtLanes.has(l)).length;
   const sentFound = requests.filter((r) => r.sent !== null).length;
-  const s = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
   return {
     requests: requests.length,
     priced,
-    lanesWithMemory: withMemory,
-    lanesWithout: lanes.size - withMemory,
+    asked,
+    handed,
+    noRate,
     sentFound,
+    lanesAsked: lanes.size,
+    lanesWithBought,
     biggest,
     lines: [
-      `${s(requests.length, 'quote request', 'quote requests')} found; Marsa drafted a price for ${priced}.`,
-      `${s(withMemory, 'lane has', 'lanes have')} a price in memory; ${s(lanes.size - withMemory, 'lane has', 'lanes have')} none yet.`,
-      `Your own quote was found in the thread for ${s(sentFound, 'request', 'requests')}.`,
+      `${s(requests.length, 'quote request', 'quote requests')} found: Marsa ${doneText}.`,
+      ...(theirs !== null && marsa !== null
+        ? [
+            `You replied in ${durationText(theirs)} (the median of the ${s(sentFound, 'reply', 'replies')} found); Marsa drafted in ${durationText(marsa)}.`,
+          ]
+        : []),
+      options.margins.size > 0
+        ? `Marsa priced with your own margins: learned on ${s(options.margins.size, 'lane', 'lanes')} from ${s(pairs, 'quote', 'quotes')} where it saw both your buying and your selling price (typically ${percentText(typical!)}). Where it had none yet, it used the margins in your settings (${percentText(options.defaultMarginPercent)} by default).`
+        : `No lane had both your buying and your selling price yet, so Marsa used the margins in your settings (${percentText(options.defaultMarginPercent)} by default).`,
+      ...(comparable.length > 0
+        ? [
+            `Against your own quotes (${comparable.length} comparable): Marsa within ${CLOSE_PERCENT}% on ${close}, lower on ${lower}, higher on ${higher}.`,
+          ]
+        : []),
       ...(biggest.length
         ? [
-            `The biggest differences: ${biggest.map((b) => `${b.customer}, ${b.lane} (${b.difference})`).join('; ')}.`,
+            `Biggest gaps: ${biggest.map((b) => `${b.customer}, ${b.lane}, ${b.date} (Marsa ${b.difference})`).join('; ')}.`,
+          ]
+        : []),
+      ...(lanes.size > 0
+        ? [
+            noRate > 0
+              ? `For ${s(noRate, 'request', 'requests')} Marsa had no bought rate yet on the day; it now has one for ${lanesWithBought} of the ${s(lanes.size, 'lane', 'lanes')} asked about.`
+              : `Marsa now has a bought rate for ${lanesWithBought} of the ${s(lanes.size, 'lane', 'lanes')} asked about.`,
           ]
         : []),
     ],

@@ -59,6 +59,28 @@ export async function shadowReportPdf(input: ShadowReportInput): Promise<Uint8Ar
     color = INK,
     width = A4L.w - M - x,
   ) => page.drawText(fit(s, width, size, font), { x, y: y - size, size, font, color });
+  // Words over as many lines as they need; a word wider than the column (an email address) is broken.
+  const wrap = (s: string, width: number, size: number, font: PDFFont = regular): string[] => {
+    const lines: string[] = [];
+    let line = '';
+    for (const word of pdfText(s).split(' ')) {
+      const next = line ? `${line} ${word}` : word;
+      if (font.widthOfTextAtSize(next, size) <= width) {
+        line = next;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = word;
+      while (font.widthOfTextAtSize(line, size) > width && line.length > 1) {
+        let cut = line.length - 1;
+        while (cut > 1 && font.widthOfTextAtSize(line.slice(0, cut), size) > width) cut--;
+        lines.push(line.slice(0, cut));
+        line = line.slice(cut);
+      }
+    }
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  };
   const right = (s: string, xRight: number, size: number, font: PDFFont = regular, color = INK) => {
     const t = pdfText(s);
     page.drawText(t, { x: xRight - font.widthOfTextAtSize(t, size), y: y - size, size, font, color });
@@ -92,52 +114,96 @@ export async function shadowReportPdf(input: ShadowReportInput): Promise<Uint8Ar
     'Read from your past emails. Nothing was sent; every number below is computed, not guessed.',
   );
   for (const line of input.summary.lines) {
-    ensure(18);
-    draw(`- ${line}`, M, 10.5);
-    y -= 17;
+    const lines = wrap(line, A4L.w - 2 * M - 10, 10.5);
+    ensure(lines.length * 14 + 4);
+    lines.forEach((l, i) => {
+      draw(i === 0 ? `- ${l}` : l, i === 0 ? M : M + 8, 10.5);
+      y -= 14;
+    });
+    y -= 4;
   }
   y -= 12;
 
   // (b) What Marsa would have quoted.
+  const SIZE = 8.5;
+  const LEAD = 11;
   const cols = [
-    { label: 'Date', x: M, w: 46 },
-    { label: 'Customer', x: M + 50, w: 128 },
-    { label: 'Lane', x: M + 182, w: 170 },
-    { label: 'You sent', x: M + 356, w: 92, right: true },
-    { label: 'Marsa drafted', x: M + 452, w: 118, right: true },
-    { label: 'Difference', x: M + 574, w: 74, right: true },
-    { label: 'Your reply', x: M + 652, w: 60, right: true },
-    { label: 'Marsa', x: M + 716, w: 45, right: true },
+    { label: 'Date', x: M, w: 36 },
+    { label: 'Customer', x: M + 40, w: 127, wrap: true },
+    { label: 'Lane', x: M + 171, w: 110, wrap: true },
+    { label: 'Shipment', x: M + 285, w: 56 },
+    { label: 'You sent', x: M + 345, w: 72, right: true },
+    { label: 'Marsa drafted', x: M + 421, w: 76, right: true },
+    { label: 'Margin', x: M + 501, w: 64, right: true },
+    { label: 'Marsa vs you', x: M + 569, w: 96, right: true },
+    { label: 'Your reply', x: M + 669, w: 54, right: true },
+    { label: "Marsa's", x: M + 727, w: 34, right: true },
   ];
   const tableHeader = () => {
     for (const c of cols)
-      if (c.right) right(c.label, c.x + c.w, 8.5, bold, MUTED);
-      else draw(c.label, c.x, 8.5, bold, MUTED, c.w);
+      if (c.right) right(c.label, c.x + c.w, SIZE, bold, MUTED);
+      else draw(c.label, c.x, SIZE, bold, MUTED, c.w);
     y -= 14;
     rule();
     y -= 6;
   };
   heading(
     'What Marsa would have quoted',
-    'Each request as it arrived, priced the way Marsa prices: your rates, your margins, in code.',
+    'Each request as it arrived, priced the way Marsa prices: your rates, your margins, in code. Each price is compared in the currency you quoted.',
   );
   tableHeader();
   for (const r of input.rows) {
-    ensure(16, tableHeader);
-    const cells = [r.date, r.customer, r.lane, r.sent, r.marsa, r.difference, r.theirTime, r.marsaTime];
-    cells.forEach((text, i) => {
+    const cells = [
+      r.date,
+      r.customer,
+      r.lane,
+      r.shipment,
+      r.sent,
+      r.marsa,
+      r.margin,
+      r.difference,
+      r.theirTime,
+      r.marsaTime,
+    ];
+    const wrapped = cells.map((text, i) => (cols[i]!.wrap ? wrap(text, cols[i]!.w, SIZE) : [text]));
+    const height = Math.max(...wrapped.map((l) => l.length)) * LEAD + 4;
+    ensure(height, tableHeader);
+    // Only a real gap is marked: within 5% of what was sent reads as the same answer.
+    const gap = r.differencePercent !== null && Math.abs(r.differencePercent) > 5;
+    wrapped.forEach((lines, i) => {
       const c = cols[i]!;
-      const color = i === 5 && r.differenceMinor !== null && r.differenceMinor !== 0 ? ACCENT : INK;
-      if (c.right) right(fit(text, c.w, 9, regular), c.x + c.w, 9, regular, color);
-      else draw(text, c.x, 9, regular, color, c.w);
+      const color = i === 7 && gap ? ACCENT : INK;
+      const top = y;
+      lines.forEach((line) => {
+        if (c.right) right(fit(line, c.w, SIZE, regular), c.x + c.w, SIZE, regular, color);
+        else draw(line, c.x, SIZE, regular, color, c.w);
+        y -= LEAD;
+      });
+      y = top;
     });
-    y -= 15;
+    y -= height;
   }
   if (input.rows.length === 0) {
     draw('No quote requests were found in these emails.', M, 10, regular, MUTED);
     y -= 16;
   }
-  y -= 14;
+  y -= 10;
+
+  // Why Marsa did not price a request: the hand-over reason, or what it asked the customer for.
+  const notes = input.rows.filter((r) => r.note);
+  if (notes.length > 0) {
+    heading('Why Marsa did not price', 'A request Marsa did not price says what stopped it.');
+    for (const r of notes) {
+      const lines = wrap(`${r.date} - ${r.customer} - ${r.lane}: ${r.note}`, A4L.w - 2 * M - 10, 9);
+      ensure(lines.length * 12 + 3);
+      lines.forEach((l, i) => {
+        draw(l, i === 0 ? M : M + 8, 9);
+        y -= 12;
+      });
+      y -= 3;
+    }
+    y -= 10;
+  }
 
   // (a) Your rate book.
   heading(
@@ -146,7 +212,10 @@ export async function shadowReportPdf(input: ShadowReportInput): Promise<Uint8Ar
   );
   for (const lane of input.book) {
     ensure(40);
-    draw(`${lane.title} · ${lane.modeText}`, M, 10.5, bold);
+    const title = `${lane.title} · ${lane.modeText}`;
+    draw(title, M, 10.5, bold);
+    if (lane.marginText)
+      draw(lane.marginText, M + bold.widthOfTextAtSize(pdfText(title), 10.5) + 10, 9.5, regular, MUTED);
     y -= 16;
     for (const row of lane.rows) {
       ensure(14);
@@ -157,7 +226,7 @@ export async function shadowReportPdf(input: ShadowReportInput): Promise<Uint8Ar
       draw(row.validity, M + 480, 9, regular, MUTED, 120);
       y -= 13;
     }
-    y -= 8;
+    y -= 12;
   }
   if (input.book.length === 0) draw('No prices were found in these emails.', M, 10, regular, MUTED);
   return doc.save();

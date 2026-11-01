@@ -393,6 +393,8 @@ function observationSelect() {
     sourceMessageId: rateObservations.sourceMessageId,
     sourceFileId: rateObservations.sourceFileId,
     sourceSubject: messages.subject,
+    sourceThreadId: messages.threadId,
+    sourceTo: messages.to,
     sourceKind: rateObservations.sourceKind,
     confidence: rateObservations.confidence,
     status: rateObservations.status,
@@ -403,6 +405,10 @@ function observationSelect() {
 }
 
 export type ObservationListRow = ObservationRow & {
+  /** The organization on file, before falling back to the name in the email (`organizationName`). */
+  organizationOnFile: string | null;
+  sourceThreadId: string | null;
+  sourceTo: string[];
   sourceFileId: string | null;
   evidence: ObservationEvidence;
   confirmedRateId: string | null;
@@ -436,6 +442,7 @@ type Selected = Awaited<ReturnType<typeof baseQuery>>[number];
 function toRow(r: Selected, timeZone: string): ObservationListRow {
   return {
     ...r,
+    organizationOnFile: r.organizationName,
     organizationName: r.organizationName ?? r.evidence.partyName ?? null,
     surcharges: r.surcharges as ObservationRow['surcharges'],
     observedOn: localDateString(r.observedAt, timeZone),

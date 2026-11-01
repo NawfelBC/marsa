@@ -2,7 +2,17 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
 import { shortDay, type ObservationRow } from '@marsa/core/rate-memory';
-import { rateBook, shadowRows, shadowSummary, type ShadowRequest } from '@marsa/core/shadow';
+import {
+  learnedMarginRules,
+  learnedMargins,
+  rateBook,
+  shadowCurrency,
+  shadowLaneKey,
+  shadowRows,
+  shadowSummary,
+  type ShadowObservation,
+  type ShadowRequest,
+} from '@marsa/core/shadow';
 import { localDateString } from '@marsa/core/time';
 import { newTraceId } from '@marsa/core/trace';
 import { dryRunQuote, shadowReportPdf } from '@marsa/crew';
@@ -59,7 +69,8 @@ async function drain(deps: ShadowDeps, first: { name: JobName; data: Record<stri
       clock: deps.clock,
       log: deps.log,
       retryLimit: 3,
-      send: (name, payload, parent) => send(name, { ...payload, tenantId: parent.tenantId, traceId: parent.traceId }),
+      send: (name, payload, parent) =>
+        send(name, { ...payload, tenantId: parent.tenantId, traceId: parent.traceId }),
     }),
   };
   const width = Math.max(1, deps.concurrency ?? 4);
@@ -127,27 +138,68 @@ export async function shadowReport(
 ): Promise<ShadowResult> {
   const [tenant, rules] = await Promise.all([tenantsRepo.getTenant(scope), tenantsRepo.getRules(scope)]);
   const tz = tenant.timezone;
+  const fx = rules.invoices.fx;
   const { rows: observations } = await rateMemoryRepo.listObservations(scope, { timeZone: tz, limit: 5_000 });
   const live = observations.filter((o) => o.status !== 'dismissed');
   const asked = await rateMemoryRepo.historyQuoteRequests(scope, { importId: input.importId ?? null });
+  // The report's fonts are Latin: a name without Latin letters is shown by its address.
+  const customerOf = (m: (typeof asked)[number]) =>
+    m.organizationName ??
+    (m.fromName && /[A-Za-z]/.test(m.fromName) ? m.fromName : null) ??
+    m.fromAddress ??
+    'Unknown';
+  // A sold price is named like the request it answered, not by the name its email greeted.
+  const threadCustomer = new Map(
+    asked.flatMap((m) => (m.threadId ? [[m.threadId, customerOf(m)] as const] : [])),
+  );
+  const shadowObs: ShadowObservation[] = live.map((o) => ({
+    ...o,
+    party:
+      o.kind === 'sold'
+        ? (o.organizationOnFile ??
+          (o.sourceThreadId ? threadCustomer.get(o.sourceThreadId) : undefined) ??
+          o.sourceTo[0] ??
+          o.evidence.partyName ??
+          null)
+        : (o.organizationOnFile ?? o.carrierName ?? o.evidence.partyName ?? null),
+  }));
   const requests: ShadowRequest[] = [];
   const width = Math.max(1, deps.concurrency ?? 4);
   for (let i = 0; i < asked.length; i += width) {
     const batch = await Promise.all(
       asked.slice(i, i + width).map(async (m) => {
         const at = m.receivedAt ?? m.createdAt;
+        const day = localDateString(at, tz);
+        const sent = await rateMemoryRepo.soldInThread(scope, {
+          threadId: m.threadId,
+          after: at,
+          timeZone: tz,
+        });
+        // What Marsa knew on the day: margins learned from quotes sold before it, never from this answer.
+        const margins = learnedMargins(shadowObs, fx, day);
         const started = Date.now();
-        const result = await dryRunQuote({ scope, ai: deps.ai, rules, timeZone: tz, storage: deps.storage }, { messageId: m.id });
+        const result = await dryRunQuote(
+          { scope, ai: deps.ai, rules, timeZone: tz, storage: deps.storage },
+          {
+            messageId: m.id,
+            marginRules: learnedMarginRules(margins),
+            currencyFor: (lane) =>
+              shadowCurrency(shadowObs, {
+                lane,
+                before: day,
+                sentCurrency: sent?.currency ?? null,
+                fallback: '',
+              }) || null,
+          },
+        );
         const draftMs = Date.now() - started;
         if (!('lane' in result)) return null;
-        const sent = await rateMemoryRepo.soldInThread(scope, { threadId: m.threadId, after: at, timeZone: tz });
-        const lane = result.lane && result.lane.originCode && result.lane.destinationCode ? result.lane : null;
+        const lane =
+          result.lane && result.lane.originCode && result.lane.destinationCode ? result.lane : null;
         const request: ShadowRequest = {
           messageId: m.id,
           receivedAt: at,
-          // The report's fonts are Latin: a name without Latin letters is shown by its address.
-          customer:
-            m.organizationName ?? (m.fromName && /[A-Za-z]/.test(m.fromName) ? m.fromName : null) ?? m.fromAddress ?? 'Unknown',
+          customer: customerOf(m),
           lane,
           laneText: lane
             ? `${MODE[lane.mode] ?? lane.mode} ${lane.originCode.slice(2)} → ${lane.destinationCode.slice(2)}`
@@ -159,12 +211,36 @@ export async function shadowReport(
                   totalMinor: result.recommended.totalMinor,
                   currency: result.recommended.currency,
                   fromMemory: result.source === 'rate_memory',
+                  marginPercent:
+                    result.recommended.costMinor > 0
+                      ? (result.recommended.marginMinor / result.recommended.costMinor) * 100
+                      : 0,
+                  marginLearned: margins.has(shadowLaneKey(result.lane)),
                 }
               : null,
-          quantity: result.kind === 'priced' ? result.quantity : null,
+          quantity:
+            result.kind === 'priced' || result.kind === 'no_rate'
+              ? result.quantity
+              : result.kind === 'hand_to_person'
+                ? (result.quantity ?? null)
+                : null,
           sent: sent
-            ? { priceMinor: sent.priceMinor, currency: sent.currency, unit: sent.unit, equipment: sent.equipment, sentAt: sent.sentAt }
+            ? {
+                priceMinor: sent.priceMinor,
+                currency: sent.currency,
+                unit: sent.unit,
+                equipment: sent.equipment,
+                sentAt: sent.sentAt,
+              }
             : null,
+          note:
+            result.kind === 'hand_to_person'
+              ? result.reason
+              : result.kind === 'ask_customer'
+                ? `Asked the customer for: ${result.missing.map((f) => f.field).join(', ')}`
+                : result.kind === 'no_rate'
+                  ? result.note
+                  : null,
           draftMs,
         };
         return request;
@@ -172,16 +248,24 @@ export async function shadowReport(
     );
     requests.push(...batch.filter((r): r is ShadowRequest => r !== null));
   }
-  const rows = shadowRows(requests, rules.invoices.fx, tz);
-  const shadowObs = live.map((o) => ({ ...o, party: o.organizationName ?? o.carrierName }));
-  const summary = shadowSummary(requests, shadowObs, rows);
-  const days = [...asked.map((m) => localDateString(m.receivedAt ?? m.createdAt, tz)), ...live.map((o) => o.observedOn)].sort();
+  const rows = shadowRows(requests, fx, tz);
+  const margins = learnedMargins(shadowObs, fx);
+  const summary = shadowSummary(requests, shadowObs, rows, {
+    margins,
+    defaultMarginPercent: rules.pricing.defaultMarkupPercent,
+  });
+  const days = [
+    ...asked.map((m) => localDateString(m.receivedAt ?? m.createdAt, tz)),
+    ...live.map((o) => o.observedOn),
+  ].sort();
   const pdf = await shadowReportPdf({
     company: tenant.name,
-    periodText: days.length ? `${shortDay(days[0]!)} to ${shortDay(days.at(-1)!)} ${days.at(-1)!.slice(0, 4)}` : 'no emails',
+    periodText: days.length
+      ? `${shortDay(days[0]!)} to ${shortDay(days.at(-1)!)} ${days.at(-1)!.slice(0, 4)}`
+      : 'no emails',
     generatedText: `Prepared ${shortDay(localDateString(deps.clock.now(), tz))} by Marsa`,
     summary,
-    book: rateBook(shadowObs),
+    book: rateBook(shadowObs, margins),
     rows,
   });
   return { pdf, summary, rows, observations: live, requests };

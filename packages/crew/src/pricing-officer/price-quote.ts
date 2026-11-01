@@ -20,6 +20,7 @@ import {
   quoteChecks,
   quoteValidUntil,
   roadChargeable,
+  type MarginRule,
   type PreparedRequest,
   type PricingRequest,
   type QuoteCheck,
@@ -601,6 +602,8 @@ export async function priceLane(
     today: string;
     /** Dry run (M14 shadow run): only what was seen before this moment counts as remembered. */
     asOf?: Date;
+    /** Dry run: margins learned from the forwarder's own quotes, above the configured rules (B217). */
+    extraMarginRules?: MarginRule[];
   },
 ): Promise<LanePricing> {
   const { scope, rules, now } = deps;
@@ -710,8 +713,9 @@ export async function priceLane(
     pricingRepo.marginRulesOf(scope),
     customer ? quotesRepo.customerQuoteStats(scope, customer.id, { now, timeZone: deps.timeZone }) : null,
   ]);
+  const extra = input.extraMarginRules ?? [];
   const floor = floorFor(
-    marginRules,
+    [...extra, ...marginRules],
     {
       mode: req.mode,
       customerId: customer?.id ?? null,
@@ -741,7 +745,10 @@ export async function priceLane(
       ...(fcl ? { legs: fcl.legs } : {}),
       floorPercent: floor,
       // Fixed markups and minimum margins are tenant-currency amounts: moved to the quote's currency.
-      marginRules: marginRulesIn(marginRules, input.tenantCurrency, currency, rules.invoices.fx),
+      marginRules: [
+        ...extra,
+        ...marginRulesIn(marginRules, input.tenantCurrency, currency, rules.invoices.fx),
+      ],
       defaultMarkupPercent: rules.pricing.defaultMarkupPercent,
       roundSellTo: rules.pricing.roundSellTo,
       maxOptions: rules.pricing.maxOptions,
@@ -1489,8 +1496,8 @@ export function withQuoteNumber(subject: string, number: string): string {
 export type DryRunResult =
   | { kind: 'not_found' | 'not_a_request' }
   | { kind: 'ask_customer'; missing: Array<{ field: string; why: string }>; lane: DryRunLane | null }
-  | { kind: 'hand_to_person'; reason: string; lane: DryRunLane | null }
-  | { kind: 'no_rate'; note: string | null; lane: DryRunLane }
+  | { kind: 'hand_to_person'; reason: string; lane: DryRunLane | null; quantity?: DryRunQuantity }
+  | { kind: 'no_rate'; note: string | null; lane: DryRunLane; quantity: DryRunQuantity }
   | {
       kind: 'priced';
       lane: DryRunLane;
@@ -1500,8 +1507,25 @@ export type DryRunResult =
       source: 'rate_sheet' | 'rate_memory';
       observationId: string | null;
       /** The chargeable quantity priced (kg, W/M or containers), to compare a per-unit price with. */
-      quantity: { qty: number; unit: RateUnit | null };
+      quantity: DryRunQuantity;
     };
+
+export type DryRunQuantity = { qty: number; unit: RateUnit | null };
+
+/** The chargeable quantity of a complete request and its unit; mixed container sizes have no one unit. */
+function dryRunQuantity(req: PricingRequest, qty: number): DryRunQuantity {
+  return {
+    qty: new Set(req.containers.map((c) => c.unit)).size > 1 ? 0 : qty,
+    unit:
+      req.mode === 'sea_fcl'
+        ? (req.containers[0]?.unit ?? null)
+        : req.mode === 'air'
+          ? 'per_kg'
+          : req.mode === 'sea_lcl'
+            ? 'per_wm'
+            : null,
+  };
+}
 
 export interface DryRunLane {
   mode: PricingRequest['mode'];
@@ -1517,7 +1541,13 @@ export interface DryRunLane {
  */
 export async function dryRunQuote(
   deps: Pick<PricingDeps, 'scope' | 'ai' | 'rules' | 'timeZone' | 'anchor' | 'storage' | 'jobId'>,
-  input: { messageId: string },
+  input: {
+    messageId: string;
+    /** The shadow run's currency for the lane (the forwarder's own), else the customer's as usual. */
+    currencyFor?: (lane: DryRunLane) => string | null;
+    /** Margins learned from the forwarder's quotes before that day, as lane rules (B217). */
+    marginRules?: MarginRule[];
+  },
 ): Promise<DryRunResult> {
   return readOnlyTransaction(deps.scope, async (scope) => {
     const { rules } = deps;
@@ -1588,13 +1618,16 @@ export async function dryRunQuote(
     if (prepared.handToPerson) return { kind: 'hand_to_person', reason: prepared.handToPerson, lane };
     if (!prepared.request) return { kind: 'ask_customer', missing: prepared.missing, lane };
     const req = prepared.request;
-    const currency = await quoteCurrencyFor(
-      scope,
-      rules,
-      customer?.kind === 'customer' ? customer.id : null,
-      tenant.currency,
-      at,
-    );
+    const pricedLane = { mode: req.mode, originCode: req.originCode, destinationCode: req.destinationCode };
+    const currency =
+      input.currencyFor?.(pricedLane) ??
+      (await quoteCurrencyFor(
+        scope,
+        rules,
+        customer?.kind === 'customer' ? customer.id : null,
+        tenant.currency,
+        at,
+      ));
     const priced = await priceLane(
       { scope, rules, now: at, timeZone: deps.timeZone },
       {
@@ -1604,11 +1637,13 @@ export async function dryRunQuote(
         tenantCurrency: tenant.currency,
         today,
         asOf: at,
+        ...(input.marginRules ? { extraMarginRules: input.marginRules } : {}),
       },
     );
-    const pricedLane = { mode: req.mode, originCode: req.originCode, destinationCode: req.destinationCode };
-    if (priced.kind === 'error') return { kind: 'hand_to_person', reason: priced.message, lane: pricedLane };
-    if (priced.kind === 'no_rate') return { kind: 'no_rate', note: priced.note, lane: pricedLane };
+    const quantity = dryRunQuantity(req, chargeableFor(req, rules).qty);
+    if (priced.kind === 'error')
+      return { kind: 'hand_to_person', reason: priced.message, lane: pricedLane, quantity };
+    if (priced.kind === 'no_rate') return { kind: 'no_rate', note: priced.note, lane: pricedLane, quantity };
     const options = await orderedForCustomer(scope, priced.options, customer?.id ?? null, at);
     return {
       kind: 'priced',
@@ -1618,18 +1653,7 @@ export async function dryRunQuote(
       validUntil: priced.validUntil,
       source: priced.memory.used ? 'rate_memory' : 'rate_sheet',
       observationId: priced.memory.used?.id ?? null,
-      // Mixed container sizes have no one unit to compare a sent per-container price with.
-      quantity: {
-        qty: new Set(req.containers.map((c) => c.unit)).size > 1 ? 0 : priced.chargeable.qty,
-        unit:
-          req.mode === 'sea_fcl'
-            ? (req.containers[0]?.unit ?? null)
-            : req.mode === 'air'
-              ? 'per_kg'
-              : req.mode === 'sea_lcl'
-                ? 'per_wm'
-                : null,
-      },
+      quantity: dryRunQuantity(req, priced.chargeable.qty),
     };
   });
 }

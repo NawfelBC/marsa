@@ -38,7 +38,7 @@ Forwarders keep their prices in their mailboxes: every quote they sent and every
 
 ## The shadow run (the sales tool)
 
-A forwarder hands over the last 30 to 90 days of emails and gets back, in one PDF: their own rate book, what Marsa would have quoted for every request next to what they actually sent (and how long their reply took), and a short summary. Nothing is sent and no quote is created: every request is priced in a "dry run" that cannot write.
+A forwarder hands over the last 30 to 90 days of emails and gets back, in one PDF: their own rate book, what Marsa would have quoted for every request next to what they actually sent (and how long their reply took), why any request was not priced, and a short summary. Marsa prices with the forwarder's own margins: where the emails show both what they paid and what they charged on a lane, it uses that lane's usual markup; elsewhere the margins in their settings. Prices are compared in the currency the forwarder quoted. Nothing is sent and no quote is created: every request is priced in a "dry run" that cannot write.
 
 1. Create the company in `/ops` (Tenants › New) and set its exchange rates if they quote in USD or EUR (Settings › Invoices).
 2. Upload the export on its `/ops` page (Past emails and rate memory › Import past emails) and wait until the import says "Done".

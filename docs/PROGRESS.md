@@ -2,6 +2,23 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Shadow run report: learned margins and the review fixes (2026-11-02)
+
+Nawfel's review of Creammi LLC's report (nine points). Decision B217.
+
+Done:
+- [x] Core `learnedMargins` / `learnedMarginRules` / `shadowCurrency` / `shipmentText`; rows with Shipment,
+  Margin, "Marsa vs you" (lower/higher in the forwarder's currency), notes; the new summary; rate book
+  margins and "(total)". 42 table-driven tests.
+- [x] `priceLane` takes extra margin rules; `dryRunQuote` takes a currency choice and the learned rules,
+  and returns the quantity for "no rate" and hand-overs. Observation rows carry the source thread and
+  recipients and the organization on file (sold prices named after their thread's customer).
+- [x] PDF: wrapped summary and cells, new columns, "Why Marsa did not price", lane margins. Visual pass by a
+  separate reviewer: no overlaps or cut text; lane groups spaced a little more.
+- [x] `shadow-run:check` offline: 58/58, report regenerated (`storage/exports/shadow-check.pdf`): 12 of
+  the forwarder's quotes comparable, 9 within 5%. lint, typecheck, test, test:integration green.
+- [ ] Not deployed (with migration 0031, the /ops upload fix and the shadow-run lock).
+
 ## One shadow run at a time (2026-11-01)
 
 Nawfel: show that a shadow run is in progress and never run two for the same company. Decision B216.
