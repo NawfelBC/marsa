@@ -75,7 +75,10 @@ const NewTenant = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z]{3}$/, 'A currency code like AED.'),
+    .regex(/^[A-Z]{3}$/, 'A currency code like AED.')
+    // B221: money settings (exchange-rate base, approval limits, VAT, brief amounts) assume AED. A company in
+    // another currency would get AED defaults with its own currency's label until that is built.
+    .refine((c) => c === 'AED', 'Marsa runs companies in AED for now (other currencies: B221).'),
   ownerName: z.string().trim().min(2, 'Give the owner’s name.').max(120),
   ownerEmail: z.string().trim().email('Give the owner’s email.'),
 });

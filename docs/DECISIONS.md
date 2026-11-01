@@ -1442,3 +1442,13 @@ Format: date · decision · reason · how to reverse.
   - The tag is the laptop's word, not GitHub's: a Mac can pass where a Linux runner fails (fonts, timing),
     as the Home pixel test and the zip-bomb timeouts showed. Run with `full-ci` before an important demo.
   - To reverse: delete the `verified` job in `deploy.yml` and its condition on the `ci` and `deploy` jobs.
+- **B221 (2026-11-02, pilot readiness: new companies are AED companies for now).** Two independent reviews
+  found that a company created with another currency keeps AED money defaults: `invoices.fx.base` stays
+  AED with only a USD rate, so every SAR invoice fails "No exchange rate for SAR"; personal approval limits
+  are parsed as AED (a KWD limit of 50,000 becomes 5,000); the brief and reports print base-currency
+  amounts with the company's label; VAT stays 5% with UAE charge codes; the brief's days stay Mon–Fri
+  whatever the working week. Pilots are UAE forwarders, so `/ops` › New tenant refuses a currency other
+  than AED with the reason, rather than create a company whose numbers are wrong. Quote currencies per
+  customer (USD, EUR…) are unchanged. Making a tenant's currency the base of every money setting is the
+  work to do before the first Saudi or Kuwaiti client.
+  - To reverse: drop the `.refine` on `currency` in `NewTenant` (apps/web/app/ops/tenants/actions.ts).
