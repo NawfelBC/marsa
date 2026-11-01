@@ -115,9 +115,15 @@ describe('when to chase', () => {
     expect(inChaseWindow(requirement(), shipment({ eta: null }), lead, now)).toBe(false);
   });
 
+  it('not long past: a document needed over 14 days ago is no longer chased (a pilot entering old shipments)', () => {
+    expect(inChaseWindow(requirement(), shipment({ eta: at('2026-10-20') }), lead, now)).toBe(true);
+    expect(inChaseWindow(requirement(), shipment({ eta: at('2026-10-12') }), lead, now)).toBe(false);
+  });
+
   it.each<[string, Partial<ChaseRequirement>, Partial<ChaseShipment>, string]>([
     ['first chase', {}, {}, 'chase:1'],
     ['received', { status: 'received' }, {}, 'not_missing'],
+    ['delivered shipment', {}, { delivered: true }, 'delivered'],
     ['waived', { status: 'waived' }, {}, 'not_missing'],
     ['cancelled shipment', {}, { cancelled: true }, 'cancelled'],
     ['not yet due', {}, { eta: at('2026-11-10') }, 'not_due'],

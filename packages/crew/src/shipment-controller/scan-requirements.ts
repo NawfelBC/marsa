@@ -56,6 +56,7 @@ const shipmentOf = (row: {
   etd: row.shipment.etd,
   eta: row.shipment.eta,
   cancelled: row.shipment.stage === 'cancelled',
+  delivered: row.shipment.stage === 'delivered' || row.shipment.stage === 'closed',
 });
 
 const SHIPPER_DOCS = new Set<DocType>(['commercial_invoice', 'packing_list', 'certificate_of_origin']);
@@ -141,6 +142,7 @@ export async function scanRequirements(
       etd: s.etd,
       eta: s.eta,
       cancelled: s.stage === 'cancelled',
+      delivered: s.stage === 'delivered' || s.stage === 'closed',
     };
     candidates.push({ requirement, shipment, contactKey: contact ? `${contact.key}|${cacheKey}` : null });
   }

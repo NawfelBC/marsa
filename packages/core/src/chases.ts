@@ -86,6 +86,8 @@ export interface ChaseShipment {
   etd: Date | null;
   eta: Date | null;
   cancelled: boolean;
+  /** Delivered or closed: the cargo has arrived, its documents are not chased any more. */
+  delivered?: boolean;
 }
 
 export interface LeadTimes {
@@ -99,12 +101,16 @@ export function neededBy(r: Pick<ChaseRequirement, 'dueAt'>, s: ChaseShipment): 
   return s.direction === 'import' ? s.eta : (s.etd ?? s.eta);
 }
 
-/** Inside the chase window: needed within the lead time (and not long past). */
+/** A document needed longer ago than this is history, not a chase (a pilot enters shipments already moving). */
+const LONG_PAST_DAYS = 14;
+
+/** Inside the chase window: needed within the lead time, and not long past. */
 export function inChaseWindow(r: ChaseRequirement, s: ChaseShipment, lead: LeadTimes, now: Date): boolean {
   const at = neededBy(r, s);
   if (!at) return false;
   const hours = s.direction === 'import' ? lead.beforeEta : lead.beforeEtd;
-  return at.getTime() - now.getTime() <= hours * HOUR;
+  const ahead = at.getTime() - now.getTime();
+  return ahead <= hours * HOUR && ahead >= -LONG_PAST_DAYS * 24 * HOUR;
 }
 
 export const CHASE_LIMITS = {
@@ -117,7 +123,15 @@ export type RequirementVerdict =
   | { kind: 'chase'; chaseNumber: number }
   | {
       kind: 'skip';
-      reason: 'not_missing' | 'cancelled' | 'not_due' | 'open_chase' | 'too_soon' | 'snoozed' | 'no_due_date';
+      reason:
+        | 'not_missing'
+        | 'cancelled'
+        | 'delivered'
+        | 'not_due'
+        | 'open_chase'
+        | 'too_soon'
+        | 'snoozed'
+        | 'no_due_date';
     }
   | { kind: 'escalate' };
 
@@ -131,6 +145,7 @@ export function requirementVerdict(
 ): RequirementVerdict {
   if (r.status !== 'missing') return { kind: 'skip', reason: 'not_missing' };
   if (s.cancelled) return { kind: 'skip', reason: 'cancelled' };
+  if (s.delivered) return { kind: 'skip', reason: 'delivered' };
   if (!neededBy(r, s)) return { kind: 'skip', reason: 'no_due_date' };
   if (!inChaseWindow(r, s, lead, now)) return { kind: 'skip', reason: 'not_due' };
   if (r.openChase) return { kind: 'skip', reason: 'open_chase' };
