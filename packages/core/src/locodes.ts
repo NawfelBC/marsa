@@ -375,9 +375,9 @@ export function exactLocode(text: string, mode: 'air' | 'sea' | 'road'): string 
   if (!words) return null;
   const kinds = mode === 'sea' ? ['S', 'B'] : mode === 'air' ? ['A', 'B'] : ['S', 'A', 'B'];
   const hits = new Set(
-    LOCODES.filter((l) => kinds.includes(l.kind) && [l.name, ...l.aliases].some((n) => fold(n) === words)).map(
-      (l) => l.code,
-    ),
+    LOCODES.filter(
+      (l) => kinds.includes(l.kind) && [l.name, ...l.aliases].some((n) => fold(n) === words),
+    ).map((l) => l.code),
   );
   return hits.size === 1 ? [...hits][0]! : null;
 }
