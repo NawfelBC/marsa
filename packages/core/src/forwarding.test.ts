@@ -384,6 +384,30 @@ describe('unwrapping inline forwards (B102)', () => {
     expect(fromCustomer.depth).toBe(1);
   });
 
+  it("a colleague's reply inside a forward is where it stops: their price is not a customer's request", () => {
+    const text = [
+      'FYI, quoted.',
+      '',
+      '________________________________',
+      'From: Sara <sara@khaleejcargo.ae>',
+      'Sent: Monday, October 26, 2026 10:00 AM',
+      'To: Hassan <hassan@almajidtrading.ae>',
+      'Subject: RE: RFQ 480 kg DXB-FRA',
+      '',
+      'Dear Hassan, our price is AED 5,000.',
+      '',
+      '________________________________',
+      'From: Hassan <hassan@almajidtrading.ae>',
+      'Sent: Monday, October 26, 2026 9:41 AM',
+      'Subject: RFQ 480 kg DXB-FRA',
+      '',
+      'Please quote 480 kg.',
+    ].join('\n');
+    const r = unwrapForwardChain(text, (a) => a.endsWith('@khaleejcargo.ae'))!;
+    expect(r.from.address).toBe('sara@khaleejcargo.ae');
+    expect(r.depth).toBe(1);
+  });
+
   it('parseFromValue and subject prefixes', () => {
     expect(parseFromValue('hassan@x.ae')).toEqual({ address: 'hassan@x.ae', name: null });
     expect(parseFromValue('Hassan')).toBeNull();

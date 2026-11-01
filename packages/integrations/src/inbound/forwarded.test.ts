@@ -206,6 +206,29 @@ describe('reading a forwarded email (B102)', () => {
     expect(email.notes).toEqual([NOT_UNWRAPPED_NOTE, MSG_NOTE]);
   });
 
+  it("a staff member's reply with the alias in Cc is their email, not the customer's (pilot readiness)", async () => {
+    const { email, kind } = await read(
+      rawEmail({
+        from: 'Imran <imran@khaleejcargo.ae>',
+        to: 'Hassan <hassan@almajidtrading.ae>, khaleej@usemarsa.com',
+        subject: 'RE: RFQ 480 kg DXB-FRA',
+        text: [
+          'Dear Hassan, our price is AED 5,000.',
+          '',
+          '________________________________',
+          'From: Hassan Al Majid <hassan@almajidtrading.ae>',
+          'Sent: Monday, October 26, 2026 9:41 AM',
+          'Subject: RFQ 480 kg DXB-FRA',
+          '',
+          'Please quote 480 kg.',
+        ].join(CRLF),
+      }),
+    );
+    expect(kind).toBe('none');
+    expect(email.from.address).toBe('imran@khaleejcargo.ae');
+    expect(email.subject).toBe('RE: RFQ 480 kg DXB-FRA');
+  });
+
   it('nothing to unwrap: kept as it is, staff member as sender, never dropped', async () => {
     const { email, kind } = await read(
       rawEmail({

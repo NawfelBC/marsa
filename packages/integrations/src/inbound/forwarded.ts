@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
+  isReplySubject,
   parseForwardDate,
   stripForwardPrefixes,
   trustedAuthHeaders,
@@ -108,7 +109,9 @@ export async function unwrapForwarded(
   const text = outer.bodyText ?? htmlToText(outer.bodyHtml) ?? '';
   const joined = (note: string, body: string) => (note ? `${note}\n\n${body}` : body).trim();
 
-  const inline = unwrapForwardChain(text, isInternal);
+  // A staff member's reply that copies the alias ("RE: …") quotes the customer below it: it is their own
+  // email, not a forward of the customer's.
+  const inline = isReplySubject(outer.subject) ? null : unwrapForwardChain(text, isInternal);
   if (inline) {
     const date = parseForwardDate(inline.dateText, outer.receivedAt);
     return {

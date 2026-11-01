@@ -345,7 +345,9 @@ export function unwrapForwardChain(
   if (!current) return null;
   const notes = [current.note];
   let depth = 1;
-  while (depth < maxDepth && isInternal(current.from.address)) {
+  // A colleague's forward is unwrapped further; a colleague's reply is their own email (their price, not
+  // the customer's request it quotes).
+  while (depth < maxDepth && isInternal(current.from.address) && !isReplySubject(current.subject)) {
     const next = unwrapInlineForward(current.body);
     if (!next) break;
     notes.push(next.note);
@@ -356,6 +358,11 @@ export function unwrapForwardChain(
 }
 
 const SUBJECT_PREFIX = /^\s*((fwd?|fw|tr|wg|re|إعادة توجيه|رد)\s*:\s*)+/i;
+
+/** "RE: …" (a reply), as opposed to "FW: …" or "FW: RE: …" (a forward of one). */
+export function isReplySubject(subject: string | null | undefined): boolean {
+  return /^\s*(re|aw|sv|رد)\s*:/i.test(subject ?? '');
+}
 
 /** "Fwd: FW: RFQ DXB-FRA" → "RFQ DXB-FRA" (the original subject when the forward has no header block). */
 export function stripForwardPrefixes(subject: string | null): string | null {
