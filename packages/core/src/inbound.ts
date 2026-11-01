@@ -45,6 +45,19 @@ export function isFreeMailDomain(domain: string | null, extra: string[] = []): b
   return list.has(domain) || /^(yahoo|hotmail|outlook|live)\.[a-z.]{2,6}$/.test(domain);
 }
 
+/**
+ * One of the client's own people: a user's exact address, or an address on a user's company domain (a
+ * colleague who is not a Marsa user). Free-mail domains name no company, so only exact addresses count.
+ */
+export function isOwnPeople(address: string | null | undefined, userEmails: readonly string[]): boolean {
+  const a = address?.trim().toLowerCase();
+  if (!a) return false;
+  const emails = userEmails.map((e) => e.trim().toLowerCase());
+  if (emails.includes(a)) return true;
+  const domain = emailDomain(a);
+  return domain !== null && !isFreeMailDomain(domain) && emails.some((e) => emailDomain(e) === domain);
+}
+
 export type Headers = Record<string, string | undefined>;
 
 const header = (headers: Headers, name: string) =>

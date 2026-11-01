@@ -14,6 +14,7 @@ import {
   bounceDetails,
   isDeliveryFailure,
   isFreeMailDomain,
+  isOwnPeople,
   isSentByMarsa,
   isNewsletter,
   isNoiseAttachment,
@@ -40,6 +41,7 @@ import {
   rateRequestsRepo,
   salesRepo,
   tenantsRepo,
+  usersRepo,
   writeAudit,
   type TenantDb,
 } from '@marsa/db';
@@ -280,8 +282,19 @@ async function processOne(
   const aiCallIds = [classified.aiCallId];
   await trace.task.step(classifiedLabel(classification.replace(/_/g, ' '), sure), { stage: 'rule' });
 
-  // Step 3, edge case 12: an unknown sender asking for a price becomes a customer to review.
-  if (sure && classification === 'quote_request' && !sender.organizationId && m.fromAddress) {
+  // Step 3, edge case 12: an unknown sender asking for a price becomes a customer to review. Never one of
+  // the client's own people (a forward Marsa could not unwrap is filed under the colleague who sent it):
+  // their company domain would then match every later email of the client's staff to that "customer".
+  if (
+    sure &&
+    classification === 'quote_request' &&
+    !sender.organizationId &&
+    m.fromAddress &&
+    !isOwnPeople(
+      m.fromAddress,
+      (await usersRepo.listUsers(scope)).map((u) => u.email),
+    )
+  ) {
     const org = await organizationsRepo.createOrganization(scope, {
       name: m.fromName?.trim() || domain || m.fromAddress,
       kind: 'customer',

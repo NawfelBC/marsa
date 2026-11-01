@@ -8,6 +8,7 @@ import {
   isFreeMailDomain,
   isNewsletter,
   isNoiseAttachment,
+  isOwnPeople,
   isSentByMarsa,
   truncateForAi,
   samePhone,
@@ -31,6 +32,17 @@ describe('sender domains (02 §3.1 step 3)', () => {
 
   it('honours the tenant’s extra free-mail domains', () =>
     expect(isFreeMailDomain('emirates.net.ae', ['emirates.net.ae'])).toBe(true));
+
+  it.each([
+    ['imran@khaleejcargo.ae', true], // a colleague who is not a Marsa user, same company domain
+    ['OWNER@KhaleejCargo.ae', true],
+    ['khalid.owner@gmail.com', true], // the owner's own Gmail is listed as a user
+    ['someone@gmail.com', false], // a free-mail domain names no company
+    ['hassan@almajidtrading.ae', false],
+    [null, false],
+  ])("isOwnPeople(%s): the client's own people are never filed as a customer", (address, own) =>
+    expect(isOwnPeople(address, ['owner@khaleejcargo.ae', 'khalid.owner@gmail.com'])).toBe(own),
+  );
 });
 
 describe('ignore rules (02 §3.1 step 2)', () => {
