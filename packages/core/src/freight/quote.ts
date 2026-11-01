@@ -212,6 +212,12 @@ export function bundleCostLines(
   return { lines, pivot };
 }
 
+/** Which currency lacks a rate: the rate's, or the quote's (a USD cost on a KWD quote needs KWD). */
+function missingRateText(from: string, to: string, fx: FxTable): string {
+  const missing = [from, to].filter((c) => c !== fx.base && fx.rates[c] === undefined);
+  return `No exchange rate for ${missing.length ? missing.join(' or ') : from}: add it in Settings › Invoices`;
+}
+
 /** Freight and the rate's surcharges for a quantity, in the quote currency. */
 function freightLines(
   rate: RateRow,
@@ -220,7 +226,7 @@ function freightLines(
 ): { lines: CostLine[]; pivot: boolean } {
   const convert = (minor: number, currency: string) => {
     const v = convertMinor(minor, currency, input.currency, input.fx);
-    if (v === null) throw new PricingError(`No exchange rate for ${currency}: add it in Settings › Invoices`);
+    if (v === null) throw new PricingError(missingRateText(currency, input.currency, input.fx));
     return v;
   };
   const qty = at.qty;
@@ -256,7 +262,7 @@ function freightLines(
 export function localChargeLines(mode: Mode, input: PricingInput): CostLine[] {
   const convert = (minor: number, currency: string) => {
     const v = convertMinor(minor, currency, input.currency, input.fx);
-    if (v === null) throw new PricingError(`No exchange rate for ${currency}: add it in Settings › Invoices`);
+    if (v === null) throw new PricingError(missingRateText(currency, input.currency, input.fx));
     return v;
   };
   const lines: CostLine[] = [];

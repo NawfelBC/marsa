@@ -773,6 +773,25 @@ describe('quote checks, the other outcomes', () => {
   });
 });
 
+describe('a missing exchange rate names the currency that is missing (pilot readiness)', () => {
+  it('a USD cost on a KWD quote asks for KWD, not USD', () => {
+    expect(() =>
+      buildOptions({
+        ...q1194,
+        rates: [{ ...lufthansa, currency: 'USD' }],
+        currency: 'KWD',
+        fx: { base: 'AED', rates: { USD: 3.6725 } },
+        marginRules,
+        defaultMarkupPercent: 14,
+        roundSellTo: 1,
+        maxOptions: 3,
+        order: 'cheapest_first',
+        usualPick: 'cheapest',
+      }),
+    ).toThrow('No exchange rate for KWD: add it in Settings › Invoices');
+  });
+});
+
 describe('overlapping rates (10-testing #29)', () => {
   it('the newer row for the same carrier and routing wins, even when dearer', () => {
     const newer: RateRow = {
