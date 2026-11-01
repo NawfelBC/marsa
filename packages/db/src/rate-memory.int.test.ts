@@ -383,6 +383,78 @@ describe('review fixes', () => {
   });
 });
 
+describe('pilot readiness: what the shadow run and the dry run may read', () => {
+  it('soldInThread leaves out dismissed and low-confidence prices', async () => {
+    const threadId = `<thread-${Math.random().toString(36).slice(2)}@a.test>`;
+    const reply = async () =>
+      (
+        await historyMessage(a, connA, {
+          direction: 'outbound',
+          threadId,
+          receivedAt: new Date('2026-10-13T08:00:00Z'),
+          subject: 'RE: rate SHA-JEA',
+        })
+      ).id;
+    const [good, dismissed, unsure] = [await reply(), await reply(), await reply()];
+    const sold = (id: string, priceMinor: number, confidence: number) =>
+      observation(id, { kind: 'sold', priceMinor, confidence, sourceKind: 'sent_quote_email' });
+    await rateMemoryRepo.insertObservations(a.scope, [
+      sold(good, 330_000, 0.95),
+      sold(dismissed, 250_000, 0.95),
+      sold(unsure, 25_000, 0.4),
+    ]);
+    const all = await rateMemoryRepo.listObservations(a.scope, { timeZone: TZ, limit: 500 });
+    const toDismiss = all.rows.find((o) => o.sourceMessageId === dismissed)!;
+    expect(await rateMemoryRepo.dismissObservation(a.scope, toDismiss.id)).toBe(true);
+    const found = await rateMemoryRepo.soldInThread(a.scope, {
+      threadId,
+      after: new Date('2026-10-12T00:00:00Z'),
+      timeZone: TZ,
+      minConfidence: 0.85,
+    });
+    expect(found.map((o) => o.priceMinor)).toEqual([330_000]);
+  });
+
+  it('observationsForLane with `before` looks back from that moment, not from now', async () => {
+    // A busy lane: 205 prices after the request day must not hide the one seen before it (200-row cap).
+    const lane = {
+      mode: 'air' as const,
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+      unit: 'per_kg' as const,
+    };
+    const early = await historyMessage(a, connA, { receivedAt: new Date('2026-09-01T08:00:00Z') });
+    const later = await historyMessage(a, connA, { receivedAt: new Date('2026-10-01T08:00:00Z') });
+    await rateMemoryRepo.insertObservations(a.scope, [
+      observation(early.id, {
+        ...lane,
+        equipment: null,
+        priceMinor: 900,
+        observedAt: new Date('2026-09-01T08:00:00Z'),
+        dedupeKey: 'busy-early',
+      }),
+      ...Array.from({ length: 205 }, (_, i) =>
+        observation(later.id, {
+          ...lane,
+          equipment: null,
+          priceMinor: 1000 + i,
+          observedAt: new Date(Date.parse('2026-10-01T08:00:00Z') + i * 60_000),
+          dedupeKey: `busy-${i}`,
+        }),
+      ),
+    ]);
+    const asOf = await rateMemoryRepo.observationsForLane(a.scope, {
+      mode: 'air',
+      origins: ['AEDXB'],
+      destinations: ['DEFRA'],
+      since: new Date('2026-08-01T00:00:00Z'),
+      before: new Date('2026-09-15T00:00:00Z'),
+      timeZone: TZ,
+    });
+    expect(asOf.map((o) => o.priceMinor)).toEqual([900]);
+  });
+});
+
 describe('shadowRunState', () => {
   it("follows the company's latest shadow.run job through the queue, and only its own", async () => {
     const url = process.env.TEST_DATABASE_URL ?? 'postgres://marsa:marsa@localhost:5433/marsa_test';

@@ -1,7 +1,7 @@
 import type { ImportSource, Mode, ObservationKind, ObservationStatus } from '@marsa/core/enums';
 import type { ObservationRow } from '@marsa/core/rate-memory';
 import { addDays, localDateString } from '@marsa/core/time';
-import { and, desc, eq, gte, ilike, inArray, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
@@ -455,7 +455,15 @@ function toRow(r: Selected, timeZone: string): ObservationListRow {
  */
 export async function observationsForLane(
   scope: TenantDb,
-  input: { mode: Mode; origins: string[]; destinations: string[]; since: Date; timeZone: string },
+  input: {
+    mode: Mode;
+    origins: string[];
+    destinations: string[];
+    since: Date;
+    /** A dry run as of a past day sees only what was seen before then (the 200-row cap counts from it). */
+    before?: Date;
+    timeZone: string;
+  },
 ): Promise<ObservationListRow[]> {
   if (input.origins.length === 0 || input.destinations.length === 0) return [];
   const rows = await baseQuery(
@@ -465,6 +473,7 @@ export async function observationsForLane(
     inArray(rateObservations.destinationCode, input.destinations),
     inArray(rateObservations.status, ['observed', 'confirmed']),
     gte(rateObservations.observedAt, input.since),
+    input.before ? lt(rateObservations.observedAt, input.before) : undefined,
   )
     .orderBy(desc(rateObservations.observedAt), rateObservations.id)
     .limit(200);
@@ -753,7 +762,13 @@ export async function historyQuoteRequests(scope: TenantDb, input: { importId?: 
  */
 export async function soldInThread(
   scope: TenantDb,
-  input: { threadId: string | null; after: Date; timeZone: string },
+  input: {
+    threadId: string | null;
+    after: Date;
+    timeZone: string;
+    /** 06 §8.3 "accepted": a price read with less confidence is not what they sent. */
+    minConfidence?: number;
+  },
 ): Promise<Array<ObservationListRow & { sentAt: Date }>> {
   if (!input.threadId) return [];
   const rows = await baseQuery(
@@ -762,6 +777,9 @@ export async function soldInThread(
     eq(messages.direction, 'outbound'),
     eq(rateObservations.kind, 'sold'),
     gte(messages.receivedAt, input.after),
+    // A price the operator dismissed as wrong is not their quote either.
+    inArray(rateObservations.status, ['observed', 'confirmed']),
+    input.minConfidence !== undefined ? gte(rateObservations.confidence, input.minConfidence) : undefined,
   )
     .orderBy(messages.receivedAt, rateObservations.priceMinor)
     .limit(50);

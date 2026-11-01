@@ -646,6 +646,7 @@ export async function priceLane(
             origins: groups(req.originCode),
             destinations: groups(req.destinationCode),
             since: new Date(now.getTime() - (memoryRule.maxAgeDays + 1) * 86_400_000),
+            ...(input.asOf ? { before: input.asOf } : {}),
             timeZone: deps.timeZone,
           })
         ).filter((o) => !input.asOf || o.observedAt < input.asOf),
