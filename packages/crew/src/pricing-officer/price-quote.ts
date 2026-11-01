@@ -1,5 +1,5 @@
 import type { RateUnit } from '@marsa/core/enums';
-import { afterGreeting, repeatLine } from '@marsa/core/quotes';
+import { afterGreeting, otherRoutesLine, repeatLine } from '@marsa/core/quotes';
 import { draftLanguage } from '@marsa/core/drafts';
 import { createHash } from 'node:crypto';
 import { callAi, type AiRuntime, type PromptInput, type PromptOutput } from '@marsa/ai';
@@ -902,7 +902,7 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
     remembered.unit === 'per_shipment' &&
     remembered.priceMinor === recommended.totalMinor &&
     remembered.currency === recommended.currency;
-  const body =
+  const repeated =
     earlier && earlier.sentAt && earlier.validUntil
       ? afterGreeting(
           drafted.body,
@@ -926,6 +926,12 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
             }),
           )
         : drafted.body;
+  // The other routes of the same email, in code's words: this reply never reads as the whole answer.
+  const others = otherRoutesLine(
+    Array.isArray(p.evidence.otherRoutes) ? (p.evidence.otherRoutes as string[]) : [],
+    language,
+  );
+  const body = others ? afterGreeting(repeated, others) : repeated;
   const belowFloor = checks.some((c) => c.kind === 'margin_floor' && c.result !== 'pass');
   const result = await proposeApproval(
     { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },

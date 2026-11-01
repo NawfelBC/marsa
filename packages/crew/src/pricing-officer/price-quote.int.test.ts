@@ -555,9 +555,14 @@ describe('the Pricing Officer (02 §3.6)', () => {
       destinationCode: 'SARUH',
       handedToPersonReason: 'Another route in the same request: DXB → RUH',
     });
+    expect(outcome.kind).toBe('drafted');
     if (outcome.kind === 'drafted') {
       const approval = await approvalsRepo.getApproval(scope, outcome.approvalId);
       expect(approval!.evidence.otherRoutes).toEqual([`DXB → RUH (${quotes[1]!.number})`]);
+      // The customer is told in the reply itself (pilot readiness: the add-in and WhatsApp show only it).
+      expect((approval!.payload.message as { body: string }).body).toContain(
+        'Your request also asks about DXB → RUH: we will send that price separately.',
+      );
     }
     // A retried job makes no more quotes.
     await priceQuoteRequest(deps(), { messageId: id });

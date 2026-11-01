@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { afterGreeting, handoverCategory, repeatLine, usuallyPicks, type WonQuote } from './quotes';
+import {
+  afterGreeting,
+  handoverCategory,
+  otherRoutesLine,
+  repeatLine,
+  usuallyPicks,
+  type WonQuote,
+} from './quotes';
 
 const q = (selected: number): WonQuote => ({
   options: [
@@ -61,5 +68,18 @@ describe('a repeat request for the same lane (02 §3.6 edge case 9)', () => {
     expect(afterGreeting('Our offer: AED 5,816', 'Same as Q-1180.')).toBe(
       'Same as Q-1180.\n\nOur offer: AED 5,816',
     );
+  });
+});
+
+describe('otherRoutesLine (02 §3.6 edge case 7)', () => {
+  it('tells the customer the other routes come separately, without internal quote numbers', () => {
+    expect(otherRoutesLine(['DXB → RUH (Q-1196)'], 'en')).toBe(
+      'Your request also asks about DXB → RUH: we will send that price separately.',
+    );
+    expect(otherRoutesLine(['DXB → RUH (Q-1196)', 'DXB → JED (Q-1197)'], 'en')).toBe(
+      'Your request also asks about DXB → RUH, DXB → JED: we will send those prices separately.',
+    );
+    expect(otherRoutesLine(['DXB → RUH (Q-1196)'], 'ar')).toContain('DXB → RUH');
+    expect(otherRoutesLine([], 'en')).toBeNull();
   });
 });

@@ -82,6 +82,20 @@ export function repeatLine(input: {
     : `Rates have changed since our quote ${input.number} of ${input.sentOn}; below are today's prices.`;
 }
 
+/**
+ * Several routes in one request (02 §3.6 edge case 7): this reply prices the first; the customer is told
+ * the others come separately, so a reply that answers one route never reads as the whole answer.
+ * `routes` are the approver's labels ("DXB → RUH (Q-1196)"): the quote numbers are left out.
+ */
+export function otherRoutesLine(routes: readonly string[], language: 'en' | 'ar'): string | null {
+  const names = routes.map((r) => r.replace(/\s*\([^)]*\)\s*$/, '').trim()).filter(Boolean);
+  if (names.length === 0) return null;
+  const list = names.join(language === 'ar' ? '، ' : ', ');
+  return language === 'ar'
+    ? `يشمل طلبكم أيضاً: ${list}. سنرسل السعر لذلك في رسالة منفصلة.`
+    : `Your request also asks about ${list}: we will send ${names.length > 1 ? 'those prices' : 'that price'} separately.`;
+}
+
 /** `line` as its own paragraph after the greeting ("Dear Hassan,"), or first when there is none. */
 export function afterGreeting(body: string, line: string): string {
   const paragraphs = body.split(/\n\s*\n/);
