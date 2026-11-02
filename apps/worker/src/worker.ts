@@ -13,6 +13,7 @@ import {
   recordHeartbeat,
   systemContext,
   tenantsRepo,
+  type CrewHold,
   type Db,
 } from '@marsa/db';
 import type { Logger } from '@marsa/observability';
@@ -170,8 +171,9 @@ export function createWorker(options: WorkerOptions): Worker {
         throw new Error('The database schema is missing: run `pnpm db:migrate` before starting the worker.');
       }
       await boss.start();
-      // Paused demo crews (09 §3.4), looked up at most every 3 s per tenant.
-      const pausedCache = new Map<string, { paused: boolean; at: number }>();
+      // Paused demo crews (09 §3.4) and companies scheduled for deletion (B225), looked up at most every
+      // 3 s per tenant.
+      const pausedCache = new Map<string, { paused: CrewHold | null; at: number }>();
       // Tenants the operator is debugging (07 §2.2), looked up at most once a minute.
       const debugCache = new Map<string, { on: boolean; at: number }>();
       const runner: RunnerDeps = {
@@ -181,15 +183,16 @@ export function createWorker(options: WorkerOptions): Worker {
           paused: async (tenantId) => {
             const hit = pausedCache.get(tenantId);
             if (hit && Date.now() - hit.at < 3_000) return hit.paused;
-            const paused = await crewSystemRepo.demoCrewPaused(system(), tenantId).catch(() => false);
+            const paused = await crewSystemRepo.crewHold(system(), tenantId).catch(() => null);
             pausedCache.set(tenantId, { paused, at: Date.now() });
             return paused;
           },
-          defer: async (name, data, jobId) => {
+          defer: async (name, data, jobId, reason) => {
             // A key of its own: a queue that keeps one job per key (a shipment's cross-check) must not
-            // drop a second held job as a duplicate of the first.
+            // drop a second held job as a duplicate of the first. A company waiting 7 days for its
+            // deletion is looked at every 10 minutes, not every 10 seconds.
             const id = await boss.send(name, data as object, {
-              startAfter: 10,
+              startAfter: reason === 'deletion_scheduled' ? 600 : 10,
               singletonKey: `held:${jobId}`,
             });
             if (!id) log.warn({ event: 'job.hold_resend_refused', job: name, jobId });

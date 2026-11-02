@@ -117,7 +117,13 @@ export default async function TenantsPage({ searchParams }: { searchParams: Sear
               key: 'kind',
               header: 'Kind',
               render: ({ t }) =>
-                t.isDemo ? <Badge tone="info">Demo</Badge> : <Badge tone="muted">Client</Badge>,
+                t.deletionScheduledAt ? (
+                  <Badge tone="crit">Deleting</Badge>
+                ) : t.isDemo ? (
+                  <Badge tone="info">Demo</Badge>
+                ) : (
+                  <Badge tone="muted">Client</Badge>
+                ),
             },
             { key: 'package', header: 'Package', render: ({ t }) => PACKAGE_LABEL[t.package] },
             {

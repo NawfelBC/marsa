@@ -9,6 +9,8 @@ import { normalizeDomain } from '@marsa/core/forwarding';
 import { isFreeMailDomain } from '@marsa/core/inbound';
 import {
   asOperator,
+  asSystem,
+  authRepo,
   forTenant,
   forwardingRepo,
   opsRepo,
@@ -17,6 +19,7 @@ import {
   tenantAdminRepo,
   tenantsRepo,
   usersRepo,
+  verifyPassword,
 } from '@marsa/db';
 import { encryptCredentials } from '@marsa/integrations';
 import { currentTraceId, runWithContext } from '@marsa/observability';
@@ -27,7 +30,7 @@ import { sendInviteEmail } from '@/lib/invite-email';
 import { appUrl } from '@/lib/notify';
 import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
-import { clock, db, env, logger, storage } from '@/lib/server';
+import { clock, db, env, logger } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
 import { shadowRunActive, shadowRunBlock } from '../_lib/shadow-run';
 
@@ -567,42 +570,47 @@ export const shadowRunAction = tracedAction(
 );
 
 /**
- * "Delete company" (B224): the company and all its data, for good. The operator types its name to confirm;
- * the canonical demo company is refused (its reset re-seeds it). Stored files go after the rows, best
- * effort: one that fails is logged and holds bytes nothing points at.
+ * "Delete company" (B225): schedules the deletion 7 days on; nothing is removed now. The operator types
+ * the company's name and their own password. Its users are locked out and its crew held at once; the
+ * nightly purge deletes it unless cancelled. The canonical demo company is refused (its reset re-seeds it).
  */
-export const deleteTenantAction = tracedAction(
+export const scheduleTenantDeletionAction = tracedAction(
   async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
     const ctx = await operatorFor(formData.get('tenantId'));
     if (!ctx) return { error: 'This tenant no longer exists.' };
+    const password = z.string().safeParse(formData.get('password'));
+    const me = await authRepo.findUserById(asSystem(db(), currentTraceId()), ctx.operator.id);
+    if (!password.success || !(await verifyPassword(me?.passwordHash ?? null, password.data)))
+      return { error: 'Your password is not right.' };
     const confirmName = z.string().safeParse(formData.get('confirmName'));
-    const deleted = await tenantAdminRepo.deleteTenant(ctx.op, ctx.tenant.id, {
+    const scheduled = await tenantAdminRepo.scheduleTenantDeletion(ctx.op, ctx.tenant.id, {
       confirmName: confirmName.success ? confirmName.data : '',
     });
-    if (!deleted.ok)
+    if (!scheduled.ok)
       return {
         error:
-          deleted.reason === 'name_mismatch'
+          scheduled.reason === 'name_mismatch'
             ? `Type the company’s name exactly: ${ctx.tenant.name}`
-            : deleted.reason === 'canonical_demo'
+            : scheduled.reason === 'canonical_demo'
               ? 'The demo company is reset, not deleted.'
-              : 'This tenant no longer exists.',
+              : scheduled.reason === 'already_scheduled'
+                ? 'Its deletion is already scheduled.'
+                : 'This tenant no longer exists.',
       };
-    let left = 0;
-    for (const key of deleted.storageKeys)
-      await storage()
-        .delete(key)
-        .catch((err: unknown) => {
-          left += 1;
-          logger().warn({ event: 'ops.tenant_file_left', tenantId: ctx.tenant.id, key, err });
-        });
-    logger().info({
-      event: 'ops.tenant_deleted',
-      tenantId: ctx.tenant.id,
-      files: deleted.storageKeys.length,
-      filesLeft: left,
-    });
-    revalidatePath('/ops');
-    redirect('/ops/tenants');
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    revalidatePath('/ops/tenants');
+    return { error: null, done: 'Deletion scheduled. Its users are locked out; cancel any time this week.' };
+  },
+);
+
+/** "Cancel deletion": the company is back as it was; its users can sign in and its held jobs run. */
+export const cancelTenantDeletionAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    if (!ctx || !(await tenantAdminRepo.cancelTenantDeletion(ctx.op, ctx.tenant.id)))
+      return { error: 'This company is not scheduled for deletion.' };
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    revalidatePath('/ops/tenants');
+    return { error: null, done: 'Deletion cancelled. Nothing was removed.' };
   },
 );

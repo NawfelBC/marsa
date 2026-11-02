@@ -117,7 +117,7 @@ describe('a paused demo crew (09 §3.4)', () => {
       {
         ...deps,
         hold: {
-          paused: async (tenantId) => tenantId === paused,
+          paused: async (tenantId) => (tenantId === paused ? 'demo_crew_paused' : null),
           defer: async (name, data, jobId) => {
             expect(jobId).toEqual(expect.any(String));
             deferred.push({ name, data });

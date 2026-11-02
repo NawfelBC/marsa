@@ -114,7 +114,13 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
     } else {
       const [created] = await tx
         .insert(s.tenants)
-        .values({ name: DEMO_TENANT.name, slug: DEMO_TENANT.slug, refPrefix: DEMO_TENANT.refPrefix })
+        // A demo company from its first row: a real company can never become one (B225).
+        .values({
+          name: DEMO_TENANT.name,
+          slug: DEMO_TENANT.slug,
+          refPrefix: DEMO_TENANT.refPrefix,
+          isDemo: true,
+        })
         .returning({ id: s.tenants.id });
       tenantId = created!.id;
     }

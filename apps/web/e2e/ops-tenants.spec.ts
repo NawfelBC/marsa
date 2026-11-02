@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { E2E_PASSWORD } from './env';
 import { DEMO, linkFromEmail, signedIn } from './helpers';
 
 // Setting a client up from the operator console (02 §2.17, 01 §6.6): the company and its owner's
@@ -106,7 +107,7 @@ test.describe('Operator: a new client', () => {
     ).toEqual([]);
   });
 
-  test('delete a company: its name typed, asked first, gone from the list; the demo company has no delete (B224)', async ({
+  test('delete a company: name and password, 7 days to cancel, listed as deleting; the demo company has no delete (B225)', async ({
     page,
   }) => {
     const suffix = Date.now().toString(36);
@@ -122,20 +123,44 @@ test.describe('Operator: a new client', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 
     const danger = main(page).getByRole('region', { name: 'Danger zone' });
-    await danger.getByLabel(`Type ${name} to confirm`).fill('Leaving Freight');
-    await danger.getByRole('button', { name: 'Delete company' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Delete company' }).click();
+    const typed = danger.getByLabel(`Type ${name} to confirm`);
+    const submit = async () => {
+      await danger.getByRole('button', { name: 'Delete company' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Delete company' }).click();
+    };
+    await typed.fill('Leaving Freight');
+    await danger.getByLabel('Your password').fill(E2E_PASSWORD);
+    await submit();
     await expect(danger.getByRole('alert')).toContainText(`Type the company’s name exactly: ${name}`);
-    await expect(danger.getByLabel(`Type ${name} to confirm`)).toHaveValue('Leaving Freight');
+    await typed.fill(name);
+    await danger.getByLabel('Your password').fill('not-my-password');
+    await submit();
+    await expect(danger.getByRole('alert')).toContainText('Your password is not right.');
 
-    await danger.getByLabel(`Type ${name} to confirm`).fill(name);
+    await danger.getByLabel('Your password').fill(E2E_PASSWORD);
     await danger.getByRole('button', { name: 'Delete company' }).click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText(`Delete ${name}?`);
-    await dialog.getByRole('button', { name: 'Delete company' }).click();
-    await expect(page).toHaveURL(/\/ops\/tenants$/);
-    await expect(main(page)).not.toContainText(name);
+    await expect(page.getByRole('dialog')).toContainText(`Delete ${name}?`);
+    await expect(page.getByRole('dialog')).toContainText('you can cancel and nothing is lost');
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete company' }).click();
+    // The form gives way to the scheduled deletion and its Cancel.
+    await expect(danger.getByRole('button', { name: 'Cancel deletion' })).toBeVisible();
+    await page.reload();
+    await expect(main(page)).toContainText('Deleting after');
+    await expect(danger).toContainText('Deletion scheduled');
 
+    await page.goto('/ops/tenants');
+    await expect(main(page).getByRole('row', { name: new RegExp(name) })).toContainText('Deleting');
+
+    await main(page)
+      .getByRole('link', { name: new RegExp(name) })
+      .click();
+    await danger.getByRole('button', { name: 'Cancel deletion' }).click();
+    await expect(danger.getByRole('button', { name: 'Delete company' })).toBeVisible();
+    await page.reload();
+    await expect(main(page)).not.toContainText('Deleting after');
+    await expect(danger.getByRole('button', { name: 'Delete company' })).toBeVisible();
+
+    await page.goto('/ops/tenants');
     await main(page).getByRole('link', { name: 'Kanzara Cargo Services' }).first().click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kanzara Cargo Services');
     const demoDanger = main(page).getByRole('region', { name: 'Danger zone' });

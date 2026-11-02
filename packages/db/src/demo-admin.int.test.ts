@@ -248,9 +248,9 @@ describe('demo controls in the audit trail (09 §3.4)', () => {
       createdAt: seededAt,
     });
 
-    expect(await crewSystemRepo.demoCrewPaused(system, t.id)).toBe(false);
+    expect(await crewSystemRepo.crewHold(system, t.id)).toBe(null);
     expect(await demoAdminRepo.setCrewPaused(op, t.id, true)).toBe(true);
-    expect(await crewSystemRepo.demoCrewPaused(system, t.id)).toBe(true);
+    expect(await crewSystemRepo.crewHold(system, t.id)).toBe('demo_crew_paused');
     // The scheduled scans skip it too (they fan out over tenants without a tenant in the job).
     await unwrap(db)
       .insert(tenantCrew)
@@ -262,13 +262,13 @@ describe('demo controls in the audit trail (09 §3.4)', () => {
     expect((await crewSystemRepo.activeTenants(system)).map((x) => x.tenantId)).not.toContain(t.id);
     expect((await demoAdminRepo.demoControlState(op, t.id)).paused).toBe(true);
     expect(await demoAdminRepo.setCrewPaused(op, t.id, false)).toBe(true);
-    expect(await crewSystemRepo.demoCrewPaused(system, t.id)).toBe(false);
+    expect(await crewSystemRepo.crewHold(system, t.id)).toBe(null);
     expect((await crewSystemRepo.crewTenants(system, 'chief_of_staff')).map((x) => x.tenantId)).toContain(
       t.id,
     );
     // A real company is never paused from the demo controls.
     expect(await demoAdminRepo.setCrewPaused(op, real.id, true)).toBe(false);
-    expect(await crewSystemRepo.demoCrewPaused(system, real.id)).toBe(false);
+    expect(await crewSystemRepo.crewHold(system, real.id)).toBe(null);
 
     expect(await demoAdminRepo.clearOutbox(op, t.id)).toBe(true);
     expect((await demoAdminRepo.demoControlState(op, t.id)).outboxClearedAt).toBeInstanceOf(Date);

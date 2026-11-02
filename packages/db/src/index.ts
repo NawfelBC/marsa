@@ -21,6 +21,7 @@ export {
   hashToken,
 } from './passwords';
 export * from './repos';
+export type { CrewHold } from './repos/crew-system';
 export { embedFixtureKey } from './seed/knowledge';
 export * as metrics from './metrics';
 export {

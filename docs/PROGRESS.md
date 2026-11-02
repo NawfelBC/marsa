@@ -4,7 +4,8 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Delete company in /ops (2026-11-02)
 
-Nawfel: a way to delete a company on the live app. Decision B224.
+Nawfel: a way to delete a company on the live app (B224), then: never by mistake (B225: 7-day wait with
+the company locked out, cancellable, enforced by database triggers).
 
 Done:
 - [x] Migration 0032: the audit trigger lets a transaction delete the audit rows of the one company it names
@@ -17,7 +18,11 @@ Done:
   recorded in B224 as known limits.
 - [x] format:check, lint, typecheck, test, db integration (tenant-admin, repos, demo-admin, seed), build,
   e2e ops-tenants + ops + auth (42 passed, 10 desktop-only skipped).
-- [ ] Not deployed (with migration 0031/0032 and the earlier undeployed batches).
+- [x] B225: schedule (name + operator password) / cancel; lockout via the auth lookup; jobs held
+  (`crewSystemRepo.crewHold`); nightly purge in `retention.purge`; migration 0033 triggers (stamp, delete
+  guard, audit, no real→demo). Tests: tenant-admin integration (schedule, cancel, guards, purge), worker
+  `retention.int.test.ts`, job-runner, e2e ops-tenants (schedule, wrong name/password, cancel).
+- [ ] Not deployed (with migrations 0031–0033 and the earlier undeployed batches).
 
 ## Pilot readiness review (2026-11-02)
 

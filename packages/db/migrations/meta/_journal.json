@@ -232,6 +232,13 @@
       "when": 1793622322791,
       "tag": "0032_delete_tenant",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1793623186220,
+      "tag": "0033_tenant_deletion_grace",
+      "breakpoints": true
     }
   ]
 }

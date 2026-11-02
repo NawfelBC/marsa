@@ -14,6 +14,7 @@ export async function listTenantsForOps(op: OperatorDb) {
       slug: tenants.slug,
       package: tenants.package,
       isDemo: tenants.isDemo,
+      deletionScheduledAt: tenants.deletionScheduledAt,
       // Written out: drizzle leaves select-list columns unqualified, so both sides would bind to users.
       userCount: sql<number>`(select count(*)::int from users u where u.tenant_id = tenants.id)`,
       createdAt: tenants.createdAt,

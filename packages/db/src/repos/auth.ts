@@ -40,7 +40,8 @@ const authColumns = {
   passwordHash: users.passwordHash,
   entraOid: users.entraOid,
   sessionVersion: users.sessionVersion,
-  isActive: users.isActive,
+  // A company scheduled for deletion (B225) locks its users out: sign-in, sessions and add-in tokens.
+  isActive: sql<boolean>`${users.isActive} and ${tenants.deletionScheduledAt} is null`,
   approvalLimitMinor: users.approvalLimitMinor,
   whatsappPhone: users.whatsappPhone,
   theme: users.theme,

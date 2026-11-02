@@ -172,8 +172,9 @@ export const ACTIONS: Record<string, Guard> = {
   // M14: past emails read again, and the shadow-run report (nothing is sent).
   'app/ops/tenants/actions.ts#reextractRatesAction': operator,
   'app/ops/tenants/actions.ts#shadowRunAction': operator,
-  // B224: a company and all its data, deleted for good.
-  'app/ops/tenants/actions.ts#deleteTenantAction': operator,
+  // B225: a company's deletion, scheduled 7 days on (operator password), and its cancellation.
+  'app/ops/tenants/actions.ts#scheduleTenantDeletionAction': operator,
+  'app/ops/tenants/actions.ts#cancelTenantDeletionAction': operator,
   'app/ops/traces/actions.ts#pinTraceAction': operator,
   'app/ops/traces/actions.ts#rerunJobAction': operator,
 };

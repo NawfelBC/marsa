@@ -58,6 +58,8 @@ export const tenants = pgTable(
     isDemo: boolean().notNull().default(false),
     settings: jsonb().$type<Record<string, unknown>>().notNull().default({}),
     aiConfig: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    /** "Delete company" (B225): set when the operator schedules it; the nightly purge deletes it 7 days on. */
+    deletionScheduledAt: ts(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

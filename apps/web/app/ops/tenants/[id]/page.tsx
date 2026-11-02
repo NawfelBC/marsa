@@ -13,6 +13,7 @@ import {
   opsRepo,
   rateMemoryRepo,
   systemContext,
+  tenantAdminRepo,
   tenantsRepo,
 } from '@marsa/db';
 import { DEMO_TENANT } from '@marsa/fixtures';
@@ -44,10 +45,10 @@ import { TenantHealth } from '../../_components/tenant-health';
 import { tenantCards, thresholds } from '../../_lib/overview';
 import { ViewAsButton } from '../../_components/view-as-button';
 import { demoPresenter } from '../../_lib/demo';
-import { opsAgo, opsShort } from '../../_lib/format';
+import { opsAgo, opsShort, opsTime } from '../../_lib/format';
 import { shadowRunActive, shadowRunBlock, shadowRunStalled } from '../../_lib/shadow-run';
 import {
-  deleteTenantAction,
+  cancelTenantDeletionAction,
   disconnectAction,
   inviteLinkAction,
   inviteTenantUserAction,
@@ -59,6 +60,7 @@ import {
   setAiBudgetAction,
   setCrewModeOpsAction,
   setPackageAction,
+  scheduleTenantDeletionAction,
   shadowRunAction,
 } from '../actions';
 import { OpsForm } from '../forms';
@@ -120,8 +122,11 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
     models?: { fast?: string; smart?: string };
   };
   const hidden = { tenantId: tenant.id };
-  // The demo company is reset, never deleted (B224).
+  // The demo company is reset, never deleted (B225).
   const canonicalDemo = tenant.isDemo && tenant.slug === DEMO_TENANT.slug;
+  const deletionDue = tenant.deletionScheduledAt
+    ? new Date(tenant.deletionScheduledAt.getTime() + tenantAdminRepo.TENANT_DELETION_GRACE_DAYS * 86_400_000)
+    : null;
   const metrics = rules.baseline.metrics as Record<string, unknown>;
   const reply = metrics.medianFirstReplySeconds;
   const active = users.filter((u) => u.isActive && u.hasPassword);
@@ -144,6 +149,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
         meta={
           <span className="ops-name">
             {tenant.isDemo ? <Badge tone="info">Demo</Badge> : <Badge tone="muted">Client</Badge>}
+            {deletionDue ? <Badge tone="crit">Deleting after {opsTime(deletionDue)}</Badge> : null}
             <Badge tone="muted">{capitalised(tenant.package)}</Badge>
             <span>
               <span className="mono">{tenant.slug}</span> · {rules.general.timezone} · workday from{' '}
@@ -778,25 +784,45 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                   </Button>
                 </div>
               ) : null}
-              {canonicalDemo ? null : (
+              {canonicalDemo ? null : deletionDue ? (
+                <div className="ctl">
+                  <div>
+                    <b>Deletion scheduled</b>
+                    <span className="d">
+                      Scheduled {opsTime(tenant.deletionScheduledAt)}. Its users cannot sign in and its crew
+                      is held. Everything is deleted in the first nightly run after {opsTime(deletionDue)};
+                      until then nothing is removed.
+                    </span>
+                  </div>
+                  <OpsForm
+                    action={cancelTenantDeletionAction}
+                    hidden={hidden}
+                    submit="Cancel deletion"
+                    variant="primary"
+                    inline
+                  />
+                </div>
+              ) : (
                 <div className="ops-ctl-form ops-ctl-top">
                   <OpsForm
-                    action={deleteTenantAction}
+                    action={scheduleTenantDeletionAction}
                     hidden={hidden}
                     submit="Delete company"
                     variant="danger"
                     confirm={{
                       title: `Delete ${tenant.name}?`,
-                      description:
-                        'Its users, emails, files, quotes, shipments, rate memory and audit trail are deleted for good. This cannot be undone.',
+                      description: `Its users are locked out and its crew stops now. In ${tenantAdminRepo.TENANT_DELETION_GRACE_DAYS} days its users, emails, files, quotes, shipments, rate memory and audit trail are deleted for good. Until then you can cancel and nothing is lost.`,
                     }}
                   >
                     <span className="meta">
-                      Deletes the company and all its data, its history included. Its users can no longer sign
-                      in.
+                      Deletes the company and all its data, its history included, after a{' '}
+                      {tenantAdminRepo.TENANT_DELETION_GRACE_DAYS}-day wait you can cancel.
                     </span>
                     <Label label={`Type ${tenant.name} to confirm`}>
                       <Input name="confirmName" required autoComplete="off" />
+                    </Label>
+                    <Label label="Your password">
+                      <Input name="password" type="password" required autoComplete="current-password" />
                     </Label>
                   </OpsForm>
                 </div>

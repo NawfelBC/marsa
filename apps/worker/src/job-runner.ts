@@ -1,5 +1,11 @@
 import { newTraceId } from '@marsa/core/trace';
-import { recordErrorEvent, recordJobEvent, type JobEventInput, type SystemDb } from '@marsa/db';
+import {
+  recordErrorEvent,
+  recordJobEvent,
+  type CrewHold,
+  type JobEventInput,
+  type SystemDb,
+} from '@marsa/db';
 import {
   annotateContext,
   describeError,
@@ -30,8 +36,9 @@ export interface RunnerDeps {
    * instead of running, and runs once the crew is resumed.
    */
   hold?: {
-    paused: (tenantId: string) => Promise<boolean>;
-    defer: (name: string, data: JobPayload, jobId: string) => Promise<void>;
+    /** Why this tenant's jobs wait (a paused demo crew, a company scheduled for deletion), or null. */
+    paused: (tenantId: string) => Promise<CrewHold | null>;
+    defer: (name: string, data: JobPayload, jobId: string, reason: CrewHold) => Promise<void>;
   };
   /** Whether the operator is debugging this tenant (07 §2.2): its jobs then write debug log lines. */
   debugging?: (tenantId: string) => Promise<boolean>;
@@ -98,9 +105,10 @@ export function wrapHandler<T extends JobPayload>(
           job: { name, id: job.id, attempt },
         },
         async () => {
-          if (data.tenantId && deps.hold && (await deps.hold.paused(data.tenantId))) {
-            await deps.hold.defer(name, data, job.id);
-            log.info({ event: 'job.held', reason: 'demo_crew_paused' });
+          const held = data.tenantId && deps.hold ? await deps.hold.paused(data.tenantId) : null;
+          if (held && deps.hold) {
+            await deps.hold.defer(name, data, job.id, held);
+            log.info({ event: 'job.held', reason: held });
             return;
           }
           if (data.tenantId && deps.debugging)

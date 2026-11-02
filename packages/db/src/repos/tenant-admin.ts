@@ -3,7 +3,7 @@ import type { ConnectionKind } from '@marsa/core/enums';
 import { DEMO_TENANT } from '@marsa/fixtures';
 import { and, count, eq, isNotNull, ne, sql } from 'drizzle-orm';
 import type { Database } from '../client';
-import { unwrap, type OperatorDb } from '../scope';
+import { unwrap, type OperatorDb, type SystemDb } from '../scope';
 import { auditLog, connections, files, messages, tenantCrew, tenants, users } from '../schema';
 import { deleteTenantForGood } from '../seed';
 import { writeOperatorAudit } from './ops';
@@ -68,32 +68,113 @@ export async function createTenant(
   return { ok: true, tenantId };
 }
 
-export type DeleteTenantResult =
-  | { ok: true; name: string; storageKeys: string[] }
-  | { ok: false; reason: 'not_found' | 'name_mismatch' | 'canonical_demo' };
+/** Days between "Delete company" and the deletion itself (B225); migration 0033 holds the same number. */
+export const TENANT_DELETION_GRACE_DAYS = 7;
+
+export type ScheduleDeletionResult =
+  | { ok: true; name: string; scheduledAt: Date }
+  | { ok: false; reason: 'not_found' | 'name_mismatch' | 'canonical_demo' | 'already_scheduled' };
 
 /**
- * "Delete company" (B224): the tenant and everything it owns, its audit trail included, in one
- * transaction. The operator types the company's name to confirm. The canonical demo company is refused
- * (its reset re-seeds it). The deletion itself is audited without a tenant, so it outlives the company.
- * Returns the storage keys of its files and raw emails for the caller to delete (storage is not
- * transactional; a key left behind holds bytes no row points at).
+ * "Delete company" (B225): schedules the deletion; nothing is removed yet. The operator types the
+ * company's name to confirm. From now on its users cannot sign in and its crew is held; the nightly purge
+ * deletes it 7 days on unless the operator cancels. The database stamps the moment (the app cannot
+ * backdate it) and refuses an earlier deletion. The canonical demo company is refused (it is reset).
  */
-export async function deleteTenant(
+export async function scheduleTenantDeletion(
   op: OperatorDb,
   tenantId: string,
   input: { confirmName: string },
-): Promise<DeleteTenantResult> {
-  // cross-tenant: the operator deletes one tenant, every row of it.
+): Promise<ScheduleDeletionResult> {
+  // cross-tenant: the operator schedules one tenant's deletion.
   return unwrap(op).transaction(async (tx) => {
     const [tenant] = await tx
-      .select({ name: tenants.name, slug: tenants.slug, isDemo: tenants.isDemo })
+      .select({
+        name: tenants.name,
+        slug: tenants.slug,
+        isDemo: tenants.isDemo,
+        scheduled: tenants.deletionScheduledAt,
+      })
       .from(tenants)
       .where(eq(tenants.id, tenantId))
       .for('update');
     if (!tenant) return { ok: false, reason: 'not_found' };
     if (tenant.isDemo && tenant.slug === DEMO_TENANT.slug) return { ok: false, reason: 'canonical_demo' };
+    if (tenant.scheduled) return { ok: false, reason: 'already_scheduled' };
     if (input.confirmName.trim() !== tenant.name) return { ok: false, reason: 'name_mismatch' };
+    const [row] = await tx
+      .update(tenants)
+      .set({ deletionScheduledAt: sql`now()` })
+      .where(eq(tenants.id, tenantId))
+      .returning({ at: tenants.deletionScheduledAt });
+    await tx.insert(auditLog).values({
+      tenantId,
+      actorType: 'operator',
+      actorUserId: op.operatorId,
+      action: 'operator.tenant_deletion_scheduled',
+      subjectType: 'tenant',
+      subjectId: tenantId,
+      summary: `Deletion of ${tenant.name} scheduled in ${TENANT_DELETION_GRACE_DAYS} days`,
+      details: { slug: tenant.slug },
+      traceId: op.traceId,
+    });
+    return { ok: true, name: tenant.name, scheduledAt: row!.at! };
+  });
+}
+
+/** "Cancel deletion": the company is back exactly as it was (nothing was removed while it waited). */
+export async function cancelTenantDeletion(op: OperatorDb, tenantId: string): Promise<boolean> {
+  // cross-tenant: the operator cancels one tenant's scheduled deletion.
+  const [row] = await unwrap(op)
+    .update(tenants)
+    .set({ deletionScheduledAt: null })
+    .where(and(eq(tenants.id, tenantId), isNotNull(tenants.deletionScheduledAt)))
+    .returning({ name: tenants.name });
+  if (!row) return false;
+  await writeOperatorAudit(op, {
+    tenantId,
+    action: 'operator.tenant_deletion_cancelled',
+    subjectType: 'tenant',
+    subjectId: tenantId,
+    summary: `Deletion of ${row.name} cancelled`,
+  });
+  return true;
+}
+
+/** Companies whose 7 days have passed (the database's clock, as its guard uses). */
+export async function tenantsDueForDeletion(system: SystemDb): Promise<string[]> {
+  // cross-tenant: the nightly purge looks for every company due.
+  const rows = await unwrap(system)
+    .select({ id: tenants.id })
+    .from(tenants)
+    .where(
+      sql`${tenants.deletionScheduledAt} <= now() - make_interval(days => ${TENANT_DELETION_GRACE_DAYS})`,
+    );
+  return rows.map((r) => r.id);
+}
+
+export type PurgeTenantResult = { ok: true; name: string; storageKeys: string[] } | { ok: false };
+
+/**
+ * The deletion itself, run by the nightly purge only: every row the company owns, its audit trail
+ * included, in one transaction. Refused (and by the database too) unless its deletion is due. Recorded
+ * without a tenant, so the record outlives the company. Returns the storage keys of its files and raw
+ * emails for the caller to delete (storage is not transactional).
+ */
+export async function purgeTenant(system: SystemDb, tenantId: string): Promise<PurgeTenantResult> {
+  // cross-tenant: the purge deletes one due tenant, every row of it.
+  return unwrap(system).transaction(async (tx) => {
+    const [tenant] = await tx
+      .select({ name: tenants.name, slug: tenants.slug, scheduled: tenants.deletionScheduledAt })
+      .from(tenants)
+      .where(
+        and(
+          eq(tenants.id, tenantId),
+          sql`${tenants.deletionScheduledAt} <= now() - make_interval(days => ${TENANT_DELETION_GRACE_DAYS})`,
+        ),
+      )
+      .for('update');
+    if (!tenant) return { ok: false };
     const [people] = await tx.select({ n: count() }).from(users).where(eq(users.tenantId, tenantId));
     const fileKeys = await tx
       .select({ key: files.storageKey })
@@ -107,7 +188,7 @@ export async function deleteTenant(
     const queue = await tx.execute<{ exists: boolean }>(
       sql`select to_regclass('pgboss.job') is not null as exists`,
     );
-    // Its waiting jobs would only fail once the company is gone.
+    // Its waiting jobs (held since the deletion was scheduled) would only fail once the company is gone.
     if (queue.rows[0]?.exists)
       await tx.execute(
         sql`delete from pgboss.job where data->>'tenantId' = ${tenantId} and state in ('created', 'retry')`,
@@ -125,14 +206,13 @@ export async function deleteTenant(
     await deleteTenantForGood(tx as unknown as Database, tenantId);
     await tx.insert(auditLog).values({
       tenantId: null,
-      actorType: 'operator',
-      actorUserId: op.operatorId,
-      action: 'operator.tenant_deleted',
+      actorType: 'system',
+      action: 'system.tenant_deleted',
       subjectType: 'tenant',
       subjectId: tenantId,
-      summary: `Company ${tenant.name} deleted with all its data`,
-      details: { slug: tenant.slug, isDemo: tenant.isDemo, users: people?.n ?? 0, files: storageKeys.length },
-      traceId: op.traceId,
+      summary: `Company ${tenant.name} deleted with all its data (scheduled ${tenant.scheduled!.toISOString().slice(0, 10)})`,
+      details: { slug: tenant.slug, users: people?.n ?? 0, files: storageKeys.length },
+      traceId: system.traceId,
     });
     return { ok: true, name: tenant.name, storageKeys };
   });

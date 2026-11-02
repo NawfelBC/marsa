@@ -1481,7 +1481,8 @@ Format: date · decision · reason · how to reverse.
   - Static Web Apps is not offered in UAE North; the site holds no customer data, so it runs in East Asia: West Europe refused new Static Web Apps customers (`RequestDisallowedByAzure`, November 2026), and Hong Kong is about as far from the Gulf.
   - To reverse: point `@` (A record, `terraform output static_ip`) and `www` back at the web container,
     bind them there (DEPLOY.md history), and remove the publish step and `site.tf`.
-- **B224 (2026-11-02, "Delete company" in /ops, Nawfel's request).** There was no way to remove a company:
+- **B224 (2026-11-02, "Delete company" in /ops, Nawfel's request; its immediate deletion is replaced by
+  B225's 7-day wait, the rest holds).** There was no way to remove a company:
   `deleteTenantData` cleared demo tenants only and the audit trigger refused a real company's rows (B18,
   B23). A pilot that ends, a test company on the live app, or a client's right to deletion need it.
   - **Where:** the company page's Danger zone (now shown for every company), operator only. The operator
@@ -1508,3 +1509,24 @@ Format: date · decision · reason · how to reverse.
   - **Not done:** an export of the company's data before deletion (no client has asked; add a download
     step to the card when one does).
   - To reverse: revert the commit and migration 0032 (re-create the 0020 trigger function).
+- **B225 (2026-11-02, a company is never deleted by mistake: a 7-day wait the database enforces, Nawfel's
+  request).** B224 deleted at once on a typed name. Nawfel wants a mistake to be impossible, and chose a
+  7-day wait with the company locked out meanwhile.
+  - **Delete company** (Danger zone) now only schedules: the operator types the company's name and their
+    own password, then confirms. Its users cannot sign in from that moment (the auth lookup treats them as
+    inactive: password, Entra, sessions, add-in tokens, password reset), its crew is held (its jobs wait,
+    looked at every 10 minutes, so nothing is sent; the scheduled scans skip it), and nothing is removed.
+    The page shows "Deleting after <date>" and the tenants list "Deleting". **Cancel deletion** puts it
+    back as it was; held jobs then run.
+  - The nightly `retention.purge` deletes each company whose 7 days have passed (B224's transaction,
+    recorded as `system.tenant_deleted` without a tenant), then its stored files. One that fails is logged
+    (`tenant.purge_failed`) and tried again the next night.
+  - **The database holds the rule** (migration 0033; the app's role cannot change triggers, B88): the
+    scheduled moment is always the database's `now()` (the app cannot backdate it); a company row can be
+    deleted only if it is a demo company or was scheduled at least 7 days ago; its audit trail opens only
+    for that due deletion; and a real company can never be turned into a demo company. So no bug, script
+    or stray statement in the app can delete a company that was not scheduled a week earlier. The demo
+    seed now creates the demo company as demo from its first row.
+  - To reverse: revert the commit and migration 0033 (drop the two tenant triggers and restore 0032's
+    audit function).
+
