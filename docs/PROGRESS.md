@@ -22,7 +22,8 @@ Done:
   (`crewSystemRepo.crewHold`); nightly purge in `retention.purge`; migration 0033 triggers (stamp, delete
   guard, audit, no real→demo). Tests: tenant-admin integration (schedule, cancel, guards, purge), worker
   `retention.int.test.ts`, job-runner, e2e ops-tenants (schedule, wrong name/password, cancel).
-- [ ] Not deployed (with migrations 0031–0033 and the earlier undeployed batches).
+- [x] Deployed as `c8173fa7` (2026-11-02, `pnpm verify` then Deploy run 41456398460; migrations 0031–0033;
+  `/api/health` reports the commit).
 
 ## Pilot readiness review (2026-11-02)
 
