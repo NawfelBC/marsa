@@ -15,6 +15,7 @@ import {
   systemContext,
   tenantsRepo,
 } from '@marsa/db';
+import { DEMO_TENANT } from '@marsa/fixtures';
 import { currentTraceId } from '@marsa/observability';
 import {
   Badge,
@@ -46,6 +47,7 @@ import { demoPresenter } from '../../_lib/demo';
 import { opsAgo, opsShort } from '../../_lib/format';
 import { shadowRunActive, shadowRunBlock, shadowRunStalled } from '../../_lib/shadow-run';
 import {
+  deleteTenantAction,
   disconnectAction,
   inviteLinkAction,
   inviteTenantUserAction,
@@ -81,7 +83,7 @@ const firstName = (name: string) => name.split(' ')[0] ?? name;
 
 // One tenant (02 §2.17, 07 §4.8, design/screens/OpsTenant): its figures, crew and modes (D9), users with
 // "View as", the operator's settings and the stored settings; beside them the connections, the AI budget
-// and the demo reset. Every change is the operator's and audited.
+// and the danger zone (demo reset, delete company). Every change is the operator's and audited.
 
 export default async function TenantDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const operator = await requireOperator();
@@ -118,6 +120,8 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
     models?: { fast?: string; smart?: string };
   };
   const hidden = { tenantId: tenant.id };
+  // The demo company is reset, never deleted (B224).
+  const canonicalDemo = tenant.isDemo && tenant.slug === DEMO_TENANT.slug;
   const metrics = rules.baseline.metrics as Record<string, unknown>;
   const reply = metrics.medianFirstReplySeconds;
   const active = users.filter((u) => u.isActive && u.hasPassword);
@@ -761,9 +765,9 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
             </Panel>
           </Section>
 
-          {tenant.isDemo ? (
-            <Section title="Danger zone" className="ops-danger">
-              <Panel>
+          <Section title="Danger zone" className="ops-danger">
+            <Panel>
+              {tenant.isDemo ? (
                 <div className="ctl">
                   <div>
                     <b>Reset demo data</b>
@@ -773,9 +777,32 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                     Reset
                   </Button>
                 </div>
-              </Panel>
-            </Section>
-          ) : null}
+              ) : null}
+              {canonicalDemo ? null : (
+                <div className="ops-ctl-form ops-ctl-top">
+                  <OpsForm
+                    action={deleteTenantAction}
+                    hidden={hidden}
+                    submit="Delete company"
+                    variant="danger"
+                    confirm={{
+                      title: `Delete ${tenant.name}?`,
+                      description:
+                        'Its users, emails, files, quotes, shipments, rate memory and audit trail are deleted for good. This cannot be undone.',
+                    }}
+                  >
+                    <span className="meta">
+                      Deletes the company and all its data, its history included. Its users can no longer sign
+                      in.
+                    </span>
+                    <Label label={`Type ${tenant.name} to confirm`}>
+                      <Input name="confirmName" required autoComplete="off" />
+                    </Label>
+                  </OpsForm>
+                </div>
+              )}
+            </Panel>
+          </Section>
         </div>
       </div>
     </>

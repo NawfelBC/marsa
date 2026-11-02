@@ -69,8 +69,10 @@ export async function endImpersonation(
   await stopImpersonation();
   if (!imp) return null;
   const op = asOperator(db(), { userId: operator.id, role: 'operator' }, currentTraceId());
+  // The company may have been deleted meanwhile (B224): the row then names no tenant, or the insert fails.
+  const tenant = await opsRepo.getTenantForOps(op, imp.tenantId);
   await opsRepo.writeOperatorAudit(op, {
-    tenantId: imp.tenantId,
+    tenantId: tenant ? imp.tenantId : null,
     action: 'operator.impersonation_ended',
     summary:
       reason === 'signed_out'

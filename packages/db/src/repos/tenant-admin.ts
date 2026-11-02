@@ -1,8 +1,11 @@
 import { CREW_ROLE_KEYS, isRoleInPackage, type Package } from '@marsa/core/crew';
 import type { ConnectionKind } from '@marsa/core/enums';
-import { and, eq, ne, sql } from 'drizzle-orm';
+import { DEMO_TENANT } from '@marsa/fixtures';
+import { and, count, eq, isNotNull, ne, sql } from 'drizzle-orm';
+import type { Database } from '../client';
 import { unwrap, type OperatorDb } from '../scope';
-import { connections, tenantCrew, tenants } from '../schema';
+import { auditLog, connections, files, messages, tenantCrew, tenants, users } from '../schema';
+import { deleteTenantForGood } from '../seed';
 import { writeOperatorAudit } from './ops';
 
 // Setting up and running a client from the operator console (02 §2.17, 01 §6.6): a new tenant with its
@@ -63,6 +66,76 @@ export async function createTenant(
     details: { slug: input.slug, package: input.package },
   });
   return { ok: true, tenantId };
+}
+
+export type DeleteTenantResult =
+  | { ok: true; name: string; storageKeys: string[] }
+  | { ok: false; reason: 'not_found' | 'name_mismatch' | 'canonical_demo' };
+
+/**
+ * "Delete company" (B224): the tenant and everything it owns, its audit trail included, in one
+ * transaction. The operator types the company's name to confirm. The canonical demo company is refused
+ * (its reset re-seeds it). The deletion itself is audited without a tenant, so it outlives the company.
+ * Returns the storage keys of its files and raw emails for the caller to delete (storage is not
+ * transactional; a key left behind holds bytes no row points at).
+ */
+export async function deleteTenant(
+  op: OperatorDb,
+  tenantId: string,
+  input: { confirmName: string },
+): Promise<DeleteTenantResult> {
+  // cross-tenant: the operator deletes one tenant, every row of it.
+  return unwrap(op).transaction(async (tx) => {
+    const [tenant] = await tx
+      .select({ name: tenants.name, slug: tenants.slug, isDemo: tenants.isDemo })
+      .from(tenants)
+      .where(eq(tenants.id, tenantId))
+      .for('update');
+    if (!tenant) return { ok: false, reason: 'not_found' };
+    if (tenant.isDemo && tenant.slug === DEMO_TENANT.slug) return { ok: false, reason: 'canonical_demo' };
+    if (input.confirmName.trim() !== tenant.name) return { ok: false, reason: 'name_mismatch' };
+    const [people] = await tx.select({ n: count() }).from(users).where(eq(users.tenantId, tenantId));
+    const fileKeys = await tx
+      .select({ key: files.storageKey })
+      .from(files)
+      .where(eq(files.tenantId, tenantId));
+    const rawKeys = await tx
+      .select({ key: messages.rawStorageKey })
+      .from(messages)
+      .where(and(eq(messages.tenantId, tenantId), isNotNull(messages.rawStorageKey)));
+    const storageKeys = [...fileKeys.map((f) => f.key), ...rawKeys.map((m) => m.key!)];
+    const queue = await tx.execute<{ exists: boolean }>(
+      sql`select to_regclass('pgboss.job') is not null as exists`,
+    );
+    // Its waiting jobs would only fail once the company is gone.
+    if (queue.rows[0]?.exists)
+      await tx.execute(
+        sql`delete from pgboss.job where data->>'tenantId' = ${tenantId} and state in ('created', 'retry')`,
+      );
+    // Rows outside the tenant that still name its people: sign-in attempts by its users' emails, and mail
+    // refused at its forwarding alias.
+    await tx.execute(sql`
+      delete from login_attempts
+      where lower(email) in (select lower(email) from users where tenant_id = ${tenantId})`);
+    await tx.execute(sql`
+      delete from forwarding_rejections
+      where lower(alias) in (
+        select lower(config ->> 'address') from connections
+        where tenant_id = ${tenantId} and kind = 'forwarding')`);
+    await deleteTenantForGood(tx as unknown as Database, tenantId);
+    await tx.insert(auditLog).values({
+      tenantId: null,
+      actorType: 'operator',
+      actorUserId: op.operatorId,
+      action: 'operator.tenant_deleted',
+      subjectType: 'tenant',
+      subjectId: tenantId,
+      summary: `Company ${tenant.name} deleted with all its data`,
+      details: { slug: tenant.slug, isDemo: tenant.isDemo, users: people?.n ?? 0, files: storageKeys.length },
+      traceId: op.traceId,
+    });
+    return { ok: true, name: tenant.name, storageKeys };
+  });
 }
 
 /** The package: roles it adds are hired in draft-only, roles it drops are let go (switched off). */

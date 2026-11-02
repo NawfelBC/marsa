@@ -2,6 +2,23 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Delete company in /ops (2026-11-02)
+
+Nawfel: a way to delete a company on the live app. Decision B224.
+
+Done:
+- [x] Migration 0032: the audit trigger lets a transaction delete the audit rows of the one company it names
+  in `marsa.delete_tenant`, no other's. `deleteTenantForGood` (shared row order with the demo reset),
+  `tenantAdminRepo.deleteTenant` (locked, name typed, canonical demo refused, queue jobs, sign-in attempts
+  and forwarding rejections cleared, `operator.tenant_deleted` audited without a tenant).
+- [x] `/ops/tenants/[id]` Danger zone: "Delete company" (type the name, then confirm); storage keys deleted
+  after the commit. "Stop viewing" and sign-out still work after the viewed company is deleted.
+- [x] Independent review: nothing serious; the impersonation and personal-data findings fixed, the rest
+  recorded in B224 as known limits.
+- [x] format:check, lint, typecheck, test, db integration (tenant-admin, repos, demo-admin, seed), build,
+  e2e ops-tenants + ops + auth (42 passed, 10 desktop-only skipped).
+- [ ] Not deployed (with migration 0031/0032 and the earlier undeployed batches).
+
 ## Pilot readiness review (2026-11-02)
 
 Nawfel's brief: find every bug, gap and unhandled edge case in the core flows before the first paying pilots,

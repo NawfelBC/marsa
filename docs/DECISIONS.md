@@ -1481,3 +1481,30 @@ Format: date · decision · reason · how to reverse.
   - Static Web Apps is not offered in UAE North; the site holds no customer data, so it runs in East Asia: West Europe refused new Static Web Apps customers (`RequestDisallowedByAzure`, November 2026), and Hong Kong is about as far from the Gulf.
   - To reverse: point `@` (A record, `terraform output static_ip`) and `www` back at the web container,
     bind them there (DEPLOY.md history), and remove the publish step and `site.tf`.
+- **B224 (2026-11-02, "Delete company" in /ops, Nawfel's request).** There was no way to remove a company:
+  `deleteTenantData` cleared demo tenants only and the audit trigger refused a real company's rows (B18,
+  B23). A pilot that ends, a test company on the live app, or a client's right to deletion need it.
+  - **Where:** the company page's Danger zone (now shown for every company), operator only. The operator
+    types the company's exact name, then confirms in a dialog. The canonical demo company is refused (it
+    is reset, not deleted); other demo companies may be deleted.
+  - **What goes:** every row the company owns (the demo reset's order), its users, its audit trail, its
+    AI calls and its request log, then the company row, in one transaction that locks the company first
+    (a second click finds it gone). Its waiting queue jobs are dropped. Its stored files and raw emails
+    are deleted from storage after the commit, best effort (a failure is logged, `ops.tenant_file_left`).
+    Signed-in users of the company lose their session at once (the session's user no longer exists).
+  - **Audit lock:** migration 0032 adds one exception to the append-only trigger: a transaction that
+    names a company in `marsa.delete_tenant` (transaction-local) may delete that company's audit rows and
+    no other's. The deletion itself is recorded as `operator.tenant_deleted` with no tenant, the company
+    id as subject and its name in the summary, so it outlives the company.
+  - **Outside the tenant:** sign-in attempts by its users' emails and mail refused at its forwarding alias
+    are deleted in the same transaction. An operator still "viewing as" one of its users can stop viewing
+    and sign out (that audit row then names no tenant).
+  - **Known limits (independent review):** files written without a `files` row (accounting and TMS export
+    files under `exports/<tenant>/`, bytes stored before an ingest failed) stay in storage; storage has no
+    list or prefix delete yet. Files are deleted one by one inside the request, so a request cut short
+    leaves the rest unlogged. A job already running for the company is not stopped: it fails on the missing
+    company and retries until its retries run out. Rows written without a tenant (some `ai_calls`,
+    `error_events`, `job_events`) are kept. Fix when a client asks for deletion: a queued prefix delete.
+  - **Not done:** an export of the company's data before deletion (no client has asked; add a download
+    step to the card when one does).
+  - To reverse: revert the commit and migration 0032 (re-create the 0020 trigger function).

@@ -1,10 +1,22 @@
 import { newTraceId } from '@marsa/core/trace';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createTestTenant, createTestUser, testDb } from '../test/factories';
+import { createTestTenant, createTestUser, dbErrorText, testDb } from '../test/factories';
+import { writeAudit } from './audit';
 import { tenantAdminRepo } from './repos';
 import { asOperator, unwrap } from './scope';
-import { auditLog, connections, tenantCrew, tenants } from './schema';
+import {
+  auditLog,
+  connections,
+  files,
+  forwardingRejections,
+  loginAttempts,
+  messages,
+  organizations,
+  tenantCrew,
+  tenants,
+  users,
+} from './schema';
 
 // Setting a client up from the operator console (02 §2.17): the tenant and its crew, the package, the AI
 // budget, connections, all audited without secrets.
@@ -123,5 +135,112 @@ describe('tenant administration', () => {
     expect(await wa(first.id)).toEqual({ ok: true });
     expect(await wa(first.id)).toEqual({ ok: true });
     expect(await wa(second.id)).toEqual({ ok: false, reason: 'number_in_use' });
+  });
+
+  it('deletes a company and everything it owns, once its name is typed (B224)', async () => {
+    const operator = await createTestUser(db, null, { role: 'operator' });
+    const op = asOperator(db, { userId: operator.id, role: 'operator' });
+    const gone = await createTestTenant(db, { name: 'Leaving Freight LLC' });
+    const kept = await createTestTenant(db);
+    for (const t of [gone, kept]) {
+      await writeAudit(t.scope, { action: 'test.history', summary: 'test' });
+      await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: t.id, name: 'Customer', nameNormalized: 'customer', kind: 'customer' });
+      const [c] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'Mail' })
+        .returning({ id: connections.id });
+      await unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: t.id,
+          connectionId: c!.id,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: newTraceId(),
+          rawStorageKey: `${t.id}/raw/a.eml`,
+        });
+      await unwrap(db)
+        .insert(files)
+        .values({
+          tenantId: t.id,
+          storageKey: `${t.id}/files/rates.xlsx`,
+          filename: 'rates.xlsx',
+          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          sizeBytes: 10,
+          sha256: newTraceId(),
+          source: 'upload',
+          uploadedBy: t.owner.id,
+        });
+    }
+    const alias = `leaving-${gone.id.slice(0, 8)}@usemarsa.com`;
+    await unwrap(db)
+      .insert(connections)
+      .values({
+        tenantId: gone.id,
+        kind: 'forwarding',
+        status: 'connected',
+        displayName: 'Forwarding',
+        config: { address: alias },
+      });
+    await unwrap(db).insert(loginAttempts).values({ email: gone.owner.email, succeeded: false });
+    await unwrap(db)
+      .insert(forwardingRejections)
+      .values({ account: 'pilot', uid: 1, uidValidity: '1', reason: 'sender', alias });
+    const rows = async (tenantId: string) =>
+      (
+        await unwrap(db).execute<{ n: number }>(sql`
+          select (select count(*) from audit_log where tenant_id = ${tenantId})
+               + (select count(*) from users where tenant_id = ${tenantId})
+               + (select count(*) from organizations where tenant_id = ${tenantId})
+               + (select count(*) from messages where tenant_id = ${tenantId})
+               + (select count(*) from files where tenant_id = ${tenantId})
+               + (select count(*) from tenant_crew where tenant_id = ${tenantId})
+               + (select count(*) from tenants where id = ${tenantId}) as n`)
+      ).rows[0]!.n;
+    const keptBefore = await rows(kept.id);
+
+    expect(await tenantAdminRepo.deleteTenant(op, gone.id, { confirmName: 'Leaving Freight' })).toEqual({
+      ok: false,
+      reason: 'name_mismatch',
+    });
+    expect(Number(await rows(gone.id))).toBeGreaterThan(0);
+
+    const deleted = await tenantAdminRepo.deleteTenant(op, gone.id, { confirmName: ' Leaving Freight LLC ' });
+    expect(deleted.ok).toBe(true);
+    if (!deleted.ok) return;
+    expect(deleted.storageKeys.sort()).toEqual([`${gone.id}/files/rates.xlsx`, `${gone.id}/raw/a.eml`]);
+    expect(Number(await rows(gone.id))).toBe(0);
+    expect(await rows(kept.id)).toBe(keptBefore);
+    expect(await unwrap(db).select().from(users).where(eq(users.email, gone.owner.email))).toHaveLength(0);
+    expect(
+      await unwrap(db).select().from(loginAttempts).where(eq(loginAttempts.email, gone.owner.email)),
+    ).toHaveLength(0);
+    expect(
+      await unwrap(db).select().from(forwardingRejections).where(eq(forwardingRejections.alias, alias)),
+    ).toHaveLength(0);
+    const [record] = await unwrap(db)
+      .select()
+      .from(auditLog)
+      .where(and(eq(auditLog.action, 'operator.tenant_deleted'), eq(auditLog.subjectId, gone.id)));
+    expect(record).toMatchObject({ tenantId: null, actorType: 'operator', actorUserId: operator.id });
+    expect(await tenantAdminRepo.deleteTenant(op, gone.id, { confirmName: 'Leaving Freight LLC' })).toEqual({
+      ok: false,
+      reason: 'not_found',
+    });
+  });
+
+  it('naming one company for deletion opens no other company’s audit trail (B224)', async () => {
+    const named = await createTestTenant(db);
+    const other = await createTestTenant(db);
+    const id = await writeAudit(other.scope, { action: 'test.history', summary: 'test' });
+    const error = await dbErrorText(
+      unwrap(db).transaction(async (tx) => {
+        await tx.execute(sql`select set_config('marsa.delete_tenant', ${named.id}, true)`);
+        await tx.delete(auditLog).where(eq(auditLog.id, id));
+      }),
+    );
+    expect(error).toMatch(/append-only/);
   });
 });

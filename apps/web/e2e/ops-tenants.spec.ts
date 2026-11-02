@@ -105,4 +105,41 @@ test.describe('Operator: a new client', () => {
       results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
     ).toEqual([]);
   });
+
+  test('delete a company: its name typed, asked first, gone from the list; the demo company has no delete (B224)', async ({
+    page,
+  }) => {
+    const suffix = Date.now().toString(36);
+    const name = `Leaving Freight ${suffix}`;
+    await signedIn(page, DEMO.operator, '/ops/tenants/new');
+    const m = main(page);
+    await m.getByLabel('Company name').fill(name);
+    await m.getByLabel('Short name (in links)').fill(`leaving-${suffix}`);
+    await m.getByLabel('Shipment reference prefix').fill('LFL');
+    await m.getByLabel("Owner's name").fill('Huda Saleh');
+    await m.getByLabel("Owner's email").fill(`owner-${suffix}@leaving-freight.example`);
+    await m.getByRole('button', { name: 'Create and invite the owner' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+
+    const danger = main(page).getByRole('region', { name: 'Danger zone' });
+    await danger.getByLabel(`Type ${name} to confirm`).fill('Leaving Freight');
+    await danger.getByRole('button', { name: 'Delete company' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete company' }).click();
+    await expect(danger.getByRole('alert')).toContainText(`Type the company’s name exactly: ${name}`);
+    await expect(danger.getByLabel(`Type ${name} to confirm`)).toHaveValue('Leaving Freight');
+
+    await danger.getByLabel(`Type ${name} to confirm`).fill(name);
+    await danger.getByRole('button', { name: 'Delete company' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText(`Delete ${name}?`);
+    await dialog.getByRole('button', { name: 'Delete company' }).click();
+    await expect(page).toHaveURL(/\/ops\/tenants$/);
+    await expect(main(page)).not.toContainText(name);
+
+    await main(page).getByRole('link', { name: 'Kanzara Cargo Services' }).first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Kanzara Cargo Services');
+    const demoDanger = main(page).getByRole('region', { name: 'Danger zone' });
+    await expect(demoDanger.getByRole('link', { name: 'Reset' })).toBeVisible();
+    await expect(demoDanger.getByRole('button', { name: 'Delete company' })).toHaveCount(0);
+  });
 });

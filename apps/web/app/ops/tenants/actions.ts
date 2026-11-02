@@ -27,7 +27,7 @@ import { sendInviteEmail } from '@/lib/invite-email';
 import { appUrl } from '@/lib/notify';
 import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
-import { clock, db, env, logger } from '@/lib/server';
+import { clock, db, env, logger, storage } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
 import { shadowRunActive, shadowRunBlock } from '../_lib/shadow-run';
 
@@ -563,5 +563,46 @@ export const shadowRunAction = tracedAction(
       error: null,
       done: 'Shadow run started: the report appears here when it is ready (a few minutes).',
     };
+  },
+);
+
+/**
+ * "Delete company" (B224): the company and all its data, for good. The operator types its name to confirm;
+ * the canonical demo company is refused (its reset re-seeds it). Stored files go after the rows, best
+ * effort: one that fails is logged and holds bytes nothing points at.
+ */
+export const deleteTenantAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    if (!ctx) return { error: 'This tenant no longer exists.' };
+    const confirmName = z.string().safeParse(formData.get('confirmName'));
+    const deleted = await tenantAdminRepo.deleteTenant(ctx.op, ctx.tenant.id, {
+      confirmName: confirmName.success ? confirmName.data : '',
+    });
+    if (!deleted.ok)
+      return {
+        error:
+          deleted.reason === 'name_mismatch'
+            ? `Type the company’s name exactly: ${ctx.tenant.name}`
+            : deleted.reason === 'canonical_demo'
+              ? 'The demo company is reset, not deleted.'
+              : 'This tenant no longer exists.',
+      };
+    let left = 0;
+    for (const key of deleted.storageKeys)
+      await storage()
+        .delete(key)
+        .catch((err: unknown) => {
+          left += 1;
+          logger().warn({ event: 'ops.tenant_file_left', tenantId: ctx.tenant.id, key, err });
+        });
+    logger().info({
+      event: 'ops.tenant_deleted',
+      tenantId: ctx.tenant.id,
+      files: deleted.storageKeys.length,
+      filesLeft: left,
+    });
+    revalidatePath('/ops');
+    redirect('/ops/tenants');
   },
 );

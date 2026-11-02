@@ -225,6 +225,13 @@
       "when": 1793559937360,
       "tag": "0031_messages_rates_read_at",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1793622322791,
+      "tag": "0032_delete_tenant",
+      "breakpoints": true
     }
   ]
 }

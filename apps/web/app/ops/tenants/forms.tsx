@@ -25,7 +25,7 @@ export function OpsForm({
   action: Action;
   hidden: Record<string, string>;
   submit: string;
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   children?: ReactNode;
   inline?: boolean;
   /** Asks before submitting, for actions that are hard to take back. */
