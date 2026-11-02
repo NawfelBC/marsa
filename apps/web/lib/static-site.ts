@@ -95,8 +95,9 @@ export interface SiteConfigInput {
 /**
  * staticwebapp.config.json (Azure Static Web Apps): the same security headers as the app's marketing pages,
  * with the inline scripts allowed by hash; the pages without .html; Next's hashed files cached for good;
- * the app's paths sent to the app host. Redirects there keep the prefix only (Static Web Apps cannot carry
- * the rest of the path), which is enough: the app's own links and emails already use its host.
+ * the app's paths sent to the app host. Redirects are 301: Static Web Apps refuses 307 and 308 in a rule.
+ * Those to the app keep the prefix only (Static Web Apps cannot carry the rest of the path), which is
+ * enough: the app's own links and emails already use its host.
  */
 export function siteConfig(input: SiteConfigInput) {
   const app = new URL(input.appUrl).origin;
@@ -114,26 +115,24 @@ export function siteConfig(input: SiteConfigInput) {
   return {
     trailingSlash: 'never',
     routes: [
+      // trailingSlash 'never' sends /privacy/ here (Static Web Apps counts both as one route).
       ...input.pages
         .filter((path) => path !== '/')
-        .flatMap((path) => [
-          { route: path, rewrite: `/${pageFile(path)}` },
-          // As the app does (proxy.ts): one address per page.
-          { route: `${path}/`, redirect: path, statusCode: 308 },
-        ]),
+        .map((path) => ({ route: path, rewrite: `/${pageFile(path)}` })),
       {
         route: '/_next/static/*',
         headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
       },
       // /api is reserved by Static Web Apps; nothing on the marketing host links there.
       ...APP_PREFIXES.filter((prefix) => prefix !== '/api').flatMap((prefix) => [
-        { route: prefix, redirect: `${app}${prefix}`, statusCode: 308 },
-        { route: `${prefix}/*`, redirect: `${app}${prefix}`, statusCode: 308 },
+        { route: prefix, redirect: `${app}${prefix}`, statusCode: 301 },
+        { route: `${prefix}/*`, redirect: `${app}${prefix}`, statusCode: 301 },
       ]),
     ],
     responseOverrides: { '404': { rewrite: '/404.html' } },
     globalHeaders: headers,
-    mimeTypes: { '.webmanifest': 'application/manifest+json' },
+    // Static Web Apps sends .mp4 as octet-stream otherwise, which Safari refuses to play.
+    mimeTypes: { '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4', '.webp': 'image/webp' },
   };
 }
 

@@ -6,7 +6,7 @@ resource "azurerm_static_web_app" "site" {
   count               = var.marketing_url == "" ? 0 : 1
   name                = "swa-${local.name}-site"
   resource_group_name = azurerm_resource_group.main.name
-  location            = "westeurope"
+  location            = "eastasia"
   sku_tier            = "Free"
   sku_size            = "Free"
   # Published by the Deploy workflow only: no pull-request previews.

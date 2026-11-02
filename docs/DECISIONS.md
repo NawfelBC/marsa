@@ -1478,6 +1478,6 @@ Format: date · decision · reason · how to reverse.
     `/ingest` on the app host would wake the app for every crawler that runs scripts. Ad blockers drop some.
   - The saved light/dark choice is applied by a small script in `<head>` on the marketing host, since the
     HTML is the same for everyone.
-  - Static Web Apps is not offered in UAE North; the site holds no customer data, so it runs in West Europe.
+  - Static Web Apps is not offered in UAE North; the site holds no customer data, so it runs in East Asia: West Europe refused new Static Web Apps customers (`RequestDisallowedByAzure`, November 2026), and Hong Kong is about as far from the Gulf.
   - To reverse: point `@` (A record, `terraform output static_ip`) and `www` back at the web container,
     bind them there (DEPLOY.md history), and remove the publish step and `site.tf`.

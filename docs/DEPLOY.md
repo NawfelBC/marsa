@@ -28,7 +28,7 @@ copy is the same code as the app. It differs in three ways:
 
 `pnpm site:export --from http://127.0.0.1:3000 --out .site` runs the same export against any production
 server whose `MARKETING_URL` is set (and `APP_URL` on another host). Static Web Apps is not offered in UAE
-North; the site holds no customer data, so it runs in West Europe.
+North; the site holds no customer data, so it runs in East Asia (West Europe was not taking new Static Web Apps customers in November 2026).
 
 The web container still knows every host name. The proxy routes by host when `MARKETING_URL` is set
 (`apps/web/lib/host-routing.ts`), which keeps a single host working (development, tests) and sends any

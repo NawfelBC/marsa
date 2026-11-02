@@ -76,19 +76,22 @@ describe('static marketing site', () => {
       imageOrigin: 'https://cdn.example.com',
     });
     expect(config.routes).toContainEqual({ route: '/privacy', rewrite: '/privacy.html' });
-    expect(config.routes).toContainEqual({ route: '/privacy/', redirect: '/privacy', statusCode: 308 });
+    // Static Web Apps refuses two rules for /privacy and /privacy/: trailingSlash handles the slash.
+    expect(config.trailingSlash).toBe('never');
+    expect(new Set(config.routes.map((r) => r.route.replace(/\/$/, ''))).size).toBe(config.routes.length);
     expect(config.routes).toContainEqual({
       route: '/login',
       redirect: 'https://app.usemarsa.com/login',
-      statusCode: 308,
+      statusCode: 301,
     });
     expect(config.routes).toContainEqual({
       route: '/app/*',
       redirect: 'https://app.usemarsa.com/app',
-      statusCode: 308,
+      statusCode: 301,
     });
     // Reserved by Static Web Apps.
     expect(config.routes.some((r) => r.route.startsWith('/api'))).toBe(false);
+    expect(config.mimeTypes['.mp4']).toBe('video/mp4');
     expect(config.responseOverrides['404']).toEqual({ rewrite: '/404.html' });
     const csp = config.globalHeaders['Content-Security-Policy'];
     expect(csp).toContain("script-src 'self' 'sha256-a=' 'sha256-b=';");
