@@ -23,8 +23,8 @@ Done:
 - [x] Last batch checked (format, lint, typecheck, test, integration, build, 86 e2e, demo:check, seed:verify,
   shadow-run:check) and pushed.
 - [x] Deployed by marsa-4e as `ebf6d8d5` (2026-11-02, after `pnpm verify`): every fix live, email restored.
-  Open for Nawfel: confirm the 23:54 UTC reset email arrived; break the lease on `demo.tfstate`; the deploy
-  principal cannot write the budget (the run went red on that alone).
+  The 23:54 UTC reset email arrived and Nawfel released the `demo.tfstate` lease. Open for Nawfel: the deploy
+  principal cannot write the budget (the run went red on that alone; the budget is still USD 5).
 
 Next concrete step: run the full checks on the last batch, push, then go down "Before the first client" in
 `docs/PILOT-READINESS.md`. Open items worth doing next, in order: stream the import upload and reader (lifts

@@ -325,14 +325,13 @@ the deploy, reissue any pending invite (`/ops` › the company › "Get invite l
   shadow run dies when its tab closes. A cold start took 31 s today.
 - **Mail: restored by the deploy of `ebf6d8d5`** (2026-11-02, marsa-4e): `MAILER_DRIVER=smtp`, SMTP, Microsoft
   365, PostHog, `OPERATOR_ALERT_EMAIL` and `DEMO_OPERATOR_EMAIL` are back after Nawfel set the `demo`
-  environment secret. A password reset to nawfel@usemarsa.com was sent at 23:54 UTC with no error; its
-  arrival is for Nawfel to confirm. Mail was off from 2026-11-01 22:21 UTC (the Actions deploy of `d6707654`
+  environment secret. A password reset to nawfel@usemarsa.com was sent at 23:54 UTC and arrived. Mail was off from 2026-11-01 22:21 UTC (the Actions deploy of `d6707654`
   ran on the 27 October secret). Rule: after any local `terraform apply` with `demo.tfvars`, also run
   `gh secret set TF_VARS --env demo < infra/terraform/demo.tfvars`, or the next Actions deploy reverts it.
-- **Deploy pipeline, two items for Nawfel:** the run for `ebf6d8d5` went red only because Terraform's budget
+- **Deploy pipeline, one item for Nawfel:** the run for `ebf6d8d5` went red only because Terraform's budget
   change (5 → 30) got 401 (the deploy service principal cannot write Consumption budgets; everything else
-  applied, the smoke check passed by hand); and the state blob `demo.tfstate` in `stmarsatfstate` is left
-  leased with an empty lock id, so **the next Deploy fails on the state lock until the lease is broken**.
+  applied, the smoke check passed by hand). The budget is still USD 5. The lease it left on `demo.tfstate`
+  was released by Nawfel on 2026-11-02, so deploys work again.
 - **Memory:** the web container is 0.5 vCPU / 1 GiB on demo and production (marsa-4e, `53e06079`). With the
   100 MB export limit (B222) the measured peak stays under it.
 - **Monitoring:** none outside the app. No availability test, no alert on restarts or Postgres.
@@ -358,9 +357,9 @@ the deploy, reissue any pending invite (`/ops` › the company › "Get invite l
 
 ## Before the first client (in order)
 
-1. ~~Set the environment secret and deploy~~ Done 2026-11-02 (`ebf6d8d5` live, mail settings back).
-   **Confirm the password reset sent at 23:54 UTC arrived**, and **break the lease on `demo.tfstate`** (and
-   give the deploy principal budget rights, or drop the budget from Terraform) before the next Deploy.
+1. ~~Set the environment secret and deploy~~ Done 2026-11-02 (`ebf6d8d5` live, mail settings back, the
+   reset email arrived, the state lease released). Left: **give the deploy principal budget rights, or drop
+   the budget from Terraform**, or every Deploy run ends red on it.
 2. **Change the environment for a client**: worker app on and web minimum one replica (or the production
    Terraform), as in `docs/DEPLOY.md` › "Upgrade path". Until then, do not promise reply times.
 3. **Upgrade the Azure subscription to pay-as-you-go** before 2026-11-20.
