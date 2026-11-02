@@ -6,13 +6,33 @@ Marsa runs on Azure in UAE North (04-architecture §12). Everything is created b
 
 | Address | Serves |
 |---|---|
-| `usemarsa.com` | The marketing site (the landing page) |
+| `usemarsa.com` | The marketing site (the landing page and the legal pages), as static files |
 | `www.usemarsa.com` | A permanent redirect to `usemarsa.com` |
 | `app.usemarsa.com` | The app, the operator console, the Outlook add-in pages and the webhooks |
 
-The demo is the seeded demo tenant inside the app (sign in at `app.usemarsa.com`). One web container
-serves all three host names. The proxy routes by host when `MARKETING_URL` is set
-(`apps/web/lib/host-routing.ts`):
+The demo is the seeded demo tenant inside the app (sign in at `app.usemarsa.com`).
+
+**The marketing site is static files on Azure Static Web Apps' free plan (B223)**, not the web container.
+Bots and crawlers hit a public site all day; on the container each one woke the scaled-to-zero app for at
+least 5 minutes (about 100 cold starts a day, almost all of them `/wp-admin` probes, crawlers and link
+previews on `usemarsa.com`). Every deploy renders the pages with the new web image, as the marketing host,
+and uploads them (`apps/web/scripts/export-site.ts`, the last step of the Deploy workflow), so the static
+copy is the same code as the app. It differs in three ways:
+
+- links to the app (Sign in) go to `app.usemarsa.com`, and app paths typed on `usemarsa.com` redirect to
+  the app host without the rest of the path (`/login`, `/app/...`; Static Web Apps cannot carry it);
+- the visitor analytics go straight to PostHog EU (the static site has no `/ingest`), so ad blockers drop
+  some of them;
+- the HTML is the same for everyone, in the default dark theme: a small script in `<head>` applies a saved
+  light choice before the first paint. The content security policy allows the inline scripts by hash.
+
+`pnpm site:export --from http://127.0.0.1:3000 --out .site` runs the same export against any production
+server whose `MARKETING_URL` is set (and `APP_URL` on another host). Static Web Apps is not offered in UAE
+North; the site holds no customer data, so it runs in West Europe.
+
+The web container still knows every host name. The proxy routes by host when `MARKETING_URL` is set
+(`apps/web/lib/host-routing.ts`), which keeps a single host working (development, tests) and sends any
+stray marketing request that reaches the app to the right place:
 
 - `/app`, `/ops`, `/login`, `/invite`, `/addin`, `/api` and `/demo` on the marketing host (or on any
   unknown host) move to the app host with a 308 redirect.
@@ -28,8 +48,9 @@ variables only (`demo.tfvars.example`); the production shape is unchanged.
 
 | Resource | Demo | Production | Cost in the demo |
 |---|---|---|---|
-| Web app | `web_min_replicas = 0`, `web_max_replicas = 1`: scales to zero after about 5 quiet minutes | at least 1 replica, up to 3 | 0.5 vCPU and 1 GiB. The Container Apps free grant (180,000 vCPU-seconds and 360,000 GiB-seconds a month) covers about 4 days: crawler and test traffic every few minutes kept it awake about 15 hours a day (October 2026), about USD 25 a month after the grant |
+| Web app | `web_min_replicas = 0`, `web_max_replicas = 1`: scales to zero after about 5 quiet minutes | at least 1 replica, up to 3 | 0.5 vCPU and 1 GiB. The Container Apps free grant (180,000 vCPU-seconds and 360,000 GiB-seconds a month) covers about 4 days: crawler and test traffic every few minutes kept it awake about 15 hours a day (October 2026), about USD 25 a month after the grant. With the marketing site off the container (B223) it should be awake only while people use the app: measure again after a week |
 | Worker | `worker_enabled = false`: no worker app. The web container runs it (`RUN_WORKER_IN_WEB=true`) | its own app, always 1 replica | none |
+| Marketing site | Static Web Apps, Free plan | same | none |
 | Registry | `use_acr = false`: images on `ghcr.io/<owner>` | Azure Container Registry Basic (about USD 5 a month) | none |
 | PostgreSQL Flexible Server | B1ms, 32 GB | same to start | Free for the account's first 12 months (750 hours a month of B1ms and 32 GB), then about USD 15 a month |
 | VNet, private DNS zone, Key Vault, ZRS storage, Log Analytics | same | same | Cents |
@@ -189,7 +210,8 @@ Do these steps once, in order. Commands run from the repository root unless a st
    because the deploy workflow's identity only has rights on the resource group.
    ```sh
    for rp in Microsoft.App Microsoft.OperationalInsights Microsoft.DBforPostgreSQL Microsoft.KeyVault \
-     Microsoft.Storage Microsoft.Network Microsoft.ManagedIdentity Microsoft.Consumption Microsoft.ContainerRegistry; do
+     Microsoft.Storage Microsoft.Network Microsoft.ManagedIdentity Microsoft.Consumption Microsoft.ContainerRegistry \
+     Microsoft.Web; do
      az provider register -n "$rp" --wait
    done
    ```
@@ -320,7 +342,9 @@ on main. The workflow:
 3. on the first deploy, creates the web app and the jobs with `terraform apply`, then runs the migration
    job (it migrates first on every later deploy);
 4. waits until `/api/health` reports the new commit three times in a row, then for `/api/health/ready`
-   (`infra/scripts/wait-for-version.sh`).
+   (`infra/scripts/wait-for-version.sh`). Last, it renders the marketing site with the new image and uploads
+it to the Static Web App (B223). If that step fails, the app is already deployed and the previous copy of
+the site stays online: fix it and run the workflow again.
 
 Then seed the demo tenant (also the reset before a meeting, see below):
 
@@ -334,12 +358,13 @@ host.
 
 ### 6. Custom domains at Spaceship
 
-Get the two values Spaceship needs:
+`app.usemarsa.com` points at the web container, and `usemarsa.com` and `www` at the Static Web App (the
+marketing site, B223). Get the values Spaceship needs:
 
 ```sh
 terraform output -raw custom_domain_verification_id   # the asuid TXT value
-terraform output -raw static_ip                       # the apex A record
-terraform output -raw web_url                         # the CNAME target, without https://
+terraform output -raw web_url                         # the app's CNAME target, without https://
+terraform output -raw site_hostname                   # the marketing site's ALIAS and CNAME target
 ```
 
 **Add the records first** (Spaceship › Domains › usemarsa.com › Advanced DNS). Keep the existing MX and
@@ -347,37 +372,35 @@ Spacemail records.
 
 | Type | Host | Value |
 |---|---|---|
-| TXT | `asuid` | `<custom_domain_verification_id>` |
-| TXT | `asuid.www` | `<custom_domain_verification_id>` |
 | TXT | `asuid.app` | `<custom_domain_verification_id>` |
-| A | `@` | `<static_ip>` |
-| CNAME | `www` | `ca-marsa-demo-web.<environment suffix>` (from `web_url`) |
 | CNAME | `app` | `ca-marsa-demo-web.<environment suffix>` (from `web_url`) |
+| ALIAS | `@` | `<site_hostname>` (Spaceship offers ALIAS at the root, where a CNAME is not allowed) |
+| CNAME | `www` | `<site_hostname>` |
 
-Remove any parking A or CNAME records Spaceship added for `@` and `www`.
+Remove any parking A or CNAME records Spaceship added for `@` and `www`. Keep the TXT records on `@`
+(SPF, Google Search Console).
 
-**Wait** until the records resolve:
-
-```sh
-dig +short TXT asuid.app.usemarsa.com
-dig +short A usemarsa.com
-dig +short CNAME app.usemarsa.com
-```
-
-**Bind** each name with a free managed certificate. The apex is validated over HTTP, and the CNAME names
-over CNAME:
+**Bind the app** with a free managed certificate, once `dig +short CNAME app.usemarsa.com` answers:
 
 ```sh
-for name in app.usemarsa.com www.usemarsa.com usemarsa.com; do
-  az containerapp hostname add -n ca-marsa-demo-web -g rg-marsa-demo --hostname "$name"
-done
+az containerapp hostname add -n ca-marsa-demo-web -g rg-marsa-demo --hostname app.usemarsa.com
 az containerapp hostname bind -n ca-marsa-demo-web -g rg-marsa-demo --environment cae-marsa-demo \
   --hostname app.usemarsa.com --validation-method CNAME
-az containerapp hostname bind -n ca-marsa-demo-web -g rg-marsa-demo --environment cae-marsa-demo \
-  --hostname www.usemarsa.com --validation-method CNAME
-az containerapp hostname bind -n ca-marsa-demo-web -g rg-marsa-demo --environment cae-marsa-demo \
-  --hostname usemarsa.com --validation-method HTTP
 ```
+
+**Bind the marketing site.** `www` is validated by its CNAME. The apex is validated by a TXT record that
+Azure makes up: add the record it shows (`az staticwebapp hostname show ... --query validationToken`) at
+Spaceship, then wait for the status `Ready`:
+
+```sh
+az staticwebapp hostname set -n swa-marsa-demo-site -g rg-marsa-demo --hostname www.usemarsa.com --no-wait
+az staticwebapp hostname set -n swa-marsa-demo-site -g rg-marsa-demo --hostname usemarsa.com \
+  --validation-method dns-txt-token --no-wait
+az staticwebapp hostname show -n swa-marsa-demo-site -g rg-marsa-demo --hostname usemarsa.com
+```
+
+Then, in the portal (Static Web App › Custom domains), set `usemarsa.com` as the default domain: requests to
+`www` and to the `azurestaticapps.net` address then redirect to it.
 
 Certificates can take up to 20 minutes. The bindings live outside Terraform. After binding, run a
 `terraform plan` and check it shows no change to the web app's domains. `app_url` and `marketing_url` in
@@ -388,7 +411,9 @@ Certificates can take up to 20 minutes. The bindings live outside Terraform. Aft
 Run the **Deploy** workflow and pick the environment. It builds and pushes the images, runs the migrations
 with the new tools image while the old revision still serves (so migrations must stay compatible with the
 previous release), applies Terraform with the new tag, and waits until the new commit serves and is ready
-(`infra/scripts/wait-for-version.sh`).
+(`infra/scripts/wait-for-version.sh`). Last, it renders the marketing site with the new image and uploads
+it to the Static Web App (B223). If that step fails, the app is already deployed and the previous copy of
+the site stays online: fix it and run the workflow again.
 
 Rollback: run the workflow from the previous commit. Migrations are forward only, so a rollback needs the
 earlier code to accept the newer schema.

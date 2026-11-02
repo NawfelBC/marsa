@@ -166,3 +166,32 @@ jobs:
         working-directory: infra/terraform
         run: |
           ../scripts/wait-for-version.sh "$(terraform output -raw web_url)" "$TAG"
+
+      # The marketing site as static files (B223, docs/DEPLOY.md): the new web image renders its pages once,
+      # as the marketing host, and they go to the Static Web App. The pages read no database and no secret,
+      # so those settings are placeholders, and the run uses the demo rules (fake mailer) whatever the
+      # environment. A failure here leaves the previous copy of the site online.
+      - name: Publish the marketing site
+        working-directory: infra/terraform
+        run: |
+          token=$(terraform output -raw site_deployment_token 2>/dev/null || true)
+          if [ -z "$token" ] || [ "$token" = "null" ]; then
+            echo "No marketing site (marketing_url is empty)"
+            exit 0
+          fi
+          echo "::add-mask::$token"
+          terraform output -json site_settings | jq -r 'to_entries[] | "\(.key)=\(.value)"' > "$RUNNER_TEMP/site.env"
+          docker run -d --name site --env-file "$RUNNER_TEMP/site.env" \
+            -e APP_ENV=demo -e MAILER_DRIVER=fake -e RUN_WORKER_IN_WEB=false \
+            -e DATABASE_URL=postgres://export@127.0.0.1:1/none \
+            -e AUTH_SECRET=static-site-export-only-not-a-secret-0000 \
+            -e ENCRYPTION_KEY="$(openssl rand -base64 32)" \
+            "${{ steps.registry.outputs.server }}/marsa-web:$TAG"
+          for _ in $(seq 1 60); do
+            docker exec site node -e "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))" && break
+            sleep 1
+          done
+          docker exec site node scripts/export-site.ts --out /tmp/site || { docker logs site | tail -40; exit 1; }
+          docker cp site:/tmp/site "$RUNNER_TEMP/site"
+          docker rm -f site
+          npx --yes @azure/static-web-apps-cli@2.0.10 deploy "$RUNNER_TEMP/site" --deployment-token "$token" --env production

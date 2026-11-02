@@ -16,7 +16,7 @@ export interface HostRoutingInput {
 }
 
 // Paths that belong to the app. On the marketing host they move to the app host, same path and query.
-const APP_PREFIXES = ['/app', '/ops', '/login', '/invite', '/addin', '/api', '/demo', '/dev'];
+export const APP_PREFIXES = ['/app', '/ops', '/login', '/invite', '/addin', '/api', '/demo', '/dev'];
 
 // Pages of the marketing site only. On the app host they move to the marketing host.
 const MARKETING_PATHS = ['/privacy', '/terms'];

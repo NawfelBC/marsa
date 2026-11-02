@@ -1,5 +1,6 @@
 import { Logo, ThemeToggle } from '@marsa/ui';
 import { Menu } from 'lucide-react';
+import { appHref } from '@/lib/site-links';
 import { requestTheme } from '@/lib/theme';
 import { MenuCloser } from './menu-closer';
 
@@ -18,6 +19,7 @@ const SECTIONS: Array<[string, string]> = [
 export async function SiteHeader({ onLanding }: { onLanding: boolean }) {
   const theme = await requestTheme();
   const base = onLanding ? '' : '/';
+  const signIn = appHref('/login');
   const links = SECTIONS.map(([id, label]) => (
     <a key={id} className="site-navlink" href={`${base}#${id}`}>
       {label}
@@ -34,7 +36,7 @@ export async function SiteHeader({ onLanding }: { onLanding: boolean }) {
         </nav>
         <div className="site-head-actions">
           <ThemeToggle initial={theme} />
-          <a className="btn btn-sm site-signin" href="/login">
+          <a className="btn btn-sm site-signin" href={signIn}>
             Sign in
           </a>
           <a className="btn btn-primary btn-sm" href={`${base}#visit`}>
@@ -46,7 +48,7 @@ export async function SiteHeader({ onLanding }: { onLanding: boolean }) {
             </summary>
             <nav aria-label="Menu" className="site-menu-list">
               {links}
-              <a className="site-navlink" href="/login">
+              <a className="site-navlink" href={signIn}>
                 Sign in
               </a>
             </nav>

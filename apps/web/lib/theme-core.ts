@@ -18,3 +18,13 @@ export function isTheme(value: unknown): value is Theme {
 export function themeFor(stored: string | undefined): Theme {
   return isTheme(stored) ? stored : DEFAULT_THEME;
 }
+
+/**
+ * The marketing site's own host is static files (scripts/export-site.ts): one HTML for everyone, in the
+ * default theme. This runs in <head> before the first paint and applies a saved choice, as the server
+ * would have. Its hash is in that site's CSP, so it must stay a fixed string.
+ */
+export function savedThemeScript(): string {
+  const colors = JSON.stringify(THEME_COLOR);
+  return `(function(){try{var m=document.cookie.match(/(?:^|; )${THEME_COOKIE}=(light|dark)(?:;|$)/);if(!m)return;var t=m[1],r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t;var bar=function(){document.querySelectorAll('meta[name="theme-color"]').forEach(function(e){e.setAttribute('content',${colors}[t])})};bar();document.addEventListener('DOMContentLoaded',bar)}catch(e){}})();`;
+}

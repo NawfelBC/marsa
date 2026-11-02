@@ -36,6 +36,7 @@
     "design:render": "tsx scripts/design-render.ts",
     "design:shots": "tsx scripts/design-shots.ts",
     "design:serve": "tsx scripts/design-serve.ts",
+    "site:export": "pnpm --filter @marsa/web site:export",
     "brand:icons": "node scripts/brand/export-icons.mjs",
     "geo:generate": "node scripts/geo/generate-land.mjs"
   },

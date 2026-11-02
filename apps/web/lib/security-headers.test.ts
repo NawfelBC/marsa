@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contentSecurityPolicy, originOf, securityHeaders } from './security-headers';
+import { contentSecurityPolicy, originOf, POSTHOG_INGEST_ORIGIN, securityHeaders } from './security-headers';
 
 const header = (list: ReturnType<typeof securityHeaders>, key: string) =>
   list.find((h) => h.key === key)?.value;
@@ -43,6 +43,19 @@ describe('security headers (10-testing §6.4)', () => {
     );
     expect(csp).toContain('https://appsforoffice.microsoft.com');
     expect(header(securityHeaders({ addin: true }), 'X-Frame-Options')).toBeUndefined();
+  });
+
+  it('the static marketing site: inline scripts by hash, analytics to PostHog EU only', () => {
+    const csp = contentSecurityPolicy({
+      addin: false,
+      dev: false,
+      scriptHashes: ['sha256-abc=', 'sha256-def='],
+      connectOrigin: POSTHOG_INGEST_ORIGIN,
+    });
+    expect(csp).toContain("script-src 'self' 'sha256-abc=' 'sha256-def=';");
+    expect(csp).not.toContain('nonce-');
+    expect(csp).not.toContain('strict-dynamic');
+    expect(csp).toContain("connect-src 'self' https://eu.i.posthog.com;");
   });
 
   it('development allows eval for hot reload, production never', () => {

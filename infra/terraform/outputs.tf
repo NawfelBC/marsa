@@ -13,7 +13,7 @@ output "custom_domain_verification_id" {
 }
 
 output "static_ip" {
-  description = "The environment's public IP: the apex A record points here."
+  description = "The environment's public IP. No DNS record points here since the marketing site moved (B223)."
   value       = azurerm_container_app_environment.main.static_ip_address
 }
 
@@ -45,4 +45,23 @@ output "key_vault" {
 
 output "budget" {
   value = one(azurerm_consumption_budget_subscription.main[*].name)
+}
+
+output "site_hostname" {
+  description = "The marketing site's Static Web Apps address (usemarsa.com and www point here)."
+  value       = one(azurerm_static_web_app.site[*].default_host_name)
+}
+
+output "site_deployment_token" {
+  description = "Uploads the marketing site (the Deploy workflow)."
+  value       = one(azurerm_static_web_app.site[*].api_key)
+  sensitive   = true
+}
+
+output "site_settings" {
+  description = "The settings the marketing pages render with when the Deploy workflow exports them; none is secret."
+  value = {
+    for key, value in local.plain : key => value
+    if contains(["APP_URL", "AUTH_URL", "MARKETING_URL", "MAIL_FROM", "POSTHOG_KEY"], key) || startswith(key, "SITE_")
+  }
 }

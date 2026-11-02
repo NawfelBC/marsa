@@ -5,7 +5,7 @@ import { authConfig } from './auth.config';
 import { isActionFollowUp } from './lib/action-follow-up';
 import { containerAppHosts, hostKind, routeByHost } from './lib/host-routing';
 import { logRequest } from './lib/request-log';
-import { contentSecurityPolicy, originOf } from './lib/security-headers';
+import { contentSecurityPolicy, originOf, POSTHOG_INGEST_ORIGIN } from './lib/security-headers';
 
 export const TRACE_COOKIE = 'mr_trace';
 
@@ -56,6 +56,7 @@ export const proxy = auth((request) => {
     dev: process.env.NODE_ENV !== 'production',
     nonce,
     imageOrigin: originOf(process.env.SITE_FOUNDER_PHOTO_URL),
+    connectOrigin: hostKind(hostInput) === 'marketing' ? POSTHOG_INGEST_ORIGIN : null,
   });
 
   let response: NextResponse;

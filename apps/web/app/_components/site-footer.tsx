@@ -1,5 +1,6 @@
 import { Logo } from '@marsa/ui';
 import { env } from '@/lib/server';
+import { analyticsHost, appHref } from '@/lib/site-links';
 import { SiteAnalytics } from './site-analytics';
 
 // The marketing site's footer (design/screens/Landing), shared by the landing page and the legal pages. It
@@ -20,11 +21,11 @@ export function SiteFooter() {
           <nav aria-label="Legal" className="site-foot-links">
             <a href="/privacy">Privacy</a>
             <a href="/terms">Terms</a>
-            <a href="/login">Sign in</a>
+            <a href={appHref('/login')}>Sign in</a>
           </nav>
         </div>
       </footer>
-      {analyticsKey ? <SiteAnalytics projectKey={analyticsKey} /> : null}
+      {analyticsKey ? <SiteAnalytics projectKey={analyticsKey} apiHost={analyticsHost()} /> : null}
     </>
   );
 }

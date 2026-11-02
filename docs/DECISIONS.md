@@ -1461,3 +1461,23 @@ Format: date · decision · reason · how to reverse.
   - The fix that lifts it: stream the upload to storage and hash it on the way (a raw-body upload, not
     multipart), and read the archive's central directory once and each entry by range.
   - To reverse: set `MAX_ARCHIVE_BYTES` back to 200 MB and the hints with it.
+- **B223 (2026-11-02, the marketing site is static files on Static Web Apps).** The demo's web container
+  scales to zero, and every request to `usemarsa.com` woke it for at least 5 minutes: the request log
+  (`web.request`, `wake`) showed 34 cold starts in 8 night hours, almost all `/wp-admin` probes, crawlers
+  and link previews on the marketing host, with the app awake about 15 hours a day (about USD 25 a month,
+  most of the demo's bill). Decisions:
+  - Every deploy renders `/`, `/privacy`, `/terms` and the 404 page with the new web image, as the
+    marketing host, and uploads them with Next's built files and `public/` to an Azure Static Web App on
+    the free plan (`apps/web/scripts/export-site.ts`, `infra/terraform/site.tf`). Same code, no second site
+    to keep in step. The export fails if a page uses a file or links to a page the copy does not have.
+  - The content security policy keeps scripts strict without a nonce: each inline script is allowed by its
+    sha256 hash (`contentSecurityPolicy({ scriptHashes })`), without `strict-dynamic`.
+  - Sign-in links on the marketing pages go to the app host whenever `MARKETING_URL` is set; app paths on
+    `usemarsa.com` redirect to the app host without the rest of the path (Static Web Apps cannot carry it).
+  - The marketing analytics go straight to PostHog EU on that host (the CSP allows it there): going through
+    `/ingest` on the app host would wake the app for every crawler that runs scripts. Ad blockers drop some.
+  - The saved light/dark choice is applied by a small script in `<head>` on the marketing host, since the
+    HTML is the same for everyone.
+  - Static Web Apps is not offered in UAE North; the site holds no customer data, so it runs in West Europe.
+  - To reverse: point `@` (A record, `terraform output static_ip`) and `www` back at the web container,
+    bind them there (DEPLOY.md history), and remove the publish step and `site.tf`.

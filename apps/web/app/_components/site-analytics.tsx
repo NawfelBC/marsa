@@ -4,11 +4,12 @@ import { useEffect } from 'react';
 import { resolveInternalVisitor, withoutInternalParam } from '@/lib/internal-visitor';
 
 // Visitor analytics for the marketing pages only (PostHog EU cloud, B164). Cookieless: nothing is
-// stored in the browser, so the privacy policy's cookie line stays true. Events go through /ingest on
-// our own host (next.config.ts), so the CSP's connect-src stays 'self' and ad blockers let them through.
+// stored in the browser, so the privacy policy's cookie line stays true. On its own host (the static
+// marketing site) events go straight to PostHog EU, which the CSP allows there; on one host they go
+// through /ingest (next.config.ts), so connect-src stays 'self' and ad blockers let them through.
 // Browsers marked with ?internal=1 (lib/internal-visitor.ts, B165) send `internal: true` on every event,
 // which the PostHog project's internal-user filter hides.
-export function SiteAnalytics({ projectKey }: { projectKey: string }) {
+export function SiteAnalytics({ projectKey, apiHost }: { projectKey: string; apiHost: string }) {
   useEffect(() => {
     let storage: Storage | null = null;
     try {
@@ -23,7 +24,7 @@ export function SiteAnalytics({ projectKey }: { projectKey: string }) {
 
     // A second init (React strict mode in development) is ignored by posthog-js.
     posthog.init(projectKey, {
-      api_host: '/ingest',
+      api_host: apiHost,
       ui_host: 'https://eu.posthog.com',
       cookieless_mode: 'always',
       disable_session_recording: true,
@@ -35,6 +36,6 @@ export function SiteAnalytics({ projectKey }: { projectKey: string }) {
         return event;
       },
     });
-  }, [projectKey]);
+  }, [projectKey, apiHost]);
   return null;
 }

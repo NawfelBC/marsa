@@ -4,6 +4,8 @@
     "jsx": "react-jsx",
     "allowJs": false,
     "incremental": true,
+    // scripts/export-site.ts runs on plain Node, which needs the extension on relative imports.
+    "allowImportingTsExtensions": true,
     "plugins": [{ "name": "next" }],
     "paths": { "@/*": ["./*"] }
   },

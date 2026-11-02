@@ -20,25 +20,38 @@ const OFFICE_JS = 'https://appsforoffice.microsoft.com';
 /** Microsoft sign-in: the form posts there through a redirect (Chrome applies form-action to it). */
 const MICROSOFT_LOGIN = 'https://login.microsoftonline.com';
 
-export interface CspOptions {
+/**
+ * Where the marketing site's analytics go when it has its own host (B164): straight to PostHog EU, since
+ * the static copy (scripts/export-site.ts) has no /ingest rewrite and must not wake the app for it.
+ */
+export const POSTHOG_INGEST_ORIGIN = 'https://eu.i.posthog.com';
+
+export type CspOptions = {
   addin: boolean;
   dev: boolean;
-  nonce: string;
   /** The landing page's founder photo (SITE_FOUNDER_PHOTO_URL), the one outside image allowed. */
   imageOrigin?: string | null;
-}
+  /** The one outside origin scripts may send to: the marketing site's analytics. */
+  connectOrigin?: string | null;
+} & (
+  | { nonce: string }
+  /** The static marketing site: no request, so no nonce; each inline script is allowed by its hash. */
+  | { scriptHashes: readonly string[] }
+);
 
 export function contentSecurityPolicy(options: CspOptions): string {
   const directives: Array<[string, string[]]> = [
     ['default-src', ["'self'"]],
     // A nonce per request with strict-dynamic: only scripts Next.js (or a nonced script) loads run.
-    // Office.js is listed for browsers without strict-dynamic.
+    // Office.js is listed for browsers without strict-dynamic. The static copy lists its inline scripts'
+    // hashes instead, without strict-dynamic, so its own files under 'self' load as they are.
     [
       'script-src',
       [
         "'self'",
-        `'nonce-${options.nonce}'`,
-        "'strict-dynamic'",
+        ...('nonce' in options
+          ? [`'nonce-${options.nonce}'`, "'strict-dynamic'"]
+          : options.scriptHashes.map((hash) => `'${hash}'`)),
         ...(options.dev ? ["'unsafe-eval'"] : []),
         ...(options.addin ? [OFFICE_JS] : []),
       ],
@@ -47,7 +60,14 @@ export function contentSecurityPolicy(options: CspOptions): string {
     ['style-src', ["'self'", "'unsafe-inline'"]],
     ['img-src', ["'self'", 'data:', 'blob:', ...(options.imageOrigin ? [options.imageOrigin] : [])]],
     ['font-src', ["'self'", 'data:']],
-    ['connect-src', ["'self'", ...(options.addin ? [OFFICE_JS] : [])]],
+    [
+      'connect-src',
+      [
+        "'self'",
+        ...(options.addin ? [OFFICE_JS] : []),
+        ...(options.connectOrigin ? [options.connectOrigin] : []),
+      ],
+    ],
     // Pages frame only Marsa's own files (the document viewer); the add-in also Office.js.
     ['frame-src', options.addin ? ["'self'", OFFICE_JS] : ["'self'"]],
     ['frame-ancestors', options.addin ? ["'self'", ...OFFICE_FRAME_ANCESTORS] : ["'none'"]],

@@ -1,8 +1,11 @@
 import '@marsa/ui/styles/marsa.css';
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
+import { containerAppHosts, hostKind } from '@/lib/host-routing';
+import { env } from '@/lib/server';
 import { requestTheme } from '@/lib/theme';
-import { THEME_COLOR } from '@/lib/theme-core';
+import { savedThemeScript, THEME_COLOR } from '@/lib/theme-core';
 import { geist, geistMono } from './fonts';
 import { ServiceWorker } from './_components/service-worker';
 import { Providers } from './providers';
@@ -36,6 +39,16 @@ export async function generateViewport(): Promise<Viewport> {
 // The theme is decided on the server (cookie, else the route's default), so the first paint is already right.
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const theme = await requestTheme();
+  const request = await headers();
+  // Only the marketing host: its static copy (scripts/export-site.ts) cannot read the cookie on a server.
+  // The Outlook pane, on the app host, keeps its own choice and must not be overridden.
+  const marketing =
+    hostKind({
+      host: request.get('host'),
+      appUrl: env().APP_URL,
+      marketingUrl: env().MARKETING_URL,
+      extraAppHosts: containerAppHosts(process.env),
+    }) === 'marketing';
   return (
     // The Outlook pane may switch data-theme before hydration (its saved flag): not a mismatch to report.
     <html
@@ -44,6 +57,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       className={`${geist.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        {marketing ? (
+          <script
+            nonce={request.get('x-nonce') ?? undefined}
+            dangerouslySetInnerHTML={{ __html: savedThemeScript() }}
+          />
+        ) : null}
+      </head>
       <body>
         <Providers>{children}</Providers>
         <ServiceWorker />

@@ -10,7 +10,8 @@
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "next typegen && tsc --noEmit -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "site:export": "node scripts/export-site.ts"
   },
   "dependencies": {
     "@marsa/ai": "workspace:*",
