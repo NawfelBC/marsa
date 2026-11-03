@@ -109,7 +109,9 @@ export async function SettingsFrame({
         <SaveProvider>
           <header className="set-head">
             <div className="set-head-text">
-              <h1>Settings</h1>
+              {/* The page is named by its section (AUDIT: every sub-page used to say "Settings"). */}
+              <span className="set-eyebrow">Settings</span>
+              <h1>{phoneTitle}</h1>
               <span className="meta">
                 Change rules here, no code. Every change is logged and applies to the next task.
               </span>

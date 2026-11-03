@@ -153,7 +153,7 @@ export function ActiveToggleButton({
   useResultToast(state);
   return (
     <>
-      <Button size="sm" variant="ghost" onClick={() => setOpen(true)}>
+      <Button size="sm" variant={active ? 'danger' : 'secondary'} onClick={() => setOpen(true)}>
         {active ? 'Deactivate' : 'Reactivate'}
       </Button>
       <Dialog
@@ -172,7 +172,7 @@ export function ActiveToggleButton({
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={pending}>
+            <Button type="submit" variant={active ? 'danger' : 'primary'} loading={pending}>
               {active ? 'Deactivate' : 'Reactivate'}
             </Button>
           </form>

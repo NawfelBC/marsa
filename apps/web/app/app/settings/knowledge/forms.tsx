@@ -138,7 +138,7 @@ export function SourceActions({
         {actingAs ? <input type="hidden" name="operatorConfirmed" value="true" /> : null}
         <ConfirmButton
           size="sm"
-          variant="ghost"
+          variant="danger"
           loading={removing}
           aria-label={`Remove: ${title}`}
           title={`Remove “${title}”?`}

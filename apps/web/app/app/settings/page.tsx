@@ -47,7 +47,11 @@ export default async function SettingsIndex() {
 
   const content = (
     <div className="set-index">
-      <h1 className="sr-only">Settings</h1>
+      {/* The desktop header every page has; the phone names the page in its top bar. */}
+      <header className="list-title set-index-head">
+        <h1 className="h1">Settings</h1>
+        <span className="meta">Your profile, your company&apos;s rules and connections.</span>
+      </header>
       <a href="/app/settings/profile" className="group more-me">
         <span aria-hidden="true">
           <Avatar initials={user.initials} className="more-avatar" />

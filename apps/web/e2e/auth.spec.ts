@@ -182,8 +182,8 @@ test.describe('invites, password reset and deactivation', () => {
   }) => {
     const email = uniqueEmail('new-staff');
     await signIn(page, DEMO.khalid, undefined, '/app/settings/team');
-    // The Settings frame: its h1 is "Settings"; the section is named in the page title (both widths).
-    await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeAttached();
+    // The Settings frame: its h1 names the section, under a "Settings" eyebrow (both widths).
+    await expect(page.getByRole('heading', { level: 1, name: 'Team' })).toBeAttached();
     await expect(page).toHaveTitle('Team · Marsa');
     await page.getByLabel('Name').fill('Aisha Karim');
     await page.getByLabel('Work email').fill(email);
