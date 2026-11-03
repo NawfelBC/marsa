@@ -67,6 +67,8 @@ export default async function TendersPage({
     };
   });
   const rows = all.filter((r) => inTenderView(view, r.status));
+  // No tender at all: the views describe nothing yet.
+  const nothingYet = all.length === 0;
   const open = all.filter((r) => inTenderView('open', r.status)).length;
   const canWork = canWorkTenders(user);
   const actingAs = user.operator ? user.name : null;
@@ -115,7 +117,7 @@ export default async function TendersPage({
     <>
       {working}
       <header className="list-head">
-        <div className="stack" style={{ gap: 2 }}>
+        <div className="list-title">
           <h1 className="h1 sm">Tenders</h1>
           <span className="meta">
             Big Excel tenders, priced from your rates by the Tender Analyst. Gaps go to your partners.
@@ -123,10 +125,11 @@ export default async function TendersPage({
         </div>
         {canWork ? <UploadTenderButton customers={options} actingAs={actingAs} /> : null}
       </header>
-      {tabs(false)}
+      {nothingYet ? null : tabs(false)}
       <section aria-label="Tender list" className="list-table two-line">
         <DataTable
           caption="Tenders"
+          bare={nothingYet}
           rows={rows}
           rowKey={(r) => r.id}
           rowHref={(r) => r.href}
@@ -188,7 +191,7 @@ export default async function TendersPage({
       {working}
       <h1 className="sr-only">Tenders</h1>
       {canWork ? <UploadTenderButton customers={options} actingAs={actingAs} block /> : null}
-      {tabs(true)}
+      {nothingYet ? null : tabs(true)}
       {rows.length === 0 ? (
         <div className="group">{empty}</div>
       ) : (
