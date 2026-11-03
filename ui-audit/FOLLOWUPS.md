@@ -4,11 +4,11 @@
 
 On the canonical demo seed (anchor Tue 27 Oct 2026), signed in as Faisal, on 2026-11-03:
 
-| Figure | `/app/results` (tab "Week 43 · 19–25 Oct") | `/app/reports/2026-W43` ("Week 43 · 19 to 25 October") |
-|---|---|---|
-| Tasks handled by the crew | **4,603** | **3,412** ("3,412 tasks" in the list, "tasks handled by the crew" in the summary) |
-| Errors caught before payment | **AED 12,130** | **AED 6,910** ("AED 6,910 in errors caught before payment") |
-| Median first reply to a quote | **13 min** | **14 min** ("Quote replies went out in a median of 14 min this week") |
+| Figure                        | `/app/results` (tab "Week 43 · 19–25 Oct") | `/app/reports/2026-W43` ("Week 43 · 19 to 25 October")                            |
+| ----------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------- |
+| Tasks handled by the crew     | **4,603**                                  | **3,412** ("3,412 tasks" in the list, "tasks handled by the crew" in the summary) |
+| Errors caught before payment  | **AED 12,130**                             | **AED 6,910** ("AED 6,910 in errors caught before payment")                       |
+| Median first reply to a quote | **13 min**                                 | **14 min** ("Quote replies went out in a median of 14 min this week")             |
 
 - **Results:** "Busiest day Thursday · 640". The "Biggest catches" list has AED 4,553.90 (INV-77318),
   AED 3,416.10 (DCC-260796A) and AED 2,150 (INV-20931).

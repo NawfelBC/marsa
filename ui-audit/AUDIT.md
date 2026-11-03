@@ -29,13 +29,13 @@ console (`/ops/**`) and the Outlook add-in pane. The public landing page was not
 
 ### Baseline checks (before any change)
 
-| Check | Result |
-|---|---|
-| `pnpm format:check` | pass |
-| `pnpm lint` | pass |
-| `pnpm typecheck` | pass |
-| `pnpm test` | pass |
-| `pnpm build` | pass |
+| Check               | Result |
+| ------------------- | ------ |
+| `pnpm format:check` | pass   |
+| `pnpm lint`         | pass   |
+| `pnpm typecheck`    | pass   |
+| `pnpm test`         | pass   |
+| `pnpm build`        | pass   |
 
 The last four were served from turbo's cache for this commit, which means they had passed on these exact
 inputs. `test:integration` and `e2e` were not run for the baseline. They will be run on the pages touched.
@@ -64,29 +64,30 @@ change to Home must keep that test green or the reference must be updated (see d
 
 Most per-page problems trace back to these. Fixing them in the kit fixes many pages at once.
 
-| ID | Sev | Problem | Evidence |
-|---|---|---|---|
-| S1 | High | **No spacing, type, radius or control-height tokens.** `marsa.css` has colour and shadow tokens only. Other values are hard-coded: about 1,218 px paddings, margins and gaps, 575 font sizes, 205 radii, 284 font weights and 307 heights. | M/C |
-| S2 | High | **Six different page-header structures, and the shared `PageHeader` is used on 1 of about 40 app pages.** Pages hand-write `<h1>` with 6 variants (`h1`, `h1 sm`, `h1 detail-title`, `h1 sd-title`, `ap-title-m`, `mp-title`). At 1440 the title takes 9 sizes (15, 17, 18, 20, 22, 24, 26, 28 and 34 px), starts at 10 different x positions (265 to 424 px) and has its top anywhere from 29 to 88 px. Moving between pages makes the title jump. | M/C |
-| S3 | High | **Twelve `main-panel` modifiers, each with its own padding and gap.** The modifiers are `tight`, `sd`, `flush`, `crew`, `reports`, `results`, `home`, `map`, `live`, `set`, `fit` and the default. The padding comes in 6 variants (0, 20/32, 24/32, 28/40, 32/40 and 52/64), so the content edge moves by up to 36 px between pages. | M/C |
-| S4 | High | **The type scale is out of control.** The app has about 21 font sizes (10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 16, 17, 18, 20, 22, 24, 26, 28, 30, 34 and 56) and 5 weights (400, 500, 550, 600, 700), which make about 50 size/weight pairs. Section headings (h2) alone use 12.5, 13.5, 14.5, 15, 16, 18 and 20 px for the same role. | M |
-| S5 | High | **Button heights for the same role are 24, 26, 28, 30, 32, 34 and 36 px.** The cause is the kit sizes (`btn-sm` 28, default 32, `btn-lg` 36) plus one-off buttons: filter pills 30/28, segmented options 24, the ops `btn-sm` at 26 and the date-picker buttons at 28. Fields are 32 or 34 px, and selects 28 or 34 px. | M |
-| S6 | High | **Secondary and destructive actions often look like plain text.** In one header row there can be four styles: text with an icon, plain text, outlined and filled. Examples are approval detail, check detail and invoice detail. Risky actions ("Reject" in the reject dialog, "Post anyway", "Deactivate", "Remove") use neutral or ghost styles. The kit has a `danger` variant, but it is used only on `/ops/tenants/[id]` and `/dev/kit`. | V/C |
-| S7 | High | **No loading feedback during navigation.** There is no `loading.tsx` anywhere. On a slow network, after clicking Shipments the old page stays fully visible and only the sidebar highlight changes, so users click again. | M/C/V |
-| S8 | Med | **One colour does three jobs.** Accent orange is used for links, for the "needs you" or warning status (the `--warn` orange is a near neighbour), for the focus ring and for unread badges. Links and warnings therefore look alike. The status colour per state also differs between pages. For example, "missing" is red on Customers but grey on desktop Invoices and red on phone Invoices, and blue means "sent", "awaiting approval", "booking confirmed" and, on inbox detail, a link. | V |
-| S9 | Med | **Small tap targets on phones.** Many inline text links (`.lnk`) are 17 to 20 px tall, for example "Review →", "All quotes", "See all", "Open" and "All rules". Toggle switches are 36×20 px. In the ops console the top search field is 20 px tall. | M |
-| S10 | Med | **Tables cut off on phones and tablets with no cue.** Content is clipped at 390 and/or 768 on these pages: Connections, Settings › Crew, Team, Documents, Invoices and VAT, Local charges, the Shipments list (768), the Invoices list (768), Crew (768) and the ops tables. On Team and Settings › Crew the Edit, Deactivate and Open actions are off-screen on a phone. | V |
-| S11 | Med | **Empty states are not consistent.** Some have an icon, a title, a sentence and an action; others are a bare line. Wording differs for the same step ("Connect a mailbox", "Connect inbox", "Connections"). List pages keep their full table header, tabs with 0 counts and the pager under the empty message. Several empty pages have no next step at all: Quotes, Customers, Inbox, Approvals and Invoices. | V |
-| S12 | Med | **Form validation is inconsistent.** New customer and New quote rely on the browser's native "Please fill out this field" bubble, which covers the next label and has the OS look (no `noValidate`). Sign-in uses a banner above the form, which pushes the form down and is far from the field at fault, and no field is marked invalid. New shipment and Team invite use inline red text that shifts the layout. | C/V |
-| S13 | Med | **Content width is not consistent.** List pages are full-bleed. Other widths in use: Settings sub-pages are capped at about 780 px and left-aligned, the Settings index at 480 px, search at 900 px, the New customer form at 640 px left-aligned, and Notifications is an 820 px column centred at x424, the only centred page. | M/V |
-| S14 | Low | **Two shells.** The ops console uses an 18 px title at x245 and 18/24 padding. The app uses 20 to 24 px titles and its own paddings. | M |
-| S15 | Low | **Focus ring shapes differ.** It is rounded and thick in the sidebar and square on tabs, and on the Shipments "Active" tab it is clipped at the top and left. | V |
+| ID  | Sev  | Problem                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Evidence |
+| --- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| S1  | High | **No spacing, type, radius or control-height tokens.** `marsa.css` has colour and shadow tokens only. Other values are hard-coded: about 1,218 px paddings, margins and gaps, 575 font sizes, 205 radii, 284 font weights and 307 heights.                                                                                                                                                                                                                                                    | M/C      |
+| S2  | High | **Six different page-header structures, and the shared `PageHeader` is used on 1 of about 40 app pages.** Pages hand-write `<h1>` with 6 variants (`h1`, `h1 sm`, `h1 detail-title`, `h1 sd-title`, `ap-title-m`, `mp-title`). At 1440 the title takes 9 sizes (15, 17, 18, 20, 22, 24, 26, 28 and 34 px), starts at 10 different x positions (265 to 424 px) and has its top anywhere from 29 to 88 px. Moving between pages makes the title jump.                                           | M/C      |
+| S3  | High | **Twelve `main-panel` modifiers, each with its own padding and gap.** The modifiers are `tight`, `sd`, `flush`, `crew`, `reports`, `results`, `home`, `map`, `live`, `set`, `fit` and the default. The padding comes in 6 variants (0, 20/32, 24/32, 28/40, 32/40 and 52/64), so the content edge moves by up to 36 px between pages.                                                                                                                                                         | M/C      |
+| S4  | High | **The type scale is out of control.** The app has about 21 font sizes (10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 16, 17, 18, 20, 22, 24, 26, 28, 30, 34 and 56) and 5 weights (400, 500, 550, 600, 700), which make about 50 size/weight pairs. Section headings (h2) alone use 12.5, 13.5, 14.5, 15, 16, 18 and 20 px for the same role.                                                                                                                                             | M        |
+| S5  | High | **Button heights for the same role are 24, 26, 28, 30, 32, 34 and 36 px.** The cause is the kit sizes (`btn-sm` 28, default 32, `btn-lg` 36) plus one-off buttons: filter pills 30/28, segmented options 24, the ops `btn-sm` at 26 and the date-picker buttons at 28. Fields are 32 or 34 px, and selects 28 or 34 px.                                                                                                                                                                       | M        |
+| S6  | High | **Secondary and destructive actions often look like plain text.** In one header row there can be four styles: text with an icon, plain text, outlined and filled. Examples are approval detail, check detail and invoice detail. Risky actions ("Reject" in the reject dialog, "Post anyway", "Deactivate", "Remove") use neutral or ghost styles. The kit has a `danger` variant, but it is used only on `/ops/tenants/[id]` and `/dev/kit`.                                                 | V/C      |
+| S7  | High | **No loading feedback during navigation.** There is no `loading.tsx` anywhere. On a slow network, after clicking Shipments the old page stays fully visible and only the sidebar highlight changes, so users click again.                                                                                                                                                                                                                                                                     | M/C/V    |
+| S8  | Med  | **One colour does three jobs.** Accent orange is used for links, for the "needs you" or warning status (the `--warn` orange is a near neighbour), for the focus ring and for unread badges. Links and warnings therefore look alike. The status colour per state also differs between pages. For example, "missing" is red on Customers but grey on desktop Invoices and red on phone Invoices, and blue means "sent", "awaiting approval", "booking confirmed" and, on inbox detail, a link. | V        |
+| S9  | Med  | **Small tap targets on phones.** Many inline text links (`.lnk`) are 17 to 20 px tall, for example "Review →", "All quotes", "See all", "Open" and "All rules". Toggle switches are 36×20 px. In the ops console the top search field is 20 px tall.                                                                                                                                                                                                                                          | M        |
+| S10 | Med  | **Tables cut off on phones and tablets with no cue.** Content is clipped at 390 and/or 768 on these pages: Connections, Settings › Crew, Team, Documents, Invoices and VAT, Local charges, the Shipments list (768), the Invoices list (768), Crew (768) and the ops tables. On Team and Settings › Crew the Edit, Deactivate and Open actions are off-screen on a phone.                                                                                                                     | V        |
+| S11 | Med  | **Empty states are not consistent.** Some have an icon, a title, a sentence and an action; others are a bare line. Wording differs for the same step ("Connect a mailbox", "Connect inbox", "Connections"). List pages keep their full table header, tabs with 0 counts and the pager under the empty message. Several empty pages have no next step at all: Quotes, Customers, Inbox, Approvals and Invoices.                                                                                | V        |
+| S12 | Med  | **Form validation is inconsistent.** New customer and New quote rely on the browser's native "Please fill out this field" bubble, which covers the next label and has the OS look (no `noValidate`). Sign-in uses a banner above the form, which pushes the form down and is far from the field at fault, and no field is marked invalid. New shipment and Team invite use inline red text that shifts the layout.                                                                            | C/V      |
+| S13 | Med  | **Content width is not consistent.** List pages are full-bleed. Other widths in use: Settings sub-pages are capped at about 780 px and left-aligned, the Settings index at 480 px, search at 900 px, the New customer form at 640 px left-aligned, and Notifications is an 820 px column centred at x424, the only centred page.                                                                                                                                                              | M/V      |
+| S14 | Low  | **Two shells.** The ops console uses an 18 px title at x245 and 18/24 padding. The app uses 20 to 24 px titles and its own paddings.                                                                                                                                                                                                                                                                                                                                                          | M        |
+| S15 | Low  | **Focus ring shapes differ.** It is rounded and thick in the sidebar and square on tabs, and on the Shipments "Active" tab it is clipped at the top and left.                                                                                                                                                                                                                                                                                                                                 | V        |
 
 ## 2. Page by page
 
 Items already covered by a systemic ID are only listed when the page adds something specific.
 
 ### Sign-in (`/login`, forgot, reset, invite)
+
 - [High] The error banner ("Enter a valid email address.", wrong password) appears above the form and pushes it down. The field at fault is not marked. Fix: show the error under the field with an invalid style and `aria-invalid`, and keep the banner only for server errors (S12). — C/V
 - [Med] The form floats in a large empty page with no surface around it. Give it the standard panel and fixed top offset. The title also lands at a different height on login, forgot and reset (y282 / y365 / y345), because each is centred vertically. — V
 - [Med] "Forgot password?" and the footer links are small tap targets. The footer text is low-contrast grey. — V
@@ -95,12 +96,14 @@ Items already covered by a systemic ID are only listed when the page adds someth
 - Kept: the phone subtitle differs from the desktop one on purpose (`phoneSub`, from the design). It is listed in D4.
 
 ### Home (`/app`)
+
 - [High] The title is 34 px at x301 with 52/64 padding, against 20 to 24 px at x265 to x277 everywhere else (S2, S3). Home is the signature screen and is pixel-tested against the design (D1). — M
 - [Med] There is a large gap between each card's title and its figure. The card titles are not on the same baseline as the arrows. — V
 - [Med] The "Shipments" and "Watch live →" links are 20 px tall on phone (S9). — M
 - [High, empty company] Home is almost blank: one "Connect a mailbox" card and nothing else. It does not link to the Getting started checklist that exists in Settings › Setup. — V
 
 ### Approvals (list, detail, replay, reject dialog)
+
 - [High] The detail action row mixes styles: "Reject" and "Ask customer" look like plain text, "Edit draft" is outlined and "Approve & send" is filled (S6). The `A` keyboard hint inside the primary button means nothing to a new user. — V
 - [High] The "Original request" card has a 2 px orange border, heavier than any other card on the page, and it competes with the primary action. — V
 - [Med] The reject dialog's confirm button is styled like Approve, not as a destructive action (S6). — V
@@ -109,12 +112,14 @@ Items already covered by a systemic ID are only listed when the page adds someth
 - [Med, empty company] There are two empty blocks side by side ("Nothing here" without an icon, "All caught up" with one). For a brand-new account "All caught up" is misleading. — V
 
 ### Inbox (list, detail)
+
 - [High] List rows vary from about 90 to 140 px tall because of stacked chips in three styles: grey, bordered and orange filled. The chips differ from the Approvals rows. — V
 - [Med] Detail: three button styles in one row. The filled (primary) one is the less important action. "Quote awaiting approval" is the only blue link in the app (S8). — V
 - [Med] The filter options differ by width: "Linked / Unlinked" on desktop, "Emails / WhatsApp" on phone. The phone tabs are cut off on the right. — V
 - [Med, empty company] The empty state sits in a narrow left column next to a large blank right pane. — V
 
 ### Shipments (list, new, detail, activity, document, check, X-ray)
+
 - [High] At 390 the list tab strip is cut off with no scroll cue. At 768 the table loses the Documents and Status columns with no cue (S10). — V
 - [Med] The list title has its subtitle inline next to it, while other pages put the subtitle below the title (S2). — V
 - [Med] Filter pills are dashed with no chevron, so they look like placeholders. The same pattern is on Quotes, Invoices and Customers. — V
@@ -123,7 +128,7 @@ Items already covered by a systemic ID are only listed when the page adds someth
   - "Origin code" comes before "Origin", which is jargon-first;
   - the placeholders look like filled or disabled values;
   - errors shift the layout (S12).
-  — V
+    — V
 - [Med] Detail: the 6-step progress bar uses 11 px labels. Section-header hints come in three different greys. — V
 - [Med] Document page: the only action is "Mark not needed". There is no visible way to chase or upload, and the heading "Missing" repeats the status. — V (presentation only: the page has no other action to surface; listed in D3)
 - [Med] Activity: the page title "All activity" differs from the tab name "Activity". — V
@@ -133,12 +138,14 @@ Items already covered by a systemic ID are only listed when the page adds someth
 - [Low] The breadcrumb and title y position differ between the detail, activity and document pages. — M
 
 ### Map, Live
+
 - [High] The Map title is 17 px in a floating card, the smallest page title in the app (S2). The legend, list and detail cards overlap the map labels. — M/V
 - [Med] Live: idle crew cards ("No task yet today") are as tall as active ones. "Review →" links are small (S9). Duplicate initials such as "PO" (Pricing and Procurement Officer) and "SC" make the avatars ambiguous. — V
 - [Med] Live at 390: the "Chief of Staff" card title wraps one word per line, and the stat grid leaves one orphan tile. — V
 - [Low] Live at 768: "Waiting for you" drops to the bottom, about 2,000 px down. — V
 
 ### Quotes (list, all, check-ins, new, detail)
+
 - [Med] The list title row mixes a 20 px h1 with an inline grey stats sentence, and the right rail repeats the stats. The rail's top (y130) does not line up with the table's top (y124). — M/V
 - [Med] Check-ins: the title is 24 px at x277 with an empty band above it (S2). It is the only app page using the shared `PageHeader`. — M/C
 - [Med] New quote for a role that cannot create: a bare "Only the owner, management or sales can request a quote" with no way back and no hint of who to ask. The check-ins footnote ("Only the owner… can send or dismiss") has no action either. — V
@@ -147,6 +154,7 @@ Items already covered by a systemic ID are only listed when the page adds someth
 - [Low] Check-ins: the Arabic draft's bidi rendering garbles "Shanghai → Jebel Ali". Fix with `dir="auto"` or `<bdi>` around the embedded runs. — V
 
 ### Tenders, Invoices
+
 - [Med] Tenders: the empty state is stacked over a dashed drop zone, and the upload action appears three times. — V
 - [High] Invoice detail: "Post anyway" (risky) is styled as a harmless ghost button next to the recommended action (S6). — V
 - [Med] Invoices list: the Review button and the status text share an unlabelled column with different alignment. — V
@@ -154,16 +162,18 @@ Items already covered by a systemic ID are only listed when the page adds someth
 - [Med] Invoice detail on phone: the page title is partly highlighted orange, which desktop does not do. — V
 
 ### Customers (list, new, detail)
+
 - [High] New customer:
   - a 640 px form pinned left, with 60% of the screen blank (S13);
   - native validation bubbles (S12);
   - no required markers;
   - no examples for Emails, Phones or Payment terms.
-  — C/V
+    — C/V
 - [Med] List: the "gone quiet" banner pushes the table down. The Notes column mixes red, orange and blue dots with no legend (S8). — V
 - [Med] Detail: the empty Shipments and WhatsApp blocks are large (about 180 px) and push "Recent quotes" and the contacts down. On phone the contacts are below 1,300 px. — V
 
 ### Crew, crew member, Results, Ask, Reports
+
 - [Med] Crew: the header's right block (package, supervisor, "Talk to your operator") is small and crowded. Three label styles are used for headers: table head, section pill and status. — V
 - [Med] Crew member: the Active / Drafts only / Paused control is unexplained and sits at the very bottom on phone. KPI labels have mixed case ("accuracy" next to "Tasks"). — V
 - [Med] Results: the 24 px title sits under a grey line, the reverse of the other pages (S2). The coloured square bullets have no legend. The donut looks empty. — M/V
@@ -172,17 +182,19 @@ Items already covered by a systemic ID are only listed when the page adds someth
 - [Med, empty company] Crew: all 14 rows say "Not hired", with the meaning only in the subtitle. — V
 
 ### Search, Notifications, More
+
 - [Med] Notifications: the only centred page (an 820 px column at x424) (S13). On phone the tabs disappear. — M/V
 - [Med] Search: the title is at x277, a 900 px column, and 11 px grey group labels. — M/V
 - [Low] `/app/more` is a phone menu. At desktop widths it renders a 480 px column that repeats the sidebar, with no visible h1. — M
 
 ### Settings (index and 17 sub-pages)
+
 - [High] Every sub-page's h1 is "Settings" (`settings/_components/frame.tsx:112`), not the page name. The name shows only in the sub-nav highlight. Fix: page name as h1, with "Settings" as the eyebrow or breadcrumb. — C/M
 - [High] Tables clipped at 390 with their actions off-screen (S10):
   - Team: Edit and Deactivate are unreachable on phone;
   - Settings › Crew: Open is unreachable on phone;
   - Connections, Documents, Invoices and VAT, Local charges: tables clipped.
-  — V
+    — V
 - [Med] Two toggle looks: bright green with a white knob on Approvals, Documents and Tracking, and muted green with a grey knob on Brief, Invoices and Pricing. To check: the muted ones may be disabled for this role. Either way, the disabled look is not clearly distinct. — V
 - [Med] Read-only values sit right-aligned in the same place as inputs. Locked toggles look interactive. — V
 - [Med] Row actions: "Open", "Edit", "Deactivate", "Read again" and "Remove" are all 18 to 20 px text links. "Remove" and "Deactivate" are not styled as destructive (S6, S9). — M/V
@@ -194,7 +206,9 @@ Items already covered by a systemic ID are only listed when the page adds someth
 - [Low] Department shows "operations" in lower case. Charge codes are shown in monospace caps before their description. — V
 
 ### Light theme (sample of 12 pages)
+
 Overall solid: borders are one hairline weight, cards read well, and text passes contrast. Light-specific issues:
+
 - [Med] On Settings › Pricing, the "on" switches are a washed green and look disabled. Off and locked are
   hard to tell apart (it relates to the two toggle looks under Settings). Editable selects and inputs have
   value text close to the border grey, so they also look disabled. — V
@@ -212,6 +226,7 @@ Overall solid: borders are one hairline weight, cards read well, and text passes
 - [Low] The Map's near-black dots dominate, and the route arcs are faint. — V
 
 ### Operator console (`/ops`, lower priority)
+
 - [High] `/ops/tenants/[id]` scrolls horizontally at 1440, 1280 and 390: a long "Nothing connected yet…" line does not wrap. — M
 - [Med] At 390, the `/ops/ai-calls` filter inputs overflow, and the `/ops/errors` action button row
   (`ops-btns`) overflows too. — M
@@ -219,9 +234,11 @@ Overall solid: borders are one hairline weight, cards read well, and text passes
 - [Low] The title, padding and font sizes follow their own scale (S14). — M
 
 ### Outlook add-in (`/addin/outlook`, outside Outlook)
+
 - [Low] There is no logo and no hint of how to open it in Outlook. Its icon buttons are about 24 px. — V
 
 ### Error and 404 pages
+
 - [Med] The 404 page drops the sidebar. "Go to the home page" on 404 and "Back to Home" on the error page phrase the same thing differently, and their button styles differ. — V
 - [Low] The trace code is small monospace text with no copy button. — V
 
@@ -229,15 +246,15 @@ Overall solid: borders are one hairline weight, cards read well, and text passes
 
 ## 3. Claims checked and rejected
 
-| Claim | Why rejected |
-|---|---|
-| "The bottom tab bar covers content on Home, Results and More" | Artefact of full-page screenshots, which draw the fixed bar at the viewport position. Phone pages reserve 110 px of bottom padding (`marsa.css:1860`). |
-| "The Home 'Protected' card shows a lone dash" and "ghost text on Live" | Entrance animations caught mid-frame. Re-shot with reduced motion, both render complete. |
-| "Profile and other settings cannot be saved on phone" | The save bar is hidden only while nothing has changed (`save-bar.tsx:94`). It appears once a field is edited. |
-| "Light secondary text is about 4:1" | Measured, it passes 4.5:1 on every page at 1440, apart from the one `/ops` link noted above. |
-| "Grey secondary text is low contrast in dark" (several reviewers) | Measured, it passes 4.5:1 everywhere. It is dim but legible. The real problem is that hint text uses 3 greys at 11 to 13 px, which is a hierarchy issue (S4), not contrast. |
-| "Every screenshot is dark although it was meant to be light" | True of the first capture. The default theme is dark (`DEFAULT_THEME`, cookie `marsa-theme`). The capture now shoots the default (dark) at 4 widths plus light at 1440 and 390. |
-| States not captured | These 6 steps did not run: the select picker on New quote and the Ask textarea (the owner's company has no Ask package or picker at that step), plus the workspace menu and the slow-nav Customers link at 390 (neither exists on phone). |
+| Claim                                                                  | Why rejected                                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "The bottom tab bar covers content on Home, Results and More"          | Artefact of full-page screenshots, which draw the fixed bar at the viewport position. Phone pages reserve 110 px of bottom padding (`marsa.css:1860`).                                                                                    |
+| "The Home 'Protected' card shows a lone dash" and "ghost text on Live" | Entrance animations caught mid-frame. Re-shot with reduced motion, both render complete.                                                                                                                                                  |
+| "Profile and other settings cannot be saved on phone"                  | The save bar is hidden only while nothing has changed (`save-bar.tsx:94`). It appears once a field is edited.                                                                                                                             |
+| "Light secondary text is about 4:1"                                    | Measured, it passes 4.5:1 on every page at 1440, apart from the one `/ops` link noted above.                                                                                                                                              |
+| "Grey secondary text is low contrast in dark" (several reviewers)      | Measured, it passes 4.5:1 everywhere. It is dim but legible. The real problem is that hint text uses 3 greys at 11 to 13 px, which is a hierarchy issue (S4), not contrast.                                                               |
+| "Every screenshot is dark although it was meant to be light"           | True of the first capture. The default theme is dark (`DEFAULT_THEME`, cookie `marsa-theme`). The capture now shoots the default (dark) at 4 widths plus light at 1440 and 390.                                                           |
+| States not captured                                                    | These 6 steps did not run: the select picker on New quote and the Ask textarea (the owner's company has no Ask package or picker at that step), plus the workspace menu and the slow-nav Customers link at 390 (neither exists on phone). |
 
 ## 4. Not presentation: left for you
 

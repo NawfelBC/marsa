@@ -71,7 +71,11 @@ const STEPS: Step[] = [
       await p.waitForTimeout(200);
     },
   },
-  { name: 'login-demo-link', signedIn: false, run: (p) => go(p, '/login?demo=e2e-private-demo-link-key-0000') },
+  {
+    name: 'login-demo-link',
+    signedIn: false,
+    run: (p) => go(p, '/login?demo=e2e-private-demo-link-key-0000'),
+  },
   { name: 'forgot-blank', signedIn: false, run: (p) => go(p, '/login/forgot') },
   {
     name: 'forgot-submitted',
@@ -146,7 +150,11 @@ const STEPS: Step[] = [
     signedIn: true,
     run: async (p) => {
       await go(p, '/app/quotes/new');
-      await p.locator('main [role=combobox], main button[aria-haspopup], main select, main .select').filter({ visible: true }).first().click();
+      await p
+        .locator('main [role=combobox], main button[aria-haspopup], main select, main .select')
+        .filter({ visible: true })
+        .first()
+        .click();
       await p.waitForTimeout(500);
     },
   },
@@ -173,7 +181,11 @@ const STEPS: Step[] = [
     signedIn: true,
     run: async (p) => {
       await go(p, '/app/shipments');
-      await p.locator('main').filter({ visible: true }).first().click({ position: { x: 5, y: 5 } });
+      await p
+        .locator('main')
+        .filter({ visible: true })
+        .first()
+        .click({ position: { x: 5, y: 5 } });
       for (let i = 0; i < 4; i++) await p.keyboard.press('Tab');
       await p.waitForTimeout(200);
     },
@@ -219,7 +231,11 @@ const STEPS: Step[] = [
     signedIn: true,
     run: async (p) => {
       await go(p, '/app/ask');
-      await p.locator('textarea').filter({ visible: true }).first().fill('What is our margin on Jebel Ali to Riyadh?');
+      await p
+        .locator('textarea')
+        .filter({ visible: true })
+        .first()
+        .fill('What is our margin on Jebel Ali to Riyadh?');
       await p.waitForTimeout(300);
     },
   },

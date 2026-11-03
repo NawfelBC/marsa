@@ -67,22 +67,24 @@ const APP_ROUTES = ROUTES ?? [
   '/app/settings/tracking',
   '/addin/outlook',
 ];
-const OPS_ROUTES = ROUTES ? [] : [
-  '/ops',
-  '/ops/ai-calls',
-  '/ops/audit',
-  '/ops/demo',
-  '/ops/demo/outbox',
-  '/ops/demo/whatsapp',
-  '/ops/errors',
-  '/ops/evals',
-  '/ops/jobs',
-  '/ops/quality',
-  '/ops/requests',
-  '/ops/search?q=kanzara',
-  '/ops/tenants',
-  '/ops/tenants/new',
-];
+const OPS_ROUTES = ROUTES
+  ? []
+  : [
+      '/ops',
+      '/ops/ai-calls',
+      '/ops/audit',
+      '/ops/demo',
+      '/ops/demo/outbox',
+      '/ops/demo/whatsapp',
+      '/ops/errors',
+      '/ops/evals',
+      '/ops/jobs',
+      '/ops/quality',
+      '/ops/requests',
+      '/ops/search?q=kanzara',
+      '/ops/tenants',
+      '/ops/tenants/new',
+    ];
 const EMPTY_ROUTES = [
   '/app',
   '/app/approvals',
@@ -109,29 +111,34 @@ const EMPTY_ROUTES = [
   '/app/settings/setup',
 ];
 // Dynamic routes, filled from links found on the pages above.
-const DYNAMIC: Array<[RegExp, string?]> = ROUTES ? [] : [
-  [/^\/app\/approvals\/[^/]+$/, '/replay'],
-  [/^\/app\/checks\/[^/]+$/, '/xray'],
-  [/^\/app\/crew\/[^/]+$/],
-  [/^\/app\/customers\/(?!new$)[^/]+$/],
-  [/^\/app\/inbox\/[^/]+$/],
-  [/^\/app\/invoices\/(?!all$)[^/]+$/],
-  [/^\/app\/quotes\/(?!all$|checkins$|new$)[^/]+$/],
-  [/^\/app\/reports\/[^/]+$/],
-  [/^\/app\/settings\/knowledge\/[^/]+$/],
-  [/^\/app\/shipments\/(?!new$)[^/]+$/, '/activity'],
-  [/^\/app\/shipments\/[^/]+\/documents\/[^/]+$/],
-  [/^\/app\/tenders\/[^/]+$/],
-  [/^\/ops\/ai-calls\/[^/]+$/],
-  [/^\/ops\/errors\/[^/]+$/],
-  [/^\/ops\/evals\/[^/]+$/],
-  [/^\/ops\/jobs\/[^/]+$/],
-  [/^\/ops\/tenants\/(?!new$)[^/]+$/],
-  [/^\/ops\/traces\/[^/]+$/],
-];
+const DYNAMIC: Array<[RegExp, string?]> = ROUTES
+  ? []
+  : [
+      [/^\/app\/approvals\/[^/]+$/, '/replay'],
+      [/^\/app\/checks\/[^/]+$/, '/xray'],
+      [/^\/app\/crew\/[^/]+$/],
+      [/^\/app\/customers\/(?!new$)[^/]+$/],
+      [/^\/app\/inbox\/[^/]+$/],
+      [/^\/app\/invoices\/(?!all$)[^/]+$/],
+      [/^\/app\/quotes\/(?!all$|checkins$|new$)[^/]+$/],
+      [/^\/app\/reports\/[^/]+$/],
+      [/^\/app\/settings\/knowledge\/[^/]+$/],
+      [/^\/app\/shipments\/(?!new$)[^/]+$/, '/activity'],
+      [/^\/app\/shipments\/[^/]+\/documents\/[^/]+$/],
+      [/^\/app\/tenders\/[^/]+$/],
+      [/^\/ops\/ai-calls\/[^/]+$/],
+      [/^\/ops\/errors\/[^/]+$/],
+      [/^\/ops\/evals\/[^/]+$/],
+      [/^\/ops\/jobs\/[^/]+$/],
+      [/^\/ops\/tenants\/(?!new$)[^/]+$/],
+      [/^\/ops\/traces\/[^/]+$/],
+    ];
 
 const slug = (path: string) =>
-  path.replace(/^\//, '').replace(/[/?=&]+/g, '_').replace(/[^a-zA-Z0-9_-]/g, '') || 'root';
+  path
+    .replace(/^\//, '')
+    .replace(/[/?=&]+/g, '_')
+    .replace(/[^a-zA-Z0-9_-]/g, '') || 'root';
 
 async function login(browser: Browser, email: string): Promise<string> {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -159,7 +166,13 @@ function measure() {
   const vis = (e: Element) => {
     const r = e.getBoundingClientRect();
     const s = getComputedStyle(e);
-    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0;
+    return (
+      r.width > 0 &&
+      r.height > 0 &&
+      s.visibility !== 'hidden' &&
+      s.display !== 'none' &&
+      Number(s.opacity) > 0
+    );
   };
   const desc = (e: Element) => {
     const cls = [...e.classList].slice(0, 3).join('.');
@@ -200,7 +213,9 @@ function measure() {
     return `h${Math.round(r.height)} fs${px(s.fontSize)} fw${s.fontWeight} r${px(s.borderTopLeftRadius)} px${px(s.paddingLeft)}`;
   });
   const fields = all.filter((e) =>
-    e.matches('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]), select, textarea'),
+    e.matches(
+      'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]), select, textarea',
+    ),
   );
   const field = tally(fields, (e) => {
     const s = getComputedStyle(e);
@@ -224,7 +239,9 @@ function measure() {
     const k = `${px(s.fontSize)}/${s.fontWeight}`;
     fontSizes[k] = (fontSizes[k] ?? 0) + 1;
   }
-  const interactive = all.filter((e) => e.matches('a[href], button, input, select, textarea, [role=button], [tabindex="0"]'));
+  const interactive = all.filter((e) =>
+    e.matches('a[href], button, input, select, textarea, [role=button], [tabindex="0"]'),
+  );
   const small = interactive
     .filter((e) => {
       const r = e.getBoundingClientRect();
@@ -239,7 +256,8 @@ function measure() {
     .concat(buttons)
     .filter((e) => {
       const el = e as HTMLInputElement;
-      if (e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.getAttribute('title')) return false;
+      if (e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.getAttribute('title'))
+        return false;
       if (el.labels && el.labels.length) return false;
       if (e.matches('button, a, [role=button]') && (e.textContent ?? '').trim()) return false;
       if (e.matches('input[type=submit]') && el.value) return false;
@@ -271,7 +289,8 @@ function measure() {
     const a = lum(fg);
     const b = lum(bgOf(e));
     const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    const large = parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.6 && Number(s.fontWeight) >= 700);
+    const large =
+      parseFloat(s.fontSize) >= 24 || (parseFloat(s.fontSize) >= 18.6 && Number(s.fontWeight) >= 700);
     if (ratio < (large ? 3 : 4.5)) lowContrast[`${s.color}|${ratio.toFixed(2)}`] ??= desc(e);
   }
   const h1 = document.querySelector('h1:not(.sr-only)');
@@ -289,15 +308,41 @@ function measure() {
     unlabeled,
     lowContrast: Object.entries(lowContrast).slice(0, 10),
     layout: {
-      h1: h1 && vis(h1) ? (() => { const r = h1.getBoundingClientRect(); return `x${Math.round(r.left)} y${Math.round(r.top + scrollY)} fs${px(getComputedStyle(h1).fontSize)}`; })() : null,
-      main: main ? (() => { const r = main.getBoundingClientRect(); const s = getComputedStyle(main); return `x${Math.round(r.left)} w${Math.round(r.width)} pad${s.paddingTop}/${s.paddingLeft}`; })() : null,
+      h1:
+        h1 && vis(h1)
+          ? (() => {
+              const r = h1.getBoundingClientRect();
+              return `x${Math.round(r.left)} y${Math.round(r.top + scrollY)} fs${px(getComputedStyle(h1).fontSize)}`;
+            })()
+          : null,
+      main: main
+        ? (() => {
+            const r = main.getBoundingClientRect();
+            const s = getComputedStyle(main);
+            return `x${Math.round(r.left)} w${Math.round(r.width)} pad${s.paddingTop}/${s.paddingLeft}`;
+          })()
+        : null,
     },
   };
 }
 
-type Result = { route: string; width: number; file: string; status: number | null; finalUrl: string; error?: string; m?: unknown };
+type Result = {
+  route: string;
+  width: number;
+  file: string;
+  status: number | null;
+  finalUrl: string;
+  error?: string;
+  m?: unknown;
+};
 
-async function shoot(ctx: BrowserContext, route: string, width: number, prefix: string, hrefs: Set<string>): Promise<Result> {
+async function shoot(
+  ctx: BrowserContext,
+  route: string,
+  width: number,
+  prefix: string,
+  hrefs: Set<string>,
+): Promise<Result> {
   const page = await ctx.newPage();
   // tsx wraps named functions in a __name() helper that does not exist inside the page.
   await page.addInitScript('window.__name = (f) => f');
@@ -306,7 +351,9 @@ async function shoot(ctx: BrowserContext, route: string, width: number, prefix: 
   try {
     const res = await page.goto(BASE + route, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await settle(page);
-    const found = await page.$$eval('a[href]', (as) => as.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''));
+    const found = await page.$$eval('a[href]', (as) =>
+      as.map((a) => (a as HTMLAnchorElement).getAttribute('href') ?? ''),
+    );
     for (const h of found) if (h.startsWith('/')) hrefs.add(h.split(/[?#]/)[0]!);
     const m = await page.evaluate(measure);
     await page.screenshot({ path: join(OUT, file), fullPage: true });
@@ -336,7 +383,13 @@ async function main() {
   // Discover dynamic routes from a desktop pass over the static pages, twice (detail pages link deeper).
   const discovered: string[] = [];
   const ctxFor = async (who: keyof typeof states, w: number) => {
-    const ctx = await browser.newContext({ storageState: states[who], viewport: { width: w, height: 900 }, colorScheme, deviceScaleFactor: 1, reducedMotion: args.includes('--motion') ? 'no-preference' : 'reduce' });
+    const ctx = await browser.newContext({
+      storageState: states[who],
+      viewport: { width: w, height: 900 },
+      colorScheme,
+      deviceScaleFactor: 1,
+      reducedMotion: args.includes('--motion') ? 'no-preference' : 'reduce',
+    });
     await ctx.addCookies([{ name: 'marsa-theme', value: LIGHT ? 'light' : 'dark', url: BASE }]);
     return ctx;
   };
@@ -391,7 +444,10 @@ async function main() {
       await ctx.close();
     }
   }
-  writeFileSync(join(OUT, `measurements${LIGHT ? '-light' : ''}${flag('prefix') ? '-' + flag('prefix') : ''}.json`), JSON.stringify({ discovered, results }, null, 1));
+  writeFileSync(
+    join(OUT, `measurements${LIGHT ? '-light' : ''}${flag('prefix') ? '-' + flag('prefix') : ''}.json`),
+    JSON.stringify({ discovered, results }, null, 1),
+  );
   await browser.close();
   process.stdout.write(`\n${results.length} pages, ${results.filter((r) => r.error).length} errors\n`);
 }
