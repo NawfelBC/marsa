@@ -3,6 +3,7 @@
 import { Button, Input, Label } from '@marsa/ui';
 import { useActionState } from 'react';
 import { AuthNotice } from '../_components/auth-notice';
+import { InlineValidity } from '../_components/inline-validity';
 import {
   acceptInviteAction,
   requestPasswordResetAction,
@@ -24,7 +25,8 @@ export function ForgotForm() {
     );
   }
   return (
-    <form action={action} className="auth-form" noValidate>
+    <form action={action} className="auth-form">
+      <InlineValidity />
       {state.error ? <AuthNotice tone="crit">{state.error}</AuthNotice> : null}
       <Label label="Work email">
         <Input
@@ -51,7 +53,8 @@ export function SetPasswordForm({ token, mode }: { token: string; mode: 'reset' 
     },
   );
   return (
-    <form action={action} className="auth-form" noValidate>
+    <form action={action} className="auth-form">
+      <InlineValidity />
       <input type="hidden" name="token" value={token} />
       {state.error ? <AuthNotice tone="crit">{state.error}</AuthNotice> : null}
       <Label label="New password" help="At least 10 characters.">

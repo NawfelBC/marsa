@@ -3,6 +3,7 @@
 import { Button, Input, Label } from '@marsa/ui';
 import { useActionState, useId } from 'react';
 import { AuthNotice } from '../_components/auth-notice';
+import { InlineValidity } from '../_components/inline-validity';
 import { usePageLoad } from '../_components/use-page-load';
 import { demoLoginAction, loginAction, type LoginState } from './actions';
 
@@ -14,7 +15,8 @@ export function LoginForm({ next }: { next: string }) {
   const leaving = usePageLoad(state.redirectTo);
   const passwordId = useId();
   return (
-    <form action={action} className="auth-form" noValidate>
+    <form action={action} className="auth-form">
+      <InlineValidity />
       <input type="hidden" name="next" value={next} />
       {state.error ? <AuthNotice tone="crit">{state.error}</AuthNotice> : null}
       <Label label="Work email">

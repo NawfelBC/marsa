@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { demoAiLimitReached } from '@/lib/ai';
 import { requireAppUser } from '@/lib/session';
 import { ImpersonationBanner } from '../_components/impersonation-banner';
+import { InlineValidity } from '../_components/inline-validity';
 import { LinkInterceptor } from '../_components/link-interceptor';
+import { NavProgress } from '../_components/nav-progress';
 
 // Authenticated client app. Each screen draws its own frame through AppScreen (desktop top bar and
 // phone shell, B4); the layout checks the session and shows the operator banner and the demo AI limit
@@ -32,6 +34,8 @@ export default async function ClientAppLayout({ children }: { children: ReactNod
         </div>
       ) : null}
       <LinkInterceptor />
+      <NavProgress />
+      <InlineValidity />
       {children}
     </>
   );
