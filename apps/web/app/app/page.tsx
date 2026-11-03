@@ -74,14 +74,20 @@ export default async function HomePage() {
         <Panel>
           <EmptyState
             icon={<Plug size={18} strokeWidth={1.8} aria-hidden />}
-            title="Your crew starts working as soon as your mailbox is connected"
+            title="Get set up"
             action={
-              <Button variant="primary" size="sm" href="/app/settings/connections">
-                Connect a mailbox
-              </Button>
+              <>
+                <Button variant="primary" size="sm" href="/app/settings/setup">
+                  Get set up
+                </Button>
+                <Button size="sm" href="/app/settings/connections">
+                  Connect a mailbox
+                </Button>
+              </>
             }
           >
-            Emails, documents and quote requests will appear here, with what needs your decision.
+            Your crew starts working as soon as your mailbox is connected. Setup shows the few steps left;
+            then emails, documents and quote requests appear here, with what needs your decision.
           </EmptyState>
         </Panel>
       ) : null}
