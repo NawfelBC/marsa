@@ -1,0 +1,174 @@
+import { coverLabel, partnerFromTags, SERVICE_LABELS } from '@marsa/core/partners';
+import { canEditSettings } from '@marsa/core/roles';
+import { rateRequestsRepo, tenantsRepo } from '@marsa/db';
+import { Badge, Button, DataTable, MobileList, MobileListItem, Notice } from '@marsa/ui';
+import { Info } from 'lucide-react';
+import type { Metadata } from 'next';
+import { requireAppUser } from '@/lib/session';
+import { SettingsFrame } from '../_components/frame';
+import { SettingsSection } from '../_components/rows';
+import { PartnerForm, PartnerImport } from './forms';
+
+export const metadata: Metadata = { title: 'Partners' };
+
+// Settings › Partners (B232, no mockup: built from Local charges with the kit's table and phone rows): the
+// overseas agents the Procurement Officer asks for rates when no rate sheet or remembered price covers a
+// lane (02 §3.7 step 1). A partner covers its own country, the countries and regions listed, and does
+// the services ticked (none: anything).
+
+const MODE_WORDS = { off: 'off', draft_only: 'in draft-only mode', normal: 'on' } as const;
+
+export default async function PartnersPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const sp = await searchParams;
+  const { user, scope } = await requireAppUser('/app/settings/partners');
+  const [partners, rules, mode] = await Promise.all([
+    rateRequestsRepo.partnerCandidates(scope),
+    tenantsRepo.getRules(scope),
+    tenantsRepo.crewMode(scope, 'procurement_officer'),
+  ]);
+  const canEdit = canEditSettings(user, 'sales');
+  const actingAs = user.operator ? user.name : null;
+  const rows = partners.map((p) => {
+    const own = partnerFromTags(p.tags);
+    return {
+      ...p,
+      ...own,
+      countryName: p.country ? coverLabel(p.country) : '-',
+      coversText: own.covers.map(coverLabel).join(', ') || '-',
+      servicesText: own.services.map((s) => SERVICE_LABELS[s]).join(', ') || 'General agent',
+      replied: p.responseRate === null ? 'Not asked yet' : `${Math.round(p.responseRate * 100)}% replied`,
+    };
+  });
+  const editing = sp.partner ? rows.find((p) => p.id === sp.partner) : undefined;
+  const adding = sp.partner === 'new';
+  const perRequest = rules.procurement.partnersPerRequest;
+  return (
+    <SettingsFrame section="partners">
+      <SettingsSection
+        id="partner-form"
+        title="Partners"
+        meta={`The agents the Procurement Officer asks for rates when no rate sheet or remembered price covers a lane. Each request goes to up to ${perRequest} partners that cover the destination and do the work asked.`}
+        action={
+          canEdit && !adding && !editing ? (
+            <Button href="/app/settings/partners?partner=new#partner-form" size="sm">
+              Add a partner
+            </Button>
+          ) : null
+        }
+      >
+        {mode !== 'normal' ? (
+          <Notice
+            tone="info"
+            icon={<Info size={15} strokeWidth={1.8} aria-hidden />}
+            title={`The Procurement Officer is ${MODE_WORDS[mode ?? 'off']}`}
+          >
+            Quotes without a rate go to a person instead of to these partners until your operator switches it
+            on.
+          </Notice>
+        ) : null}
+        {canEdit && (adding || editing) ? (
+          <PartnerForm
+            key={editing?.id ?? 'new'}
+            actingAs={actingAs}
+            partner={
+              editing
+                ? {
+                    id: editing.id,
+                    name: editing.name,
+                    country: editing.country ?? '',
+                    covers: editing.covers.map(coverLabel).join(', '),
+                    services: editing.services,
+                    emails: editing.emails.join(', '),
+                    preferred: editing.preferred,
+                    language: editing.preferredLanguage,
+                  }
+                : {
+                    id: null,
+                    name: '',
+                    country: '',
+                    covers: '',
+                    services: [],
+                    emails: '',
+                    preferred: false,
+                    language: 'en',
+                  }
+            }
+          />
+        ) : null}
+        {rows.length === 0 ? (
+          <p className="meta">
+            No partners yet. Add your overseas agents, or import the list you keep in a spreadsheet.
+          </p>
+        ) : (
+          <>
+            <div className="only-desktop">
+              <div className="panel">
+                <DataTable
+                  caption="Partners"
+                  density="compact"
+                  rows={rows}
+                  rowKey={(p) => p.id}
+                  columns={[
+                    {
+                      key: 'name',
+                      header: 'Partner',
+                      strong: true,
+                      wrap: true,
+                      render: (p) => (
+                        <>
+                          {p.name} {p.preferred ? <Badge tone="ok">Preferred</Badge> : null}
+                        </>
+                      ),
+                    },
+                    { key: 'country', header: 'Country', render: (p) => p.countryName },
+                    { key: 'covers', header: 'Also covers', wrap: true, render: (p) => p.coversText },
+                    { key: 'services', header: 'Services', wrap: true, render: (p) => p.servicesText },
+                    { key: 'email', header: 'Email', wrap: true, render: (p) => p.emails[0] ?? '-' },
+                    { key: 'replied', header: 'Replies', render: (p) => p.replied },
+                    ...(canEdit
+                      ? [
+                          {
+                            key: 'act',
+                            header: <span className="sr-only">Actions</span>,
+                            render: (p: (typeof rows)[number]) => (
+                              <a className="lnk" href={`/app/settings/partners?partner=${p.id}#partner-form`}>
+                                Edit<span className="sr-only"> {p.name}</span>
+                              </a>
+                            ),
+                          },
+                        ]
+                      : []),
+                  ]}
+                />
+              </div>
+            </div>
+            <div className="only-mobile">
+              <MobileList>
+                {rows.map((p) => (
+                  <MobileListItem
+                    key={p.id}
+                    title={p.preferred ? `${p.name} · Preferred` : p.name}
+                    meta={`${p.countryName}${p.covers.length ? ` · ${p.coversText}` : ''} · ${p.servicesText}`}
+                    {...(canEdit ? { href: `/app/settings/partners?partner=${p.id}#partner-form` } : {})}
+                  />
+                ))}
+              </MobileList>
+            </div>
+          </>
+        )}
+      </SettingsSection>
+      {canEdit ? (
+        <SettingsSection
+          title="Import a list"
+          meta="From the spreadsheet you keep: a partner already here (same name) is updated, a new one added."
+        >
+          <PartnerImport actingAs={actingAs} />
+        </SettingsSection>
+      ) : null}
+    </SettingsFrame>
+  );
+}

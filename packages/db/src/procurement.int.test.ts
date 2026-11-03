@@ -3,7 +3,14 @@ import { newTraceId } from '@marsa/core/trace';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
-import { approvalsRepo, filesRepo, pricingRepo, quotesRepo, rateRequestsRepo } from './repos';
+import {
+  approvalsRepo,
+  filesRepo,
+  organizationsRepo,
+  pricingRepo,
+  quotesRepo,
+  rateRequestsRepo,
+} from './repos';
 import { unwrap } from './scope';
 import {
   connections,
@@ -366,5 +373,108 @@ describe('a new rate sheet and the older one', () => {
     });
     await pricingRepo.markRateSheetFailed(t.scope, id);
     expect((await read(id)).status).toBe('failed');
+  });
+});
+
+// B232: Settings › Partners. A partner is a `partner_agent` organisation whose tags say what it covers and
+// does; the Procurement Officer's candidates are exactly the list a person keeps here.
+describe('the partner list', () => {
+  const kenya = {
+    name: 'Partner List Kenya',
+    country: 'KE',
+    covers: ['east_africa'],
+    services: ['customs' as const, 'door_delivery' as const],
+    emails: ['rates@plk.example'],
+    preferred: true,
+    language: 'en' as const,
+  };
+
+  it('a saved partner is a candidate with its tags, and an edit keeps tags it does not own', async () => {
+    const saved = await organizationsRepo.savePartner(t.scope, null, kenya);
+    expect(saved).toMatchObject({ ok: true, created: true });
+    if (!saved.ok) return;
+    await unwrap(db)
+      .update(organizations)
+      .set({ tags: ['east_africa', 'customs', 'door_delivery', 'preferred', 'needs_review'] })
+      .where(eq(organizations.id, saved.id));
+    const again = await organizationsRepo.savePartner(t.scope, saved.id, {
+      ...kenya,
+      covers: ['TZ'],
+      services: [],
+      preferred: false,
+      emails: ['New@PLK.example'],
+    });
+    expect(again).toEqual({ ok: true, id: saved.id, created: false });
+    const candidate = (await rateRequestsRepo.partnerCandidates(t.scope)).find((c) => c.id === saved.id);
+    expect(candidate).toMatchObject({ country: 'KE', emails: ['new@plk.example'] });
+    expect([...candidate!.tags].sort()).toEqual(['TZ', 'needs_review']);
+    // The same name twice is refused (spaces and case aside).
+    expect(
+      await organizationsRepo.savePartner(t.scope, null, { ...kenya, name: ' partner list KENYA ' }),
+    ).toEqual({
+      ok: false,
+      reason: 'duplicate',
+    });
+  });
+
+  it('a supplier of the same name becomes the partner and stays a supplier; a customer is refused', async () => {
+    const supplier = await organizationsRepo.createOrganization(t.scope, {
+      name: 'Partner List Supplier',
+      kind: 'supplier',
+      emails: ['billing@pls.example'],
+    });
+    const promoted = await organizationsRepo.savePartner(t.scope, null, {
+      ...kenya,
+      name: 'Partner List Supplier',
+    });
+    expect(promoted).toEqual({ ok: true, id: supplier.id, created: false });
+    const row = await organizationsRepo.getOrganization(t.scope, supplier.id);
+    expect(row).toMatchObject({ kind: 'partner_agent' });
+    expect([...row!.roles].sort()).toEqual(['partner_agent', 'supplier']);
+    await organizationsRepo.createOrganization(t.scope, { name: 'Partner List Customer', kind: 'customer' });
+    expect(
+      await organizationsRepo.savePartner(t.scope, null, { ...kenya, name: 'Partner List Customer' }),
+    ).toEqual({ ok: false, reason: 'other_kind', kind: 'customer' });
+  });
+
+  it('removed partners are no longer asked; another kind of organisation cannot be removed here', async () => {
+    const saved = await organizationsRepo.savePartner(t.scope, null, {
+      ...kenya,
+      name: 'Partner List Removed',
+    });
+    if (!saved.ok) throw new Error('not saved');
+    expect(await organizationsRepo.archivePartner(t.scope, saved.id, now)).toBe(true);
+    expect((await rateRequestsRepo.partnerCandidates(t.scope)).map((c) => c.id)).not.toContain(saved.id);
+    expect(await organizationsRepo.archivePartner(t.scope, saved.id, now)).toBe(false);
+    const customer = await organizationsRepo.createOrganization(t.scope, {
+      name: 'Not A Partner',
+      kind: 'customer',
+    });
+    expect(await organizationsRepo.archivePartner(t.scope, customer.id, now)).toBe(false);
+    // An edit of a removed partner says it is gone.
+    expect(await organizationsRepo.savePartner(t.scope, saved.id, kenya)).toEqual({
+      ok: false,
+      reason: 'not_found',
+    });
+  });
+
+  it('an imported list adds new partners and updates those already there, by name', async () => {
+    const result = await organizationsRepo.importPartners(t.scope, [
+      { ...kenya, name: 'Partner List Kenya', emails: ['import@plk.example'] },
+      { ...kenya, name: 'Partner List Oman', country: 'OM', covers: ['gcc'], services: ['trucking'] },
+      { ...kenya, name: 'Partner List Customer' },
+    ]);
+    expect(result).toEqual({
+      added: 1,
+      updated: 1,
+      refused: [{ name: 'Partner List Customer', reason: 'Already in Marsa as a customer' }],
+    });
+    const names = (await rateRequestsRepo.partnerCandidates(t.scope)).map((c) => [c.name, c.emails]);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        ['Partner List Kenya', ['import@plk.example']],
+        ['Partner List Oman', ['rates@plk.example']],
+      ]),
+    );
   });
 });

@@ -1619,3 +1619,34 @@ Format: date · decision · reason · how to reverse.
   recordings are unchanged: no scenario asks for a door service that a sheet prices (`demo:check` 7/7 with
   the worker rebuilt).
   - To reverse: drop `doorNotes` from `priceLane` and its use in the assumptions.
+
+- **B232 (2026-11-03, Settings › Partners: a client's agent list for the Procurement Officer).** The
+  Procurement Officer picks partners from organisations of kind `partner_agent` (02 §3.7 step 1), but only
+  the demo seed made them: a real company's no-rate quotes always ended "Fewer than two partners set up
+  for XX". Settings › Partners (no mockup; built from Local charges with the kit's `DataTable` on desktop
+  and `MobileListItem` rows on a phone) lists them with country, what else they cover, services, the first
+  email and their reply rate, and adds, changes and removes them; "Import a list" reads a spreadsheet saved
+  as CSV (comma or semicolon, quoted cells, a template to download) and names each refused row with its
+  line. Rights as for rate sheets and local charges (owner, sales manager; the operator ticks "As …").
+  - **Stored as `selectPartners` reads it**: country on the organisation; covered countries (codes),
+    regions (`gcc`, `ksa`, `east_africa`, `europe`, `india`…), services (`customs`, `door_delivery`,
+    `trucking`; none = a general agent) and `preferred` as tags, other tags kept. Pure parsing and
+    validation in `core/partners.ts` (country names through `Intl.DisplayNames` and the locode table,
+    region words before country names so "KSA" and "India" are regions). The list reuses
+    `partnerCandidates`, so what the page shows is exactly who can be asked.
+  - **Names**: the same name as another partner is refused; a supplier of that name (the Accounts Payable
+    Officer makes one from a partner's first invoice) becomes the partner and keeps its supplier role; a
+    customer, carrier or shipper of that name is refused rather than turned into an agent. An import
+    updates known partners by name and adds the rest, in one transaction. Removing archives (past requests
+    and replies keep the name).
+  - **Honest about the mode**: when the Procurement Officer is not `normal` the page says quotes without a
+    rate go to a person instead (new companies start in draft-only, D9).
+  - A refused save keeps what was typed (the action returns it; the form is keyed on it), found by the e2e.
+  - The phone list is a plain group, not a labelled list: `MobileListItem` rows are links, which a
+    `role="list"` may not hold (axe), and wrapping each would break the kit's row separators.
+  - Tests: core table tests (`partners.test.ts`, including a row that `selectPartners` then picks), repo
+    integration (`procurement.int.test.ts`) and tenancy cases, e2e `partners.spec.ts` at 1440 and 390 in
+    both themes with axe, the add/edit/remove flow and the import checked against the stored tags.
+  - Not done: the request still asks a door-to-door partner for "port to door" (origin pickup is not
+    requested); an Excel file must be saved as CSV first (no .xlsx reader here, unlike rate sheets).
+  - To reverse: remove the section from `SECTIONS`, the page folder and the three repo functions.

@@ -18,6 +18,7 @@ export type SettingsSection =
   | 'rate-sheets'
   | 'pricing'
   | 'local-charges'
+  | 'partners'
   | 'approvals'
   | 'invoices'
   | 'documents'
@@ -54,6 +55,7 @@ export const SECTIONS: SectionEntry[] = [
   { key: 'rate-sheets', label: 'Rate sheets', href: '/app/settings/rate-sheets', group: 'pricing' },
   { key: 'pricing', label: 'Pricing rules', href: '/app/settings/pricing', group: 'pricing' },
   { key: 'local-charges', label: 'Local charges', href: '/app/settings/local-charges', group: 'pricing' },
+  { key: 'partners', label: 'Partners', href: '/app/settings/partners', group: 'pricing' },
   { key: 'approvals', label: 'Approval limits', href: '/app/settings/approvals', group: 'pricing' },
   { key: 'invoices', label: 'Invoices and VAT', href: '/app/settings/invoices', group: 'work' },
   { key: 'documents', label: 'Documents', href: '/app/settings/documents', group: 'work' },

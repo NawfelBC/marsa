@@ -188,6 +188,11 @@ export async function AppScreen(
     { label: 'Notifications', href: '/app/notifications', keywords: 'alerts bell' },
     { label: 'Pricing rules', href: '/app/settings/pricing', keywords: 'settings margin markup rates' },
     { label: 'Rate sheets', href: '/app/settings/rate-sheets', keywords: 'settings tariffs carrier rates' },
+    {
+      label: 'Partners',
+      href: '/app/settings/partners',
+      keywords: 'settings agents overseas rate requests procurement',
+    },
     { label: 'Approval limits', href: '/app/settings/approvals', keywords: 'settings policies' },
     {
       label: 'Connections',

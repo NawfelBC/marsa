@@ -17,7 +17,7 @@ Plan (tasks → files → tests):
    big attachments dropped, zips under 95 MB → unit tests on a generated folder.
 4. [x] Door-to-door honesty (B231): a door request priced port to port says so (or goes to a person) →
    core test, crew int test; no recording may change.
-5. [ ] Partner directory (B232): partners with country, regions, services, emails, preferred; CSV import →
+5. [x] Partner directory (B232): partners with country, regions, services, emails, preferred; CSV import →
    repo int with tenancy case, e2e at 1440 and 390, both themes.
 6. [x] The .pst path end to end: the fixture export as a .pst → `readpst -e` → `export:prepare` →
    `shadow-run:check --input` (the real `history.import` job, a throwaway company): 58/58, 16 drafted, as

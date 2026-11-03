@@ -55,6 +55,7 @@
     "./cost-control": "./src/cost-control.ts",
     "./collections": "./src/collections.ts",
     "./knowledge": "./src/knowledge.ts",
+    "./partners": "./src/partners.ts",
     "./tender": "./src/tender.ts",
     "./memory": "./src/memory.ts",
     "./locodes": "./src/locodes.ts",

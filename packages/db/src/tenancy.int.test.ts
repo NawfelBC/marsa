@@ -452,6 +452,68 @@ const CASES: Record<string, Record<string, Case>> = {
       });
       expect(await repos.organizationsRepo.getOrganization(a.scope, org.id)).toBeNull();
     },
+    savePartner: async () => {
+      const partner = {
+        name: `Tenancy Partner ${newTraceId().slice(-6)}`,
+        country: 'KE',
+        covers: [],
+        services: [],
+        emails: ['rates@tenancy-partner.example'],
+        preferred: false,
+        language: 'en' as const,
+      };
+      const saved = await repos.organizationsRepo.savePartner(a.scope, null, partner);
+      if (!saved.ok) throw new Error('not saved');
+      // B cannot change A's partner, and the same name in B is B's own new partner.
+      expect(await repos.organizationsRepo.savePartner(b.scope, saved.id, partner)).toEqual({
+        ok: false,
+        reason: 'not_found',
+      });
+      const inB = await repos.organizationsRepo.savePartner(b.scope, null, partner);
+      expect(inB).toMatchObject({ ok: true, created: true });
+      expect((await repos.organizationsRepo.getOrganization(a.scope, saved.id))?.emails).toEqual([
+        'rates@tenancy-partner.example',
+      ]);
+    },
+    archivePartner: async () => {
+      const saved = await repos.organizationsRepo.savePartner(a.scope, null, {
+        name: `Tenancy Archive ${newTraceId().slice(-6)}`,
+        country: 'KE',
+        covers: [],
+        services: [],
+        emails: ['rates@tenancy-archive.example'],
+        preferred: false,
+        language: 'en',
+      });
+      if (!saved.ok) throw new Error('not saved');
+      expect(await repos.organizationsRepo.archivePartner(b.scope, saved.id, new Date())).toBe(false);
+      expect((await repos.organizationsRepo.getOrganization(a.scope, saved.id))?.archivedAt).toBeNull();
+    },
+    importPartners: async () => {
+      const name = `Tenancy Import ${newTraceId().slice(-6)}`;
+      const base = {
+        country: 'KE',
+        covers: [],
+        services: [],
+        preferred: false,
+        language: 'en' as const,
+      };
+      await repos.organizationsRepo.savePartner(a.scope, null, {
+        ...base,
+        name,
+        emails: ['a@tenancy-import.example'],
+      });
+      // B's import of the same name adds B's own partner and leaves A's untouched.
+      expect(
+        await repos.organizationsRepo.importPartners(b.scope, [
+          { ...base, name, emails: ['b@tenancy-import.example'] },
+        ]),
+      ).toMatchObject({ added: 1, updated: 0 });
+      const inA = (await repos.organizationsRepo.listOrganizations(a.scope, { kind: 'partner_agent' })).find(
+        (o) => o.name === name,
+      );
+      expect(inA?.emails).toEqual(['a@tenancy-import.example']);
+    },
     getOrganization: async () => {
       expect(await repos.organizationsRepo.getOrganization(b.scope, aOrgId)).toBeNull();
       expect((await repos.organizationsRepo.getOrganization(a.scope, aOrgId))?.id).toBe(aOrgId);
