@@ -2635,8 +2635,11 @@ button.side-user-row:hover {
   white-space: nowrap;
 }
 .tbl-bare {
+  min-width: 0;
+}
+/* A list whose views and filters are hidden (no data yet): room between the header and the list's line. */
+.list-head + .list-table {
   margin-top: var(--space-5);
-  border-top: 1px solid var(--line);
 }
 .empty {
   display: flex;
@@ -3960,11 +3963,11 @@ button.side-user-row:hover {
 }
 .list-table .tbl th:first-child,
 .list-table .tbl td:first-child {
-  padding-left: var(--space-7);
+  padding-left: var(--page-pad-x);
 }
 .list-table .tbl th:last-child,
 .list-table .tbl td:last-child {
-  padding-right: var(--space-7);
+  padding-right: var(--page-pad-x);
 }
 .list-foot {
   display: flex;
@@ -7107,9 +7110,23 @@ a.nt-row:hover {
   flex: 999 1 520px;
   min-width: 0;
   max-width: 860px;
-  padding: var(--space-6) var(--space-10) var(--space-12);
+  padding: var(--space-6) var(--page-pad-x) var(--space-12);
   display: flex;
   flex-direction: column;
+}
+/* Tablets: the section list stays beside the page instead of stacking 16 links above it (ui-audit, 768). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .set-body {
+    flex-wrap: nowrap;
+  }
+  .snav {
+    flex: 0 0 172px;
+    padding-inline: var(--space-2);
+  }
+  .set-main {
+    flex: 1 1 auto;
+    padding-inline: var(--space-6);
+  }
 }
 .set-parent {
   display: inline-flex;
