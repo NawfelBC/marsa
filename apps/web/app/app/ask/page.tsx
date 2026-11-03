@@ -234,16 +234,11 @@ export default async function AskPage({
   const content = (
     <div className="ask">
       <header className="ask-head">
-        <div className="ask-title">
-          <span className="ico" aria-hidden="true">
-            <BookOpen size={16} strokeWidth={1.8} />
+        <div className="list-title">
+          <h1 className="h1 sm">Ask</h1>
+          <span className="meta">
+            Knowledge Officer answers from your company&apos;s procedures and customer rules, with sources.
           </span>
-          <div className="stack" style={{ gap: 1 }}>
-            <h1 className="h1 sm">Ask</h1>
-            <span className="meta">
-              Knowledge Officer answers from your company&apos;s procedures and customer rules, with sources.
-            </span>
-          </div>
         </div>
         {enabled ? <NewQuestion /> : null}
       </header>
