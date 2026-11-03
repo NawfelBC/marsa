@@ -16,6 +16,8 @@ Done:
   switchers (UI10), status colours and blue links (UI11), header action rows (UI12), Settings on desktop
   (UI13, UI14), shipment tabs (UI15), draft editing (UI16).
 - [x] Checks on `c697d4cc`: format, lint, typecheck, test, build pass; e2e 386 passed.
+- [x] Live on the demo since 2026-11-04 as `9379abd6` (verified locally, `verified/9379abd6`; Deploy run
+  41732495898: migrate, apply and smoke check passed after one rerun for a GHCR "unknown blob" push error).
 
 Needs Nawfel (found during the audit, not changed by the pass):
 - **Results and Reports disagree for the same week.** Seeded week 43, as Faisal: tasks 4,603 on
