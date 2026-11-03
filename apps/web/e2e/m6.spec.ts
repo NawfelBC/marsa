@@ -12,7 +12,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { DEMO, signedIn, uniqueEmail } from './helpers';
 
 // M6: the Document cross-check (02 §2.7) for KCS-10342 at 1440 and 390, from the engine's rows in the
-// seed; and "Mark B/L as correct" in a company of its own, so the canonical demo stays untouched.
+// seed; and "Mark as correct" in a company of its own, so the canonical demo stays untouched.
 
 const main = (page: Page) => page.locator('main:visible');
 
@@ -99,11 +99,12 @@ test.describe('Document cross-check (KCS-10342)', () => {
     await expect(fix).toContainText('amendment fee once it is final');
     // The header carries the decision: send the drafted request, edit it, or mark the B/L as correct.
     await expect(m.getByRole('button', { name: 'Send correction request' })).toBeVisible();
+    await m.getByRole('button', { name: 'More actions' }).click();
     await expect(m.getByRole('link', { name: 'Edit request' })).toHaveAttribute(
       'href',
       `/app/approvals/${approvalId}`,
     );
-    await expect(m.getByRole('button', { name: 'Mark B/L as correct' })).toBeVisible();
+    await expect(m.getByRole('button', { name: 'Mark as correct' })).toBeVisible();
     const results = await new AxeBuilder({ page }).analyze();
     expect(
       results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
@@ -154,7 +155,7 @@ test.describe('Document cross-check (KCS-10342)', () => {
     await expect(m.getByText('Welded steel pipes (invoice adds "galvanised")')).toBeVisible();
     await expect(m.locator('summary', { hasText: 'Where the numbers come from' })).toBeVisible();
     const bar = page.getByRole('group', { name: 'Actions' });
-    await expect(bar.getByRole('button', { name: 'B/L is correct' })).toBeVisible();
+    await expect(bar.getByRole('button', { name: 'Mark as correct' })).toBeVisible();
     await expect(bar.getByRole('button', { name: 'Send correction request' })).toBeVisible();
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width).toBeLessThanOrEqual(390);
@@ -253,7 +254,7 @@ const company = () =>
     return { email: owner.email, password, approvalId, shipmentId: s.id, checkId: saved.openFails[0]!.id };
   });
 
-test.describe('Mark B/L as correct', () => {
+test.describe('Mark as correct', () => {
   test('resolves the mismatch with the reason, withdraws the request and clears the flag', async ({
     page,
   }, info) => {
@@ -262,7 +263,7 @@ test.describe('Mark B/L as correct', () => {
     await signedIn(page, setup.email, `/app/checks/${setup.checkId}`, setup.password);
     const m = main(page);
     await expect(m.getByRole('heading', { level: 1 })).toHaveText('1 mismatch before the B/L is final');
-    await m.getByRole('button', { name: 'Mark B/L as correct' }).click();
+    await m.getByRole('button', { name: 'Mark as correct' }).click();
     const dialog = page.getByRole('dialog', { name: 'The draft B/L is correct' });
     await dialog.getByRole('button', { name: 'Mark as correct' }).click();
     // A reason is required.

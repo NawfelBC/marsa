@@ -26,7 +26,8 @@ export interface InvoiceLine {
   chargeCode: string | null;
 }
 
-export type Tone = 'ok' | 'warn' | 'crit' | 'info' | 'muted';
+// `accent`: waiting for someone's decision; the kit's STATUS_COLOUR draws it orange (ui-audit D11).
+export type Tone = 'ok' | 'warn' | 'crit' | 'accent' | 'info' | 'muted';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -117,7 +118,7 @@ export function lineRows(
     else if (v?.verdict === 'already_billed') verdict = { text: 'Already billed', tone: 'warn' };
     else if (v?.verdict === 'not_in_quote')
       verdict = unbilled.has(index)
-        ? { text: 'Not in quote · bill to customer?', tone: 'info' }
+        ? { text: 'Not in quote · bill to customer?', tone: 'accent' }
         : { text: 'Not in quote', tone: 'muted' };
     return {
       description: l.description,
@@ -221,7 +222,7 @@ export const STATUS_LINE: Record<SupplierInvoiceStatus, { text: string; tone: To
 export const STATUS_BADGE: Record<SupplierInvoiceStatus, { text: string; tone: Tone }> = {
   ...STATUS_LINE,
   ready_to_post: { text: 'Ready to post', tone: 'ok' },
-  pending_approval: { text: 'Waiting for approval', tone: 'info' },
+  pending_approval: { text: 'Waiting for approval', tone: 'accent' },
 };
 
 /** The line under a flagged invoice's issue: what is at stake, or when it was sent back. */

@@ -33,7 +33,6 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
-import { dotTone } from '../../_components/tones';
 import { AppScreen } from '../../_shell/screen';
 import { loadDetail } from '../../invoices/_lib/detail';
 import { cardView } from '../../quotes/_lib/view';
@@ -285,7 +284,7 @@ export default async function CustomerPage({
               <span className="meta">
                 {routeLabel(s.originName, s.destinationName)} · {modeLabel(s.mode)}
               </span>
-              <StatusDot tone={dotTone(s.state.tone)} className="tinted">
+              <StatusDot tone={s.state.tone} className="tinted">
                 {s.state.label}
               </StatusDot>
             </a>
@@ -327,7 +326,7 @@ export default async function CustomerPage({
             {
               key: 'state',
               header: 'Status',
-              render: (s) => <StatusDot tone={dotTone(s.state.tone)}>{s.state.label}</StatusDot>,
+              render: (s) => <StatusDot tone={s.state.tone}>{s.state.label}</StatusDot>,
             },
           ]}
         />
@@ -353,7 +352,7 @@ export default async function CustomerPage({
                 {q.amount ? <span className="num item-amt">{q.amount}</span> : null}
               </span>
               <span className="meta">{[q.route, q.mode].filter(Boolean).join(' · ')}</span>
-              <StatusDot tone={dotTone(q.state.tone)} className="tinted">
+              <StatusDot tone={q.state.tone} className="tinted">
                 {q.stateLine}
               </StatusDot>
             </a>
@@ -394,7 +393,7 @@ export default async function CustomerPage({
             {
               key: 'state',
               header: 'Status',
-              render: (q) => <StatusDot tone={dotTone(q.state.tone)}>{q.stateLine}</StatusDot>,
+              render: (q) => <StatusDot tone={q.state.tone}>{q.stateLine}</StatusDot>,
             },
           ]}
         />

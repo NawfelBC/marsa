@@ -2,7 +2,7 @@ import { CREW } from '@marsa/core/crew';
 import { shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import { formatContainerNumber } from '@marsa/core/shipments';
-import { Badge, Breadcrumbs, Button, Section, StatusDot } from '@marsa/ui';
+import { Badge, Breadcrumbs, Button, MenuLink, MoreMenu, Section, StatusDot } from '@marsa/ui';
 import { Check, ScanLine, TriangleAlert } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -353,13 +353,18 @@ export default async function DocumentCheckPage({
               {open > 0 ? (
                 <div className="cluster" style={{ gap: 8 }}>
                   {xrayButton}
-                  {markCorrect('ghost', `Mark ${docWord} as correct`)}
-                  {approval ? <Button href={`/app/approvals/${approval.id}`}>Edit request</Button> : null}
+                  {markCorrect('secondary', 'Mark as correct')}
                   {approval && message?.body ? (
                     <SendCorrectionButton approvalId={approval.id} next={self} />
                   ) : (
                     askButton('md', `Ask ${issuer} to correct ${docWord}`)
                   )}
+                  {/* Three actions in the row at most (ui-audit D6); editing the draft is one step away. */}
+                  {approval ? (
+                    <MoreMenu>
+                      <MenuLink href={`/app/approvals/${approval.id}`}>Edit request</MenuLink>
+                    </MoreMenu>
+                  ) : null}
                 </div>
               ) : view.columns.length > 0 ? (
                 xrayButton
@@ -463,7 +468,7 @@ export default async function DocumentCheckPage({
           ? {
               actionBar: (
                 <>
-                  {markCorrect('secondary', `${docWord === 'B/L' ? 'B/L' : 'It'} is correct`)}
+                  {markCorrect('secondary', 'Mark as correct')}
                   {approval && message?.body ? (
                     <SendCorrectionButton approvalId={approval.id} next={self} className="bar-main" />
                   ) : (

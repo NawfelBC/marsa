@@ -2,7 +2,6 @@ import { formatMoney } from '@marsa/core/format';
 import type { Mode, QuoteStatus, SupplierInvoiceStatus } from '@marsa/core/enums';
 import { modeLabel, routeLabel } from '@marsa/core/shipments';
 import type { Tone } from '@marsa/ui';
-import { dotTone } from '../../_components/tones';
 import { STATUS_LINE } from '../../invoices/_lib/view';
 
 // Search results as the palette and the results page show them: grouped, each with where it leads.
@@ -109,7 +108,7 @@ export function searchItems(
           s.customerName,
         ),
         href: `/app/shipments/${encodeURIComponent(s.ref)}`,
-        ...(state ? { status: { label: state.label, tone: dotTone(state.tone), dot: true } } : {}),
+        ...(state ? { status: { label: state.label, tone: state.tone, dot: true } } : {}),
       };
     }),
     // Quotes exist only with the Pricing Officer (the Quotes screen is hidden on Core).

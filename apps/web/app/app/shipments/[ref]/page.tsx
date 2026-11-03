@@ -43,7 +43,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { approvalHref } from '../../_components/approval-href';
-import { dotTone } from '../../_components/tones';
 import { shellData } from '../../_shell/data';
 import { QuickApprove } from '../../approvals/_components/quick-approve';
 import { AppScreen } from '../../_shell/screen';
@@ -448,7 +447,7 @@ export default async function ShipmentPage({
           <div className="sd-head-text">
             <div className="page-head-title">
               <h1 className="h1 sd-title">{route}</h1>
-              <Badge tone={dotTone(row.state.tone)}>{statusWord}</Badge>
+              <Badge tone={row.state.tone}>{statusWord}</Badge>
             </div>
             <div className="sd-ids">
               {parties.customer ? <span>{displayOrganizationName(parties.customer)}</span> : null}
@@ -581,7 +580,7 @@ export default async function ShipmentPage({
       <div className="stack" style={{ gap: 8 }}>
         <h1 className="ap-title-m">{route}</h1>
         <div className="cluster" style={{ gap: 8 }}>
-          <Badge tone={dotTone(row.state.tone)} className="lg">
+          <Badge tone={row.state.tone} className="lg">
             {statusWord}
           </Badge>
           <span className="meta">{[mode, equipment].filter(Boolean).join(' · ')}</span>

@@ -18,7 +18,6 @@ import { Clock, Plus, Search, Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
-import { dotTone } from '../_components/tones';
 import { AppScreen } from '../_shell/screen';
 import {
   customersHref,
@@ -129,7 +128,7 @@ export default async function CustomersPage({
             ? {
                 ref: sh.ref,
                 label: sh.state.label,
-                tone: dotTone(sh.state.tone),
+                tone: sh.state.tone,
                 urgency: sh.state.urgency ?? 9,
               }
             : null,

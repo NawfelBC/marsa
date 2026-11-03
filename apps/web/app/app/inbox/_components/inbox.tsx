@@ -8,7 +8,6 @@ import { Badge, Button, EmptyState, Notice, type Tone } from '@marsa/ui';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Check, FileText, History, Inbox, Link2, Mail, MessageCircle, TriangleAlert } from 'lucide-react';
-import { dotTone } from '../../_components/tones';
 import { StartTenderButton } from '../../tenders/forms';
 import { DismissEmailButton, LinkEmailForm, RelinkButton, RetryEmailButton } from '../[id]/forms';
 import { ListScroll } from '../../_components/list-scroll';
@@ -577,9 +576,7 @@ export function MessagePane({
                       .filter(Boolean)
                       .join(' · ')}
                   </span>
-                  <span className={`inb-ship-line c-${dotTone(shipment.state.tone)}`}>
-                    {shipment.state.label}
-                  </span>
+                  <span className={`inb-ship-line c-${shipment.state.tone}`}>{shipment.state.label}</span>
                 </>
               ) : (
                 <span className="meta">Closed or cancelled.</span>

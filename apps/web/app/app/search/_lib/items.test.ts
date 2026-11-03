@@ -68,8 +68,8 @@ describe('search items', () => {
   it('each record says where it stands, in its own list’s words', () => {
     const states = new Map([['s1', { label: 'Quote awaiting approval', tone: 'accent' as const }]]);
     expect(searchItems(raw, { quotes: true, shipmentStates: states }).map((i) => i.status ?? null)).toEqual([
-      // A state waiting for a decision reads as info: orange is the person's own count.
-      { label: 'Quote awaiting approval', tone: 'info', dot: true },
+      // A state waiting for a decision keeps its meaning; the kit's STATUS_COLOUR makes it orange (D11).
+      { label: 'Quote awaiting approval', tone: 'accent', dot: true },
       { label: 'Waiting for approval', tone: 'muted', dot: false },
       { label: 'Needs review', tone: 'warn', dot: true },
       null,

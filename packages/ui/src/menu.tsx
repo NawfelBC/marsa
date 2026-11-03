@@ -1,6 +1,8 @@
 'use client';
 
+import { MoreHorizontal } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { IconButton } from './button';
 import { cx } from './cx';
 
 // A disclosure (a button and a panel, not an ARIA menu) for the shell's company and account menus. Closes on
@@ -109,4 +111,28 @@ export function MenuButton({
 
 export function MenuDivider() {
   return <hr className="menu-sep" />;
+}
+
+/**
+ * A page header's rarely used actions behind one outlined "More actions" button (ui-audit D6): a header
+ * row shows at most three actions (one primary, the rest outlined, a destructive one in danger) and the
+ * rest go here, at the row's right end. Nothing is removed, only moved.
+ */
+export function MoreMenu({ children, label = 'More actions' }: { children: ReactNode; label?: string }) {
+  return (
+    <Menu
+      label={label}
+      align="end"
+      trigger={(props) => (
+        <IconButton
+          label={label}
+          icon={<MoreHorizontal size={16} strokeWidth={1.8} aria-hidden />}
+          className="btn btn-secondary icon-only"
+          {...props}
+        />
+      )}
+    >
+      {children}
+    </Menu>
+  );
 }

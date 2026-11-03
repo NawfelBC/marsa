@@ -27,6 +27,7 @@
   --ok: #5fd39a;
   --ok-tint: #13251c;
   --info: #8fb4ff;
+  --link: #8fb4ff;
   --info-tint: #152034;
   --mark: #4a2a1a;
   --shadow: none;
@@ -98,6 +99,7 @@
   --ok: #16794a;
   --ok-tint: #e9f5ee;
   --info: #1f5bc4;
+  --link: #1f5bc4;
   --info-tint: #ebf2fd;
   --mark: #fbdcca;
   --shadow: 0 1px 2px rgba(16, 17, 19, 0.05);
@@ -240,8 +242,8 @@ body {
   text-decoration: none;
 }
 :focus-visible {
-  /* --accent-text, not --accent: the ring needs 3:1 on --bg in the light theme too (WCAG 1.4.11). */
-  outline: 2px solid var(--accent-text);
+  /* Links and focus share --link (ui-audit D7); it keeps 3:1 on --bg in both themes (WCAG 1.4.11). */
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 .num {
@@ -289,13 +291,13 @@ mark {
   color: var(--muted);
 }
 .lnk {
-  color: var(--accent-text);
+  color: var(--link);
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
 }
 .app a.lnk,
 .app a.lnk:hover {
-  color: var(--accent-text);
+  color: var(--link);
 }
 .lnk:hover {
   text-decoration: underline;
@@ -887,7 +889,7 @@ mark {
   color: var(--muted);
 }
 .inp:focus {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: -1px;
 }
 textarea.inp {
@@ -907,7 +909,7 @@ textarea.inp {
   overflow: hidden;
 }
 .inp-wrap:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: -1px;
 }
 .inp-wrap input,
@@ -1314,7 +1316,7 @@ pre.code {
   color: var(--text);
 }
 .dp-btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: 0;
 }
 .dp-btn:disabled {
@@ -1390,7 +1392,7 @@ pre.code {
   background: var(--hover);
 }
 .dp-day:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: -2px;
 }
 .dp-day.out {
@@ -2899,7 +2901,7 @@ button.side-user-row:hover {
   box-shadow: var(--seg-shadow);
 }
 .seg label:has(:focus-visible) {
-  outline: 2px solid var(--accent-text);
+  outline: 2px solid var(--link);
   outline-offset: 1px;
 }
 .flbl-inner {
@@ -2989,7 +2991,7 @@ button.side-user-row:hover {
   text-overflow: ellipsis;
 }
 .select:focus {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: -1px;
 }
 .select-wrap[data-enhanced] {
@@ -3435,7 +3437,7 @@ button.side-user-row:hover {
   font-size: var(--fs-body);
 }
 .filedrop:focus-within {
-  outline: 2px solid var(--accent-text);
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 .item.tall {
@@ -4239,7 +4241,7 @@ button.side-user-row:hover {
 .item-act {
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
-  color: var(--accent-text);
+  color: var(--link);
   white-space: nowrap;
 }
 
@@ -4460,7 +4462,7 @@ ul.plain-list {
   align-items: center;
   gap: var(--space-2-5);
   font-size: var(--fs-body);
-  color: var(--accent-text);
+  color: var(--link);
 }
 .sd-cols {
   display: flex;
@@ -6004,7 +6006,7 @@ ul.plain-list {
   background: var(--hover);
 }
 .inb-row:focus-visible {
-  outline: 2px solid var(--accent-text);
+  outline: 2px solid var(--link);
   outline-offset: -2px;
 }
 .inb-dot {
@@ -6571,7 +6573,7 @@ a.nt-row:hover {
   padding: 0 var(--space-2);
   font-size: var(--fs-body-lg);
   font-weight: var(--fw-medium);
-  color: var(--accent-text);
+  color: var(--link);
 }
 .srch-res {
   display: flex;
@@ -7183,7 +7185,7 @@ a.nt-row:hover {
   margin-bottom: var(--space-3);
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
-  color: var(--accent-text);
+  color: var(--link);
 }
 .set-form {
   display: flex;
@@ -8076,7 +8078,7 @@ a.nt-row:hover {
 }
 .auth a.lnk,
 .auth a.lnk:hover {
-  color: var(--accent-text);
+  color: var(--link);
 }
 .auth-after {
   margin: 0;
@@ -8682,7 +8684,7 @@ a.nt-row:hover {
   color: var(--muted);
 }
 .wa-input:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: 1px;
 }
 .wa-send {

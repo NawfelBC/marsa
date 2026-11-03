@@ -262,7 +262,7 @@ export default async function DocumentXrayPage({ params }: { params: Promise<{ i
                     X-ray
                   </a>
                 </div>
-                {open > 0 ? markCorrect('ghost', 'Not a mismatch') : null}
+                {open > 0 ? markCorrect('secondary', 'Mark as correct') : null}
                 {open > 0 ? send : null}
               </div>
             </div>
@@ -308,7 +308,7 @@ export default async function DocumentXrayPage({ params }: { params: Promise<{ i
           ? {
               actionBar: (
                 <>
-                  {markCorrect('secondary', 'Not a mismatch')}
+                  {markCorrect('secondary', 'Mark as correct')}
                   {approval && message?.body ? (
                     <SendCorrectionButton approvalId={approval.id} next={self} className="bar-main" />
                   ) : (

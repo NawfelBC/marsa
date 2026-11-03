@@ -1,5 +1,16 @@
 import { tenantsRepo } from '@marsa/db';
-import { Badge, Breadcrumbs, Button, CheckLine, CheckList, DataTable, KeyValue, StatusDot } from '@marsa/ui';
+import {
+  Badge,
+  Breadcrumbs,
+  Button,
+  CheckLine,
+  CheckList,
+  DataTable,
+  KeyValue,
+  MenuLink,
+  MoreMenu,
+  StatusDot,
+} from '@marsa/ui';
 import { ChevronRight, FileText, TriangleAlert } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -322,9 +333,16 @@ export default async function InvoicePage({
   // With failed checks, the posting itself (edit it, or reject it as not for payment) is one link away.
   const openApproval = (block?: boolean) =>
     decide && d.approval && d.failedMessages.length > 0 ? (
-      <Button variant="ghost" block={block} href={`/app/approvals/${d.approval.id}`}>
-        Open the approval
-      </Button>
+      block ? (
+        <Button variant="secondary" block href={`/app/approvals/${d.approval.id}`}>
+          Open the approval
+        </Button>
+      ) : (
+        // Three actions in the header row at most (ui-audit D6): the rest behind More.
+        <MoreMenu>
+          <MenuLink href={`/app/approvals/${d.approval.id}`}>Open the approval</MenuLink>
+        </MoreMenu>
+      )
     ) : null;
   // What stands instead of the decision once nothing is left to decide here.
   const standing =
@@ -373,8 +391,8 @@ export default async function InvoicePage({
             </div>
           </div>
           <div className="cluster" style={{ gap: 8 }}>
-            {postAnyway()}
             {corrected()}
+            {postAnyway()}
             {ask()}
             {openApproval()}
             {standing}
@@ -446,7 +464,7 @@ export default async function InvoicePage({
             <span className="row-main">
               <span className="item-title">{l.description}</span>
               <span
-                className={`num ${l.verdict?.tone === 'info' || l.verdict?.tone === 'warn' ? 'c-warn' : 'meta'}`}
+                className={`num ${l.verdict?.tone === 'accent' || l.verdict?.tone === 'warn' ? 'c-warn' : 'meta'}`}
               >
                 {[
                   l.qty && l.rate ? `${l.qty} × ${l.rate}` : null,

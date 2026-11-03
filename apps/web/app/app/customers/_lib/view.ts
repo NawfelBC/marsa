@@ -123,7 +123,7 @@ export function customerNote(c: CustomerNoteInput, now: Date, timeZone: string):
   const sh = c.shipment;
   if (sh && sh.urgency <= 2) return { text: `${sh.ref} ${lowerFirst(sh.label)}`, tone: sh.tone, rank: 1 };
   const q = c.quoteInProgress;
-  if (q?.status === 'pending_approval') return { text: 'Quote awaiting approval', tone: 'info', rank: 2 };
+  if (q?.status === 'pending_approval') return { text: 'Quote awaiting approval', tone: 'accent', rank: 2 };
   if (sh) return { text: `${sh.ref} ${lowerFirst(sh.label)}`, tone: sh.tone, rank: 3 };
   if (c.overdue) return { text: `${c.overdue} overdue`, tone: 'warn', rank: 4 };
   if (c.quiet) return { text: `Gone quiet · usually ${c.quiet.usually}`, tone: 'warn', rank: 5 };

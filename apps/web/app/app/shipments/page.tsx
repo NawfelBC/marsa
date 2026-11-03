@@ -7,7 +7,6 @@ import { Button, DataTable, EmptyState, FilterMenu, IconButton, StatusDot, TOP_I
 import { Download, Map as MapIcon, Package, Plus, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import { hasFilters, listHref, parseListQuery } from '@/lib/shipment-filters';
-import { dotTone } from '../_components/tones';
 import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
 
@@ -309,7 +308,7 @@ export default async function ShipmentsPage({
               header: 'Status',
               render: (r) => (
                 <span className="cluster" style={{ gap: 8 }}>
-                  <StatusDot tone={dotTone(r.state.tone)}>{r.state.label}</StatusDot>
+                  <StatusDot tone={r.state.tone}>{r.state.label}</StatusDot>
                   {r.freeTime && r.state.short !== 'Free time' ? (
                     <StatusDot
                       tone={
@@ -372,7 +371,7 @@ export default async function ShipmentsPage({
             <a key={r.id} href={`/app/shipments/${r.ref}`} className="item item-col">
               <span className="item-top">
                 <span className="num">{r.ref}</span>
-                <StatusDot tone={dotTone(r.state.tone)}>{r.state.label}</StatusDot>
+                <StatusDot tone={r.state.tone}>{r.state.label}</StatusDot>
               </span>
               <span className="item-line">
                 {routeLabel(r.originName, r.destinationName)} ·{' '}

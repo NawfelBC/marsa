@@ -20,7 +20,7 @@ export const STATUS: Record<TenderStatus, { text: string; tone: Tone }> = {
   parsing: { text: 'Reading the file', tone: 'muted' },
   mapping_review: { text: 'Check the columns', tone: 'accent' },
   pricing: { text: 'Pricing', tone: 'muted' },
-  review: { text: 'Ready for review', tone: 'info' },
+  review: { text: 'Ready for review', tone: 'accent' },
   completed: { text: 'Sent to customer', tone: 'ok' },
   failed: { text: 'Stopped', tone: 'crit' },
 };

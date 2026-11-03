@@ -135,7 +135,7 @@ test.describe('Document X-ray (KCS-10342)', () => {
       'matches the packing list',
     );
     await expect(m.getByRole('button', { name: 'Send correction request' })).toBeVisible();
-    await expect(m.getByRole('button', { name: 'Not a mismatch' })).toBeVisible();
+    await expect(m.getByRole('button', { name: 'Mark as correct' })).toBeVisible();
 
     const results = await new AxeBuilder({ page }).analyze();
     expect(

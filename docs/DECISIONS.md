@@ -1784,3 +1784,23 @@ with B-numbers added on main meanwhile.
   when set). Segmented controls stay only for choosing a value inside a page (X-ray boxes and view, the
   map's toggles, a crew member's mode, Replay's speed, form fields, the theme).
   - To reverse: the `seg` class on those navs and the chip/fbtn rules.
+- **UI11 (2026-11-03, ui-audit D11 + D7: one status map; links blue). Pilot, waiting for Nawfel's
+  before/after check.** `STATUS_COLOUR` in `packages/ui/src/status.tsx` is the only place a status gets
+  its colour; StatusDot and Badge apply it on every page. Pages pass what the state means (core's
+  ChipTone): blocked → red, needs you (`accent`) and warnings → orange, done → green, on track or waiting
+  on others (`info`) and not started → grey. The app's `dotTone` (which turned "needs you" blue, the old
+  "orange is only the person's own count" rule) is removed. States that wait for the person's decision
+  but were marked `info` now say `accent`: a customer's quote awaiting approval, an invoice line "Not in
+  quote · bill to customer?", an invoice waiting for approval, a tender ready for review. Links and focus
+  rings use the new `--link` token (blue, the info values), so orange is left for "needs you" and
+  warnings and blue means "you can click this".
+  - To reverse: map `accent` → `accent` and `info` → `info` in STATUS_COLOUR, and `--link` back to
+    `--accent-text`.
+- **UI12 (2026-11-03, ui-audit D6: header action rows). Pilot on check, X-ray and invoice detail.** A
+  header row shows at most three actions: one filled primary, the rest outlined, a destructive one in
+  danger; the rest go into the kit's `MoreMenu` ("More actions", the shipment page's "…" is the same
+  control now). Check detail: X-ray, Mark as correct, Send correction request, More (Edit request).
+  Invoice detail: Post corrected total, Post anyway, Ask supplier to correct, More (Open the approval;
+  on the phone it stays a button under the bar). One name for one action: "Mark as correct" replaces
+  "Mark B/L as correct", "B/L is correct" and "Not a mismatch" (the dialog still names the document).
+  - To reverse: restore the labels and the inline buttons.
