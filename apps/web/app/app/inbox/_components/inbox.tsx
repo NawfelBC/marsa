@@ -605,7 +605,7 @@ export function InboxDesktop({
   return (
     <>
       <header className="inb-head">
-        <div className="list-title" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+        <div className="list-title">
           <h1 className="h1 sm">Inbox</h1>
           <span className="meta num">{inboxSummary(data.counts)}</span>
         </div>
