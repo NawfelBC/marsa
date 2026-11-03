@@ -1766,3 +1766,10 @@ with B-numbers added on main meanwhile.
   its source) is kept: it is the link, not decoration. Results' biggest catches show their currency;
   their cents stay, as on the invoice pages (the audit's "AED 12,064.37" was a count-up mid-frame).
   - To reverse: the variants in workbench, ask-customer, team-forms, knowledge forms and confirm.tsx.
+- **UI8 (2026-11-03, Home's design reference follows the polish).** Nawfel approved, having seen Home
+  before/after: `design/screens/Main` and `PhoneHome` now use the page frame's padding (24/32/48 instead of
+  52/64/44), have no glow, and their CSS is snapped to the app's scale by the same rules as UI1
+  (`ui-audit/scripts/snap-mockup.py`: spacings, font sizes, weights, radii, as px). The references were
+  re-rendered (`pnpm design:render --only Main,PhoneHome`); `home-design.spec.ts` passes at its unchanged
+  limits (1 % desktop, 2 % phone).
+  - To reverse: revert the two mockups and their four reference PNGs.
