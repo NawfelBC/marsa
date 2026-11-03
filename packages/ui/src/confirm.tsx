@@ -81,7 +81,15 @@ export function ConfirmButton({
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" form={form} name={name} value={value} onClick={confirm}>
+            {/* A destructive trigger (danger) stays destructive in the dialog. */}
+            <Button
+              type="submit"
+              variant={trigger.variant === 'danger' ? 'danger' : 'primary'}
+              form={form}
+              name={name}
+              value={value}
+              onClick={confirm}
+            >
               {confirmLabel ?? children}
             </Button>
           </>

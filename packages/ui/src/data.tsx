@@ -219,6 +219,11 @@ export interface DataTableProps<Row> {
   footer?: ReactNode;
   /** `roomy` 36/46 (Shipments), `compact` 40 rows with 14 px sides (Approvals, Settings). */
   density?: 'default' | 'roomy' | 'compact';
+  /**
+   * The list has no data at all (not a filter that matched nothing): only the empty state shows, without
+   * column headers that describe nothing yet.
+   */
+  bare?: boolean;
   className?: string;
 }
 
@@ -235,8 +240,10 @@ export function DataTable<Row>({
   rowHref,
   footer,
   density = 'default',
+  bare,
   className,
 }: DataTableProps<Row>) {
+  if (bare && rows.length === 0) return <div className={cx('tbl-bare', className)}>{empty}</div>;
   const hide = (col: Column<Row>) =>
     cx(col.hideBelow && `hide-lt-${col.hideBelow}`, col.hideNarrow && 'hide-narrow') || undefined;
   return (
