@@ -60,17 +60,21 @@ export function NewShipmentForm({ customers }: { customers: Array<{ value: strin
         <fieldset className="fs">
           <legend>Route</legend>
           <div className="grid2">
+            <Label label="Origin" error={e.originName}>
+              <Input name="originName" defaultValue={v('originName')} placeholder="e.g. Ningbo" />
+            </Label>
             <Label label="Origin code" help="UN/LOCODE, like CNNGB" error={e.originCode}>
               <Input name="originCode" defaultValue={v('originCode')} autoComplete="off" />
             </Label>
-            <Label label="Origin" error={e.originName}>
-              <Input name="originName" defaultValue={v('originName')} placeholder="Ningbo" />
+            <Label label="Destination" error={e.destinationName}>
+              <Input
+                name="destinationName"
+                defaultValue={v('destinationName')}
+                placeholder="e.g. Jebel Ali"
+              />
             </Label>
             <Label label="Destination code" help="UN/LOCODE, like AEJEA" error={e.destinationCode}>
               <Input name="destinationCode" defaultValue={v('destinationCode')} autoComplete="off" />
-            </Label>
-            <Label label="Destination" error={e.destinationName}>
-              <Input name="destinationName" defaultValue={v('destinationName')} placeholder="Jebel Ali" />
             </Label>
           </div>
         </fieldset>
@@ -113,18 +117,6 @@ export function NewShipmentForm({ customers }: { customers: Array<{ value: strin
             </Label>
           </div>
         </fieldset>
-      </div>
-      <aside className="form-aside">
-        <section className="panel" aria-label="What happens next">
-          <div className="kpi">
-            <span className="meta">Document checklist</span>
-            <span>Created from your requirement templates for this mode and direction.</span>
-          </div>
-          <div className="kpi">
-            <span className="meta">Emails</span>
-            <span>Your crew links emails about it to the shipment from now on.</span>
-          </div>
-        </section>
         <div className="form-submit">
           {state.message ? (
             <span className="ap-err" role="alert">
@@ -138,6 +130,18 @@ export function NewShipmentForm({ customers }: { customers: Array<{ value: strin
             Cancel
           </Button>
         </div>
+      </div>
+      <aside className="form-aside">
+        <section className="panel" aria-label="What happens next">
+          <div className="kpi">
+            <span className="meta">Document checklist</span>
+            <span>Created from your requirement templates for this mode and direction.</span>
+          </div>
+          <div className="kpi">
+            <span className="meta">Emails</span>
+            <span>Your crew links emails about it to the shipment from now on.</span>
+          </div>
+        </section>
       </aside>
     </form>
   );
