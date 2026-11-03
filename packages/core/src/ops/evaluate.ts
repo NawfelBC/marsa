@@ -244,8 +244,10 @@ export interface AlertPlan {
 /**
  * How often an active alert is sent again: every 30 minutes by default (07 §5); the budget warning
  * once, and the budget overrun hourly (06 §12). null means never again while it stays active.
+ * A missed brief is sent once: it cannot be un-missed that day, so reminders only add noise (B226).
  */
 export function refireMinutesFor(c: AlertCondition, t: OpsThresholds): number | null {
+  if (c.alertKey === 'brief.missed') return null;
   if (c.alertKey === 'ai.budget')
     return c.severity === 'warning' ? null : t.alerts.aiBudget.criticalRefireMinutes;
   return t.alerts.refireMinutes;

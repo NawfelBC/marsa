@@ -156,7 +156,7 @@ describe('planAlerts (dedupe, 30 min)', () => {
 });
 
 describe('refireMinutesFor (06 §12)', () => {
-  const c = (alertKey: 'ai.budget' | 'connection.error', severity: 'warning' | 'critical') =>
+  const c = (alertKey: 'ai.budget' | 'connection.error' | 'brief.missed', severity: 'warning' | 'critical') =>
     ({
       key: 'k',
       alertKey,
@@ -167,8 +167,9 @@ describe('refireMinutesFor (06 §12)', () => {
       threshold: '',
       link: '',
     }) as const;
-  it('sends the budget warning once, the overrun hourly, others every 30 minutes', () => {
+  it('sends the budget warning and a missed brief once, the overrun hourly, others every 30 minutes', () => {
     expect(refireMinutesFor(c('ai.budget', 'warning'), DEFAULT_OPS_THRESHOLDS)).toBeNull();
+    expect(refireMinutesFor(c('brief.missed', 'critical'), DEFAULT_OPS_THRESHOLDS)).toBeNull();
     expect(refireMinutesFor(c('ai.budget', 'critical'), DEFAULT_OPS_THRESHOLDS)).toBe(60);
     expect(refireMinutesFor(c('connection.error', 'critical'), DEFAULT_OPS_THRESHOLDS)).toBe(30);
   });

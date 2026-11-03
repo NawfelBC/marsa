@@ -1530,3 +1530,9 @@ Format: date · decision · reason · how to reverse.
   - To reverse: revert the commit and migration 0033 (drop the two tenant triggers and restore 0032's
     audit function).
 
+- **B226 (2026-11-03, a missed brief alerts once, Nawfel's request).** `brief.missed` holds from 15 minutes
+  after the brief was due until local midnight, and as a critical alert it was re-sent every 30 minutes all
+  day (six emails for Altys on 2026-11-03, whose brief was due while the scale-to-zero demo was asleep, B93).
+  A missed brief cannot be un-missed that day, so `refireMinutesFor` now sends it once; the console still
+  shows it active, and "Resolved" follows when it clears. Not changed: waking the app for scheduled jobs.
+  - To reverse: drop the `brief.missed` line in `refireMinutesFor`.

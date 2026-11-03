@@ -222,7 +222,7 @@ List of `eval_runs` (suite, provider, model map, prompt versions, pass rate, cos
 
 ## 5. Alerts
 
-Evaluated by a cron job `ops.alerts_check` every 5 minutes. Thresholds live in `packages/core/src/ops/alerts.ts` with env overrides; alerts are deduplicated (same alert key re-fires at most once per 30 min while active) and send a "resolved" message when cleared. Delivery goes through `internalNotify` (D4): email via `SystemMailer` to `OPERATOR_ALERT_EMAIL` and WhatsApp to `OPERATOR_ALERT_WHATSAPP` (in dev/demo, the simulator). Every alert includes tenant, metric, value, threshold and a link to the relevant `/ops` page.
+Evaluated by a cron job `ops.alerts_check` every 5 minutes. Thresholds live in `packages/core/src/ops/alerts.ts` with env overrides; alerts are deduplicated (same alert key re-fires at most once per 30 min while active; a missed brief is sent once, B226) and send a "resolved" message when cleared. Delivery goes through `internalNotify` (D4): email via `SystemMailer` to `OPERATOR_ALERT_EMAIL` and WhatsApp to `OPERATOR_ALERT_WHATSAPP` (in dev/demo, the simulator). Every alert includes tenant, metric, value, threshold and a link to the relevant `/ops` page.
 
 | Alert key | Condition (default) |
 |---|---|
