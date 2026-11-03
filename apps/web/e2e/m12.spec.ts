@@ -223,8 +223,15 @@ async function ownCompany() {
 }
 
 test.describe('Settings (M12)', () => {
-  test('every section is listed, on a phone too', async ({ page }) => {
+  test('every section is listed on a phone; a desktop opens Profile', async ({ page }, info) => {
     await signedIn(page, DEMO.khalid, '/app/settings');
+    if (info.project.name === 'desktop') {
+      // The section list sits beside every page on a desktop, so Settings opens its first section (UI14).
+      await page.waitForURL('**/app/settings/profile');
+      await expect(page.getByRole('heading', { level: 1, name: 'Your profile' })).toBeVisible();
+      await expect(page.getByRole('navigation', { name: 'Settings sections' })).toBeVisible();
+      return;
+    }
     // design/screens/PhoneSettings: the profile, Appearance, then the sections by group with their values.
     const m = main(page);
     await expect(m.getByRole('link', { name: /^Your profile/ })).toBeVisible();

@@ -1810,3 +1810,9 @@ with B-numbers added on main meanwhile.
   now open Profile, the first section, in the frame with the section list. `/app/settings` stays the
   phone's menu (More › Settings).
   - To reverse: the two hrefs in `_shell/screen.tsx` and `_shell/sidebar.tsx`.
+- **UI14 (2026-11-04, `/app/settings` on a desktop opens Profile).** Nawfel: the Settings list looked like a
+  phone screen on a desktop. It stays the phone's way into Settings (More › Settings, where the section
+  list is hidden); from 768 px `DesktopOpensProfile` replaces it with the first section, Profile, in the
+  frame with the section list, so a typed URL, a bookmark or Back never shows the phone list on a desktop
+  (it is hidden there until the switch). `m12.spec` checks both widths.
+  - To reverse: remove the component and its CSS rule.
