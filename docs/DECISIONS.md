@@ -1704,3 +1704,35 @@ Format: date · decision · reason · how to reverse.
   and running scenarios 7, 1, 10, 6 and 2 from `/ops/demo` (all Done), Q-1197's "I confirm this rate",
   Settings › Partners and the X-ray's three pages. Azure uses Blob Storage and does not write there.
   - To reverse: drop the `RUN mkdir` line and the setup's `user: root` and `chown`.
+
+## UI polish pass (2026-11-03)
+
+Nawfel's brief: a presentation-only polish pass so a new operations user understands every screen at once,
+on the branch `ui-polish` (audit: `ui-audit/AUDIT.md`, follow-ups: `ui-audit/FOLLOWUPS.md`). Nawfel decided
+(2026-11-03): consistency wins over the mockups, Home's large greeting is the one exception, every departure
+from `design/` is logged here, and the header glow goes. Entries are numbered UI1… so they cannot collide
+with B-numbers added on main meanwhile.
+
+- **UI1 (2026-11-03, scale tokens and one frame for every page).** `marsa.css` had colour tokens only; every
+  size was a raw value (about 1,300 spacings, 520 font sizes in 30 values, 264 weights, 203 radii), and each
+  screen's mockup brought its own title size and padding, so the title sat at 10 x positions and 9 sizes.
+  Now: a 2/4 px spacing scale (`--space-*`), ten type sizes (`--fs-caption` 11.5 … `--fs-hero` 56), three
+  weights, five radii, two control heights (28/32, 36/44 on phones), and the page frame
+  (`--page-pad-*`). A one-off script (`ui-audit/scripts/tokenise-css.py`) moved every rule outside the
+  landing page onto the scale; values between steps snapped to the nearest (ties: paddings up, gaps down),
+  550 weights became 500, every page title 22 px. The main panel's per-screen paddings (`tight`, `sd`,
+  `crew`, `reports`, `home`: 20/32 … 52/64) are gone; split views put their headers on the same inset.
+  Departures from the mockups: per-screen title sizes and paddings, Home's padding (its 34 px greeting
+  stays), the large button size (36 → 32; phones 48 → 44). The landing page keeps its own values.
+  - To reverse: revert the commit; the script is idempotent only on the old file.
+- **UI2 (2026-11-03, no glow in the app).** The main panel's top-right radial glow and the hero glow behind
+  Live, Results and Replay were decorative gradients in the app, which the design rules keep for the
+  landing page. Both are flat surfaces now; `--pg-glow` is removed. Home's pixel test
+  (`home-design.spec.ts`) no longer matches `design/reference` (desktop 2.7 %, phone 2.9 %); the
+  reference is re-rendered only after Nawfel has seen Home before/after.
+  - To reverse: restore the two gradients and the token.
+- **UI3 (2026-11-03, phone tap targets, focus, wide tables).** On phones, text links and switches get a
+  44 px tall hit area from a pseudo-element (nothing moves); tab focus rings are drawn inside the tab, so
+  clipped list headers no longer cut them; a table wider than its box shows a soft edge on the side that
+  scrolls (all tables already scroll inside `.tbl-wrap`).
+  - To reverse: remove the three rules.
