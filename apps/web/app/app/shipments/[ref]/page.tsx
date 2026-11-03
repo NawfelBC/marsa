@@ -47,7 +47,10 @@ import { shellData } from '../../_shell/data';
 import { QuickApprove } from '../../approvals/_components/quick-approve';
 import { AppScreen } from '../../_shell/screen';
 import { CheckMoneyButton } from './money-check';
+import { HistorySection } from '../../_components/history';
+import { activityPageNumber, shipmentActivity } from './activity/activity-view';
 import { ShipmentMoreMenu } from './more-menu';
+import { NoteForm } from './note-form';
 import { FreeTimeRows, MilestoneTimeline } from './tracking';
 
 export const metadata: Metadata = { title: 'Shipment' };
@@ -88,8 +91,11 @@ const DOC_NAMES: Record<string, string> = {
 const stepMeta = (s: JourneyStep) =>
   s.detail ? <span className={s.blocked ? 'c-crit' : undefined}>{s.detail}</span> : undefined;
 
-/** The desktop tabs: Overview shows everything, Documents and Emails only their own section. */
-const TABS = ['overview', 'documents', 'emails'] as const;
+/**
+ * The desktop tabs, all under the shipment's own header (ui-audit UI15): Overview is the summary (what needs
+ * attention, the latest emails), Documents and Emails their full lists, Activity every event and notes.
+ */
+const TABS = ['overview', 'documents', 'emails', 'activity'] as const;
 type Tab = (typeof TABS)[number];
 const parseTab = (value: unknown): Tab => TABS.find((t) => t === value) ?? 'overview';
 
@@ -101,7 +107,8 @@ export default async function ShipmentPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const ref = decodeURIComponent((await params).ref);
-  const tab = parseTab((await searchParams).tab);
+  const query = await searchParams;
+  const tab = parseTab(query.tab);
   const { scope, tenant, rules, user, now } = await shellData();
   const tz = tenant.timezone;
   const detail = await shipmentViewsRepo.detail(scope, ref, {
@@ -213,7 +220,19 @@ export default async function ShipmentPage({
       </Button>
     ) : null
   ) : null;
-  const moreMenu = <ShipmentMoreMenu activityHref={`/app/shipments/${docRef}/activity`} />;
+  const moreMenu = <ShipmentMoreMenu activityHref={`/app/shipments/${docRef}?tab=activity`} />;
+  // The Activity tab: the same events and notes as the phone's activity screen.
+  const activityPage = activityPageNumber(query.page);
+  const activity =
+    tab === 'activity'
+      ? await shipmentActivity({
+          scope,
+          shipmentId: shipment.id,
+          timeZone: tz,
+          page: activityPage,
+          pageHref: (p) => `/app/shipments/${docRef}?tab=activity&page=${p}`,
+        })
+      : null;
 
   // What is missing comes first; the rest keep their order (design/screens/ShipmentDetail).
   const ordered = [...requirements].sort(
@@ -239,6 +258,7 @@ export default async function ShipmentPage({
       href: `/app/shipments/${docRef}/documents/${r.id}`,
     };
   });
+  const attentionDocs = docRows.filter((d) => d.state === 'missing' || d.state === 'received');
   const docRow = (d: (typeof docRows)[number], phone = false) => (
     <a key={d.id} href={d.href} className="doc">
       <span className={`s s-${d.st.tone}`} aria-hidden="true">
@@ -484,11 +504,20 @@ export default async function ShipmentPage({
         <a href={`/app/shipments/${docRef}?tab=emails`} {...tabState(tab === 'emails')}>
           Emails <span className="num">{emails.count}</span>
         </a>
-        <a href={`/app/shipments/${docRef}/activity`}>Activity</a>
+        <a href={`/app/shipments/${docRef}?tab=activity`} {...tabState(tab === 'activity')}>
+          Activity
+        </a>
       </nav>
       <div className="sd-cols">
         <div className="sd-main">
-          {tab !== 'emails' ? (
+          {activity ? (
+            <section className="stack" aria-label="Timeline" style={{ gap: 16 }}>
+              <NoteForm shipmentRef={shipment.ref} />
+              {activity.timeline}
+              {activity.paging}
+            </section>
+          ) : null}
+          {tab === 'overview' || tab === 'documents' ? (
             <section className="sec" id="documents" aria-label="Documents">
               <div className="sec-head">
                 <div>
@@ -508,13 +537,30 @@ export default async function ShipmentPage({
                 </div>
               ) : (
                 <div className="panel">
-                  {docRows.map((d) => docRow(d))}
-                  {otherRows}
+                  {tab === 'documents' ? (
+                    <>
+                      {docRows.map((d) => docRow(d))}
+                      {otherRows}
+                    </>
+                  ) : (
+                    // The overview: only what needs attention; the full list is the Documents tab.
+                    <>
+                      {attentionDocs.map((d) => docRow(d))}
+                      {attentionDocs.length === 0 ? (
+                        <p className="doc doc-note meta">
+                          Nothing needs attention: every document due is in.
+                        </p>
+                      ) : null}
+                      <a href={`/app/shipments/${docRef}?tab=documents`} className="doc doc-more">
+                        See all {docRows.length + otherRows.length} documents →
+                      </a>
+                    </>
+                  )}
                 </div>
               )}
             </section>
           ) : null}
-          {tab !== 'documents' ? (
+          {tab === 'overview' || tab === 'emails' ? (
             <section className="sec" id="emails" aria-label="Linked emails">
               <div className="sec-head">
                 <div>
@@ -529,12 +575,28 @@ export default async function ShipmentPage({
                   </EmptyState>
                 </div>
               ) : (
-                <div className="panel">{emailRows}</div>
+                <div className="panel">
+                  {emailRows}
+                  {tab === 'overview' && emails.count > 0 ? (
+                    <a href={`/app/shipments/${docRef}?tab=emails`} className="doc doc-more">
+                      See all {emails.count} emails →
+                    </a>
+                  ) : null}
+                </div>
               )}
             </section>
           ) : null}
         </div>
         <aside className="sd-aside" aria-label="Parties, money and activity">
+          {activity ? (
+            <HistorySection
+              scope={scope}
+              subjectType="shipment"
+              subjectIds={[shipment.id]}
+              timeZone={tz}
+              variant="desktop"
+            />
+          ) : null}
           {partiesList.length > 0 ? (
             <Section title="Parties">
               <dl className="kv">
@@ -550,23 +612,25 @@ export default async function ShipmentPage({
           <FreeTimeRows clocks={detail.clocks} />
           <MilestoneTimeline milestones={detail.milestones} now={now} tz={tz} />
           {moneyBlock}
-          <Section
-            title="Activity"
-            className="sd-rail"
-            action={
-              <a className="lnk" href={`/app/shipments/${docRef}/activity`}>
-                See all · add a note
-              </a>
-            }
-          >
-            {activityItems.length === 0 ? (
-              <p className="meta" style={{ margin: 0 }}>
-                No activity yet.
-              </p>
-            ) : (
-              <Timeline label="Shipment timeline" items={activityItems} />
-            )}
-          </Section>
+          {activity ? null : (
+            <Section
+              title="Activity"
+              className="sd-rail"
+              action={
+                <a className="lnk" href={`/app/shipments/${docRef}?tab=activity`}>
+                  See all · add a note
+                </a>
+              }
+            >
+              {activityItems.length === 0 ? (
+                <p className="meta" style={{ margin: 0 }}>
+                  No activity yet.
+                </p>
+              ) : (
+                <Timeline label="Shipment timeline" items={activityItems} />
+              )}
+            </Section>
+          )}
         </aside>
       </div>
     </>

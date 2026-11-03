@@ -4415,6 +4415,14 @@ ul.plain-list {
 .app a.doc:hover {
   background: var(--subtle);
 }
+/* The overview's way to the full list ("See all 8 documents") and its all-clear line (UI15). */
+.app a.doc.doc-more {
+  color: var(--link);
+  font-weight: var(--fw-medium);
+}
+.doc.doc-note {
+  margin: 0;
+}
 .doc .s {
   width: 20px;
   height: 20px;
@@ -7630,7 +7638,7 @@ a.nt-row:hover {
   width: 100%;
   max-width: var(--form-max);
 }
-/* A desktop opens Profile instead (DesktopOpensProfile); the phone's list never shows there meanwhile. */
+/* A desktop opens Profile instead (DesktopReplace); the phone's list never shows there meanwhile. */
 @media (min-width: 768px) {
   .set-index > :not(.set-index-head) {
     visibility: hidden;

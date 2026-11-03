@@ -1,13 +1,13 @@
-import { CREW } from '@marsa/core/crew';
-import { clockTime, shortDate } from '@marsa/core/metrics';
 import { shipmentsRepo } from '@marsa/db';
-import { Breadcrumbs, Button, EmptyState, Section, Timeline } from '@marsa/ui';
+import { Breadcrumbs, Section } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { DesktopReplace } from '../../../_components/desktop-replace';
 import { HistorySection } from '../../../_components/history';
 import { shellData } from '../../../_shell/data';
 import { AppScreen } from '../../../_shell/screen';
 import { NoteForm } from '../note-form';
+import { activityPageNumber, shipmentActivity } from './activity-view';
 
 export const metadata: Metadata = { title: 'Shipment activity' };
 
@@ -25,65 +25,25 @@ export default async function ShipmentActivityPage({
   const { scope, tenant } = await shellData();
   const shipment = await shipmentsRepo.getShipmentByRef(scope, ref);
   if (!shipment) notFound();
-  const requested = Number((await searchParams).page ?? '1');
-  const page = Number.isInteger(requested) && requested > 0 ? requested : 1;
-  const { events, total } = await shipmentsRepo.activityPage(scope, shipment.id, page);
-  const pages = Math.max(1, Math.ceil(total / shipmentsRepo.ACTIVITY_PAGE_SIZE));
+  const page = activityPageNumber((await searchParams).page);
   const tz = tenant.timezone;
   const base = `/app/shipments/${encodeURIComponent(shipment.ref)}`;
-  const items = events.map((e, i) => ({
-    id: e.id,
-    title: e.body ? (
-      <>
-        {e.title}
-        <span style={{ display: 'block', fontWeight: 400, whiteSpace: 'pre-line', marginTop: 4 }}>
-          {e.body}
-        </span>
-      </>
-    ) : (
-      e.title
-    ),
-    meta: `${shortDate(e.occurredAt, tz)} ${clockTime(e.occurredAt, tz)}${
-      e.actorRoleKey ? ` · ${CREW[e.actorRoleKey].title}` : ''
-    }`,
-    state: page === 1 && i === 0 ? ('now' as const) : ('done' as const),
-  }));
-  const timeline =
-    items.length === 0 ? (
-      <EmptyState title="No activity yet">
-        Emails, documents, the crew&rsquo;s work and notes appear here.
-      </EmptyState>
-    ) : (
-      <Timeline label="Shipment timeline" items={items} />
-    );
-  const paging =
-    pages > 1 ? (
-      <nav aria-label="Pages" className="cluster" style={{ gap: 8, justifyContent: 'space-between' }}>
-        {page > 1 ? (
-          <Button href={`${base}/activity?page=${page - 1}`} size="sm">
-            Newer
-          </Button>
-        ) : (
-          <span />
-        )}
-        <span className="meta num">
-          Page {page} of {pages} · {total} events
-        </span>
-        {page < pages ? (
-          <Button href={`${base}/activity?page=${page + 1}`} size="sm">
-            Older
-          </Button>
-        ) : (
-          <span />
-        )}
-      </nav>
-    ) : null;
+  const { timeline, paging, total } = await shipmentActivity({
+    scope,
+    shipmentId: shipment.id,
+    timeZone: tz,
+    page,
+    pageHref: (p) => `${base}/activity?page=${p}`,
+  });
+  // A desktop shows the activity as the shipment page's Activity tab, under the shipment's own header.
+  const tabHref = `${base}?tab=activity${page > 1 ? `&page=${page}` : ''}`;
   return (
     <AppScreen
       active="shipments"
       mainClassName="sd"
       desktop={
         <>
+          <DesktopReplace href={tabHref} />
           <header className="sd-head">
             <Breadcrumbs
               items={[
@@ -101,7 +61,7 @@ export default async function ShipmentActivityPage({
             <a href={base}>Overview</a>
             <a href={`${base}?tab=documents`}>Documents</a>
             <a href={`${base}?tab=emails`}>Emails</a>
-            <a href={`${base}/activity`} className="on" aria-current="page">
+            <a href={`${base}?tab=activity`} className="on" aria-current="page">
               Activity
             </a>
           </nav>

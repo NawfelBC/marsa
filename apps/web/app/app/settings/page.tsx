@@ -16,7 +16,7 @@ import {
   type SectionGroup,
   type SettingsSection,
 } from './_components/frame';
-import { DesktopOpensProfile } from './_components/desktop-opens-profile';
+import { DesktopReplace } from '../_components/desktop-replace';
 import { connectedServices, expiringNote } from './_lib/index-values';
 
 export const metadata: Metadata = { title: 'Settings' };
@@ -48,7 +48,7 @@ export default async function SettingsIndex() {
 
   const content = (
     <div className="set-index">
-      <DesktopOpensProfile />
+      <DesktopReplace href="/app/settings/profile" />
       {/* The desktop header every page has; the phone names the page in its top bar. */}
       <header className="list-title set-index-head">
         <h1 className="h1">Settings</h1>

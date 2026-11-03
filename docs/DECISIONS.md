@@ -1816,3 +1816,13 @@ with B-numbers added on main meanwhile.
   frame with the section list, so a typed URL, a bookmark or Back never shows the phone list on a desktop
   (it is hidden there until the switch). `m12.spec` checks both widths.
   - To reverse: remove the component and its CSS rule.
+- **UI15 (2026-11-04, a shipment's tabs each mean something).** Nawfel: Documents did nothing (Overview
+  already showed the whole list) and Activity opened another page. Now every tab sits under the shipment's
+  own header: Overview is the summary (the documents that need attention, missing or in but not checked,
+  with "See all N documents →", and the latest emails with "See all N emails →"); Documents and Emails are
+  the full lists; Activity (`?tab=activity`) is the note form and every event, with the shipment's
+  history on top of the right column. The events come from the same `shipmentsRepo.activityPage` the
+  phone's activity screen uses (`activity-view.tsx`, shared). `/activity` stays the phone's screen; on a
+  desktop it opens the tab (`DesktopReplace`, also used by Settings since UI14). Every "All activity"
+  link on the desktop opens the tab. Tests follow (`m2`, `shipment-documents`).
+  - To reverse: drop `activity` from TABS and the overview filter; point the links back to `/activity`.

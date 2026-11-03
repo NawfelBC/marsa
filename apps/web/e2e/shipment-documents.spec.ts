@@ -132,7 +132,7 @@ test('documents: read values with their confidence, Mark verified, Not needed wi
   await expect(main(page).getByText(/Verified by Khalid Test/)).toBeVisible();
   await expect(page.locator('button:visible', { hasText: 'Mark verified' })).toHaveCount(0);
 
-  await page.goto('/app/shipments/SD-1001');
+  await page.goto('/app/shipments/SD-1001?tab=documents');
   await main(page)
     .getByRole('link', { name: /Packing list/ })
     .first()
@@ -153,9 +153,10 @@ test('activity: every event, a note that tells the colleague it mentions, and th
   const c = await company();
   await signedIn(page, c.email, '/app/shipments/SD-1001', password);
   await main(page)
-    .getByRole('link', { name: /See all/ })
+    .getByRole('link', { name: /^See all( · add a note)?$/ })
+    .first()
     .click();
-  await expect(page).toHaveURL(/\/app\/shipments\/SD-1001\/activity/);
+  await expect(page).toHaveURL(/\/app\/shipments\/SD-1001(\/activity|\?tab=activity)/);
   await main(page).getByLabel('Add a note').fill('@Reema the shipper will call about the invoice');
   await main(page).getByRole('button', { name: 'Add note' }).click();
   await expect(
@@ -180,7 +181,7 @@ test('a stored file may be framed by Marsa itself only', async ({ request }) => 
   expect(page.headers()['content-security-policy']).toContain("frame-src 'self'");
 });
 
-test('tabs: Documents and Emails each show their own section, and the tab reads as current', async ({
+test('tabs: Overview sums up, Documents, Emails and Activity show their own content', async ({
   page,
 }, info) => {
   test.skip(info.project.name !== 'desktop', 'the phone layout has no tabs; it shows every section');
@@ -191,6 +192,8 @@ test('tabs: Documents and Emails each show their own section, and the tab reads 
   const emails = main(page).getByRole('region', { name: 'Linked emails' });
   await expect(documents).toBeVisible();
   await expect(emails).toBeVisible();
+  // The overview links to each full list.
+  await expect(documents.getByRole('link', { name: /^See all \d+ documents/ })).toBeVisible();
 
   await tabs.getByRole('link', { name: /Documents/ }).click();
   await expect(page).toHaveURL(/\?tab=documents$/);
@@ -203,6 +206,13 @@ test('tabs: Documents and Emails each show their own section, and the tab reads 
   await expect(page).toHaveURL(/\?tab=emails$/);
   await expect(tabs.getByRole('link', { name: /Emails/ })).toHaveAttribute('aria-current', 'page');
   await expect(emails.getByRole('heading', { name: 'Emails' })).toBeVisible();
+  await expect(documents).toHaveCount(0);
+
+  // Activity stays under the shipment's own header, with the note form and the history.
+  await tabs.getByRole('link', { name: 'Activity' }).click();
+  await expect(page).toHaveURL(/\?tab=activity$/);
+  await expect(tabs.getByRole('link', { name: 'Activity' })).toHaveAttribute('aria-current', 'page');
+  await expect(main(page).getByLabel('Add a note')).toBeVisible();
   await expect(documents).toHaveCount(0);
 
   // An unknown tab falls back to the overview.

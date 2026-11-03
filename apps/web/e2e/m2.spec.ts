@@ -225,7 +225,10 @@ test.describe('Shipment detail KCS-10318 (09 §1.5)', () => {
           'Received from MSC · today 08:12',
           'Not due yet · needed for customs',
         ];
+    // The desktop overview lists only what needs attention; the Documents tab has every line (UI15).
+    if (!isMobile(page)) await page.goto('/app/shipments/KCS-10318?tab=documents');
     for (const line of lines) await expect(m.getByRole('region', { name: 'Documents' })).toContainText(line);
+    if (!isMobile(page)) await page.goto('/app/shipments/KCS-10318');
     await expect(m).toContainText('Our container MSCU 6612083 arrives in Jebel Ali on 29 October.');
     await expect(m).toContainText('Ningbo Hengda Export Co.');
     await expect(m).toContainText('Sino Bridge Logistics');
@@ -257,7 +260,7 @@ test.describe('Shipment detail KCS-10318 (09 §1.5)', () => {
 
   test('a document opens as a PDF; another tenant’s file is a 404', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
-    await signedIn(page, DEMO.faisal, '/app/shipments/KCS-10318');
+    await signedIn(page, DEMO.faisal, '/app/shipments/KCS-10318?tab=documents');
     // The row opens the document viewer (02 §2.6); the file itself is behind "Open the file".
     await main(page)
       .getByRole('region', { name: 'Documents' })
@@ -334,6 +337,8 @@ test.describe('New shipment', () => {
     await expect(page).toHaveURL(/\/app\/shipments\/[A-Z0-9]+-\d+$/);
     const m = main(page);
     await expect(m.getByRole('heading', { level: 1 })).toHaveText('Frankfurt → Dubai');
+    // The checklist in full is the Documents tab (the overview lists what needs attention).
+    await page.goto(`${new URL(page.url()).pathname}?tab=documents`);
     await expect(m).toContainText('Air waybill');
     await expect(m).toContainText('Commercial invoice');
     // Both submissions are in the request log with the user, tenant and page (07 §4.2).
