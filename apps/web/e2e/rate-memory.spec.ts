@@ -170,6 +170,14 @@ test('a quote priced from rate memory: banner, and Approve waits for "I confirm 
   test.skip(testInfo.project.name !== 'desktop', 'the desktop decision bar');
   const c = await company();
   try {
+    // "Ask partners for fresh rates" hands over to the Procurement Officer.
+    await rawDb(c.db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: c.tenantId, roleKey: 'procurement_officer', enabled: true, mode: 'normal' })
+      .onConflictDoUpdate({
+        target: [schema.tenantCrew.tenantId, schema.tenantCrew.roleKey],
+        set: { mode: 'normal' },
+      });
     const [obs] = await rawDb(c.db)
       .select({ id: schema.rateObservations.id })
       .from(schema.rateObservations)
@@ -233,6 +241,12 @@ test('a quote priced from rate memory: banner, and Approve waits for "I confirm 
     await record(page, `m14-approval-rate-memory-${testInfo.project.name}.png`, testInfo);
     await banner.getByRole('checkbox', { name: 'I confirm this rate' }).check();
     await expect(approve).toBeEnabled();
+    // Asked once, the button gives way to what happens next.
+    await banner.getByRole('button', { name: 'Ask partners for fresh rates' }).click();
+    await expect(
+      banner.getByRole('status').filter({ hasText: 'The Procurement Officer is drafting' }),
+    ).toBeVisible();
+    await expect(banner.getByRole('button', { name: 'Ask partners for fresh rates' })).toHaveCount(0);
     // "Wrong rate" is offered only here.
     await page.locator('button:visible', { hasText: 'Reject' }).first().click();
     await expect(page.getByRole('radio', { name: /Wrong rate/ })).toBeVisible();

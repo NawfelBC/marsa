@@ -6,7 +6,7 @@ import type pg from 'pg';
 import type { DbHandle } from '../client';
 import { unwrap, type OperatorDb, type SystemDb } from '../scope';
 import { writeOperatorAudit } from './ops';
-import { auditLog, jobEvents, messages, tenants, users } from '../schema';
+import { aiCalls, auditLog, jobEvents, messages, tenants, users } from '../schema';
 import { seedDemo, shiftDemoTenant } from '../seed';
 import { verifyDemoSeed } from '../seed/verify';
 
@@ -167,7 +167,7 @@ export async function scenarioProgress(
 ) {
   if (input.traceIds.length === 0) return { actions: [], failures: [], messages: [] };
   const d = unwrap(op);
-  const [actions, failures, stored] = await Promise.all([
+  const [actions, failedJobs, notRecorded, stored] = await Promise.all([
     // cross-tenant: one demo tenant's audit rows on the scenario traces, for the operator.
     d
       .select({ traceId: auditLog.traceId, action: auditLog.action, at: auditLog.createdAt })
@@ -199,6 +199,23 @@ export async function scenarioProgress(
           ),
         ),
       ),
+    // cross-tenant: the same tenant's AI calls with no offline recording whose caller went on with its
+    // written fallback, so the job did not fail but the scenario still shows "not recorded".
+    d
+      .select({
+        traceId: aiCalls.traceId,
+        jobName: aiCalls.promptKey,
+        error: aiCalls.errorMessage,
+        at: aiCalls.createdAt,
+      })
+      .from(aiCalls)
+      .where(
+        and(
+          eq(aiCalls.tenantId, tenantId),
+          inArray(aiCalls.traceId, input.traceIds),
+          ilike(aiCalls.errorMessage, 'No recording for%'),
+        ),
+      ),
     input.messageIds.length
       ? // cross-tenant: the injected messages of that tenant.
         d
@@ -207,7 +224,7 @@ export async function scenarioProgress(
           .where(and(eq(messages.tenantId, tenantId), inArray(messages.id, input.messageIds)))
       : Promise.resolve([]),
   ]);
-  return { actions, failures, messages: stored };
+  return { actions, failures: [...failedJobs, ...notRecorded], messages: stored };
 }
 
 /**

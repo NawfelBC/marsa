@@ -6,6 +6,7 @@ import { createTestTenant, createTestUser, dbErrorText, testDb } from '../test/f
 import { crewSystemRepo, demoAdminRepo, opsRepo, tenantsRepo } from './repos';
 import { asOperator, asSystem, unwrap } from './scope';
 import {
+  aiCalls,
   auditLog,
   briefs,
   connections,
@@ -176,6 +177,22 @@ describe('demo scenario runs (09 §3.3)', () => {
       },
       { tenantId: t.id, jobName: 'quote.price', jobId: 'j1', status: 'retrying', traceId: trace },
     ]);
+    // An AI call with no offline recording whose caller went on with its written fallback.
+    const aiCall = {
+      promptKey: 'rates.draft_request',
+      promptVersion: 1,
+      provider: 'fake',
+      model: 'fake:replay',
+      tier: 'fast' as const,
+      errorKind: 'provider_error' as const,
+      errorMessage: 'No recording for rates.draft_request (e136fc37d563). Input: {}',
+      traceId: trace,
+    };
+    await d.insert(aiCalls).values([
+      { ...aiCall, tenantId: t.id },
+      { ...aiCall, tenantId: other.id },
+      { ...aiCall, tenantId: t.id, errorMessage: 'timeout' },
+    ]);
 
     const runs = await demoAdminRepo.scenarioRuns(op, t.id);
     expect(runs).toEqual([
@@ -192,7 +209,10 @@ describe('demo scenario runs (09 §3.3)', () => {
       messageIds: [m!.id],
     });
     expect(progress.actions.map((a) => a.action)).toEqual(['quote.drafted']);
-    expect(progress.failures).toEqual([expect.objectContaining({ jobName: 'quote.price', error: 'boom' })]);
+    expect(progress.failures).toEqual([
+      expect.objectContaining({ jobName: 'quote.price', error: 'boom' }),
+      expect.objectContaining({ jobName: 'rates.draft_request', error: aiCall.errorMessage }),
+    ]);
     expect(progress.messages).toEqual([{ id: m!.id, status: 'new' }]);
     expect(await demoAdminRepo.scenarioProgress(op, t.id, { traceIds: [], messageIds: [] })).toEqual({
       actions: [],

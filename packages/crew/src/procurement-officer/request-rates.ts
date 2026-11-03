@@ -161,6 +161,9 @@ export async function requestRates(
       },
       subject: { type: 'quote', id: quote.id },
       memoryScope: { organizationId: partner.id },
+      // The deadline is clock time and the reference a counter, so a person's "Ask partners for fresh
+      // rates" can never match an offline recording: the written request below goes out instead.
+      fallbackWhenNotRecorded: true,
       ...(deps.jobId ? { jobId: deps.jobId } : {}),
     });
     firstAiCall ??= drafted.ok ? drafted.aiCallId : null;

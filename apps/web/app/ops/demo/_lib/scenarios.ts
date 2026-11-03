@@ -77,17 +77,21 @@ export function scenarioView(
   const done = actions
     .filter((a) => def.doneWhen.includes(a.action))
     .sort((a, b) => a.at.getTime() - b.at.getTime())[0];
-  if (done) return { ...base, status: 'done', elapsedMs: done.at.getTime() - started, detail: done.action };
-  const failure = progress.failures.find((f) => traces.has(f.traceId));
-  const missing = failure?.error ? /^No recording for (\S+)/.exec(failure.error) : null;
-  if (failure && missing)
-    // Offline mode met an AI call never recorded (09 §3.5): record the scenario again in live mode.
+  const failures = progress.failures.filter((f) => traces.has(f.traceId));
+  const unrecorded = failures
+    .map((f) => ({ at: f.at, missing: f.error ? /^No recording for (\S+)/.exec(f.error) : null }))
+    .find((f) => f.missing);
+  // Offline mode met an AI call never recorded (09 §3.5): record the scenario again in live mode. Shown
+  // even when the crew finished on a written fallback, so the demo checklist still catches it.
+  if (unrecorded?.missing)
     return {
       ...base,
       status: 'not_recorded',
-      elapsedMs: failure.at.getTime() - started,
-      detail: `Not recorded: ${missing[1]}`,
+      elapsedMs: unrecorded.at.getTime() - started,
+      detail: `Not recorded: ${unrecorded.missing[1]}`,
     };
+  if (done) return { ...base, status: 'done', elapsedMs: done.at.getTime() - started, detail: done.action };
+  const failure = failures[0];
   if (failure)
     return {
       ...base,

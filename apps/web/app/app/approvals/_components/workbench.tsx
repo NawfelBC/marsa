@@ -14,6 +14,7 @@ import {
   Textarea,
 } from '@marsa/ui';
 import { History, Mail, MessageCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   approveAction,
@@ -152,6 +153,14 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     error: null,
   });
   const rateMissing = Boolean(props.rateMemory) && !rateOk;
+  const router = useRouter();
+  useEffect(() => {
+    if (!askState.done) return;
+    // Approvals has no live stream: look again while the Procurement Officer drafts (seconds offline,
+    // up to a minute live) so the new approval shows up without a reload.
+    const timers = [3_000, 10_000, 30_000, 60_000].map((ms) => setTimeout(() => router.refresh(), ms));
+    return () => timers.forEach(clearTimeout);
+  }, [askState, router]);
   const [chosen, setChosen] = useState<string | null>(
     typeof props.payload?.chosenShipmentId === 'string' ? props.payload.chosenShipmentId : null,
   );
@@ -394,24 +403,30 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
               />
               <span>I confirm this rate</span>
             </label>
-            <form action={askPartners}>
-              <input type="hidden" name="quoteId" value={props.rateMemory.quoteId} />
-              {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="deciding" /> : null}
-              <Button
-                type="submit"
-                variant="secondary"
-                size="sm"
-                loading={asking}
-                disabled={!props.decidable}
-              >
-                Ask partners for fresh rates
-              </Button>
-            </form>
+            {/* Asked once, the button gives way to what happens next, so it is neither missed nor clicked twice. */}
+            {askState.done ? (
+              <p role="status">
+                <StatusDot tone="info">{askState.done}</StatusDot>
+              </p>
+            ) : (
+              <form action={askPartners}>
+                <input type="hidden" name="quoteId" value={props.rateMemory.quoteId} />
+                {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="deciding" /> : null}
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  size="sm"
+                  loading={asking}
+                  disabled={!props.decidable}
+                >
+                  Ask partners for fresh rates
+                </Button>
+              </form>
+            )}
           </>
         }
       >
         {props.rateMemory.banner.replace(/^Price from rate memory: /, '')}
-        {askState.done ? <span className="meta"> {askState.done}</span> : null}
       </Notice>
     ) : null;
   const problems = (

@@ -1536,3 +1536,15 @@ Format: date · decision · reason · how to reverse.
   A missed brief cannot be un-missed that day, so `refireMinutesFor` now sends it once; the console still
   shows it active, and "Resolved" follows when it clears. Not changed: waking the app for scheduled jobs.
   - To reverse: drop the `brief.missed` line in `refireMinutesFor`.
+
+- **B227 (2026-11-03, "Ask partners for fresh rates" works offline, Nawfel's request).** In the local offline
+  demo the button did nothing: the Procurement Officer's `rates.draft_request` input holds a clock deadline
+  ("reply by 18:21 today") and a counter (`[RR-1002]`), so no recording can ever match a person's click, and
+  the job retried on "No recording" forever. `callAi` takes `fallbackWhenNotRecorded`: offline, a missing
+  recording then fails like a provider error (written to `ai_calls` with its "No recording for …" message)
+  instead of throwing, and the officer sends its written request (as when the AI fails). 09 §3.5's "fails
+  loudly" still holds: `/ops/demo` reads those `ai_calls` too, and "Not recorded" now wins over "Done". The
+  button gives way to "Asked. The Procurement Officer is drafting the requests …" and the page refreshes a
+  few times so the new approval shows up. Also fixed the same day: the worker image bundled `sharp`, which
+  could not find its native part on Apple Silicon (`da41a395`).
+  - To reverse: drop `fallbackWhenNotRecorded` from `request-rates.ts`.

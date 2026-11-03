@@ -269,7 +269,10 @@ export const askPartnersAction = tracedAction(
       return { error: 'The Procurement Officer is not working for your company: ask partners yourself.' };
     await queue().send('rates.request', { quoteId: quoteId.data });
     revalidatePath(`/app/approvals/${pending.id}`);
-    return { error: null, done: "Asked: the partners' request waits in Approvals." };
+    return {
+      error: null,
+      done: 'Asked. The Procurement Officer is drafting the requests: they appear in Approvals in a moment.',
+    };
   },
 );
 

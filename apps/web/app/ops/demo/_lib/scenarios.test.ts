@@ -69,6 +69,27 @@ describe('demo scenario status', () => {
     expect(v).toMatchObject({ status: 'not_recorded', detail: 'Not recorded: quote.extract_request' });
   });
 
+  it('still shows "not recorded" when the crew finished on its written fallback', () => {
+    const v = scenarioView(
+      quote,
+      [step()],
+      {
+        actions: [{ traceId: 'tr-1', action: 'quote.drafted', at: at(8) }],
+        failures: [
+          {
+            traceId: 'tr-1',
+            jobName: 'rates.draft_request',
+            error: 'No recording for rates.draft_request (e136fc37d563). Input: {…}',
+            at: at(4),
+          },
+        ],
+        messages: [],
+      },
+      at(10),
+    );
+    expect(v).toMatchObject({ status: 'not_recorded', detail: 'Not recorded: rates.draft_request' });
+  });
+
   it('says when a run has been silent for 10 minutes', () => {
     expect(scenarioView(quote, [step()], none, at(11 * 60)).detail).toMatch(/No progress/);
   });

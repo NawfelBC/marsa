@@ -308,4 +308,58 @@ describe('the Procurement Officer (02 §3.7)', () => {
     });
     expect((await parseRateReply(deps(), { messageId: id })).kind).toBe('out_of_office');
   });
+
+  it.skipIf(RECORD)(
+    'offline with no recording (a clock time never recorded), the written requests go out',
+    async () => {
+      const before = now;
+      now = new Date('2026-10-27T10:13:00Z'); // 14:13 Dubai: no recording has this deadline
+      try {
+        const requestId = await inbound({
+          from: 'supply@horizonfoods.ae',
+          name: 'Daniel Costa',
+          subject: 'Sea freight Jebel Ali to Nairobi, door delivery',
+          body: 'Dear team, please quote 1 x 40HC from Jebel Ali to our warehouse in Nairobi (door delivery), foodstuff, 18,000 kg, ready 2 November. Regards, Daniel',
+          organizationId: horizon,
+          classification: 'quote_request',
+        });
+        const priced = await priceQuoteRequest(
+          {
+            ...deps(),
+            scope: forTenant(db, systemContext(t.id, newTraceId(), 'pricing_officer')),
+            send: async () => {},
+          },
+          { messageId: requestId },
+        );
+        expect(priced.kind).toBe('needs_rates');
+        now = new Date('2026-10-27T10:13:00Z'); // 14:13 Dubai: no recording has this deadline
+        const traceId = newTraceId();
+        const asked = await requestRates(
+          { ...deps(), scope: forTenant(db, systemContext(t.id, traceId, 'procurement_officer')) },
+          { quoteId: priced.quoteId! },
+        );
+        expect(asked.kind).toBe('drafted');
+        if (asked.kind !== 'drafted') return;
+        const approval = await approvalsRepo.getApproval(scope, asked.approvalId);
+        const drafts = approval!.payload.requests as Array<{ message: { subject: string; body: string } }>;
+        expect(drafts).toHaveLength(4);
+        for (const d of drafts) {
+          expect(d.message.subject).toContain(`[${asked.ref}]`);
+          expect(d.message.body).toContain('Please quote Jebel Ali to Nairobi');
+          expect(d.message.body).toContain('Please reply by');
+        }
+        // The miss is still on record, so /ops shows the call as not recorded.
+        const calls = await rawDb(db)
+          .select()
+          .from(schema.aiCalls)
+          .where(eq(schema.aiCalls.traceId, traceId));
+        expect(calls.length).toBeGreaterThan(0);
+        expect(calls.every((c) => c.errorMessage?.startsWith('No recording for rates.draft_request'))).toBe(
+          true,
+        );
+      } finally {
+        now = before;
+      }
+    },
+  );
 });

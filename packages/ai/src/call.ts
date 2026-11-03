@@ -65,6 +65,11 @@ export interface CallArgs<K extends PromptKey> {
   replayOfId?: string;
   /** A dry run (M14 shadow run): memory is read, but its use is not counted; only ai_calls is written. */
   readOnly?: boolean;
+  /**
+   * Offline, a call with no recording fails like a provider error (written to ai_calls) instead of
+   * throwing, for a caller with a written fallback whose input can never be recorded (a clock time in it).
+   */
+  fallbackWhenNotRecorded?: boolean;
 }
 
 export type AiOutcome<T> =
@@ -382,7 +387,26 @@ export async function callAi<K extends PromptKey>(
           escalated,
         };
       } catch (caught) {
-        if (caught instanceof FixtureMissingError) throw caught;
+        if (caught instanceof FixtureMissingError) {
+          if (!args.fallbackWhenNotRecorded) throw caught;
+          // The message keeps "No recording for …", so /ops still shows the call as not recorded.
+          const error = new LlmError('provider_error', caught.message, false);
+          runtime.log?.warn(
+            { event: 'ai.not_recorded_fallback', promptKey: args.promptKey, traceId: args.ctx.traceId },
+            'No offline recording: the caller uses its written fallback',
+          );
+          lastId = await record({
+            resolved,
+            prompt,
+            input: loggedInput,
+            schemaValid: false,
+            repairAttempted: false,
+            error,
+            attempt: attemptNo,
+            latencyMs: Date.now() - started,
+          });
+          return { ok: false, error, aiCallId: lastId };
+        }
         const error =
           caught instanceof LlmError ? caught : new LlmError('provider_error', String(caught), true);
         lastError = error;

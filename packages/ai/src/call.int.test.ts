@@ -388,6 +388,29 @@ describe('callAi (06 §6)', () => {
     expect(row).toMatchObject({ tenantId: null, provider: 'fake', model: 'fake:generic' });
   });
 
+  it('offline, a call with no recording throws, unless the caller has a written fallback', async () => {
+    const t = await createTestTenant(db);
+    const replay = runtime({ env: { AI_FAKE_MODE: 'replay' } });
+    const args = {
+      ctx: { tenantId: t.id, traceId: newTraceId() },
+      promptKey: 'message.classify',
+      input,
+    } as const;
+    await expect(callAi(replay, args)).rejects.toThrow(/^No recording for message\.classify/);
+
+    const traceId = newTraceId();
+    const outcome = await callAi(replay, {
+      ...args,
+      ctx: { ...args.ctx, traceId },
+      fallbackWhenNotRecorded: true,
+    });
+    expect(outcome).toMatchObject({ ok: false, error: { kind: 'provider_error', retryable: false } });
+    const found = await rows(traceId);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ errorKind: 'provider_error', schemaValid: false, costUsd: null });
+    expect(found[0]!.errorMessage).toMatch(/^No recording for message\.classify/);
+  });
+
   it('throws on invalid input (a programmer error)', async () => {
     await expect(
       callAi(runtime(), {
