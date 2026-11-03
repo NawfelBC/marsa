@@ -51,7 +51,8 @@ export default async function ResultsPage({
   const { scope, tenant, rules, now, user } = await shellData();
   const tz = tenant.timezone;
   const r = await loadResults(scope, { kind, now, timeZone: tz, rules, tenantCreatedAt: tenant.createdAt });
-  const money = (minor: number) => formatMoney(minor, r.currency).replace(`${r.currency} `, '');
+  // Exact amounts with their currency, as on the invoice pages (`AED 4,553.90`).
+  const money = (minor: number) => formatMoney(minor, r.currency);
   const reply = r.reply.medianSeconds !== null ? splitDuration(durationText(r.reply.medianSeconds)) : null;
   const maxDay = Math.max(1, ...r.perDay.map((d) => d.tasks));
   const decided = r.buckets.some((b) => b.rate !== null);
