@@ -12,7 +12,8 @@
     "test": "vitest run --passWithNoTests",
     "test:integration": "vitest run -c vitest.int.config.ts",
     "shadow-run": "tsx --env-file-if-exists=../../.env src/scripts/shadow-run.ts",
-    "shadow-run:check": "tsx --env-file-if-exists=../../.env src/scripts/shadow-check.ts"
+    "shadow-run:check": "tsx --env-file-if-exists=../../.env src/scripts/shadow-check.ts",
+    "export:prepare": "tsx src/scripts/export-prepare.ts"
   },
   "dependencies": {
     "@marsa/ai": "workspace:*",

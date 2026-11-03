@@ -13,13 +13,15 @@ Plan (tasks → files → tests):
    paint, dry ice, magnets, cylinders, Arabic) → `request.test.ts` table.
 2. [x] Company domains tell sent from received (B229): forwarding allowed sender domains + an optional
    "company email domains" on the /ops import → `rate-memory` repo int test, worker int test.
-3. [ ] `pnpm export:prepare` (B230): readpst `-e` folder → only mail in Inbox/Sent Items, last N days,
+3. [x] `pnpm export:prepare` (B230): readpst `-e` folder → only mail in Inbox/Sent Items, last N days,
    big attachments dropped, zips under 95 MB → unit tests on a generated folder.
 4. [ ] Door-to-door honesty (B231): a door request priced port to port says so (or goes to a person) →
    core test, crew int test; no recording may change.
 5. [ ] Partner directory (B232): partners with country, regions, services, emails, preferred; CSV import →
    repo int with tenancy case, e2e at 1440 and 390, both themes.
-6. [ ] The .pst path end to end on a throwaway company (readpst output through the real import).
+6. [x] The .pst path end to end: the fixture export as a .pst → `readpst -e` → `export:prepare` →
+   `shadow-run:check --input` (the real `history.import` job, a throwaway company): 58/58, 16 drafted, as
+   one zip and as four parts. A real Exchange .pst is still to try (Needs Nawfel).
 7. [ ] Review ritual: all checks, `TZ=UTC demo:check`, `seed:verify`, `shadow-run:check`, an independent
    reviewer on the diff, visual pass of the new screen; update ROYAL-CARGO-PLAN.md.
 

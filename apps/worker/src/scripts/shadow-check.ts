@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
 import { zipSync } from 'fflate';
 import { currencyExponent } from '@marsa/core/format';
 import { scoreObservations, type KeyObservation } from '@marsa/core/rate-memory';
@@ -10,12 +10,13 @@ import { deleteTenantData, rawDb, schema } from '@marsa/db/admin';
 import { buildEml, buildKanzaraExport } from '@marsa/fixtures';
 import { inArray, like, sql } from 'drizzle-orm';
 import { importExport, inShadowContext, shadowReport, shadowScope } from '../shadow-run';
-import { shadowResources } from './shadow-common';
+import { arg, shadowResources } from './shadow-common';
 
 // `pnpm shadow-run:check` (M14 §6, part of the gate): the shadow run on the generated 30-day Kanzara Cargo
 // export, offline on recorded answers by default, scored against its answer key: precision and recall per
 // source kind, with the misses and the false positives. Fails below the thresholds of 10-testing §4.4.
-// It runs on a throwaway demo company that it deletes afterwards. `--record` refreshes the recordings.
+// It runs on a throwaway demo company that it deletes afterwards. `--record` refreshes the recordings;
+// `--input` scores other files of the same export (B230).
 
 /** 10-testing §4.4: rate memory from a shadow run. */
 export const SHADOW_THRESHOLDS = { precision: 0.9, recall: 0.8 } as const;
@@ -77,17 +78,24 @@ try {
   await inShadowContext(tenantId, newTraceId(), async () => {
     const scope = shadowScope(db, tenantId);
     const { entries, key } = await buildKanzaraExport();
-    const files: Record<string, [Uint8Array, { mtime: Date }]> = {};
-    for (const e of entries)
-      files[`Kanzara Cargo/${e.file}`] = [buildEml(e.email), { mtime: new Date('2026-10-27T00:00:00Z') }];
-    const zip = zipSync(files, { level: 6 });
-    process.stdout.write(`Shadow run check: ${entries.length} emails with ${label}\n`);
-    const importId = await importExport(deps, scope, {
-      bytes: zip,
-      filename: 'kanzara-cargo-30d.zip',
-      days: 90,
+    // `--input a.zip,b.zip` (B230): the same export after another route, e.g. made a .pst, read back with
+    // `readpst -e` and split by `pnpm export:prepare`, scored against the same answer key.
+    const inputs = (arg('input') ?? '')
+      .split(',')
+      .filter(Boolean)
+      .map((p) => resolve(process.env.INIT_CWD ?? process.cwd(), p));
+    const uploads = inputs.length
+      ? inputs.map((p) => ({ bytes: new Uint8Array(readFileSync(p)), filename: basename(p) }))
+      : [{ bytes: kanzaraZip(entries), filename: 'kanzara-cargo-30d.zip' }];
+    process.stdout.write(
+      `Shadow run check: ${entries.length} emails with ${label}${inputs.length ? ` from ${uploads.map((u) => u.filename).join(', ')}` : ''}\n`,
+    );
+    const importIds: string[] = [];
+    for (const u of uploads) importIds.push(await importExport(deps, scope, { ...u, days: 90 }));
+    // One upload: that import's requests; several parts: every past email of this throwaway company.
+    const result = await shadowReport(deps, scope, {
+      importId: importIds.length === 1 ? importIds[0]! : null,
     });
-    const result = await shadowReport(deps, scope, { importId });
     const out = resolve(process.env.INIT_CWD ?? process.cwd(), 'storage/exports/shadow-check.pdf');
     mkdirSync(resolve(out, '..'), { recursive: true });
     writeFileSync(out, result.pdf);
@@ -153,6 +161,13 @@ const seconds = Math.round((Date.now() - started) / 1000);
 process.stdout.write(`Done in ${seconds} s (limit ${MAX_SECONDS} s)\n`);
 if (seconds > MAX_SECONDS) failed = true;
 process.exit(failed ? 1 : 0);
+
+function kanzaraZip(entries: Awaited<ReturnType<typeof buildKanzaraExport>>['entries']): Uint8Array {
+  const files: Record<string, [Uint8Array, { mtime: Date }]> = {};
+  for (const e of entries)
+    files[`Kanzara Cargo/${e.file}`] = [buildEml(e.email), { mtime: new Date('2026-10-27T00:00:00Z') }];
+  return zipSync(files, { level: 6 });
+}
 
 function describe(o: KeyObservation): string {
   return `${o.kind} ${o.mode} ${o.originCode}→${o.destinationCode} ${o.equipment ?? o.unit} ${o.currency} ${o.priceMinor / 10 ** currencyExponent(o.currency)} (${o.sourceKind}, ${o.sourceMessageId})`;

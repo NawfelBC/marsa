@@ -27,6 +27,7 @@
     "fixtures:export": "pnpm --filter @marsa/fixtures export",
     "shadow-run": "pnpm --filter @marsa/worker shadow-run",
     "shadow-run:check": "pnpm --filter @marsa/worker shadow-run:check",
+    "export:prepare": "pnpm --filter @marsa/worker export:prepare",
     "seed:verify": "pnpm --filter @marsa/db seed:verify",
     "demo:reset": "pnpm --filter @marsa/db seed && pnpm --filter @marsa/db seed:verify",
     "demo:check": "pnpm --filter @marsa/web exec tsx e2e/scenarios-prepare.ts && pnpm --filter @marsa/web exec playwright test -c playwright.scenarios.config.ts",

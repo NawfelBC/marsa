@@ -1580,3 +1580,24 @@ Format: date · decision · reason · how to reverse.
   integration (flat export, domain from forwarding and from the operator's list), tenancy cases for the new
   functions, e2e `rate-memory.spec.ts`.
   - To reverse: drop `domains` from `ownAddresses` and the /ops form.
+
+- **B230 (2026-11-03, `pnpm export:prepare`: a .pst made ready for "Import past emails").** A .pst holds
+  every folder and every year, readpst writes calendars as .ics and contacts as .vcf, the upload has no date
+  filter and a 100 MB limit (B222), and a Drafts folder would be read by sender, so a quote never sent
+  would count as a sold price. `pnpm export:prepare --input <readpst -e folder> [--days 90] [--until
+  YYYY-MM-DD] [--include "Folder,…"] [--out <folder>] [--part-mb 95]` (`apps/worker/src/export-prepare.ts`,
+  pure and unit-tested; the CLI in `scripts/export-prepare.ts`) keeps the `.eml` of Inbox and Sent Items
+  (the importer's own `folderOf`, Arabic names included) and of folders named with `--include`, within the
+  last N days of the newest email (or before `--until`), leaves out emails over 30 MB and undated items,
+  and writes zips under the limit, oldest first so each part holds both folders of its weeks (the import
+  reads each part's Sent Items senders as the company's people). It prints what it kept by folder and
+  month, what it left out and why, and warns when there is no Sent Items mail. Attachments are kept whole:
+  rewriting MIME to drop them would lose the rate PDFs that matter; parts carry the size instead. The
+  shadow run reads every import of the company, so several parts make one report.
+  - `pnpm shadow-run:check --input a.zip,b.zip` scores other files of the generated export against its
+    answer key. On the fixture export as a .pst (`storage/generated/shadow-export/kanzara-cargo-30d.pst`),
+    read back with `readpst -e` (libpst 0.6.76) and prepared: 58/58 precision and recall offline, the same
+    16 of 32 drafted, as one zip and as four parts. readpst kept Message-ID, In-Reply-To and References on
+    every email of that file. Not proven: a .pst exported from a real Exchange mailbox, whose sent items
+    have no transport headers (libpst rebuilds them).
+  - To reverse: delete the two files and the `export:prepare` scripts; drop `--input` from shadow-check.
