@@ -1,4 +1,5 @@
 import type { ImportSource, Mode, ObservationKind, ObservationStatus } from '@marsa/core/enums';
+import { isFreeMailDomain } from '@marsa/core/inbound';
 import { IMPORT_READ_STALL_MINUTES, type ObservationRow } from '@marsa/core/rate-memory';
 import { addDays, localDateString } from '@marsa/core/time';
 import { and, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL } from 'drizzle-orm';
@@ -272,11 +273,22 @@ export async function historyMessageIds(
   return rows.map((r) => r.id);
 }
 
+const strings = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+
+/** "@Royal.ae" → "royal.ae"; null for anything that is not a domain. */
+const domainOf = (d: string): string | null => {
+  const v = d.trim().toLowerCase().replace(/^@/, '');
+  return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v) ? v : null;
+};
+
 /**
  * The tenant's own addresses and domains, to tell sent from received in an export without folders: every
- * mailbox, every user and every forwarding sender. Free-mail domains are left to the caller to drop.
+ * mailbox, user and forwarding sender address; the forwarding settings' allowed domains, a connected
+ * mailbox's verified domains and the operator's company email domains (B229). Free-mail domains are left
+ * to the caller to drop.
  */
-export async function ownAddresses(scope: TenantDb): Promise<{ addresses: string[] }> {
+export async function ownAddresses(scope: TenantDb): Promise<{ addresses: string[]; domains: string[] }> {
   const [boxes, people, conns] = await Promise.all([
     unwrap(scope)
       .select({ a: mailboxes.address })
@@ -284,14 +296,29 @@ export async function ownAddresses(scope: TenantDb): Promise<{ addresses: string
       .where(tenantWhere(scope, mailboxes.tenantId)),
     unwrap(scope).select({ a: users.email }).from(users).where(tenantWhere(scope, users.tenantId)),
     unwrap(scope)
-      .select({ config: connections.config })
+      .select({ kind: connections.kind, config: connections.config })
       .from(connections)
-      .where(tenantWhere(scope, connections.tenantId, eq(connections.kind, 'forwarding'))),
+      .where(
+        tenantWhere(
+          scope,
+          connections.tenantId,
+          inArray(connections.kind, ['forwarding', 'outlook', 'mail_import']),
+        ),
+      ),
   ]);
-  const fromForwarding = conns.flatMap((c) => {
-    const list = (c.config as { allowedSenderAddresses?: unknown }).allowedSenderAddresses;
-    return Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : [];
-  });
+  const config = (c: (typeof conns)[number]) => c.config as Record<string, unknown>;
+  const fromForwarding = conns
+    .filter((c) => c.kind === 'forwarding')
+    .flatMap((c) => strings(config(c).allowedSenderAddresses));
+  const domains = conns.flatMap((c) =>
+    strings(
+      c.kind === 'forwarding'
+        ? config(c).allowedSenderDomains
+        : c.kind === 'outlook'
+          ? config(c).verifiedDomains
+          : config(c).companyDomains,
+    ),
+  );
   return {
     addresses: [
       ...new Set(
@@ -301,7 +328,34 @@ export async function ownAddresses(scope: TenantDb): Promise<{ addresses: string
           .map((a) => a.toLowerCase()),
       ),
     ],
+    domains: [...new Set(domains.map(domainOf).filter((d): d is string => d !== null))],
   };
+}
+
+/** The operator's "company email domains" for imports (B229), kept on the `mail_import` connection. */
+export async function companyDomains(scope: TenantDb): Promise<string[]> {
+  const [row] = await unwrap(scope)
+    .select({ config: connections.config })
+    .from(connections)
+    .where(tenantWhere(scope, connections.tenantId, eq(connections.kind, 'mail_import')))
+    .limit(1);
+  return strings((row?.config as Record<string, unknown> | undefined)?.companyDomains);
+}
+
+/**
+ * Saves the company email domains (B229): lower case, without "@", free mail dropped (a Gmail domain would
+ * make every Gmail sender one of the company's people). An empty list clears them.
+ */
+export async function setCompanyDomains(scope: TenantDb, domains: string[]): Promise<string[]> {
+  const clean = [
+    ...new Set(domains.map(domainOf).filter((d): d is string => d !== null && !isFreeMailDomain(d))),
+  ].slice(0, 20);
+  const id = await importConnection(scope);
+  await unwrap(scope)
+    .update(connections)
+    .set({ config: sql`${connections.config} || ${JSON.stringify({ companyDomains: clean })}::jsonb` })
+    .where(tenantWhere(scope, connections.tenantId, eq(connections.id, id)));
+  return clean;
 }
 
 // ---------- Observations ----------

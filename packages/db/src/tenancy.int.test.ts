@@ -2519,8 +2519,20 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.rateMemoryRepo.historyMessageIds(b.scope, {})).not.toContain(messageId);
     },
     ownAddresses: async () => {
-      const { addresses } = await repos.rateMemoryRepo.ownAddresses(b.scope);
+      await repos.rateMemoryRepo.setCompanyDomains(a.scope, ['tenancy-a-own.example']);
+      const { addresses, domains } = await repos.rateMemoryRepo.ownAddresses(b.scope);
       expect(addresses).not.toContain(a.owner.email.toLowerCase());
+      expect(domains).not.toContain('tenancy-a-own.example');
+    },
+    companyDomains: async () => {
+      await repos.rateMemoryRepo.setCompanyDomains(a.scope, ['tenancy-a-own.example']);
+      expect(await repos.rateMemoryRepo.companyDomains(b.scope)).not.toContain('tenancy-a-own.example');
+    },
+    setCompanyDomains: async () => {
+      await repos.rateMemoryRepo.setCompanyDomains(a.scope, ['tenancy-a-own.example']);
+      await repos.rateMemoryRepo.setCompanyDomains(b.scope, ['tenancy-b-own.example']);
+      // B's save lands on B's own connection: A's list is unchanged.
+      expect(await repos.rateMemoryRepo.companyDomains(a.scope)).toEqual(['tenancy-a-own.example']);
     },
     insertObservations: async () => {
       const { messageId } = await aMemory();

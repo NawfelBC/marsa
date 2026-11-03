@@ -545,6 +545,84 @@ describe('past emails wait behind live mail (pilot readiness)', () => {
   });
 });
 
+describe('an export without folders (B229)', () => {
+  // A shadow run comes before the client has users here, and readpst's .mbox or a flat folder of .eml has
+  // no Sent Items: the company's own domain, known from the forwarding settings, a connected mailbox's
+  // verified domains or the operator's "company email domains", says which emails they sent.
+  const flatExport = (domain: string) =>
+    zip([
+      {
+        name: 'quote-sent.eml',
+        bytes: buildEml({
+          from: { address: `suhail@${domain}`, name: 'Suhail' },
+          to: [{ address: 'buyer@customer-b229.example', name: 'Buyer' }],
+          subject: `Quote DXB to Mumbai ${domain}`,
+          date: new Date('2026-10-20T08:00:00Z'),
+          messageId: `<sent-${domain}@${domain}>`,
+          text: 'Dear Buyer, AED 9.50 per kg all-in, valid to 31 Oct.',
+        }),
+      },
+      {
+        name: 'request.eml',
+        bytes: buildEml({
+          from: { address: 'buyer@customer-b229.example', name: 'Buyer' },
+          to: [{ address: `suhail@${domain}`, name: 'Suhail' }],
+          subject: `Air DXB to Mumbai ${domain}`,
+          date: new Date('2026-10-20T07:00:00Z'),
+          messageId: `<req-${domain}@customer-b229.example>`,
+          text: 'Please quote air DXB to Mumbai, 300 kg.',
+        }),
+      },
+    ]);
+
+  async function directions(tenant: TestTenant, domain: string) {
+    const imp = await upload(tenant, flatExport(domain));
+    const q = queue();
+    await q.send(HISTORY_IMPORT_JOB, { tenantId: tenant.id, traceId: newTraceId(), importId: imp.id });
+    await q.drain(['message.received', OBSERVE_JOB]);
+    const rows = await rawDb(db)
+      .select({ from: schema.messages.fromAddress, direction: schema.messages.direction })
+      .from(schema.messages)
+      .where(eq(schema.messages.tenantId, tenant.id));
+    return Object.fromEntries(rows.map((r) => [r.from, r.direction]));
+  }
+
+  it('the forwarding settings’ allowed domains are the company’s own', async () => {
+    const fresh = await createTestTenant(db, { name: 'Royal Test Forwarding' });
+    const domain = `royal-fwd-${newTraceId().slice(0, 8).toLowerCase()}.example`;
+    await rawDb(db)
+      .insert(schema.connections)
+      .values({
+        tenantId: fresh.id,
+        kind: 'forwarding',
+        status: 'connected',
+        displayName: 'Email forwarding',
+        config: {
+          address: `${domain.split('.')[0]}@usemarsa.com`,
+          allowedSenderDomains: [domain],
+          allowedSenderAddresses: [],
+        },
+      } as never);
+    expect(await directions(fresh, domain)).toEqual({
+      [`suhail@${domain}`]: 'outbound',
+      'buyer@customer-b229.example': 'inbound',
+    });
+  });
+
+  it('the operator’s company email domains are the company’s own', async () => {
+    const fresh = await createTestTenant(db, { name: 'Royal Test Domains' });
+    const domain = `royal-own-${newTraceId().slice(0, 8).toLowerCase()}.example`;
+    const s = forTenant(db, systemContext(fresh.id, newTraceId(), 'pricing_officer'));
+    await rateMemoryRepo.setCompanyDomains(s, [domain.toUpperCase(), 'gmail.com']);
+    // Free mail is never a company's domain: it would make every Gmail sender "sent".
+    expect(await rateMemoryRepo.companyDomains(s)).toEqual([domain]);
+    expect(await directions(fresh, domain)).toEqual({
+      [`suhail@${domain}`]: 'outbound',
+      'buyer@customer-b229.example': 'inbound',
+    });
+  });
+});
+
 describe('import progress', () => {
   it('is done only once every stored email is read for prices', async () => {
     const fresh = await createTestTenant(db);

@@ -352,6 +352,30 @@ test('/ops: an export uploaded for a new company, read to the end before the sha
   }
 });
 
+test('/ops: the company’s own email domains, saved before an export without Sent Items (B229)', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'the console is a desktop screen');
+  const db = testDb();
+  const tenant = await createTestTenant(db, { name: `Domains E2E ${randomUUID().slice(0, 6)}` });
+  await db.close();
+  await signedIn(page, DEMO.operator, `/ops/tenants/${tenant.id}`);
+  const section = page.getByRole('region', { name: 'Past emails and rate memory' });
+  const field = section.getByLabel('Company email domains');
+  const save = section.getByRole('button', { name: 'Save domains' });
+  // Free mail is refused: every Gmail sender would count as the company's.
+  await field.fill('royalcargo.example, gmail.com');
+  await save.click();
+  await expect(section.getByText(/free-mail domain/)).toBeVisible();
+  await field.fill('RoyalCargo.example, @royal-uae.example');
+  await save.click();
+  await expect(section.getByText('Saved: royalcargo.example, royal-uae.example.')).toBeVisible();
+  await page.reload();
+  await expect(section.getByLabel('Company email domains')).toHaveValue(
+    'royalcargo.example, royal-uae.example',
+  );
+});
+
 test('Settings › Connections: the export is chosen in the drop area before it can be imported', async ({
   page,
 }, testInfo) => {

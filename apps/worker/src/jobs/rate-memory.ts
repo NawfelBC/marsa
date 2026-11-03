@@ -84,12 +84,16 @@ const scopeOf = (deps: Pick<RateMemoryJobDeps, 'db'>, tenantId: string, traceId:
 
 /** The tenant's own addresses and (business) domains: an email from one of them was sent by the tenant. */
 async function ownOf(scope: TenantDb): Promise<OwnAddresses> {
-  const { addresses } = await rateMemoryRepo.ownAddresses(scope);
+  const own = await rateMemoryRepo.ownAddresses(scope);
+  const { addresses } = own;
   const free = coordinatorSettings(
     await tenantsRepo.crewSettings(scope, 'operations_coordinator'),
   ).freeMailDomains;
+  // B229: the company's domains from its settings count even before any of its people is a user.
   const domains = new Set(
-    addresses.map((a) => a.split('@')[1] ?? '').filter((d) => d && !isFreeMailDomain(d, free)),
+    [...addresses.map((a) => a.split('@')[1] ?? ''), ...own.domains].filter(
+      (d) => d && !isFreeMailDomain(d, free),
+    ),
   );
   return { addresses: new Set(addresses), domains };
 }

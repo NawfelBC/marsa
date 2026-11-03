@@ -54,6 +54,7 @@ import {
   inviteTenantUserAction,
   reextractRatesAction,
   runGoldenTestAction,
+  saveCompanyDomainsAction,
   saveConnectionAction,
   saveForwardingAction,
   saveOperatorSettingsAction,
@@ -96,17 +97,19 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
   if (!tenant) notFound();
   const scope = forTenant(db(), systemContext(tenant.id, currentTraceId()));
   const now = clock.now();
-  const [users, crew, rules, connections, overview, memory, imports, shadow, shadowJob] = await Promise.all([
-    opsRepo.listTenantUsersForOps(op, tenant.id),
-    tenantsRepo.listCrew(scope),
-    tenantsRepo.getRules(scope),
-    tenantsRepo.listConnections(scope),
-    opsConsoleRepo.overview(op, now),
-    rateMemoryRepo.memoryStats(scope),
-    rateMemoryRepo.listImports(scope, 10),
-    rateMemoryRepo.shadowReports(scope, 5),
-    rateMemoryRepo.shadowRunState(scope),
-  ]);
+  const [users, crew, rules, connections, overview, memory, imports, shadow, shadowJob, ownDomains] =
+    await Promise.all([
+      opsRepo.listTenantUsersForOps(op, tenant.id),
+      tenantsRepo.listCrew(scope),
+      tenantsRepo.getRules(scope),
+      tenantsRepo.listConnections(scope),
+      opsConsoleRepo.overview(op, now),
+      rateMemoryRepo.memoryStats(scope),
+      rateMemoryRepo.listImports(scope, 10),
+      rateMemoryRepo.shadowReports(scope, 5),
+      rateMemoryRepo.shadowRunState(scope),
+      rateMemoryRepo.companyDomains(scope),
+    ]);
   const row = overview.find((r) => r.id === tenant.id);
   // Prices still being read, or a shadow run already under way: the buttons wait, and so do the actions.
   const reading = importsInProgress(imports, now);
@@ -603,6 +606,21 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
             <Panel>
               <div className="ops-ctl-form ops-ctl-top">
                 <ImportUpload actingAs={null} tenantId={tenant.id} />
+              </div>
+              <div className="ops-ctl-form">
+                <OpsForm action={saveCompanyDomainsAction} hidden={hidden} submit="Save domains">
+                  <span className="meta">
+                    The company’s own email domains. An export without a Sent Items folder is told apart by
+                    these: an email from one of them was sent by the company.
+                  </span>
+                  <Label label="Company email domains">
+                    <Input
+                      name="companyDomains"
+                      defaultValue={ownDomains.join(', ')}
+                      placeholder="company.ae, company.com"
+                    />
+                  </Label>
+                </OpsForm>
               </div>
               {reading || shadowRunning ? <AutoRefresh seconds={4} /> : null}
               {imports.length > 0 ? (

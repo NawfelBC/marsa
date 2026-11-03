@@ -1566,3 +1566,17 @@ Format: date · decision · reason · how to reverse.
   reply in that thread a hand-over (true before this change for "class n"). No scenario or shadow-run
   fixture contains the new words (`shadow-run:check` unchanged, 16 drafted).
   - To reverse: drop the added alternatives from `HAZARD_WORDS`.
+
+- **B229 (2026-11-03, the company's own domains tell sent from received in a past-emails export).** An
+  export without a Sent Items folder (a flat folder of .eml, readpst's default .mbox) is told apart by the
+  sender: an email from one of the company's own addresses or domains was sent by it (B205). Before a
+  shadow run the company has no users or mailbox in Marsa, and `ownAddresses` read only addresses (users,
+  mailboxes, forwarding senders), so the forwarding settings' allowed *domains* were ignored and every email
+  of such an export counted as received. `rateMemoryRepo.ownAddresses` now also returns domains: the
+  forwarding connection's `allowedSenderDomains`, a Microsoft 365 connection's `verifiedDomains`, and the
+  operator's new "Company email domains" (`companyDomains` on the `mail_import` connection, set on `/ops` ›
+  the company › Past emails and rate memory, audited `import.company_domains_saved`). Free-mail domains are
+  refused on the form and dropped by the repository, as for forwarding (`0d1949b2`). Tests: worker
+  integration (flat export, domain from forwarding and from the operator's list), tenancy cases for the new
+  functions, e2e `rate-memory.spec.ts`.
+  - To reverse: drop `domains` from `ownAddresses` and the /ops form.

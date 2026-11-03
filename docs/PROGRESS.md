@@ -11,7 +11,7 @@ AED 7,500** (B101). No push and no Azure change without asking. Decisions B228+.
 Plan (tasks → files → tests):
 1. [x] DG words in code (B228): `core/freight/request.ts` `HAZARD_WORDS` (perfume, batteries, aerosols,
    paint, dry ice, magnets, cylinders, Arabic) → `request.test.ts` table.
-2. [ ] Company domains tell sent from received (B229): forwarding allowed sender domains + an optional
+2. [x] Company domains tell sent from received (B229): forwarding allowed sender domains + an optional
    "company email domains" on the /ops import → `rate-memory` repo int test, worker int test.
 3. [ ] `pnpm export:prepare` (B230): readpst `-e` folder → only mail in Inbox/Sent Items, last N days,
    big attachments dropped, zips under 95 MB → unit tests on a generated folder.

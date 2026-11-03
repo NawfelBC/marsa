@@ -20,6 +20,7 @@ import {
   tenantsRepo,
   usersRepo,
   verifyPassword,
+  writeAudit,
 } from '@marsa/db';
 import { encryptCredentials } from '@marsa/integrations';
 import { currentTraceId, runWithContext } from '@marsa/observability';
@@ -383,6 +384,41 @@ export const saveForwardingAction = tracedAction(
     if (!saved.ok) return { error: 'This alias already belongs to another company.' };
     revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
     return { error: null, done: `Forwarding to ${parsed.data.address} is on. Forward one email to test it.` };
+  },
+);
+
+const CompanyDomains = z
+  .array(
+    z
+      .string()
+      .regex(/^@?[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Domains like company.ae.')
+      .refine(
+        (d) => !isFreeMailDomain(normalizeDomain(d)),
+        'A free-mail domain (gmail.com, outlook.com…) is nobody’s company: every sender there would count as theirs.',
+      ),
+  )
+  .max(20, 'At most 20 domains.');
+
+/**
+ * B229: the company's own email domains, so an export without a Sent Items folder still tells what they
+ * sent from what they received. Empty clears them.
+ */
+export const saveCompanyDomainsAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    if (!ctx) return { error: 'This tenant no longer exists.' };
+    const parsed = CompanyDomains.safeParse(list(formData.get('companyDomains')));
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the domains.' };
+    const saved = await rateMemoryRepo.setCompanyDomains(ctx.scope, parsed.data);
+    await writeAudit(ctx.scope, {
+      action: 'import.company_domains_saved',
+      summary: saved.length
+        ? `Company email domains for imports: ${saved.join(', ')}`
+        : 'Company email domains for imports cleared',
+      details: { domains: saved },
+    });
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return { error: null, done: saved.length ? `Saved: ${saved.join(', ')}.` : 'Cleared.' };
   },
 );
 
