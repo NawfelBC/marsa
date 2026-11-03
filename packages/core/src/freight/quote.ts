@@ -103,6 +103,68 @@ export function chargeSides(
   return { origin: true, destination: true };
 }
 
+// B231: what a door request's price leaves out. A rate sheet or a remembered price is port to port (or
+// airport to airport); only the forwarder's own local charges add the door work and the clearance, and
+// only on a side the price adds charges for (`chargeSides`). Said in plain words in the reply, so a door
+// request never gets a price that silently stops at the port. Names, not amounts: the AI's number guard
+// never sees a new number.
+const ORIGIN_DOOR = /pick ?-?up|collect|truck|haul|transport|door/i;
+const DESTINATION_DOOR = /deliver(?!y order)|truck|haul|transport|door/i;
+const CLEARANCE = /customs|clearance|clearing|declaration/i;
+
+export function doorScopeNotes(input: {
+  serviceScope: string | null;
+  mode: Mode;
+  direction: ShipmentDirection;
+  incoterm: string | null;
+  originCode: string;
+  destinationCode: string;
+  localCharges: LocalCharge[];
+}): string[] {
+  const scope = input.serviceScope;
+  if (input.mode === 'road' || !scope) return [];
+  const place = input.mode === 'air' ? 'airport' : 'port';
+  const sides = chargeSides(input.direction, input.incoterm);
+  const applied = (side: 'origin' | 'destination') =>
+    sides[side]
+      ? input.localCharges.filter(
+          (c) =>
+            c.active &&
+            c.mode === input.mode &&
+            (side === 'origin'
+              ? c.locationCode === input.originCode && c.direction === 'export'
+              : c.locationCode === input.destinationCode && c.direction === 'import'),
+        )
+      : [];
+  const has = (charges: LocalCharge[], words: RegExp) =>
+    charges.some((c) => words.test(c.name) || words.test(c.code));
+  const notes: string[] = [];
+  if (scope === 'door_to_door' || scope === 'door_to_port') {
+    const here = applied('origin');
+    const door = has(here, ORIGIN_DOOR);
+    const cleared = has(here, CLEARANCE);
+    if (!door && !cleared)
+      notes.push(
+        `Pickup and export clearance at origin are not included: this price starts at the origin ${place}.`,
+      );
+    else if (!door) notes.push(`Pickup at origin is not included: this price starts at the origin ${place}.`);
+    else if (!cleared) notes.push('Export clearance at origin is not included.');
+  }
+  if (scope === 'door_to_door' || scope === 'port_to_door') {
+    const here = applied('destination');
+    const door = has(here, DESTINATION_DOOR);
+    const cleared = has(here, CLEARANCE);
+    if (!door && !cleared)
+      notes.push(
+        `Customs clearance and delivery at destination are not included: this price ends at the destination ${place}.`,
+      );
+    else if (!door)
+      notes.push(`Delivery at destination is not included: this price ends at the destination ${place}.`);
+    else if (!cleared) notes.push('Customs clearance at destination is not included.');
+  }
+  return notes;
+}
+
 /** Converts minor units between currencies through the tenant's FX table (base per unit of the other). */
 export function convertMinor(amountMinor: number, from: string, to: string, fx: FxTable): number | null {
   if (from === to) return amountMinor;

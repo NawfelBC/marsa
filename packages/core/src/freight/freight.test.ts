@@ -16,6 +16,7 @@ import {
   containerSizeKey,
   convertMinor,
   costLines,
+  doorScopeNotes,
   localChargeLines,
   marginFloor,
   marginRuleFor,
@@ -1448,5 +1449,136 @@ describe('pilot review fixes (B150–B152)', () => {
       roundSellTo: 50,
     });
     expect(reviseToFloor(option!, 10, 50)?.totalMinor).toBe(250_000);
+  });
+});
+
+// B231: a door request priced from a port-to-port rate says what the price leaves out, unless the
+// forwarder's own local charges on that side cover the door work.
+describe('doorScopeNotes', () => {
+  const charge = (over: Partial<LocalCharge>): LocalCharge => ({
+    locationCode: 'AEJEA',
+    mode: 'sea_fcl',
+    direction: 'import',
+    code: 'DEL',
+    name: 'Delivery to consignee',
+    basis: 'per_container',
+    amountMinor: 80_000,
+    currency: 'AED',
+    vatCategory: 'standard',
+    active: true,
+    ...over,
+  });
+  const exportAir = {
+    mode: 'air' as const,
+    direction: 'export' as const,
+    incoterm: null,
+    originCode: 'AEDXB',
+    destinationCode: 'DEFRA',
+    localCharges: [] as LocalCharge[],
+  };
+  const DEST_AIR =
+    'Customs clearance and delivery at destination are not included: this price ends at the destination airport.';
+
+  it.each([
+    ['port_to_port', []],
+    ['unknown', []],
+    [null, []],
+    ['port_to_door', [DEST_AIR]],
+    [
+      'door_to_door',
+      [
+        'Pickup and export clearance at origin are not included: this price starts at the origin airport.',
+        DEST_AIR,
+      ],
+    ],
+    [
+      'door_to_port',
+      ['Pickup and export clearance at origin are not included: this price starts at the origin airport.'],
+    ],
+  ])('an air export asked %s', (scope, notes) => {
+    expect(doorScopeNotes({ ...exportAir, serviceScope: scope })).toEqual(notes);
+  });
+
+  it('the forwarder’s own pickup and clearance at origin cover that side; by sea it is the port', () => {
+    const own = [
+      charge({ locationCode: 'AEJEA', direction: 'export', code: 'PU', name: 'Pickup Dubai' }),
+      charge({ locationCode: 'AEJEA', direction: 'export', code: 'EXD', name: 'Export declaration' }),
+    ];
+    expect(
+      doorScopeNotes({
+        serviceScope: 'door_to_door',
+        mode: 'sea_fcl',
+        direction: 'export',
+        incoterm: null,
+        originCode: 'AEJEA',
+        destinationCode: 'KEMBA',
+        localCharges: own,
+      }),
+    ).toEqual([
+      'Customs clearance and delivery at destination are not included: this price ends at the destination port.',
+    ]);
+  });
+
+  it('only delivery on file: clearance is still named as left out', () => {
+    expect(
+      doorScopeNotes({
+        serviceScope: 'door_to_door',
+        mode: 'sea_fcl',
+        direction: 'import',
+        incoterm: null,
+        originCode: 'CNSHA',
+        destinationCode: 'AEJEA',
+        localCharges: [charge({})],
+      }),
+    ).toEqual([
+      'Pickup and export clearance at origin are not included: this price starts at the origin port.',
+      'Customs clearance at destination is not included.',
+    ]);
+  });
+
+  it('an import into Dubai with the forwarder’s own clearance and delivery: nothing to say', () => {
+    expect(
+      doorScopeNotes({
+        serviceScope: 'port_to_door',
+        mode: 'sea_fcl',
+        direction: 'import',
+        incoterm: 'FOB',
+        originCode: 'CNSHA',
+        destinationCode: 'AEJEA',
+        localCharges: [charge({}), charge({ code: 'CC', name: 'Customs clearance' })],
+      }),
+    ).toEqual([]);
+  });
+
+  it('charges the price would not add (incoterm, other mode, inactive) do not count', () => {
+    const atFra = [
+      charge({ locationCode: 'DEFRA', mode: 'air', direction: 'import', name: 'Delivery Frankfurt' }),
+      charge({
+        locationCode: 'DEFRA',
+        mode: 'air',
+        direction: 'import',
+        code: 'CC',
+        name: 'Customs clearance',
+      }),
+    ];
+    // Without DAP/DDP an export adds no destination charge (chargeSides), so the door is not covered.
+    expect(doorScopeNotes({ ...exportAir, serviceScope: 'port_to_door', localCharges: atFra })).toEqual([
+      DEST_AIR,
+    ]);
+    expect(
+      doorScopeNotes({ ...exportAir, incoterm: 'DAP', serviceScope: 'port_to_door', localCharges: atFra }),
+    ).toEqual([]);
+    expect(
+      doorScopeNotes({
+        ...exportAir,
+        incoterm: 'DAP',
+        serviceScope: 'port_to_door',
+        localCharges: atFra.map((c) => ({ ...c, active: false })),
+      }),
+    ).toEqual([DEST_AIR]);
+  });
+
+  it('a truck rate is door to door already', () => {
+    expect(doorScopeNotes({ ...exportAir, mode: 'road', serviceScope: 'door_to_door' })).toEqual([]);
   });
 });

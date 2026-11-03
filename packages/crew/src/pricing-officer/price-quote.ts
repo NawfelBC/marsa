@@ -8,6 +8,7 @@ import {
   buildOptions,
   containerLegs,
   containerSizeKey,
+  doorScopeNotes,
   lclChargeable,
   laneRates,
   floorFor,
@@ -495,6 +496,7 @@ async function priceRequest(
     currency,
     tenantCurrency: tenant.currency,
     today,
+    serviceScope: e.serviceScope.value,
   });
   if (priced.kind === 'error') return handToPerson(deps, quote, message, priced.message);
   if (priced.kind === 'no_rate') {
@@ -536,7 +538,7 @@ async function priceRequest(
     validUntil,
     checks,
     chargeable,
-    assumptions: prepared.assumptions,
+    assumptions: [...prepared.assumptions, ...priced.doorNotes],
     evidence: {
       promptKey: 'quote.extract_request',
       ...(otherRoutes.length ? { otherRoutes } : {}),
@@ -576,6 +578,8 @@ export type LanePricing =
       chargeable: ReturnType<typeof chargeableFor>;
       validUntil: string;
       checks: QuoteCheck[];
+      /** B231: what a door request's port-to-port price leaves out, in plain words for the reply. */
+      doorNotes: string[];
       /** Rate memory on the lane (M14): the observation the price came from, and the ones shown as context. */
       memory: {
         used: rateMemoryRepo.ObservationListRow | null;
@@ -604,6 +608,8 @@ export async function priceLane(
     asOf?: Date;
     /** Dry run: margins learned from the forwarder's own quotes, above the configured rules (B217). */
     extraMarginRules?: MarginRule[];
+    /** The service the customer asked for ("door_to_door"…), as extracted (B231). */
+    serviceScope?: string | null;
   },
 ): Promise<LanePricing> {
   const { scope, rules, now } = deps;
@@ -824,12 +830,22 @@ export async function priceLane(
     stage: 'check',
     refs: [{ kind: 'rule', rule: 'margin', id: null, label: `Minimum margin ${formatNumber(floor)}%` }],
   });
+  const doorNotes = doorScopeNotes({
+    serviceScope: input.serviceScope ?? null,
+    mode: req.mode,
+    direction: req.direction,
+    incoterm: req.incoterm,
+    originCode: req.originCode,
+    destinationCode: req.destinationCode,
+    localCharges: charges,
+  });
   return {
     kind: 'priced',
     options,
     chargeable,
     validUntil,
     checks,
+    doorNotes,
     memory: { used, context: remembered, customerId: customer?.id ?? null, repeat },
   };
 }

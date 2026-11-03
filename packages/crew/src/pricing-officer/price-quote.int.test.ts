@@ -18,7 +18,7 @@ import { DEMO_LOCAL_CHARGES, Q1194_RATES } from '@marsa/fixtures';
 import type { Notifier } from '@marsa/integrations';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { askCustomerAboutQuote, priceQuoteRequest, type PricingDeps } from './price-quote';
+import { askCustomerAboutQuote, priceLane, priceQuoteRequest, type PricingDeps } from './price-quote';
 import { redraftForRule } from './redraft';
 
 // The Pricing Officer end to end (02 §3.6, 09 §1.5, 10-testing #24–26): Hassan Al Majid's request becomes
@@ -402,6 +402,44 @@ describe('the Pricing Officer (02 §3.6)', () => {
     const approval = await approvalsRepo.getApproval(scope, outcome.approvalId);
     expect(approval?.kind).toBe('send_email');
     expect((await quotesRepo.getQuoteDetail(scope, outcome.quoteId))?.options).toEqual([]);
+  });
+
+  it('a door-to-door request priced from the airport-to-airport sheet says what is left out (B231)', async () => {
+    const req = {
+      mode: 'air' as const,
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+      direction: 'export' as const,
+      incoterm: null,
+      pieces: [{ l: 120, w: 80, h: 100, qty: 3, unit: 'cm' as const }],
+      pieceCount: 3,
+      grossKg: 420,
+      volumeCbm: null,
+      containers: [],
+      readyDate: '2026-10-29',
+    };
+    const lane = (serviceScope: string | null) =>
+      priceLane(deps(), {
+        req,
+        customer: null,
+        currency: 'AED',
+        tenantCurrency: 'AED',
+        today: '2026-10-27',
+        serviceScope,
+      });
+    const door = await lane('door_to_door');
+    expect(door.kind).toBe('priced');
+    if (door.kind !== 'priced') return;
+    // The price is the same: the words say what it does not cover. The AEDXB charge is origin handling,
+    // not a pickup or a declaration, so both sides are named.
+    expect(door.options.map((o) => o.totalMinor)).toEqual([669_200, 581_600]);
+    expect(door.doorNotes).toEqual([
+      'Pickup and export clearance at origin are not included: this price starts at the origin airport.',
+      'Customs clearance and delivery at destination are not included: this price ends at the destination airport.',
+    ]);
+    // Q-1194's own request (no door asked) says nothing new: its recorded draft is unchanged.
+    const plain = await lane('port_to_port');
+    expect(plain.kind === 'priced' && plain.doorNotes).toEqual([]);
   });
 
   it('hazardous cargo goes to a person', async () => {

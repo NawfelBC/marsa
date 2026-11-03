@@ -1601,3 +1601,21 @@ Format: date · decision · reason · how to reverse.
     every email of that file. Not proven: a .pst exported from a real Exchange mailbox, whose sent items
     have no transport headers (libpst rebuilds them).
   - To reverse: delete the two files and the `export:prepare` scripts; drop `--input` from shadow-check.
+
+- **B231 (2026-11-03, a door request priced port to port says what it leaves out).** The extraction reads
+  `serviceScope` (door to door, port to door, door to port), but pricing never used it: a door-to-door
+  request was quoted airport to airport, plus origin charges, plus destination charges only for DAP/DPU/DDP
+  and only where the forwarder had entered them, and the reply listed only "Duties and taxes" as excluded.
+  Now `doorScopeNotes` (core, `freight/quote.ts`) checks each door side the customer asked for against the
+  local charges the price really adds on that side (`chargeSides`, the mode, active charges): a charge
+  named for pickup, collection, delivery, trucking, haulage, transport or door counts as the door work
+  ("Delivery order" does not, it is a document fee), one named for customs, clearance or declaration as the
+  clearance. What is missing becomes a plain line in the quote's assumptions ("Customs clearance and
+  delivery at destination are not included: this price ends at the destination airport."), so the drafted
+  reply, the code-only template and a redraft all say it; the price is unchanged and no number is added
+  (the number guard is untouched). Road is door to door already. Kept to drafting, not handed to a person:
+  a person approves every quote anyway, and handing every door request over would stop most of an air
+  desk's quotes. Partner rates (the Procurement Officer's door-delivery replies) are not affected. The demo
+  recordings are unchanged: no scenario asks for a door service that a sheet prices (`demo:check` 7/7 with
+  the worker rebuilt).
+  - To reverse: drop `doorNotes` from `priceLane` and its use in the assumptions.

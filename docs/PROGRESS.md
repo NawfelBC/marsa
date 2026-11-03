@@ -15,7 +15,7 @@ Plan (tasks → files → tests):
    "company email domains" on the /ops import → `rate-memory` repo int test, worker int test.
 3. [x] `pnpm export:prepare` (B230): readpst `-e` folder → only mail in Inbox/Sent Items, last N days,
    big attachments dropped, zips under 95 MB → unit tests on a generated folder.
-4. [ ] Door-to-door honesty (B231): a door request priced port to port says so (or goes to a person) →
+4. [x] Door-to-door honesty (B231): a door request priced port to port says so (or goes to a person) →
    core test, crew int test; no recording may change.
 5. [ ] Partner directory (B232): partners with country, regions, services, emails, preferred; CSV import →
    repo int with tenancy case, e2e at 1440 and 390, both themes.
