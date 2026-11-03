@@ -225,6 +225,8 @@ export default async function QuotesPage({
   ]);
   const view = (p: Page) => p.rows.map((r) => cardView(r, now, tz, tenant.country));
   const filtered = hasQuoteFilters(query.filter);
+  // No quote in the period at all: views, search, filters and pager describe nothing.
+  const nothingYet = !filtered && counts.all === 0;
   const inPeriod = period.kind === 'month' ? `in ${period.label}` : 'this week';
 
   const views: Array<{ key: View; label: string; short?: string; count?: number }> = [
@@ -277,75 +279,88 @@ export default async function QuotesPage({
           </Button>
         ) : null}
       </header>
-      <nav className="tabs list-tabs" aria-label="Views">
-        {views.map((v) => {
-          const on = v.key === desktopView;
-          return (
-            <a
-              key={v.key}
-              href={quotesHref(query, { view: v.key === 'all' ? null : v.key })}
-              className={on ? 'on' : undefined}
-              aria-current={on ? 'page' : undefined}
-            >
-              {v.label}
-              {v.count !== undefined ? (
-                <>
-                  {' '}
-                  <span>{v.count.toLocaleString('en-US')}</span>
-                </>
-              ) : null}
-            </a>
-          );
-        })}
-      </nav>
+      {nothingYet ? null : (
+        <>
+          <nav className="tabs list-tabs" aria-label="Views">
+            {views.map((v) => {
+              const on = v.key === desktopView;
+              return (
+                <a
+                  key={v.key}
+                  href={quotesHref(query, { view: v.key === 'all' ? null : v.key })}
+                  className={on ? 'on' : undefined}
+                  aria-current={on ? 'page' : undefined}
+                >
+                  {v.label}
+                  {v.count !== undefined ? (
+                    <>
+                      {' '}
+                      <span>{v.count.toLocaleString('en-US')}</span>
+                    </>
+                  ) : null}
+                </a>
+              );
+            })}
+          </nav>
+        </>
+      )}
       <div className="list-cols">
         <div className="list-main">
-          <div className="list-bar">
-            <form action="/app/quotes" role="search" className="list-search narrow">
-              <label className="field">
-                <Search size={14} strokeWidth={1.8} aria-hidden="true" />
-                <span className="sr-only">Search quotes</span>
-                <input
-                  type="search"
-                  name="q"
-                  defaultValue={query.filter.search ?? ''}
-                  placeholder="Quote, customer, route"
+          {nothingYet ? null : (
+            <>
+              <div className="list-bar">
+                <form action="/app/quotes" role="search" className="list-search narrow">
+                  <label className="field">
+                    <Search size={14} strokeWidth={1.8} aria-hidden="true" />
+                    <span className="sr-only">Search quotes</span>
+                    <input
+                      type="search"
+                      name="q"
+                      defaultValue={query.filter.search ?? ''}
+                      placeholder="Quote, customer, route"
+                    />
+                  </label>
+                  {query.view ? <input type="hidden" name="view" value={query.view} /> : null}
+                  {query.filter.mode ? <input type="hidden" name="mode" value={query.filter.mode} /> : null}
+                  {query.filter.customerId ? (
+                    <input type="hidden" name="customer" value={query.filter.customerId} />
+                  ) : null}
+                  {query.period === 'week' ? <input type="hidden" name="period" value="week" /> : null}
+                </form>
+                <FilterMenu
+                  label="Mode"
+                  options={[
+                    { label: 'Any mode', href: quotesHref(query, { mode: undefined }), active: false },
+                    ...(['sea', 'air', 'road'] as const).map((m) => ({
+                      label: m === 'sea' ? 'Sea' : m === 'air' ? 'Air' : 'Road',
+                      href: quotesHref(query, { mode: m }),
+                      active: query.filter.mode === m,
+                    })),
+                  ]}
                 />
-              </label>
-              {query.view ? <input type="hidden" name="view" value={query.view} /> : null}
-              {query.filter.mode ? <input type="hidden" name="mode" value={query.filter.mode} /> : null}
-              {query.filter.customerId ? (
-                <input type="hidden" name="customer" value={query.filter.customerId} />
-              ) : null}
-              {query.period === 'week' ? <input type="hidden" name="period" value="week" /> : null}
-            </form>
-            <FilterMenu
-              label="Mode"
-              options={[
-                { label: 'Any mode', href: quotesHref(query, { mode: undefined }), active: false },
-                ...(['sea', 'air', 'road'] as const).map((m) => ({
-                  label: m === 'sea' ? 'Sea' : m === 'air' ? 'Air' : 'Road',
-                  href: quotesHref(query, { mode: m }),
-                  active: query.filter.mode === m,
-                })),
-              ]}
-            />
-            <FilterMenu
-              label="Customer"
-              options={[
-                { label: 'Any customer', href: quotesHref(query, { customerId: undefined }), active: false },
-                ...customers.map((c) => ({
-                  label: displayOrganizationName(c.name),
-                  href: quotesHref(query, { customerId: c.id }),
-                  active: query.filter.customerId === c.id,
-                })),
-              ]}
-            />
-          </div>
+                <FilterMenu
+                  label="Customer"
+                  options={[
+                    {
+                      label: 'Any customer',
+                      href: quotesHref(query, { customerId: undefined }),
+                      active: false,
+                    },
+                    ...customers.map((c) => ({
+                      label: displayOrganizationName(c.name),
+                      href: quotesHref(query, { customerId: c.id }),
+                      active: query.filter.customerId === c.id,
+                    })),
+                  ]}
+                />
+              </div>
+            </>
+          )}
           {desktopView === 'lost' ? lostNote : null}
           <section aria-label="Quote list" className="list-table two-line">
             <DataTable
               caption="Quotes"
+              bare={nothingYet}
               density="roomy"
               rows={view(desktopList)}
               rowKey={(c) => c.id}
@@ -393,31 +408,37 @@ export default async function QuotesPage({
               ]}
             />
           </section>
-          <footer className="list-foot">
-            <span className="meta num">{rangeText(desktopList)}</span>
-            <div className="cluster" style={{ gap: 6 }}>
-              <Button
-                size="sm"
-                href={desktopList.page > 1 ? quotesHref(query, { page: desktopList.page - 1 }) : undefined}
-                disabled={desktopList.page <= 1}
-                disabledReason="This is the first page"
-              >
-                Previous
-              </Button>
-              <Button
-                size="sm"
-                href={
-                  desktopList.page < desktopList.pageCount
-                    ? quotesHref(query, { page: desktopList.page + 1 })
-                    : undefined
-                }
-                disabled={desktopList.page >= desktopList.pageCount}
-                disabledReason="This is the last page"
-              >
-                Next
-              </Button>
-            </div>
-          </footer>
+          {nothingYet ? null : (
+            <>
+              <footer className="list-foot">
+                <span className="meta num">{rangeText(desktopList)}</span>
+                <div className="cluster" style={{ gap: 6 }}>
+                  <Button
+                    size="sm"
+                    href={
+                      desktopList.page > 1 ? quotesHref(query, { page: desktopList.page - 1 }) : undefined
+                    }
+                    disabled={desktopList.page <= 1}
+                    disabledReason="This is the first page"
+                  >
+                    Previous
+                  </Button>
+                  <Button
+                    size="sm"
+                    href={
+                      desktopList.page < desktopList.pageCount
+                        ? quotesHref(query, { page: desktopList.page + 1 })
+                        : undefined
+                    }
+                    disabled={desktopList.page >= desktopList.pageCount}
+                    disabledReason="This is the last page"
+                  >
+                    Next
+                  </Button>
+                </div>
+              </footer>
+            </>
+          )}
         </div>
         <div className="list-aside">
           <Figures f={figures} query={query} />
@@ -459,21 +480,25 @@ export default async function QuotesPage({
           <dd>{figures.winRate === null ? '—' : `${figures.winRate}%`}</dd>
         </div>
       </dl>
-      <nav className="seg full" aria-label="Quote status">
-        {phoneTabs.map((v) => {
-          const on = v.key === phoneView;
-          return (
-            <a
-              key={v.key}
-              href={quotesHref(query, { view: v.key })}
-              className={on ? 'on' : undefined}
-              aria-current={on ? 'page' : undefined}
-            >
-              {v.short ?? v.label} <span>{(v.count ?? 0).toLocaleString('en-US')}</span>
-            </a>
-          );
-        })}
-      </nav>
+      {nothingYet ? null : (
+        <>
+          <nav className="seg full" aria-label="Quote status">
+            {phoneTabs.map((v) => {
+              const on = v.key === phoneView;
+              return (
+                <a
+                  key={v.key}
+                  href={quotesHref(query, { view: v.key })}
+                  className={on ? 'on' : undefined}
+                  aria-current={on ? 'page' : undefined}
+                >
+                  {v.short ?? v.label} <span>{(v.count ?? 0).toLocaleString('en-US')}</span>
+                </a>
+              );
+            })}
+          </nav>
+        </>
+      )}
       {phoneView === 'lost' ? lostNote : null}
       {phoneRows.length === 0 ? (
         <div className="group">{empty}</div>
