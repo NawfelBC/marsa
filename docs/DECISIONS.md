@@ -1736,3 +1736,33 @@ with B-numbers added on main meanwhile.
   clipped list headers no longer cut them; a table wider than its box shows a soft edge on the side that
   scrolls (all tables already scroll inside `.tbl-wrap`).
   - To reverse: remove the three rules.
+- **UI4 (2026-11-03, feedback while a page loads, field errors under the field).** Screens draw their own
+  frame (AppScreen), so a route `loading.tsx` would blank the sidebar on every click; instead NavProgress
+  (in the `/app` layout) draws a 2 px bar along the top and dims the old page once a click's screen is
+  still on its way after 150 ms, from the pending-navigation store the phone tab bar already uses.
+  InlineValidity cancels the browser's validation bubble and writes the same verdict under the field
+  (the rules stay the fields' own: `required`, `type`, `min`…; nothing new is checked); sign-in, forgot
+  and reset dropped `noValidate` to use it, so their banner is left for server errors (wrong password).
+  - To reverse: remove the two components from the layouts and restore `noValidate` on the auth forms.
+- **UI5 (2026-11-03, a list with no data at all shows only its empty state).** Nawfel decided: hide views,
+  filters, column headers and the pager when a list has no data at all, not when a filter matches
+  nothing. Shipments (`!filtered && total === 0`), Quotes (no quote in the period), Customers, Tenders,
+  Inbox (All view empty) and Approvals (nothing waiting in any team). Invoices is left as it was: it counts
+  only two of its four views, so "no invoice at all" is not known without a new query. `DataTable bare`
+  renders the empty state alone. Home's empty-company card links to Settings › Setup ("Get set up"), with
+  "Connect a mailbox" next to it; no checklist on Home.
+  - To reverse: drop the `nothingYet` conditions and the `bare` prop.
+- **UI6 (2026-11-03, Settings pages are titled by their name).** Every Settings sub-page's h1 was
+  "Settings"; it is now the section's name under a small "Settings" eyebrow, with a line saying what the
+  page is for (the generic "Change rules here…" line moved to the Settings index, which now has a visible
+  header on desktop). Inner headings that repeated the new title were renamed ("What is connected",
+  "Charges by port and airport", "Your partners", "Uploaded sheets"); `auth.spec`, `forwarding.spec` and
+  `m5.spec` follow the new names.
+  - To reverse: restore `<h1>Settings</h1>` and the four headings.
+- **UI7 (2026-11-03, one look per action).** Reject and Ask customer on an approval are outlined buttons,
+  not text; a destructive dialog's confirm is solid red (Reject, Deactivate, Remove, Post anyway's own
+  button); row triggers (Deactivate, Remove) stay neutral and turn red only where the action happens.
+  `ConfirmButton destructive` gives a quiet trigger a red confirm. The approval evidence ring (a number ↔
+  its source) is kept: it is the link, not decoration. Results' biggest catches show their currency;
+  their cents stay, as on the invoice pages (the audit's "AED 12,064.37" was a count-up mid-frame).
+  - To reverse: the variants in workbench, ask-customer, team-forms, knowledge forms and confirm.tsx.

@@ -2,6 +2,32 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## UI polish pass (branch `ui-polish`, 2026-11-03)
+
+Nawfel's brief: a presentation-only polish so a new operations user understands every screen; no server,
+data, auth or behaviour changes; no new dependencies; branch `ui-polish` in the worktree
+`../marsa-ui-polish`; no push, no deploy. Audit, statuses and what is left to decide:
+`ui-audit/AUDIT.md`; follow-ups outside the pass (Results vs Reports totals, "Supervised by Nawfel"):
+`ui-audit/FOLLOWUPS.md`; decisions UI1–UI7 in DECISIONS.md.
+
+Done:
+- [x] Audit: every app route at 1440/1280/768/390 (dark default and light), an empty company, 29 states;
+  DOM measurements plus four independent visual reviews (`ui-audit/scripts/run-all.sh`).
+- [x] Tokens and one page frame (UI1–UI3), NavProgress and InlineValidity (UI4), empty lists (UI5),
+  Settings titles (UI6), action styles (UI7), then page by page, each a commit.
+- [x] Before/after reviews (two rounds) and a final pass at all widths; fixes for every regression found.
+- [x] Checks on the final commit: format, lint, typecheck, test, build pass; e2e (own database
+  `marsa_uiaudit_e2e`, ports 3310/3312, Mailpit 1027/8027, `sh ui-audit/scripts/e2e.sh`) 382 passed, only
+  `home-design.spec.ts` fails (4 tests), by the agreed padding and glow change.
+
+Needs Nawfel:
+- Home before/after (`ui-audit/highlights/0-home-*`): approve re-rendering `design/reference` Main and
+  PhoneHome (update `design/screens` to the new padding and no glow, then `pnpm design:render`).
+- Decisions D6–D15 in `ui-audit/AUDIT.md` §6.
+- Review and merge `ui-polish` (not pushed).
+
+Next concrete step: none until Nawfel answers the above.
+
 ## Royal Cargo meeting (Tuesday 10 Nov 2026)
 
 Nawfel's brief: plan the demo for Royal Cargo LLC and fix what could hurt it or the pilot after it. Phase 1

@@ -65,7 +65,10 @@ const ok = (c: boolean, m: string) => console.log(`${c ? 'PASS' : 'FAIL'} ${m}`)
   await p.waitForTimeout(400);
   const insideSeg = await p.locator('.seg .err').count();
   ok(insideSeg === 0, `new quote: no error inside a segmented control (${insideSeg})`);
-  ok((await p.locator('.seg + .err, fieldset .err').filter({ hasText: 'Choose one.' }).count()) >= 1, 'radio group error sits under the group');
+  ok(
+    (await p.locator('.seg + .err, fieldset .err').filter({ hasText: 'Choose one.' }).count()) >= 1,
+    'radio group error sits under the group',
+  );
   await p.goto(`${BASE}/app`);
   await p.route(/\/app\/shipments/, async (r) => {
     await new Promise((res) => setTimeout(res, 2500));

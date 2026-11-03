@@ -296,3 +296,141 @@ These came up but would change behaviour, data or the product, so they are out o
   kept unless you want them aligned.
 - **D5. Operator console.** It gets the shared tokens and the overflow fixes, but no page-by-page redesign.
   It is an internal tool.
+
+---
+
+## 6. Status after the polish pass (branch `ui-polish`, 2026-11-03)
+
+Measured again on the same seed, server and scripts (`ui-audit/after/analysis.txt`):
+
+- **Page titles at 1440:**
+  - before: 9 sizes at 10 x positions;
+  - after: 22 px at x269 on 56 app pages.
+  - Exceptions: Home's 34 px greeting (D1), the Map's floating card, and pages whose title has an avatar
+    in front of it (customer and crew member).
+- **Horizontal overflow** (7 page/width cases before): none at any width.
+- **Font sizes:** about 30 values before, 10 tokens after; weights 5 → 3.
+- **Buttons:** 7 heights before. After, 28 and 32 px for every kit button, and 36 and 44 px on phones.
+
+Visual before/after: `ui-audit/highlights/`. Every screen at every width: `sh ui-audit/scripts/run-all.sh`.
+
+### Systemic
+
+| ID                  | Status              | Notes                                                                                                                                                                                                                                                                                                                                            |
+| ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| S1 tokens           | Fixed               | `--space-*`, `--fs-*`, `--fw-*`, `--radius-*`, `--control-*`, `--page-*` (UI1). Raw values remain only in the landing block, for structural sizes (fixed bar heights, map and X-ray geometry) and for hairlines.                                                                                                                                 |
+| S2 page headers     | Fixed               | One title size, one inset, the description under the title (app and ops), and breadcrumbs 10 px above the title. Pages with a breadcrumb or eyebrow still put their title one line lower, which is intended. Hand-written headers were aligned through shared classes rather than all moved onto `PageHeader`, so nothing in their markup moved. |
+| S3 paddings         | Fixed               | The `tight`, `sd`, `crew`, `reports` and `home` paddings are gone. Split views use the same inset.                                                                                                                                                                                                                                               |
+| S4 type scale       | Fixed               | 10 sizes, 3 weights. Phones keep their larger sizes, through the same tokens.                                                                                                                                                                                                                                                                    |
+| S5 control heights  | Fixed               | Buttons, fields, selects and filters are 28/32 px (36/44 px on phones). `btn-lg` is the same as the default. Icon buttons stay 32 px.                                                                                                                                                                                                            |
+| S6 button hierarchy | Fixed where flagged | Approval Reject and Ask customer are outlined. Reject, Deactivate, Remove and Post anyway confirm in solid red; their row triggers stay neutral. Four-style header rows on check and invoice detail are left (see D6).                                                                                                                           |
+| S7 loading feedback | Fixed               | NavProgress (UI4).                                                                                                                                                                                                                                                                                                                               |
+| S8 colour roles     | Partly              | The status palette is pinned by tests and by an earlier decision ("warnings amber-orange, never yellow"), so the tokens were not changed. Usage fixes: the danger style for destructive actions, solid filters, and the currency on Results. Links and the "needs you" state still share the orange; changing that is a brand decision (D7).     |
+| S9 tap targets      | Fixed               | 44 px hit areas for phone links and switches (UI3).                                                                                                                                                                                                                                                                                              |
+| S10 phone tables    | Fixed               | Tables already scrolled; now they show a scroll cue. Team and Settings › Crew actions are reached by scrolling, not stacked rows (D8).                                                                                                                                                                                                           |
+| S11 empty states    | Fixed               | UI5 (except Invoices), "Connect a mailbox" wording, and the Get set up card.                                                                                                                                                                                                                                                                     |
+| S12 validation      | Fixed               | InlineValidity (UI4). The rules are unchanged.                                                                                                                                                                                                                                                                                                   |
+| S13 content width   | Partly              | The Notifications column is left-aligned, and the Settings index uses the form width. Search, Notifications and Reports keep their narrow reading columns.                                                                                                                                                                                       |
+| S14 two shells      | Partly (D5)         | Ops gets the tokens, the description under its titles, and the overflow fixes. Its 18 px titles and compact density are kept on purpose, since it is an internal tool.                                                                                                                                                                           |
+| S15 focus rings     | Fixed               | Tab rings are drawn inside the tab.                                                                                                                                                                                                                                                                                                              |
+
+### Pages (only what changed or was decided)
+
+- **Sign-in, forgot, reset:**
+  - Fixed: inline field errors, and the banner only for server errors.
+  - Not changed (D4): the floating form, the footer link size and the phone subtitle.
+- **Home:**
+  - Fixed: shared padding, no glow, the empty company's "Get set up" card.
+  - Not changed: the card art of the Decide/Watch/Protected doors. Home is the pixel-tested signature
+    screen.
+- **Approvals:**
+  - Fixed: the button hierarchy, the red reject confirm, and no team filter or empty column when nothing is
+    waiting.
+  - Kept: the evidence ring linking a number to its source (UI7).
+  - Not changed: the `A` key hint in Approve, since it is a feature.
+- **Inbox:**
+  - Fixed: the header, and no filters before the first message.
+  - Not changed: the chip styles inside list rows, and desktop vs phone filters (left as Nawfel decided).
+- **Shipments:**
+  - Fixed: the header, empty chrome, solid filters, the X-ray overflow at 1280 and 390, and the phone action
+    bars.
+  - Not changed: the "Origin code" order on New shipment, because reordering form fields is a workflow
+    change (D9).
+- **Quotes, Customers, Tenders:** empty chrome fixed.
+  - Not changed: the right rail on an empty Quotes page still shows its zeros (D10).
+- **Invoices:**
+  - Fixed: "Post anyway" is styled as the risky action it is.
+  - Not changed: the empty chrome, because there is no total count (UI5).
+- **Results:**
+  - Fixed: the catches show their currency.
+  - Not changed: the cents, which are exact invoice amounts (see FOLLOWUPS for the Results/Reports totals).
+- **Ask:** the icon in front of the title is removed. The locked page keeps its copy.
+- **Settings:**
+  - Fixed: titled by the page (UI6), a description per page, the index header, quiet row actions, and no
+    duplicated headings.
+  - Not changed: the two toggle looks. The muted one is the disabled look for roles that cannot edit,
+    which is correct; giving the disabled state a clearer look is a later kit change.
+- **Live, Notifications, Map:**
+  - Live and Notifications are on the page frame.
+  - Map keeps its floating title card over the map.
+- **Ops:**
+  - Fixed: the overflows (tenant detail, filters, error buttons) and titles with the description under
+    them.
+
+### Left for you to decide
+
+- **D6.** On the check and invoice detail pages, four actions sit in one header row. Making one primary and
+  moving the rest into a "More" menu changes where people find actions.
+- **D7.** Links and the "needs you" state share the accent orange. A neutral link style (text colour with
+  underline) would separate them, but it is a brand change.
+- **D8.** Phone tables (Team, Settings › Crew, Connections) could become stacked cards instead of
+  scrolling. That is new phone markup per page.
+- **D9.** New shipment asks for codes before place names. Swapping them changes the form's order.
+- **D10.** Empty Quotes and Invoices pages could hide their stats rails until the first data exists.
+- **Home's design reference.** `home-design.spec.ts` fails (desktop 2.7%, phone 2.9%) because of the agreed
+  padding and the glow removal. Before/after is in `ui-audit/highlights/0-home-*`. Re-rendering the
+  reference means updating `design/screens/Main` and `PhoneHome` to the new padding and no glow, then
+  `pnpm design:render`. It waits for your yes.
+
+### Final pass (all pages, 1440 / 1280 / 768 / 390)
+
+Two more independent reviews of `after/`, one per width group and one comparing pages with each other.
+
+Fixed in this pass:
+
+- **Settings at 768:** the 16-link section list stacked above the page and pushed the content about 600 px
+  down. It now stays beside the page from 768 to 1023 px.
+- **Table insets:** list tables put their first and last cells on the page inset, so column text lines up
+  with the title (x269, was x265).
+- **Divider spacing:** the double divider under an empty list's header is gone, and the empty-list header
+  gets its room from the list's own line.
+
+Checked and kept:
+
+- **Customer detail** keeps its column headers over "Nothing moving right now". Those tables are subsets
+  (active shipments, recent quotes, unpaid invoices), not "no data at all".
+
+Still open, mostly pre-existing, for you (in addition to D6–D10):
+
+- **D11.** The same state has different colours across pages. "Quote awaiting approval" is blue on
+  Shipments and orange on Quotes. "Sent" is blue on Quotes. One status-to-tone map across lists would fix
+  it. The tones are product meaning (what needs a person), so this is your call.
+- **D12.** Four filter and tab styles:
+  - underlined tabs (lists);
+  - a boxed segmented control (Approvals, Inbox, Notifications);
+  - phone chips;
+  - a phone segmented bar.
+    Unifying them changes how filters behave on some pages.
+- **D13.** The primary action differs by page and role:
+  - Faisal (manager) sees no "New quote" or "Add customer", by permission, so those lists have no main
+    action for him;
+  - Invoices' "Upload invoice" is outlined, not primary;
+  - Results' Send and Download sit at the bottom of the page while Reports puts them at the top.
+- **D14.** On tablets, wide tables (Shipments, Quotes, Reports, Settings tables) scroll with a soft-edge
+  cue. Choosing which columns to hide at 768 is a per-table product decision.
+- **D15.** Home's three cards are squeezed at 768 ("AED 3,1…"). Home is the pixel-tested screen. Fixing it
+  goes with the Home reference decision above.
+- **Low, left as they are:**
+  - the Replay timeline's end labels touch at 768;
+  - Results' "Speed wins jobs" card has empty space beside the taller donut;
+  - row heights differ by list density (one-line vs two-line rows, on purpose).
