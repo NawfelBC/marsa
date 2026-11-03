@@ -2,31 +2,34 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
-## UI polish pass (branch `ui-polish`, 2026-11-03)
+## UI polish pass (2026-11-03 → 2026-11-04, merged)
 
 Nawfel's brief: a presentation-only polish so a new operations user understands every screen; no server,
-data, auth or behaviour changes; no new dependencies; branch `ui-polish` in the worktree
-`../marsa-ui-polish`; no push, no deploy. Audit, statuses and what is left to decide:
-`ui-audit/AUDIT.md`; follow-ups outside the pass (Results vs Reports totals, "Supervised by Nawfel"):
-`ui-audit/FOLLOWUPS.md`; decisions UI1–UI7 in DECISIONS.md.
+data, auth or behaviour changes; no new dependencies. Built on the branch `ui-polish`, merged to main as
+`c697d4cc` on 2026-11-04. Decisions UI1–UI16 in DECISIONS.md. The audit folder `ui-audit/` was removed
+after the merge (`git show c697d4cc:ui-audit/AUDIT.md` to read it).
 
 Done:
-- [x] Audit: every app route at 1440/1280/768/390 (dark default and light), an empty company, 29 states;
-  DOM measurements plus four independent visual reviews (`ui-audit/scripts/run-all.sh`).
+- [x] Audit of every app route at 1440/1280/768/390, both themes, an empty company and 29 states.
 - [x] Tokens and one page frame (UI1–UI3), NavProgress and InlineValidity (UI4), empty lists (UI5),
-  Settings titles (UI6), action styles (UI7), then page by page, each a commit.
-- [x] Before/after reviews (two rounds) and a final pass at all widths; fixes for every regression found.
-- [x] Checks on the final commit: format, lint, typecheck, test, build pass; e2e (own database
-  `marsa_uiaudit_e2e`, ports 3310/3312, Mailpit 1027/8027, `sh ui-audit/scripts/e2e.sh`) 382 passed, only
-  `home-design.spec.ts` fails (4 tests), by the agreed padding and glow change.
+  Settings titles (UI6), action styles (UI7), Home reference (UI8), New shipment order (UI9), two
+  switchers (UI10), status colours and blue links (UI11), header action rows (UI12), Settings on desktop
+  (UI13, UI14), shipment tabs (UI15), draft editing (UI16).
+- [x] Checks on `c697d4cc`: format, lint, typecheck, test, build pass; e2e 386 passed.
 
-Needs Nawfel:
-- Home before/after (`ui-audit/highlights/0-home-*`): approve re-rendering `design/reference` Main and
-  PhoneHome (update `design/screens` to the new padding and no glow, then `pnpm design:render`).
-- Decisions D6–D15 in `ui-audit/AUDIT.md` §6.
-- Review and merge `ui-polish` (not pushed).
-
-Next concrete step: none until Nawfel answers the above.
+Needs Nawfel (found during the audit, not changed by the pass):
+- **Results and Reports disagree for the same week.** Seeded week 43, as Faisal: tasks 4,603 on
+  `/app/results` vs 3,412 on `/app/reports/2026-W43`; errors caught AED 12,130 vs AED 6,910; median first
+  quote reply 13 vs 14 min. Possible causes: the report is a Monday 06:00 snapshot while Results is live,
+  different week bounds, or different task kinds. Align the definitions or label them ("as written on
+  Monday" vs "live").
+- **"Supervised by Nawfel"** in the `/app/crew` header (and "Message Nawfel" on Setup) shows the operator's
+  first name to every customer user: decide whether that is the intended copy or should come from the
+  tenant's operator settings.
+- **Flaky phone test** `instant-tabs.spec.ts` "after a decision, the tabs fetched before it never show the
+  old queue": under parallel load the tap on "Back to approvals" sometimes hits `<html>` while the page
+  changes (4 of 60 runs on main before the pass, 5 of 66 on the branch; always passes alone). Wait for the
+  decision's navigation to settle before tapping.
 
 ## Royal Cargo meeting (Tuesday 10 Nov 2026)
 

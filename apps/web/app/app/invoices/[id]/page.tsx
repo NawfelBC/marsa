@@ -338,7 +338,7 @@ export default async function InvoicePage({
           Open the approval
         </Button>
       ) : (
-        // Three actions in the header row at most (ui-audit D6): the rest behind More.
+        // Three actions in the header row at most (DECISIONS UI12): the rest behind More.
         <MoreMenu>
           <MenuLink href={`/app/approvals/${d.approval.id}`}>Open the approval</MenuLink>
         </MoreMenu>

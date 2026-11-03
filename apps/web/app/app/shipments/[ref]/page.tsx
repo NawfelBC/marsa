@@ -92,7 +92,7 @@ const stepMeta = (s: JourneyStep) =>
   s.detail ? <span className={s.blocked ? 'c-crit' : undefined}>{s.detail}</span> : undefined;
 
 /**
- * The desktop tabs, all under the shipment's own header (ui-audit UI15): Overview is the summary (what needs
+ * The desktop tabs, all under the shipment's own header (DECISIONS UI15): Overview is the summary (what needs
  * attention, the latest emails), Documents and Emails their full lists, Activity every event and notes.
  */
 const TABS = ['overview', 'documents', 'emails', 'activity'] as const;

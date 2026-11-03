@@ -1708,7 +1708,9 @@ Format: date · decision · reason · how to reverse.
 ## UI polish pass (2026-11-03)
 
 Nawfel's brief: a presentation-only polish pass so a new operations user understands every screen at once,
-on the branch `ui-polish` (audit: `ui-audit/AUDIT.md`, follow-ups: `ui-audit/FOLLOWUPS.md`). Nawfel decided
+on the branch `ui-polish`, merged to main on 2026-11-04 as `c697d4cc`. The audit folder `ui-audit/` (AUDIT.md
+with the S/D numbers cited below, capture scripts, highlights) was removed after the merge; read it with
+`git show c697d4cc:ui-audit/AUDIT.md`. Its open follow-ups moved to `docs/PROGRESS.md`. Nawfel decided
 (2026-11-03): consistency wins over the mockups, Home's large greeting is the one exception, every departure
 from `design/` is logged here, and the header glow goes. Entries are numbered UI1… so they cannot collide
 with B-numbers added on main meanwhile.
@@ -1773,18 +1775,18 @@ with B-numbers added on main meanwhile.
   re-rendered (`pnpm design:render --only Main,PhoneHome`); `home-design.spec.ts` passes at its unchanged
   limits (1 % desktop, 2 % phone).
   - To reverse: revert the two mockups and their four reference PNGs.
-- **UI9 (2026-11-03, ui-audit D9: New shipment asks for places before codes).** Origin before Origin code,
+- **UI9 (2026-11-03, audit D9: New shipment asks for places before codes).** Origin before Origin code,
   Destination before Destination code (the tab order follows); placeholders read "e.g. Ningbo" so they
   no longer look filled in; Create shipment and Cancel sit right after the last field instead of in the
   side card (a row on desktop, full width on phones).
   - To reverse: swap the four labels back and move `.form-submit` into the aside.
-- **UI10 (2026-11-03, ui-audit D12: two switchers).** Tabs switch between views of the same thing (lists,
+- **UI10 (2026-11-03, audit D12: two switchers).** Tabs switch between views of the same thing (lists,
   Inbox, Notifications, every phone view bar, the phone Shipments views); chips filter a list (the
   Approvals team filter at both widths, FilterChips, and the filter menus' buttons, now pills, solid ink
   when set). Segmented controls stay only for choosing a value inside a page (X-ray boxes and view, the
   map's toggles, a crew member's mode, Replay's speed, form fields, the theme).
   - To reverse: the `seg` class on those navs and the chip/fbtn rules.
-- **UI11 (2026-11-03, ui-audit D11 + D7: one status map; links blue). Pilot, waiting for Nawfel's
+- **UI11 (2026-11-03, audit D11 + D7: one status map; links blue). Pilot, waiting for Nawfel's
   before/after check.** `STATUS_COLOUR` in `packages/ui/src/status.tsx` is the only place a status gets
   its colour; StatusDot and Badge apply it on every page. Pages pass what the state means (core's
   ChipTone): blocked → red, needs you (`accent`) and warnings → orange, done → green, on track or waiting
@@ -1796,7 +1798,7 @@ with B-numbers added on main meanwhile.
   warnings and blue means "you can click this".
   - To reverse: map `accent` → `accent` and `info` → `info` in STATUS_COLOUR, and `--link` back to
     `--accent-text`.
-- **UI12 (2026-11-03, ui-audit D6: header action rows). Pilot on check, X-ray and invoice detail.** A
+- **UI12 (2026-11-03, audit D6: header action rows). Pilot on check, X-ray and invoice detail.** A
   header row shows at most three actions: one filled primary, the rest outlined, a destructive one in
   danger; the rest go into the kit's `MoreMenu` ("More actions", the shipment page's "…" is the same
   control now). Check detail: X-ray, Mark as correct, Send correction request, More (Edit request).

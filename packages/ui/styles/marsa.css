@@ -129,7 +129,7 @@
   color-scheme: light;
 }
 
-/* ---------- scale tokens (ui-audit/AUDIT.md S1; the same in both themes) ----------
+/* ---------- scale tokens (DECISIONS UI1; the same in both themes) ----------
    One spacing scale (2/4 px steps), one type scale, three weights, one radius set and two control heights.
    Rules outside the landing page use these instead of raw values, so pages cannot drift apart again. */
 :root {
@@ -242,7 +242,7 @@ body {
   text-decoration: none;
 }
 :focus-visible {
-  /* Links and focus share --link (ui-audit D7); it keeps 3:1 on --bg in both themes (WCAG 1.4.11). */
+  /* Links and focus share --link (DECISIONS UI11); it keeps 3:1 on --bg in both themes (WCAG 1.4.11). */
   outline: 2px solid var(--link);
   outline-offset: 2px;
 }
@@ -3456,7 +3456,7 @@ button.side-user-row:hover {
   color: var(--muted);
   flex: none;
 }
-/* Two switchers only (ui-audit D12): tabs switch between views of the same thing; chips filter a list
+/* Two switchers only (DECISIONS UI10): tabs switch between views of the same thing; chips filter a list
    (FilterChips, the team filter, and the filter menus' buttons, .fbtn). Segmented controls stay for
    choosing a value inside a page (a mode, a theme, a zoom). */
 .chips {
@@ -7181,7 +7181,7 @@ a.nt-row:hover {
   display: flex;
   flex-direction: column;
 }
-/* Tablets: the section list stays beside the page instead of stacking 16 links above it (ui-audit, 768). */
+/* Tablets: the section list stays beside the page instead of stacking 16 links above it (DECISIONS UI3). */
 @media (min-width: 768px) and (max-width: 1023px) {
   .set-body {
     flex-wrap: nowrap;
@@ -8863,7 +8863,7 @@ a.nt-row:hover {
   justify-content: space-between;
   gap: var(--space-3);
 }
-/* The description under the title, as on every app page (ui-audit S2). */
+/* The description under the title, as on every app page (DECISIONS UI1). */
 .ops-head-title {
   display: flex;
   flex-direction: column;
@@ -10985,7 +10985,7 @@ a.ops-ob:hover {
   --pg-base: var(--bg);
 }
 
-/* ---------- navigation feedback (ui-audit S7, apps/web NavProgress) ----------
+/* ---------- navigation feedback (DECISIONS UI4, apps/web NavProgress) ----------
    A screen still on its way: a thin accent bar along the top and the page it replaces dimmed. The bar's
    resting state is 70% wide, so with reduced motion (no animation) it still reads as progress. */
 .nav-progress {

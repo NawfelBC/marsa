@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cx, type Tone } from './cx';
 
 /**
- * The one map from what a status means to its colour (ui-audit D11), used by StatusDot and Badge on every
+ * The one map from what a status means to its colour (DECISIONS UI11), used by StatusDot and Badge on every
  * page. Pages pass the state's meaning as a tone (core's ChipTone); only this map decides how it looks:
  * - `crit`, blocked or wrong (a mismatch, a missing invoice): red;
  * - `accent`, needs you (waiting for your decision), and `warn`, a warning: orange;

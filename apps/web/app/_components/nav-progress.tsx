@@ -7,7 +7,7 @@ import { usePendingNavigation } from './pending-navigation';
 const SHOW_AFTER_MS = 150;
 
 /**
- * Feedback for a click whose screen has not arrived yet (ui-audit S7): a thin bar along the top of the
+ * Feedback for a click whose screen has not arrived yet (DECISIONS UI4): a thin bar along the top of the
  * window and the old page dimmed, so a click on a slow network visibly registered and nobody clicks
  * again. Screens draw their own frame, so a route `loading.tsx` would blank the sidebar instead.
  */

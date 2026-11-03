@@ -359,7 +359,7 @@ export default async function DocumentCheckPage({
                   ) : (
                     askButton('md', `Ask ${issuer} to correct ${docWord}`)
                   )}
-                  {/* Three actions in the row at most (ui-audit D6); editing the draft is one step away. */}
+                  {/* Three actions in the row at most (DECISIONS UI12); editing the draft is one step away. */}
                   {approval ? (
                     <MoreMenu>
                       <MenuLink href={`/app/approvals/${approval.id}`}>Edit request</MenuLink>

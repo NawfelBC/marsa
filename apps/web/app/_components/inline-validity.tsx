@@ -50,7 +50,7 @@ function clear(control: Control): void {
 }
 
 /**
- * Field errors next to the field instead of the browser's bubble (ui-audit S12). The rules stay the
+ * Field errors next to the field instead of the browser's bubble (DECISIONS UI4). The rules stay the
  * fields' own (`required`, `type`, `min`…): the browser still decides what is invalid; this only cancels
  * its bubble and writes the same verdict under the field, then removes it as soon as the field is fixed.
  * Forms with `noValidate` handle their errors themselves and are untouched.

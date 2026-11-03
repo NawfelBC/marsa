@@ -26,7 +26,7 @@ export interface InvoiceLine {
   chargeCode: string | null;
 }
 
-// `accent`: waiting for someone's decision; the kit's STATUS_COLOUR draws it orange (ui-audit D11).
+// `accent`: waiting for someone's decision; the kit's STATUS_COLOUR draws it orange (DECISIONS UI11).
 export type Tone = 'ok' | 'warn' | 'crit' | 'accent' | 'info' | 'muted';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

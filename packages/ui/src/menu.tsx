@@ -114,7 +114,7 @@ export function MenuDivider() {
 }
 
 /**
- * A page header's rarely used actions behind one outlined "More actions" button (ui-audit D6): a header
+ * A page header's rarely used actions behind one outlined "More actions" button (DECISIONS UI12): a header
  * row shows at most three actions (one primary, the rest outlined, a destructive one in danger) and the
  * rest go here, at the row's right end. Nothing is removed, only moved.
  */
