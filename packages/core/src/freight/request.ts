@@ -34,9 +34,55 @@ export interface RequestFacts {
   readyDate: string | null;
 }
 
-/** Words that mean dangerous goods in a request, checked by code as well as by the model (02 §3.6 step 2). */
-const HAZARD_WORDS =
-  /\bUN ?\d{4}\b|\blithium\b|\bdangerous goods\b|\bDGR?\b|\bhazardous\b|\bflammable\b|\bIMO class\b|\bclass [1-9](\.\d)?\b|\bMSDS\b|\bSDS\b/i;
+/**
+ * Words that mean dangerous goods in a request, checked by code as well as by the model (02 §3.6 step 2).
+ * B228 adds what a Dubai air desk ships every week (perfume, batteries, aerosols, paint) and Arabic words.
+ * Arabic has no `\b` in JavaScript, so those are plain phrases. Each match is a person's check, not a
+ * verdict: "battery chargers" goes to a person too.
+ */
+const HAZARD_WORDS = new RegExp(
+  [
+    String.raw`\bUN[- ]?\d{4}\b`,
+    String.raw`\blithium\b`,
+    String.raw`\bdangerous goods\b`,
+    String.raw`\bDGR?\b`,
+    String.raw`\bhazardous\b`,
+    String.raw`\bhazmat\b`,
+    String.raw`\bflammable\b`,
+    String.raw`\bIMO class\b`,
+    String.raw`\bIMDG\b`,
+    String.raw`\bclass [1-9](\.\d)?\b`,
+    String.raw`\bMSDS\b`,
+    String.raw`\bSDS\b`,
+    String.raw`\bperfumes?\b`,
+    String.raw`\bparfums?\b`,
+    String.raw`\bfragrances?\b`,
+    String.raw`\bbatter(y|ies)\b`,
+    String.raw`\bpower banks?\b`,
+    String.raw`\be-?cigarettes?\b`,
+    String.raw`\bvapes?\b`,
+    String.raw`\baerosols?\b`,
+    String.raw`\bpaints?\b`,
+    String.raw`\bdry ice\b`,
+    String.raw`\bmagnet(s|ised|ized)?\b`,
+    String.raw`\b(gas )?cylinders?\b`,
+    String.raw`\bcompressed gas\b`,
+    String.raw`\bcorrosive\b`,
+    String.raw`\bexplosives?\b`,
+    String.raw`\bfireworks?\b`,
+    String.raw`\btoxic\b`,
+    String.raw`\bradioactive\b`,
+    'مواد خطرة',
+    'بضائع خطرة',
+    'قابل للاشتعال',
+    'قابلة للاشتعال',
+    'بطاريات',
+    'بطارية',
+    'ليثيوم',
+    'عطور',
+  ].join('|'),
+  'i',
+);
 
 export interface PricingRequest {
   mode: Mode;

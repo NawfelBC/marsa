@@ -2,6 +2,30 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Royal Cargo meeting (Tuesday 10 Nov 2026)
+
+Nawfel's brief: plan the demo for Royal Cargo LLC and fix what could hurt it or the pilot after it. Phase 1
+analysis is `docs/ROYAL-CARGO-PLAN.md`. Nawfel approved every item and decided the pilot is **30 days,
+AED 7,500** (B101). No push and no Azure change without asking. Decisions B228+.
+
+Plan (tasks → files → tests):
+1. [x] DG words in code (B228): `core/freight/request.ts` `HAZARD_WORDS` (perfume, batteries, aerosols,
+   paint, dry ice, magnets, cylinders, Arabic) → `request.test.ts` table.
+2. [ ] Company domains tell sent from received (B229): forwarding allowed sender domains + an optional
+   "company email domains" on the /ops import → `rate-memory` repo int test, worker int test.
+3. [ ] `pnpm export:prepare` (B230): readpst `-e` folder → only mail in Inbox/Sent Items, last N days,
+   big attachments dropped, zips under 95 MB → unit tests on a generated folder.
+4. [ ] Door-to-door honesty (B231): a door request priced port to port says so (or goes to a person) →
+   core test, crew int test; no recording may change.
+5. [ ] Partner directory (B232): partners with country, regions, services, emails, preferred; CSV import →
+   repo int with tenancy case, e2e at 1440 and 390, both themes.
+6. [ ] The .pst path end to end on a throwaway company (readpst output through the real import).
+7. [ ] Review ritual: all checks, `TZ=UTC demo:check`, `seed:verify`, `shadow-run:check`, an independent
+   reviewer on the diff, visual pass of the new screen; update ROYAL-CARGO-PLAN.md.
+
+Verified so far: `TZ=UTC pnpm demo:check` 7/7 before any change (2026-11-03). After item 1: core 2,006
+tests, `shadow-run:check` 58/58 (16 drafted, unchanged).
+
 ## Delete company in /ops (2026-11-02)
 
 Nawfel: a way to delete a company on the live app (B224), then: never by mistake (B225: 7-day wait with

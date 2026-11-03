@@ -223,6 +223,53 @@ describe('M9 review fixes (request)', () => {
     ).toBeNull();
   });
 
+  // B228: the dangerous goods a Dubai air desk sees every week, in English and Arabic, are caught by code
+  // too, not only when the model flags them.
+  it.each([
+    ['20 cartons of perfume, 180 kg', 'perfume'],
+    ['Eau de parfum samples', 'parfum'],
+    ['fragrances and oud oil, 3 boxes', 'fragrances'],
+    ['2 pallets car batteries', 'batteries'],
+    ['one spare battery pack', 'battery'],
+    ['aerosol cans (air freshener)', 'aerosol'],
+    ['10 drums of paint', 'paint'],
+    ['industrial paints, 400 kg', 'paints'],
+    ['pharma shipment with dry ice', 'dry ice'],
+    ['speaker magnets', 'magnets'],
+    ['magnetised material, 1 box', 'magnetised'],
+    ['oxygen cylinders, empty', 'cylinders'],
+    ['compressed gas', 'compressed gas'],
+    ['corrosive liquid', 'corrosive'],
+    ['fireworks for the national day', 'fireworks'],
+    ['explosives', 'explosives'],
+    ['toxic samples', 'toxic'],
+    ['radioactive source', 'radioactive'],
+    ['HAZMAT shipment', 'HAZMAT'],
+    ['IMDG cargo, 1 x 20GP', 'IMDG'],
+    ['e-cigarettes and vapes', 'e-cigarettes'],
+    ['power banks, 500 pcs', 'power banks'],
+    ['UN-1266, 3 cartons', 'UN-1266'],
+    ['شحنة عطور إلى الكويت', 'عطور'],
+    ['بطاريات سيارات', 'بطاريات'],
+    ['مواد خطرة', 'مواد خطرة'],
+    ['بضائع خطرة، الفئة ٣', 'بضائع خطرة'],
+    ['سائل قابل للاشتعال', 'قابل للاشتعال'],
+  ])('dangerous-goods words: “%s” goes to a person (%s)', (text, word) => {
+    expect(prepareRequest(q1194, { ...ctx, requestText: text }).handToPerson).toBe(
+      `Possibly hazardous: “${word}” in the request`,
+    );
+  });
+
+  it.each([
+    'oil paintings, framed, 4 crates',
+    'painted steel frames',
+    'spare parts, ready Thursday',
+    'magnetic resonance coil? no: auto parts, 310 kg',
+    'Al Majid Trading: auto parts, 2 pallets',
+  ])('ordinary cargo stays with the Pricing Officer: “%s”', (text) => {
+    expect(prepareRequest(q1194, { ...ctx, requestText: text }).handToPerson).toBeNull();
+  });
+
   it('sizes and weights of zero or less are asked for again', () => {
     const r = prepareRequest(
       { ...q1194, dimensions: [{ l: 0, w: 80, h: 100, unit: 'cm', qty: 3 }], grossWeight: -5 },

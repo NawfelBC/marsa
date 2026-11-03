@@ -1548,3 +1548,21 @@ Format: date · decision · reason · how to reverse.
   few times so the new approval shows up. Also fixed the same day: the worker image bundled `sharp`, which
   could not find its native part on Apple Silicon (`da41a395`).
   - To reverse: drop `fallbackWhenNotRecorded` from `request-rates.ts`.
+
+## Royal Cargo meeting (2026-11-03)
+
+- **B228 (2026-11-03, more dangerous-goods words in code, Nawfel's approval of ROYAL-CARGO-PLAN).** Royal
+  Cargo handles DG of every class, and a Dubai air desk ships perfume (class 3), batteries, aerosols and
+  paint every week. The code's list (`HAZARD_WORDS` in `core/freight/request.ts`) only had UN numbers,
+  lithium, DG, hazardous, flammable, IMO class, "class n", MSDS/SDS; anything else depended on the model's
+  `isHazardous`. Added: hazmat, IMDG, perfume/parfum/fragrance, battery/batteries, power banks,
+  e-cigarettes/vapes, aerosols, paint(s), dry ice, magnets/magnetised, (gas) cylinders, compressed gas,
+  corrosive, explosives, fireworks, toxic, radioactive, "UN-1266", and Arabic phrases (مواد خطرة، بضائع
+  خطرة، قابل/قابلة للاشتعال، بطاريات، بطارية، ليثيوم، عطور) without `\b`, which JavaScript does not apply to
+  Arabic. A match hands the quote to a person ("Possibly hazardous: “perfume” in the request"), so a false
+  match costs a person's look, a missed one a wrong quote: "battery chargers" and a customer named
+  "… Perfumes" go to a person. "paintings", "painted" and "magnetic" do not match. Known limit: the text
+  checked includes quoted history, so a forwarder's own signature that lists "DG, class 1–9" makes every
+  reply in that thread a hand-over (true before this change for "class n"). No scenario or shadow-run
+  fixture contains the new words (`shadow-run:check` unchanged, 16 drafted).
+  - To reverse: drop the added alternatives from `HAZARD_WORDS`.
