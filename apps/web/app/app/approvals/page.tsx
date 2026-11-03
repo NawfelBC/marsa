@@ -20,6 +20,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   const { dept } = await searchParams;
   const queue = await loadQueue(dept);
   const first = queue.visible[0] ?? null;
+  // Nothing waiting in any team: the team filter and an empty queue column would describe nothing.
+  const nothingWaiting = queue.counts.all === 0;
   const detail = first ? await loadDetail(queue, first.id) : null;
   if (first && !detail) notFound();
   // Routine chases approved together when the tenant allows it (02 §2.5.3); two or more make it worth it.
@@ -47,10 +49,10 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
               <h1 className="h1 sm">Approvals</h1>
               <span className="meta">{SUB}</span>
             </div>
-            <DepartmentFilter queue={queue} variant="desktop" />
+            {nothingWaiting ? null : <DepartmentFilter queue={queue} variant="desktop" />}
           </header>
           <div className="aq-split">
-            <QueueList queue={queue} selectedId={first?.id ?? null} />
+            {nothingWaiting ? null : <QueueList queue={queue} selectedId={first?.id ?? null} />}
             <div className="ap-pane">
               {bulk}
               {detail ? (
@@ -82,7 +84,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
         body: (
           <>
             <h1 className="sr-only">Approvals</h1>
-            <DepartmentFilter queue={queue} variant="mobile" />
+            {nothingWaiting ? null : <DepartmentFilter queue={queue} variant="mobile" />}
             <p className="meta" style={{ margin: 0 }}>
               {SUB}
             </p>
