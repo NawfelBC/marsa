@@ -14,6 +14,8 @@ export interface ConfirmButtonProps {
   description?: ReactNode;
   /** The confirming button's label; defaults to the trigger's. */
   confirmLabel?: ReactNode;
+  /** The action destroys or removes something: the dialog's confirm is red (the trigger may stay quiet). */
+  destructive?: boolean;
   variant?: ButtonVariant;
   size?: ButtonSize;
   block?: boolean;
@@ -42,6 +44,7 @@ export function ConfirmButton({
   title,
   description,
   confirmLabel,
+  destructive,
   name,
   value,
   form,
@@ -81,10 +84,10 @@ export function ConfirmButton({
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            {/* A destructive trigger (danger) stays destructive in the dialog. */}
+            {/* A destructive action is red where it happens: the confirm. */}
             <Button
               type="submit"
-              variant={trigger.variant === 'danger' ? 'danger' : 'primary'}
+              variant={destructive || trigger.variant === 'danger' ? 'danger' : 'primary'}
               form={form}
               name={name}
               value={value}

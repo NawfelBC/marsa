@@ -369,6 +369,16 @@ mark {
 .btn-danger:hover:not(:disabled) {
   background: var(--crit-tint);
 }
+/* The confirming button of a destructive dialog: solid, so it reads as the decision it is. */
+.dlg-actions .btn-danger {
+  background: var(--crit);
+  border-color: transparent;
+  color: var(--surface);
+}
+.dlg-actions .btn-danger:hover:not(:disabled) {
+  background: var(--crit);
+  opacity: 0.86;
+}
 .btn-sm {
   height: var(--control-sm);
   padding: 0 var(--space-2-5);
@@ -924,8 +934,7 @@ textarea.inp {
   font-size: var(--fs-small);
 }
 /* An inline error written next to a field outside a kit Label (a checkbox in its own label). */
-[data-inline-error] + .err,
-label + .err[id^='inline-error-'] {
+.err[id^='inline-error-'] {
   display: block;
   margin-top: var(--space-1);
   font-weight: var(--fw-medium);
@@ -2621,7 +2630,12 @@ button.side-user-row:hover {
 
 /* ---------- states (design/screens/States) ---------- */
 /* A list with no data at all: the empty state in place of the table (DataTable `bare`). */
+/* Results' biggest catches: the amount and its currency on one line. */
+.rs-amt {
+  white-space: nowrap;
+}
 .tbl-bare {
+  margin-top: var(--space-5);
   border-top: 1px solid var(--line);
 }
 .empty {
@@ -3776,15 +3790,12 @@ button.side-user-row:hover {
 .actionbar .bar-main {
   flex: 1;
 }
-/* A long label ("Send correction request") wraps inside its button instead of pushing the bar off-screen. */
-.actionbar > *,
-.actionbar .btn {
+/* Two buttons with long labels ("Send correction request") fit a 390 px bar on one line each. */
+.actionbar > * {
   min-width: 0;
 }
-.actionbar .btn {
-  white-space: normal;
-  line-height: 1.2;
-  text-align: center;
+.app .actionbar .btn {
+  padding: 0 var(--space-3);
 }
 @media (max-width: 767px) {
   .app .facts.text {
@@ -8762,11 +8773,12 @@ a.nt-row:hover {
   justify-content: space-between;
   gap: var(--space-3);
 }
+/* The description under the title, as on every app page (ui-audit S2). */
 .ops-head-title {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-2-5);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
   min-width: 0;
 }
 .ops-head h1 {
@@ -14179,6 +14191,10 @@ a.hm-li:hover .x strong {
 .xr-cards > * {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+/* A status that is a sentence ("matches the packing list…") wraps there; statuses stay on one line elsewhere. */
+.xr-card .st {
+  white-space: normal;
 }
 .xr-card {
   padding: var(--space-4) var(--space-5);

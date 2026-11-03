@@ -60,6 +60,12 @@ const ok = (c: boolean, m: string) => console.log(`${c ? 'PASS' : 'FAIL'} ${m}`)
   const errs = await p.locator('main .err').filter({ visible: true }).allInnerTexts();
   ok(errs.length >= 1, `new customer: inline errors ${JSON.stringify(errs)}`);
   ok(p.url().endsWith('/app/customers/new'), 'new customer not submitted');
+  await p.goto(`${BASE}/app/quotes/new`);
+  await p.locator('main button.btn-primary, main [type=submit]').filter({ visible: true }).last().click();
+  await p.waitForTimeout(400);
+  const insideSeg = await p.locator('.seg .err').count();
+  ok(insideSeg === 0, `new quote: no error inside a segmented control (${insideSeg})`);
+  ok((await p.locator('.seg + .err, fieldset .err').filter({ hasText: 'Choose one.' }).count()) >= 1, 'radio group error sits under the group');
   await p.goto(`${BASE}/app`);
   await p.route(/\/app\/shipments/, async (r) => {
     await new Promise((res) => setTimeout(res, 2500));

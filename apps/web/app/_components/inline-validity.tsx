@@ -21,9 +21,18 @@ function messageFor(control: Control): string {
   return control.validationMessage;
 }
 
-/** Where a field's message goes: its kit Label (`.flbl`), else right after the field or its label. */
+/**
+ * Where a field's message goes: its kit Label (`.flbl`); for a radio, after its whole group (a segmented
+ * control or fieldset), never between its options; else right after the field or its label.
+ */
 function anchorFor(control: Control): Element {
-  return control.closest('.flbl') ?? control.closest('label') ?? control;
+  const label = control.closest('.flbl');
+  if (label) return label;
+  if (control instanceof HTMLInputElement && control.type === 'radio') {
+    const group = control.closest('fieldset, [role="radiogroup"], .seg');
+    if (group) return group;
+  }
+  return control.closest('label') ?? control;
 }
 
 function clear(control: Control): void {
