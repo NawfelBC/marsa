@@ -10,7 +10,7 @@ export function AskCustomer({ approvalId, label = 'Ask customer' }: { approvalId
   const [state, action, pending] = useActionState<AskState, FormData>(askCustomerAction, { error: null });
   return (
     <>
-      <Button variant="ghost" onClick={() => setOpen(true)}>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
         {label}
       </Button>
       <Dialog

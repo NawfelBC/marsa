@@ -43,7 +43,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
       desktop={
         <>
           <header className="ap-page-head">
-            <div className="page-head-text" style={{ gap: 2 }}>
+            <div className="page-head-text">
               <h1 className="h1 sm">Approvals</h1>
               <span className="meta">{SUB}</span>
             </div>

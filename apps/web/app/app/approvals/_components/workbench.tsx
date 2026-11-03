@@ -310,7 +310,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       <>
         <Button
           id={idOf('approval-reject')}
-          variant="ghost"
+          variant="secondary"
           aria-keyshortcuts="r"
           onClick={() => setRejecting(true)}
           disabled={!props.rejectable}
@@ -699,7 +699,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
             <Button variant="ghost" onClick={() => setRejecting(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" loading={rejectingNow}>
+            <Button type="submit" variant="danger" loading={rejectingNow}>
               Reject
             </Button>
           </div>
@@ -774,7 +774,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         {pending ? (
           <div className="cluster" style={{ gap: 8 }}>
             <Button
-              variant="ghost"
+              variant="secondary"
               onClick={() => setRejecting(true)}
               disabled={!props.rejectable}
               disabledReason={props.rejectBlockedReason ?? undefined}
