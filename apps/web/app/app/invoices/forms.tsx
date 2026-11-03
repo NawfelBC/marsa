@@ -163,7 +163,7 @@ export function PostAnywayButton({
   const [state, action, pending] = useActionState<DecisionState, FormData>(approveAction, { error: null });
   return (
     <>
-      <Button variant="ghost" block={block} onClick={() => setOpen(true)}>
+      <Button variant="danger" block={block} onClick={() => setOpen(true)}>
         Post anyway
       </Button>
       <Dialog
