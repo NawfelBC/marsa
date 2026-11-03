@@ -108,9 +108,10 @@ export function chargeSides(
 // only on a side the price adds charges for (`chargeSides`). Said in plain words in the reply, so a door
 // request never gets a price that silently stops at the port. Names, not amounts: the AI's number guard
 // never sees a new number.
-const ORIGIN_DOOR = /pick ?-?up|collect|truck|haul|transport|door/i;
-const DESTINATION_DOOR = /deliver(?!y order)|truck|haul|transport|door/i;
-const CLEARANCE = /customs|clearance|clearing|declaration/i;
+const ORIGIN_DOOR = /pick ?-?up|collect|truck|haul|transport|door|استلام|نقل|توصيل/i;
+const DESTINATION_DOOR = /deliver(?!y order)|truck|haul|transport|door|توصيل|نقل/i;
+const CLEARANCE =
+  /customs|clearance|clearing|declaration|bill of entry|\bBOE\b|export doc|exit cert|تخليص|جمرك|بيان/i;
 
 export function doorScopeNotes(input: {
   serviceScope: string | null;
@@ -120,9 +121,23 @@ export function doorScopeNotes(input: {
   originCode: string;
   destinationCode: string;
   localCharges: LocalCharge[];
+  /**
+   * Priced from a remembered partner price (rate memory), which may already have been door delivered:
+   * the line then only says what is not included "unless stated otherwise".
+   */
+  fromMemory?: boolean;
 }): string[] {
   const scope = input.serviceScope;
   if (input.mode === 'road' || !scope) return [];
+  if (input.fromMemory) {
+    const sides = [
+      scope === 'door_to_door' || scope === 'door_to_port' ? 'Pickup and export clearance at origin' : null,
+      scope === 'door_to_door' || scope === 'port_to_door'
+        ? 'Customs clearance and delivery at destination'
+        : null,
+    ].filter(Boolean);
+    return sides.map((side) => `${side} are not included unless stated otherwise.`);
+  }
   const place = input.mode === 'air' ? 'airport' : 'port';
   const sides = chargeSides(input.direction, input.incoterm);
   const applied = (side: 'origin' | 'destination') =>

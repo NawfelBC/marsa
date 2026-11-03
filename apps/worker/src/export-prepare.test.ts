@@ -43,7 +43,7 @@ describe('planExport', () => {
       ],
       opts,
     );
-    expect(plan.window).toEqual({ from: '2026-07-23', to: '2026-10-21' });
+    expect(plan.window).toEqual({ from: '2026-07-24', to: '2026-10-21' });
     expect(plan.kept.map((f) => f.path)).toEqual([
       'Outlook Data File/Inbox/Quotes/2.eml',
       'Outlook Data File/Inbox/1.eml',
@@ -51,7 +51,7 @@ describe('planExport', () => {
     ]);
     expect(plan.byFolder).toEqual({ inbox: 2, sent: 1, other: 0 });
     expect(plan.byMonth).toEqual({ '2026-09': 1, '2026-10': 2 });
-    expect(plan.skipped).toEqual([{ reason: 'Older than 2026-07-23', count: 1 }]);
+    expect(plan.skipped).toEqual([{ reason: 'Older than 2026-07-24', count: 1 }]);
   });
 
   it('an explicit end date and length set the window', () => {
@@ -60,7 +60,8 @@ describe('planExport', () => {
       days: 30,
       until: at('2026-10-01'),
     });
-    expect(plan.window).toEqual({ from: '2026-09-01', to: '2026-10-01' });
+    // 30 days, both ends counted.
+    expect(plan.window).toEqual({ from: '2026-09-02', to: '2026-10-01' });
     expect(plan.kept.map((f) => f.path)).toEqual(['x/Inbox/2.eml']);
     expect(plan.skipped).toEqual([{ reason: 'Newer than 2026-10-01', count: 1 }]);
   });
@@ -85,7 +86,7 @@ describe('planExport', () => {
       { reason: 'A contact (.vcf)', count: 2 },
       { reason: 'A calendar item (.ics)', count: 1 },
       { reason: 'Folder "Deleted Items" (not Inbox or Sent Items)', count: 1 },
-      { reason: 'Folder "Drafts" (not Inbox or Sent Items)', count: 1 },
+      { reason: 'Folder "Drafts" (never sent)', count: 1 },
       { reason: 'Folder "Junk E-mail" (not Inbox or Sent Items)', count: 1 },
       { reason: 'Folder "x" (not Inbox or Sent Items)', count: 1 },
       { reason: 'Not an email (.txt)', count: 1 },
@@ -95,10 +96,22 @@ describe('planExport', () => {
   it('a folder the operator names is kept, its direction left to the sender', () => {
     const plan = planExport(
       [file('x/Royal Quotes/1.eml', '2026-10-20'), file('x/Drafts/1.eml', '2026-10-20')],
-      { ...opts, include: ['royal quotes'] },
+      { ...opts, include: ['royal quotes', 'Drafts'] },
     );
     expect(plan.kept.map((f) => f.path)).toEqual(['x/Royal Quotes/1.eml']);
     expect(plan.byFolder).toEqual({ inbox: 0, sent: 0, other: 1 });
+  });
+
+  it('drafts and the outbox are never kept, even when named: a draft quote was never sent', () => {
+    const plan = planExport([file('x/Outbox/1.eml', '2026-10-20'), file('x/Drafts/2.eml', '2026-10-20')], {
+      ...opts,
+      include: ['Drafts', 'outbox'],
+    });
+    expect(plan.kept).toEqual([]);
+    expect(plan.skipped).toEqual([
+      { reason: 'Folder "Drafts" (never sent)', count: 1 },
+      { reason: 'Folder "Outbox" (never sent)', count: 1 },
+    ]);
   });
 
   it('an Arabic Outlook’s folders are Inbox and Sent Items too', () => {

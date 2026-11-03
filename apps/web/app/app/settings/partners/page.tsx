@@ -38,7 +38,12 @@ export default async function PartnersPage({
       ...p,
       ...own,
       countryName: p.country ? coverLabel(p.country) : '-',
-      coversText: own.covers.map(coverLabel).join(', ') || '-',
+      // "India" the region beside India the country says the same thing twice.
+      coversText:
+        own.covers
+          .map(coverLabel)
+          .filter((c) => c !== (p.country ? coverLabel(p.country) : null))
+          .join(', ') || null,
       servicesText: own.services.map((s) => SERVICE_LABELS[s]).join(', ') || 'General agent',
       replied: p.responseRate === null ? 'Not asked yet' : `${Math.round(p.responseRate * 100)}% replied`,
     };
@@ -103,64 +108,81 @@ export default async function PartnersPage({
           <p className="meta">
             No partners yet. Add your overseas agents, or import the list you keep in a spreadsheet.
           </p>
-        ) : (
-          <>
-            <div className="only-desktop">
-              <div className="panel">
-                <DataTable
-                  caption="Partners"
-                  density="compact"
-                  rows={rows}
-                  rowKey={(p) => p.id}
-                  columns={[
-                    {
-                      key: 'name',
-                      header: 'Partner',
-                      strong: true,
-                      wrap: true,
-                      render: (p) => (
-                        <>
-                          {p.name} {p.preferred ? <Badge tone="ok">Preferred</Badge> : null}
-                        </>
-                      ),
-                    },
-                    { key: 'country', header: 'Country', render: (p) => p.countryName },
-                    { key: 'covers', header: 'Also covers', wrap: true, render: (p) => p.coversText },
-                    { key: 'services', header: 'Services', wrap: true, render: (p) => p.servicesText },
-                    { key: 'email', header: 'Email', wrap: true, render: (p) => p.emails[0] ?? '-' },
-                    { key: 'replied', header: 'Replies', render: (p) => p.replied },
-                    ...(canEdit
-                      ? [
-                          {
-                            key: 'act',
-                            header: <span className="sr-only">Actions</span>,
-                            render: (p: (typeof rows)[number]) => (
-                              <a className="lnk" href={`/app/settings/partners?partner=${p.id}#partner-form`}>
-                                Edit<span className="sr-only"> {p.name}</span>
-                              </a>
-                            ),
-                          },
-                        ]
-                      : []),
-                  ]}
-                />
-              </div>
-            </div>
-            <div className="only-mobile">
-              <MobileList>
-                {rows.map((p) => (
-                  <MobileListItem
-                    key={p.id}
-                    title={p.preferred ? `${p.name} · Preferred` : p.name}
-                    meta={`${p.countryName}${p.covers.length ? ` · ${p.coversText}` : ''} · ${p.servicesText}`}
-                    {...(canEdit ? { href: `/app/settings/partners?partner=${p.id}#partner-form` } : {})}
-                  />
-                ))}
-              </MobileList>
-            </div>
-          </>
-        )}
+        ) : null}
       </SettingsSection>
+      {rows.length > 0 ? (
+        <SettingsSection
+          title="On the list"
+          meta={`${rows.length} partner${rows.length === 1 ? '' : 's'}, in name order`}
+        >
+          <div className="only-desktop">
+            <div className="panel">
+              <DataTable
+                caption="Partners"
+                density="compact"
+                rows={rows}
+                rowKey={(p) => p.id}
+                columns={[
+                  {
+                    key: 'name',
+                    header: 'Partner',
+                    strong: true,
+                    width: '30%',
+                    render: (p) => (
+                      <span className="set-code">
+                        <span>
+                          {p.name} {p.preferred ? <Badge tone="ok">Preferred</Badge> : null}
+                        </span>
+                        <span className="meta">{p.emails[0] ?? '-'}</span>
+                      </span>
+                    ),
+                  },
+                  {
+                    key: 'covers',
+                    header: 'Covers',
+                    wrap: true,
+                    render: (p) => (
+                      <span className="set-code">
+                        <span>{p.countryName}</span>
+                        {p.coversText ? <span className="meta">also {p.coversText}</span> : null}
+                      </span>
+                    ),
+                  },
+                  { key: 'services', header: 'Services', wrap: true, render: (p) => p.servicesText },
+                  { key: 'replied', header: 'Replies', muted: true, render: (p) => p.replied },
+                  ...(canEdit
+                    ? [
+                        {
+                          key: 'act',
+                          header: <span className="sr-only">Actions</span>,
+                          render: (p: (typeof rows)[number]) => (
+                            <a className="lnk" href={`/app/settings/partners?partner=${p.id}#partner-form`}>
+                              Edit<span className="sr-only"> {p.name}</span>
+                            </a>
+                          ),
+                        },
+                      ]
+                    : []),
+                ]}
+              />
+            </div>
+          </div>
+          <div className="only-mobile">
+            <MobileList>
+              {rows.map((p) => (
+                <MobileListItem
+                  key={p.id}
+                  title={p.preferred ? `${p.name} · Preferred` : p.name}
+                  meta={[p.countryName, p.coversText, p.servicesText].filter(Boolean).join(' · ')}
+                  {...(canEdit
+                    ? { href: `/app/settings/partners?partner=${p.id}#partner-form`, aside: 'Edit' }
+                    : {})}
+                />
+              ))}
+            </MobileList>
+          </div>
+        </SettingsSection>
+      ) : null}
       {canEdit ? (
         <SettingsSection
           title="Import a list"

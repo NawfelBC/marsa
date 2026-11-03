@@ -23,7 +23,8 @@ Plan (tasks → files → tests):
    `shadow-run:check --input` (the real `history.import` job, a throwaway company): 58/58, 16 drafted, as
    one zip and as four parts. A real Exchange .pst is still to try (Needs Nawfel).
 7. [ ] Review ritual: all checks, `TZ=UTC demo:check`, `seed:verify`, `shadow-run:check`, an independent
-   reviewer on the diff, visual pass of the new screen; update ROYAL-CARGO-PLAN.md.
+   reviewer on the diff, visual pass of the new screen; update ROYAL-CARGO-PLAN.md. Reviewer and visual
+   pass done; their findings fixed (B233); the final run of every check is under way.
 
 Verified so far: `TZ=UTC pnpm demo:check` 7/7 before any change (2026-11-03). After item 1: core 2,006
 tests, `shadow-run:check` 58/58 (16 drafted, unchanged).

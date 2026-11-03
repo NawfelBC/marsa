@@ -838,6 +838,7 @@ export async function priceLane(
     originCode: req.originCode,
     destinationCode: req.destinationCode,
     localCharges: charges,
+    fromMemory: Boolean(used),
   });
   return {
     kind: 'priced',

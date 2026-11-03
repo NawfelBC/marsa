@@ -118,7 +118,7 @@ export const importPartnersAction = tracedAction(
     const refusedRows = parsed.errors.map((x) => `Line ${x.line}: ${x.message}`);
     if (parsed.partners.length === 0)
       return { error: 'No partner could be read from the file.', refused: refusedRows };
-    const result = await organizationsRepo.importPartners(e.scope, parsed.partners);
+    const result = await organizationsRepo.importPartners(e.scope, parsed.partners, parsed.columns);
     await writeAudit(e.scope, {
       action: 'settings.partners_imported',
       summary: `Imported partners from ${file.name}: ${result.added} added, ${result.updated} updated`,

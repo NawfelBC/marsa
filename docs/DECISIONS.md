@@ -1650,3 +1650,45 @@ Format: date · decision · reason · how to reverse.
   - Not done: the request still asks a door-to-door partner for "port to door" (origin pickup is not
     requested); an Excel file must be saved as CSV first (no .xlsx reader here, unlike rate sheets).
   - To reverse: remove the section from `SECTIONS`, the page folder and the three repo functions.
+
+- **B233 (2026-11-03, independent review of B228–B232, resolutions).** A reviewer given only the spec and
+  the diff, and a separate visual pass of Settings › Partners.
+  - **Fixed:**
+    - **Country names to retired codes** (High): `Intl.DisplayNames` also names retired and grouping codes,
+      so "France" became FX, "United Kingdom" UK and "Russia" SU, and `selectPartners` (which compares with
+      FR, GB, RU) never picked the partner while the page showed the right name. Retired codes, groupings
+      and reservations are left out (`NOT_COUNTRIES`), common spellings mapped (UK, Great Britain, USA,
+      Korea, Hong Kong, Ivory Coast, Czech Republic, Turkey, Holland…), and a test checks that every
+      country shown reads back as the same code, so an edit never changes a partner's covers.
+    - An import without some optional columns wiped a known partner's covers, services, preferred flag
+      and language: `parsePartnersCsv` reports its columns and `importPartners` keeps the stored values for
+      the others.
+    - Two saves of one new name at once made two partners (and two rate requests): `savePartner` takes a
+      transaction advisory lock on the tenant and normalised name.
+    - A supplier made a partner kept only the partner's emails: its invoice addresses (and domains) now
+      follow the partner's.
+    - DG check: negated words ("non-DG", "non-hazardous cosmetics", "non toxic", "not dangerous goods") are
+      skipped; "cylinder" only with a gas (a cylinder head is an auto part); quoted history and old replies
+      are not read (`stripQuotedHistory`, so the forwarder's own "rates exclude DG" in a thread does not
+      hand the next reply over); added powerbanks, e-cigs, eau de toilette, cologne, EDP, oud oil, body
+      spray, deodorant, nail polish, lighters, hand sanitizer, Li-ion, and Arabic عطر، بخاخ، دهان، طلاء with
+      the text normalised (إأآ → ا, ة → ه) so "قابلة للإشتعال" and "مواد خطره" match. The check reads only
+      code's text, never an AI input: recordings unchanged.
+    - Door notes: charges named "Bill of entry", "BOE", "Export documentation", "Exit certificate" and
+      Arabic (تخليص، جمارك، توصيل، نقل) count; a price from rate memory, which may already have been door
+      delivered, says only "… are not included unless stated otherwise".
+    - CSV: a header after blank lines, "Name <address>" emails, the database's name rule for duplicates
+      ("Acme Ltd" and "Acme LLC"), and a file that is not UTF-8 (Excel's plain "CSV" garbles Arabic) is
+      refused with "save it as CSV UTF-8".
+    - `export:prepare`: Drafts and Outbox (and المسودات، علبة الصادر) are never kept, even with `--include`
+      (the importer reads "Outbox" as sent); the Date header is read from the first 64 KB; an earlier
+      run's parts are removed; the window is exactly N days.
+    - Screen: the table no longer runs past the card (name and email in one cell, country and covers in
+      another), the services are a labelled group in the kit's field style, the form keeps its inset and
+      the list is its own section, a name placeholder, "India · India" shown once, an "Edit" cue on phone
+      rows.
+  - **Kept, as limits:** a company name in a signature ("… Paints LLC") still hands a request to a person
+    (a person's look, not a wrong price); "Tanzania, United Republic of" splits on its comma (refused
+    visibly); the Arabic DG phrases are a short list; door notes still read charge names, not a structured
+    flag; saving company domains creates the (hidden) upload connection before the first import; the
+    importer itself still reads an "Outbox" folder as sent (B205).

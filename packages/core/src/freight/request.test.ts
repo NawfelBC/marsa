@@ -237,7 +237,6 @@ describe('M9 review fixes (request)', () => {
     ['pharma shipment with dry ice', 'dry ice'],
     ['speaker magnets', 'magnets'],
     ['magnetised material, 1 box', 'magnetised'],
-    ['oxygen cylinders, empty', 'cylinders'],
     ['compressed gas', 'compressed gas'],
     ['corrosive liquid', 'corrosive'],
     ['fireworks for the national day', 'fireworks'],
@@ -268,6 +267,51 @@ describe('M9 review fixes (request)', () => {
     'Al Majid Trading: auto parts, 2 pallets',
   ])('ordinary cargo stays with the Pricing Officer: “%s”', (text) => {
     expect(prepareRequest(q1194, { ...ctx, requestText: text }).handToPerson).toBeNull();
+  });
+
+  // Review of B228: a negated word is not dangerous goods, a cylinder head is an auto part, quoted history
+  // and the forwarder's own terms in an old reply are not the request, and the words an air desk writes.
+  it.each([
+    'General cargo, non-DG',
+    'cosmetics (non-hazardous)',
+    'non toxic toys, 2 cartons',
+    'not dangerous goods, spare parts',
+    'cylinder head and gaskets, 120 kg',
+    'hydraulic cylinders for excavators',
+    'Re: quote\nThanks, please go ahead.\n\nOn Mon, 26 Oct 2026 at 10:00, Kanzara Sales wrote:\n> Rates exclude DG, batteries and perfumes.',
+  ])('not dangerous goods: “%s”', (text) => {
+    expect(prepareRequest(q1194, { ...ctx, requestText: text }).handToPerson).toBeNull();
+  });
+
+  it.each([
+    ['20 powerbanks', 'powerbanks'],
+    ['e-cigs, 3 cartons', 'e-cigs'],
+    ['eau de toilette testers', 'eau de toilette'],
+    ['colognes and EDP', 'colognes'],
+    ['3 boxes EDP 100 ml', 'EDP'],
+    ['oud oil, 12 kg', 'oud oil'],
+    ['body spray and deodorants', 'body spray'],
+    ['nail polish samples', 'nail polish'],
+    ['500 lighters', 'lighters'],
+    ['hand sanitizer, 2 pallets', 'hand sanitizer'],
+    ['Li-ion packs', 'Li-ion'],
+    ['oxygen cylinders, empty', 'oxygen cylinders'],
+    ['شحنة عطر', 'عطر'],
+    ['مواد قابلة للإشتعال', 'قابلة للإشتعال'],
+    ['مواد خطره', 'مواد خطره'],
+    ['بخاخات معطرة', 'بخاخ'],
+    ['دهانات صناعية', 'دهان'],
+    ['طلاء للسيارات', 'طلاء'],
+  ])('dangerous-goods words (review): “%s” goes to a person (%s)', (text, word) => {
+    expect(prepareRequest(q1194, { ...ctx, requestText: text }).handToPerson).toBe(
+      `Possibly hazardous: “${word}” in the request`,
+    );
+  });
+
+  it('a negated word does not hide a real one later in the request', () => {
+    expect(
+      prepareRequest(q1194, { ...ctx, requestText: 'non-DG pallets plus 2 cartons of perfume' }).handToPerson,
+    ).toBe('Possibly hazardous: “perfume” in the request');
   });
 
   it('sizes and weights of zero or less are asked for again', () => {

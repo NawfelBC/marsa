@@ -61,6 +61,9 @@ export function headerDate(head: string): Date | null {
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
+/** Folders of mail never sent: read by sender, a draft quote would count as a sold price. */
+const NEVER_SENT = /^(drafts|outbox|المسودات|علبة الصادر)$/i;
+
 export function planExport(files: ExportFile[], options: PrepareOptions): ExportPlan {
   const include = options.include.map((f) => f.trim().toLowerCase()).filter(Boolean);
   const reasons = new Map<string, number>();
@@ -73,6 +76,11 @@ export function planExport(files: ExportFile[], options: PrepareOptions): Export
       continue;
     }
     const dirs = f.path.split('/').slice(0, -1);
+    const unsent = dirs.find((d) => NEVER_SENT.test(d.trim()));
+    if (unsent) {
+      skip(`Folder "${unsent}" (never sent)`);
+      continue;
+    }
     const named = folderOf(f.path);
     const folder = named ?? (dirs.some((d) => include.includes(d.toLowerCase())) ? 'other' : null);
     if (!folder) {
@@ -91,7 +99,8 @@ export function planExport(files: ExportFile[], options: PrepareOptions): Export
   }
   const newest = mail.reduce<Date | null>((n, f) => (n === null || f.date > n ? f.date : n), null);
   const end = options.until ?? newest;
-  const window = end ? { from: addDays(day(end), -options.days), to: day(end) } : null;
+  // N days, both ends counted.
+  const window = end ? { from: addDays(day(end), -(options.days - 1)), to: day(end) } : null;
   const kept = window
     ? mail
         .filter((f) => {

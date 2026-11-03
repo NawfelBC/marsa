@@ -477,4 +477,61 @@ describe('the partner list', () => {
       ]),
     );
   });
+
+  it('an import without some columns keeps what a known partner had for them (review)', async () => {
+    const name = `Partner List Keep ${newTraceId().slice(-6)}`;
+    await organizationsRepo.savePartner(t.scope, null, {
+      ...kenya,
+      name,
+      covers: ['TZ'],
+      services: ['customs'],
+      preferred: true,
+      language: 'ar',
+    });
+    const result = await organizationsRepo.importPartners(
+      t.scope,
+      [
+        {
+          ...kenya,
+          name,
+          covers: [],
+          services: [],
+          preferred: false,
+          language: 'en',
+          emails: ['new@keep.example'],
+        },
+      ],
+      { covers: false, services: false, preferred: false, language: false },
+    );
+    expect(result).toMatchObject({ added: 0, updated: 1 });
+    const row = (await rateRequestsRepo.partnerCandidates(t.scope)).find((c) => c.name === name);
+    expect(row).toMatchObject({ emails: ['new@keep.example'], preferredLanguage: 'ar' });
+    expect([...row!.tags].sort()).toEqual(['TZ', 'customs', 'preferred']);
+  });
+
+  it('two saves of the same new name at once make one partner (review)', async () => {
+    const name = `Partner List Race ${newTraceId().slice(-6)}`;
+    const results = await Promise.all([
+      organizationsRepo.savePartner(t.scope, null, { ...kenya, name }),
+      organizationsRepo.savePartner(t.scope, null, { ...kenya, name }),
+    ]);
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    expect(results.filter((r) => !r.ok)).toEqual([{ ok: false, reason: 'duplicate' }]);
+  });
+
+  it('a supplier made a partner keeps its invoice addresses after the partner’s (review)', async () => {
+    const supplier = await organizationsRepo.createOrganization(t.scope, {
+      name: `Partner List Billing ${newTraceId().slice(-6)}`,
+      kind: 'supplier',
+      emails: ['accounts@billing-agent.example'],
+    });
+    await organizationsRepo.savePartner(t.scope, null, {
+      ...kenya,
+      name: supplier.name,
+      emails: ['rates@rates-agent.example'],
+    });
+    const row = await organizationsRepo.getOrganization(t.scope, supplier.id);
+    expect(row!.emails).toEqual(['rates@rates-agent.example', 'accounts@billing-agent.example']);
+    expect([...row!.emailDomains].sort()).toEqual(['billing-agent.example', 'rates-agent.example']);
+  });
 });

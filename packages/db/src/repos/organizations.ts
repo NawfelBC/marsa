@@ -138,8 +138,18 @@ const otherTags = (tags: readonly string[]) => {
   );
 };
 
-async function writePartner(scope: TenantDb, row: Organization, p: PartnerInput, roles: OrganizationKind[]) {
-  const emails = p.emails.map((e) => e.trim().toLowerCase());
+async function writePartner(
+  scope: TenantDb,
+  row: Organization,
+  p: PartnerInput,
+  roles: OrganizationKind[],
+  keepEmails = false,
+) {
+  // A supplier made a partner keeps its invoice addresses (its domain matches its invoices) after the
+  // partner's own, which come first: the first address is the one asked for rates.
+  const emails = [
+    ...new Set([...p.emails, ...(keepEmails ? row.emails : [])].map((e) => e.trim().toLowerCase())),
+  ];
   await unwrap(scope)
     .update(organizations)
     .set({
@@ -170,6 +180,22 @@ export async function savePartner(
   p: PartnerInput,
 ): Promise<SavePartnerResult> {
   const normalized = normalizeOrganizationName(p.name);
+  // One save per name at a time: a double submit or two imports at once would otherwise both find no
+  // partner of that name and add it twice, and the agent would get two rate requests (review of B232).
+  return inTransaction(scope, async (tx) => {
+    await unwrap(tx).execute(
+      sql`select pg_advisory_xact_lock(hashtext(${`partner:${tx.tenantId}:${normalized}`}))`,
+    );
+    return savePartnerLocked(tx, id, p, normalized);
+  });
+}
+
+async function savePartnerLocked(
+  scope: TenantDb,
+  id: string | null,
+  p: PartnerInput,
+  normalized: string,
+): Promise<SavePartnerResult> {
   const same = await unwrap(scope)
     .select()
     .from(organizations)
@@ -191,7 +217,7 @@ export async function savePartner(
   }
   if (clash?.kind === 'partner_agent') return { ok: false, reason: 'duplicate' };
   if (clash?.kind === 'supplier') {
-    await writePartner(scope, clash, p, clash.roles);
+    await writePartner(scope, clash, p, clash.roles, true);
     return { ok: true, id: clash.id, created: false };
   }
   if (clash) return otherKind(clash);
@@ -236,6 +262,13 @@ const KIND_WORDS: Partial<Record<OrganizationKind, string>> = {
 export async function importPartners(
   scope: TenantDb,
   partners: PartnerInput[],
+  /** The optional columns the file has; a known partner keeps its stored values for the others. */
+  columns: Record<'covers' | 'services' | 'preferred' | 'language', boolean> = {
+    covers: true,
+    services: true,
+    preferred: true,
+    language: true,
+  },
 ): Promise<{ added: number; updated: number; refused: Array<{ name: string; reason: string }> }> {
   return inTransaction(scope, async (tx) => {
     let added = 0;
@@ -243,7 +276,7 @@ export async function importPartners(
     const refused: Array<{ name: string; reason: string }> = [];
     for (const p of partners) {
       const [known] = await unwrap(tx)
-        .select({ id: organizations.id })
+        .select({ id: organizations.id, tags: organizations.tags, language: organizations.preferredLanguage })
         .from(organizations)
         .where(
           tenantWhere(
@@ -255,7 +288,18 @@ export async function importPartners(
           ),
         )
         .limit(1);
-      const r = await savePartner(tx, known?.id ?? null, p);
+      const had = known ? partnerFromTags(known.tags) : null;
+      const merged: PartnerInput =
+        known && had
+          ? {
+              ...p,
+              covers: columns.covers ? p.covers : had.covers,
+              services: columns.services ? p.services : had.services,
+              preferred: columns.preferred ? p.preferred : had.preferred,
+              language: columns.language ? p.language : known.language,
+            }
+          : p;
+      const r = await savePartner(tx, known?.id ?? null, merged);
       if (r.ok) {
         if (r.created) added++;
         else updated++;

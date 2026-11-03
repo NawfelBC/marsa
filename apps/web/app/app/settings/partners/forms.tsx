@@ -44,16 +44,23 @@ export function PartnerForm({ partner, actingAs }: { partner: PartnerValues; act
   // A refused save comes back with what was typed; the key makes the inputs take it as their defaults.
   const v = state.submitted ?? partner;
   return (
-    <div className="set-inset">
+    <>
       <form
         key={JSON.stringify(state.submitted ?? {})}
         action={action}
+        className="set-inset"
         aria-label={partner.id ? `Change ${partner.name}` : 'Add a partner'}
       >
         {partner.id ? <input type="hidden" name="id" value={partner.id} /> : null}
         <div className="set-inset-fields">
           <Label label="Name" error={err('name')}>
-            <Input name="name" defaultValue={v.name} maxLength={160} required />
+            <Input
+              name="name"
+              defaultValue={v.name}
+              placeholder="Nairobi Freight Partners"
+              maxLength={160}
+              required
+            />
           </Label>
           <Label label="Country" error={err('country')} help="Where they are: KE or Kenya">
             <Input name="country" defaultValue={v.country} placeholder="KE" maxLength={60} required />
@@ -61,15 +68,11 @@ export function PartnerForm({ partner, actingAs }: { partner: PartnerValues; act
           <Label
             label="Also covers"
             error={err('covers')}
-            help="Other countries or regions: East Africa, GCC, KSA, Europe, India, TZ…"
+            help="Countries or regions: East Africa, GCC, KSA, Europe, India, TZ…"
           >
             <Input name="covers" defaultValue={v.covers} placeholder="East Africa, TZ" />
           </Label>
-          <Label
-            label="Emails"
-            error={err('emails')}
-            help="Where the rate requests go; the first one is asked"
-          >
+          <Label label="Emails" error={err('emails')} help="The first one is asked">
             <Input
               name="emails"
               defaultValue={v.emails}
@@ -82,29 +85,36 @@ export function PartnerForm({ partner, actingAs }: { partner: PartnerValues; act
             <Select name="language" defaultValue={v.language} options={LANGUAGES} />
           </Label>
         </div>
-        <fieldset className="set-inset-fields">
-          <legend className="meta">
-            Services (none ticked: a general agent, asked for anything)
-            {err('services') ? <span className="err"> · {err('services')}</span> : null}
-          </legend>
-          {SERVICES.map((s) => (
-            <Checkbox
-              key={s.value}
-              name="services"
-              value={s.value}
-              label={s.label}
-              defaultChecked={v.services.includes(s.value)}
-            />
-          ))}
-        </fieldset>
+        <div
+          className="flbl"
+          role="group"
+          aria-labelledby="partner-services"
+          aria-describedby="partner-services-hint"
+        >
+          <span id="partner-services">Services</span>
+          <div className="set-checks">
+            {SERVICES.map((s) => (
+              <Checkbox
+                key={s.value}
+                name="services"
+                value={s.value}
+                label={s.label}
+                defaultChecked={v.services.includes(s.value)}
+              />
+            ))}
+          </div>
+          {err('services') ? (
+            <span className="err" role="alert">
+              {err('services')}
+            </span>
+          ) : (
+            <span className="hint" id="partner-services-hint">
+              None ticked: a general agent, asked for anything
+            </span>
+          )}
+        </div>
+        <Switch name="preferred" label="Preferred: asked first" showLabel defaultChecked={v.preferred} />
         <div className="set-row-actions">
-          <Switch
-            name="preferred"
-            label="Preferred: asked first"
-            showLabel
-            defaultChecked={v.preferred}
-            className="set-grow"
-          />
           {actingAs ? (
             <label className="set-as">
               <input type="checkbox" name="operatorConfirmed" value="true" required />
@@ -129,7 +139,7 @@ export function PartnerForm({ partner, actingAs }: { partner: PartnerValues; act
         </div>
       </form>
       {partner.id ? (
-        <form action={removePartnerAction} className="set-row-actions">
+        <form action={removePartnerAction} className="set-row-actions set-after">
           <input type="hidden" name="id" value={partner.id} />
           {actingAs ? <input type="hidden" name="operatorConfirmed" value="true" /> : null}
           <ConfirmButton
@@ -142,7 +152,7 @@ export function PartnerForm({ partner, actingAs }: { partner: PartnerValues; act
           </ConfirmButton>
         </form>
       ) : null}
-    </div>
+    </>
   );
 }
 

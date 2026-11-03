@@ -1,5 +1,6 @@
 import { REGIONS_OF_COUNTRY, SERVICE_TAGS, type ServiceTag } from './freight/procurement';
 import { countryIn } from './locodes';
+import { normalizeOrganizationName } from './names';
 import { err, ok, type Result } from './result';
 
 // B232: the partners the Procurement Officer asks for rates (02 §3.7 step 1), as a person enters them in
@@ -58,29 +59,68 @@ const fold = (s: string) =>
     .toLowerCase()
     .replace(/[\s_-]+/g, ' ');
 
-let names: Map<string, string> | null = null;
-/** English country names to codes, from the runtime's own list ("Germany" → DE). */
+/**
+ * Codes the runtime names that are not current ISO 3166-1 countries: retired ones ("FX" France, "SU"
+ * Soviet Union, "YU", "ZR"…), groupings ("EU", "UN", "QO") and exceptional reservations. Left in, they
+ * would win a name ("France" → FX) and `selectPartners`, which compares with FR, would never pick the
+ * partner (review of B232).
+ */
+const NOT_COUNTRIES = new Set(
+  'AC AN BU CP CQ CS DD DG DY EA EU EZ FX HV IC NH QO QU RH SU TA TP UK UN VD XA XB YD YU ZR ZZ'.split(' '),
+);
+/** What people write for countries whose English name is spelt otherwise. */
+const COUNTRY_ALIASES: Record<string, string> = {
+  uk: 'GB',
+  britain: 'GB',
+  'great britain': 'GB',
+  england: 'GB',
+  usa: 'US',
+  us: 'US',
+  america: 'US',
+  'united states of america': 'US',
+  korea: 'KR',
+  'south korea': 'KR',
+  'hong kong': 'HK',
+  macau: 'MO',
+  'ivory coast': 'CI',
+  'czech republic': 'CZ',
+  turkey: 'TR',
+  holland: 'NL',
+  burma: 'MM',
+  uae: 'AE',
+  ksa: 'SA',
+};
+
+let codes: Map<string, string> | null = null;
+/** English country names to current codes, from the runtime's own list ("Germany" → DE). */
 function countryNames(): Map<string, string> {
-  if (names) return names;
-  names = new Map();
+  if (codes) return codes;
+  codes = new Map();
   const display = new Intl.DisplayNames(['en'], { type: 'region' });
   for (let a = 65; a <= 90; a++)
     for (let b = 65; b <= 90; b++) {
       const code = String.fromCharCode(a, b);
+      if (NOT_COUNTRIES.has(code)) continue;
       const name = display.of(code);
-      if (name && name !== code && name !== 'Unknown Region') names.set(fold(name), code);
+      if (name && name !== code && name !== 'Unknown Region') codes.set(fold(name), code);
     }
-  return names;
+  return codes;
 }
 
-/** "KE", "ke" or "Kenya" → "KE"; null for anything else. */
+let current: Set<string> | null = null;
+const isCountry = (code: string) => (current ??= new Set(countryNames().values())).has(code);
+
+/** "KE", "ke", "Kenya" or "UK" → a current ISO code ("UK" → GB); null for anything else. */
 export function countryCode(text: string): string | null {
   const t = text.trim();
+  const alias = COUNTRY_ALIASES[fold(t)];
+  if (alias) return alias;
   if (/^[A-Za-z]{2}$/.test(t)) {
     const code = t.toUpperCase();
-    return [...countryNames().values()].includes(code) ? code : null;
+    return isCountry(code) ? code : null;
   }
-  return countryNames().get(fold(t)) ?? countryIn(t);
+  const named = countryNames().get(fold(t)) ?? countryIn(t);
+  return named && isCountry(named) ? named : null;
 }
 
 function regionKey(text: string): string | null {
@@ -152,6 +192,8 @@ export function validatePartner(
   const emails = [
     ...new Set(
       f.emails
+        // "Rates Desk <rates@partner.com>" is the address in the brackets.
+        .replace(/[^<>,;]*<([^<>]+)>/g, ' $1 ')
         .split(/[\s,;]+/)
         .map((e) => e.trim().toLowerCase())
         .filter(Boolean),
@@ -202,7 +244,7 @@ export function coverLabel(cover: string): string {
 
 /** Rows of a CSV: quoted cells with commas, doubled quotes and line breaks; comma or semicolon. */
 function csvRows(text: string): string[][] {
-  const body = text.replace(/^﻿/, '');
+  const body = text.replace(/^\uFEFF/, '');
   const firstLine = body.split(/\r?\n/, 1)[0] ?? '';
   const sep = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ';' : ',';
   const rows: string[][] = [];
@@ -252,30 +294,48 @@ const YES = /^(yes|y|true|1|x|preferred)$/i;
 export function parsePartnersCsv(text: string): {
   partners: PartnerInput[];
   errors: Array<{ line: number; message: string }>;
+  /** Which optional columns the file has: a known partner keeps its stored values for the others. */
+  columns: Record<'covers' | 'services' | 'preferred' | 'language', boolean>;
 } {
-  const rows = csvRows(text).filter((r) => r.some((c) => c.trim() !== ''));
-  if (rows.length === 0) return { partners: [], errors: [{ line: 1, message: 'The file is empty' }] };
-  const header = rows[0]!.map((h) => fold(h));
+  const none = { covers: false, services: false, preferred: false, language: false };
+  // Excel's plain "CSV" is the Windows code page: Arabic names would come out as "����" (U+FFFD).
+  if (text.includes('\uFFFD'))
+    return {
+      partners: [],
+      errors: [{ line: 1, message: 'The file is not UTF-8: in Excel, save it as “CSV UTF-8”' }],
+      columns: none,
+    };
+  const lines = csvRows(text);
+  const headerAt = lines.findIndex((r) => r.some((c) => c.trim() !== ''));
+  if (headerAt < 0)
+    return { partners: [], errors: [{ line: 1, message: 'The file is empty' }], columns: none };
+  const header = lines[headerAt]!.map((h) => fold(h));
   const col = Object.fromEntries(
     (Object.keys(HEADERS) as Array<keyof PartnerFields>).map((k) => [
       k,
       header.findIndex((h) => HEADERS[k].test(h)),
     ]),
   ) as Record<keyof PartnerFields, number>;
+  const columns = {
+    covers: col.covers >= 0,
+    services: col.services >= 0,
+    preferred: col.preferred >= 0,
+    language: col.language >= 0,
+  };
   if (col.name < 0 || col.country < 0 || col.emails < 0)
     return {
       partners: [],
-      errors: [{ line: 1, message: 'The first row needs the columns Name, Country and Email' }],
+      errors: [{ line: headerAt + 1, message: 'The first row needs the columns Name, Country and Email' }],
+      columns,
     };
   const partners: PartnerInput[] = [];
   const errors: Array<{ line: number; message: string }> = [];
   const seen = new Map<string, number>();
-  const lines = csvRows(text);
   // Line numbers as the spreadsheet shows them: blank rows still count.
   let line = 0;
   for (const raw of lines) {
     line++;
-    if (line === 1 || !raw.some((c) => c.trim() !== '')) continue;
+    if (line <= headerAt + 1 || !raw.some((c) => c.trim() !== '')) continue;
     const get = (k: keyof PartnerFields) => (col[k] >= 0 ? (raw[col[k]] ?? '') : '');
     const name = get('name').trim();
     const r = validatePartner({
@@ -287,7 +347,8 @@ export function parsePartnersCsv(text: string): {
       preferred: YES.test(get('preferred').trim()),
       language: get('language'),
     });
-    const key = fold(name);
+    // The database's own rule ("Acme Ltd" and "Acme LLC" are one company).
+    const key = normalizeOrganizationName(name);
     if (!r.ok) {
       const first = Object.values(r.errors)[0];
       errors.push({ line, message: `${name || '(no name)'}: ${first ?? 'check the row'}` });
@@ -300,5 +361,5 @@ export function parsePartnersCsv(text: string): {
     seen.set(key, line);
     partners.push(r.value);
   }
-  return { partners, errors };
+  return { partners, errors, columns };
 }

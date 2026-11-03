@@ -7,7 +7,7 @@ import {
   readSync,
   closeSync,
 } from 'node:fs';
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, rmSync, statSync } from 'node:fs';
 import { basename, join, relative, resolve, sep } from 'node:path';
 import { MAX_ARCHIVE_BYTES } from '@marsa/integrations';
 import { Zip, ZipDeflate } from 'fflate';
@@ -61,11 +61,11 @@ function walk(dir: string): string[] {
   });
 }
 
-/** The first 16 KB: enough for any email's headers. */
+/** The first 64 KB: Microsoft 365's transport headers (ARC, anti-spam) can run past 16 KB. */
 function head(path: string): string {
   const fd = openSync(path, 'r');
   try {
-    const buf = Buffer.alloc(16 * 1024);
+    const buf = Buffer.alloc(64 * 1024);
     const n = readSync(fd, buf, 0, buf.length, 0);
     return buf.subarray(0, n).toString('latin1');
   } finally {
@@ -137,6 +137,9 @@ if (plan.parts.length === 0) process.exit(1);
 
 mkdirSync(out, { recursive: true });
 const name = basename(from).replace(/[^A-Za-z0-9._-]+/g, '-') || 'export';
+// Parts of an earlier run would otherwise sit beside these and be uploaded twice.
+for (const old of readdirSync(out))
+  if (old.startsWith(`${name}-part`) && old.endsWith('.zip')) rmSync(join(out, old));
 for (const [i, part] of plan.parts.entries()) {
   const target = join(out, `${name}-part${i + 1}-of-${plan.parts.length}.zip`);
   const bytes = await writeZip(target, part);

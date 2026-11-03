@@ -1,5 +1,6 @@
 import type { Mode, Weekday } from '../enums';
 import { laneDirection, resolveLocation } from '../locations';
+import { stripQuotedHistory } from '../ref-extract';
 import { addDays, weekdayOf } from '../time';
 import { lbsToKg, pieceCm, type Piece } from './chargeable';
 import type { RateUnit } from './rates';
@@ -36,14 +37,16 @@ export interface RequestFacts {
 
 /**
  * Words that mean dangerous goods in a request, checked by code as well as by the model (02 §3.6 step 2).
- * B228 adds what a Dubai air desk ships every week (perfume, batteries, aerosols, paint) and Arabic words.
- * Arabic has no `\b` in JavaScript, so those are plain phrases. Each match is a person's check, not a
- * verdict: "battery chargers" goes to a person too.
+ * B228 adds what a Dubai air desk ships every week (perfume, batteries, aerosols, paint) and Arabic words;
+ * its review the words people write (EDP, powerbanks, lighters) and gas cylinders only, so a "cylinder
+ * head" stays an auto part. Arabic has no `\b` in JavaScript, so those are plain phrases, written as the
+ * text is normalised for them (ا for إأآ, ه for ة). Each match is a person's check, not a verdict.
  */
 const HAZARD_WORDS = new RegExp(
   [
     String.raw`\bUN[- ]?\d{4}\b`,
     String.raw`\blithium\b`,
+    String.raw`\bli-?ion\b`,
     String.raw`\bdangerous goods\b`,
     String.raw`\bDGR?\b`,
     String.raw`\bhazardous\b`,
@@ -56,33 +59,65 @@ const HAZARD_WORDS = new RegExp(
     String.raw`\bSDS\b`,
     String.raw`\bperfumes?\b`,
     String.raw`\bparfums?\b`,
+    String.raw`\beau de (toilette|cologne)\b`,
+    String.raw`\bcolognes?\b`,
+    String.raw`\bEDP\b`,
     String.raw`\bfragrances?\b`,
+    String.raw`\boud oil\b`,
+    String.raw`\bbody sprays?\b`,
+    String.raw`\bdeodorants?\b`,
+    String.raw`\bnail polish\b`,
+    String.raw`\bhand saniti[sz]ers?\b`,
+    String.raw`\blighters?\b`,
     String.raw`\bbatter(y|ies)\b`,
-    String.raw`\bpower banks?\b`,
-    String.raw`\be-?cigarettes?\b`,
+    String.raw`\bpower ?banks?\b`,
+    String.raw`\be-?cig(arette)?s?\b`,
     String.raw`\bvapes?\b`,
     String.raw`\baerosols?\b`,
     String.raw`\bpaints?\b`,
     String.raw`\bdry ice\b`,
     String.raw`\bmagnet(s|ised|ized)?\b`,
-    String.raw`\b(gas )?cylinders?\b`,
+    String.raw`\b(gas|oxygen|co2|nitrogen|argon|helium|acetylene|lpg|propane|refrigerant) cylinders?\b`,
     String.raw`\bcompressed gas\b`,
     String.raw`\bcorrosive\b`,
     String.raw`\bexplosives?\b`,
     String.raw`\bfireworks?\b`,
     String.raw`\btoxic\b`,
     String.raw`\bradioactive\b`,
-    'مواد خطرة',
-    'بضائع خطرة',
+    'مواد خطره',
+    'بضائع خطره',
     'قابل للاشتعال',
-    'قابلة للاشتعال',
+    'قابله للاشتعال',
     'بطاريات',
-    'بطارية',
+    'بطاريه',
     'ليثيوم',
     'عطور',
+    'عطر',
+    'بخاخ',
+    'دهان',
+    'طلاء',
   ].join('|'),
-  'i',
+  'gi',
 );
+
+/** "non-DG", "non-hazardous", "not dangerous goods", "no batteries": the word is there to say it isn't. */
+const NEGATED = /\b(non|not|no|without)[\s-]*$/i;
+
+/**
+ * The first dangerous-goods word of the request as the customer wrote it, null when there is none. Read
+ * without quoted history (an old reply's "rates exclude DG" is not this request) and with Arabic letters
+ * normalised one for one, so the match is cut from the original text at the same place.
+ */
+export function hazardWordIn(requestText: string): string | null {
+  const [subject = '', ...body] = requestText.split('\n');
+  const text = `${subject}\n${stripQuotedHistory(body.join('\n'), { subject })}`;
+  const normal = text.replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه');
+  for (const m of normal.matchAll(HAZARD_WORDS)) {
+    if (NEGATED.test(normal.slice(Math.max(0, m.index - 12), m.index))) continue;
+    return text.slice(m.index, m.index + m[0].length);
+  }
+  return null;
+}
 
 export interface PricingRequest {
   mode: Mode;
@@ -222,8 +257,9 @@ export function prepareRequest(
   // People price these (02 §3.6 step 4).
   if (facts.isHazardous === 'yes') hand = 'Hazardous cargo';
   else if (facts.unNumber) hand = `Hazardous cargo (${facts.unNumber.toUpperCase()})`;
-  else if (ctx.requestText && HAZARD_WORDS.test(ctx.requestText)) {
-    hand = `Possibly hazardous: “${HAZARD_WORDS.exec(ctx.requestText)![0]}” in the request`;
+  else {
+    const word = ctx.requestText ? hazardWordIn(ctx.requestText) : null;
+    if (word) hand = `Possibly hazardous: “${word}” in the request`;
   }
   if (facts.temperatureControlled === 'yes') hand ??= 'Temperature-controlled cargo';
   const limits = [ctx.maxPieceCm.l, ctx.maxPieceCm.w, ctx.maxPieceCm.h].sort((a, b) => b - a);

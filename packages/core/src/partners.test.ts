@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { selectPartners } from './freight/procurement';
-import { parseCovers, parsePartnersCsv, partnerFromTags, partnerTags, validatePartner } from './partners';
+import {
+  countryCode,
+  coverLabel,
+  parseCovers,
+  parsePartnersCsv,
+  partnerFromTags,
+  partnerTags,
+  validatePartner,
+} from './partners';
 
 // B232: the partner list the Procurement Officer asks (02 §3.7 step 1), entered by a person or imported
 // from a spreadsheet. A partner is stored as an organisation of kind `partner_agent`: what it covers,
@@ -124,7 +132,7 @@ describe('parsePartnersCsv', () => {
       '"Sino Bridge Logistics";China;;;"quotes@sinobridge.example, ops@sinobridge.example";no',
       '',
     ].join('\r\n');
-    expect(parsePartnersCsv(csv)).toEqual({
+    expect(parsePartnersCsv(csv)).toMatchObject({
       partners: [
         {
           name: 'Nairobi Freight Partners',
@@ -166,14 +174,173 @@ describe('parsePartnersCsv', () => {
     ]);
   });
 
+  it('Excel’s “CSV UTF-8” starts with a byte-order mark: the first header is still read', () => {
+    const r = parsePartnersCsv('\uFEFFName,Country,Email\nGulf Agent,SA,agent@gulf.example');
+    expect(r.partners.map((p) => p.name)).toEqual(['Gulf Agent']);
+    expect(r.errors).toEqual([]);
+  });
+
   it('a file without a name or email column says which columns it needs', () => {
-    expect(parsePartnersCsv('city,phone\nX,Y')).toEqual({
+    expect(parsePartnersCsv('city,phone\nX,Y')).toMatchObject({
       partners: [],
       errors: [{ line: 1, message: 'The first row needs the columns Name, Country and Email' }],
     });
-    expect(parsePartnersCsv('')).toEqual({
+    expect(parsePartnersCsv('')).toMatchObject({
       partners: [],
       errors: [{ line: 1, message: 'The file is empty' }],
     });
+  });
+});
+
+// Review of B232: names and codes resolve to current ISO codes only, the ones the locode table and the
+// Procurement Officer's selection use; a retired code ("FX" France, "SU" Soviet Union) never comes out.
+describe('countryCode (review fixes)', () => {
+  it.each([
+    ['France', 'FR'],
+    ['United Kingdom', 'GB'],
+    ['UK', 'GB'],
+    ['uk', 'GB'],
+    ['Great Britain', 'GB'],
+    ['Russia', 'RU'],
+    ['Serbia', 'RS'],
+    ['Benin', 'BJ'],
+    ['Burkina Faso', 'BF'],
+    ['Congo - Kinshasa', 'CD'],
+    ['USA', 'US'],
+    ['South Korea', 'KR'],
+    ['Hong Kong', 'HK'],
+    ['Ivory Coast', 'CI'],
+    ['Czech Republic', 'CZ'],
+  ])('%s → %s', (text, code) => {
+    expect(countryCode(text)).toBe(code);
+  });
+
+  it.each(['FX', 'SU', 'EU', 'UN', 'EZ', 'QO', 'YU', 'ZR', 'TP', 'Atlantis'])(
+    '%s is not a country',
+    (text) => {
+      expect(countryCode(text)).toBeNull();
+    },
+  );
+
+  it('every country shown on the page reads back as the same code (an edit never changes it)', () => {
+    const display = new Intl.DisplayNames(['en'], { type: 'region' });
+    for (let a = 65; a <= 90; a++)
+      for (let b = 65; b <= 90; b++) {
+        const code = String.fromCharCode(a, b);
+        if (countryCode(code) === code) expect(countryCode(coverLabel(code)), display.of(code)).toBe(code);
+      }
+  });
+
+  it('a partner in France covering the United Kingdom is picked for Paris and London', () => {
+    const r = validatePartner({ ...valid, country: 'France', covers: 'United Kingdom' });
+    if (!r.ok) throw new Error('refused');
+    expect(r.value).toMatchObject({ country: 'FR', covers: ['GB'] });
+    const candidate = {
+      id: 'fr',
+      name: 'Paris Agent',
+      country: r.value.country,
+      tags: partnerTags(r.value),
+      responseRate: null,
+      medianReplyHours: null,
+      winShare: null,
+      preferred: false,
+    };
+    const other = { ...candidate, id: 'fr2' };
+    expect(selectPartners([candidate, other], 'FR', 4).partners).toHaveLength(2);
+    expect(selectPartners([candidate, other], 'GB', 4).partners).toHaveLength(2);
+  });
+});
+
+describe('parsePartnersCsv (review fixes)', () => {
+  it('blank lines before the header: the header is still the header, lines as the sheet shows them', () => {
+    const r = parsePartnersCsv('\n\nName,Country,Email\nGulf Agent,SA,agent@gulf.example\nBad,,x@y.example');
+    expect(r.partners.map((p) => p.name)).toEqual(['Gulf Agent']);
+    expect(r.errors).toEqual([{ line: 5, message: 'Bad: A country, like KE or Kenya' }]);
+  });
+
+  it('"Name <address>" emails are read as the address', () => {
+    const r = parsePartnersCsv(
+      'Name,Country,Email\nGulf Agent,SA,"Rates Desk <rates@gulf.example>; ops@gulf.example"',
+    );
+    expect(r.partners[0]?.emails).toEqual(['rates@gulf.example', 'ops@gulf.example']);
+  });
+
+  it('a file that is not UTF-8 is refused before it garbles Arabic names', () => {
+    expect(parsePartnersCsv('Name,Country,Email\n\uFFFD\uFFFD Agent,SA,a@b.example')).toEqual({
+      partners: [],
+      errors: [{ line: 1, message: 'The file is not UTF-8: in Excel, save it as “CSV UTF-8”' }],
+      columns: { covers: false, services: false, preferred: false, language: false },
+    });
+  });
+
+  it('names that are the same company (Ltd, LLC) count as one, as in the database', () => {
+    const r = parsePartnersCsv('Name,Country,Email\nAcme Ltd,SA,a@acme.example\nAcme LLC,SA,b@acme.example');
+    expect(r.partners.map((p) => p.name)).toEqual(['Acme Ltd']);
+    expect(r.errors).toEqual([{ line: 3, message: 'Acme LLC: already on line 2' }]);
+  });
+
+  it('says which optional columns the file has, so an update keeps the others', () => {
+    expect(
+      parsePartnersCsv('Name,Country,Email,Preferred\nGulf Agent,SA,a@gulf.example,yes').columns,
+    ).toEqual({
+      covers: false,
+      services: false,
+      preferred: true,
+      language: false,
+    });
+  });
+});
+
+describe('partners: the remaining edges', () => {
+  it('quoted cells with doubled quotes and a line break, and old Mac line ends', () => {
+    const csv = 'Name,Country,Email,Covers\r"Agent ""One""",KE,a@one.example,"East Africa,\nTZ"\r';
+    const r = parsePartnersCsv(csv);
+    expect(r.partners).toMatchObject([{ name: 'Agent "One"', covers: ['east_africa', 'TZ'] }]);
+  });
+
+  it.each([
+    [
+      ['clearance', 'delivery', 'road'],
+      ['customs', 'door_delivery', 'trucking'],
+    ],
+    [
+      ['Customs clearance, door to door', 'transport'],
+      ['customs', 'door_delivery', 'trucking'],
+    ],
+    [['door_delivery'], ['door_delivery']],
+  ])('services written as people write them: %j', (services, tags) => {
+    expect(validatePartner({ ...valid, services })).toMatchObject({ ok: true, value: { services: tags } });
+  });
+
+  it('names, emails and languages out of bounds are refused; Arabic by name is Arabic', () => {
+    expect(validatePartner({ ...valid, name: 'x'.repeat(161) })).toMatchObject({
+      ok: false,
+      errors: { name: 'At most 160 characters' },
+    });
+    expect(
+      validatePartner({
+        ...valid,
+        emails: Array.from({ length: 11 }, (_, i) => `a${i}@x.example`).join(','),
+      }),
+    ).toMatchObject({ ok: false, errors: { emails: 'At most 10 emails' } });
+    expect(validatePartner({ ...valid, language: 'Arabic' })).toMatchObject({
+      ok: true,
+      value: { language: 'ar' },
+    });
+    expect(validatePartner({ ...valid, language: '' })).toMatchObject({
+      ok: true,
+      value: { language: 'en' },
+    });
+  });
+
+  it('labels: regions by their words, countries by name', () => {
+    expect(coverLabel('east_africa')).toBe('East Africa');
+    expect(coverLabel('KE')).toBe('Kenya');
+  });
+
+  it('a row with no name says so with its line', () => {
+    expect(parsePartnersCsv('Name,Country,Email\n,KE,a@b.example').errors).toEqual([
+      { line: 2, message: '(no name): Give the partner’s name' },
+    ]);
   });
 });

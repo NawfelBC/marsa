@@ -1578,6 +1578,96 @@ describe('doorScopeNotes', () => {
     ).toEqual([DEST_AIR]);
   });
 
+  it('charges named as forwarders name them count: export documentation, bill of entry, Arabic (review)', () => {
+    const own = [
+      charge({ locationCode: 'AEJEA', direction: 'export', code: 'PU', name: 'Pickup Dubai' }),
+      charge({ locationCode: 'AEJEA', direction: 'export', code: 'BOE', name: 'Bill of entry' }),
+    ];
+    const sea = {
+      serviceScope: 'door_to_port',
+      mode: 'sea_fcl' as const,
+      direction: 'export' as const,
+      incoterm: null,
+      originCode: 'AEJEA',
+      destinationCode: 'KEMBA',
+    };
+    expect(doorScopeNotes({ ...sea, localCharges: own })).toEqual([]);
+    expect(
+      doorScopeNotes({
+        ...sea,
+        localCharges: [
+          charge({ locationCode: 'AEJEA', direction: 'export', code: 'T1', name: 'توصيل ونقل' }),
+          charge({ locationCode: 'AEJEA', direction: 'export', code: 'T2', name: 'تخليص جمركي' }),
+        ],
+      }),
+    ).toEqual([]);
+    expect(
+      doorScopeNotes({
+        ...sea,
+        localCharges: [
+          charge({ locationCode: 'AEJEA', direction: 'export', code: 'DOC', name: 'Export documentation' }),
+          ...own.slice(0, 1),
+        ],
+      }),
+    ).toEqual([]);
+  });
+
+  it('a remembered price may already include the door: the line says so only "unless stated" (review)', () => {
+    expect(doorScopeNotes({ ...exportAir, serviceScope: 'port_to_door', fromMemory: true })).toEqual([
+      'Customs clearance and delivery at destination are not included unless stated otherwise.',
+    ]);
+  });
+
+  it.each([
+    [
+      'pickup on file, no export clearance',
+      [charge({ locationCode: 'AEDXB', mode: 'air', direction: 'export', code: 'PU', name: 'Pickup' })],
+      ['Export clearance at origin is not included.'],
+    ],
+    [
+      'export declaration on file, no pickup',
+      [
+        charge({
+          locationCode: 'AEDXB',
+          mode: 'air',
+          direction: 'export',
+          code: 'EXD',
+          name: 'Export declaration',
+        }),
+      ],
+      ['Pickup at origin is not included: this price starts at the origin airport.'],
+    ],
+  ])('one side half covered: %s', (_l, localCharges, notes) => {
+    expect(doorScopeNotes({ ...exportAir, serviceScope: 'door_to_port', localCharges })).toEqual(notes);
+  });
+
+  it('clearance on file at destination but no delivery', () => {
+    expect(
+      doorScopeNotes({
+        ...exportAir,
+        incoterm: 'DDP',
+        serviceScope: 'port_to_door',
+        localCharges: [
+          charge({
+            locationCode: 'DEFRA',
+            mode: 'air',
+            direction: 'import',
+            code: 'CC',
+            name: 'Customs clearance',
+          }),
+        ],
+      }),
+    ).toEqual(['Delivery at destination is not included: this price ends at the destination airport.']);
+  });
+
+  it('a remembered price asked door to door names both sides, unless stated', () => {
+    expect(doorScopeNotes({ ...exportAir, serviceScope: 'door_to_door', fromMemory: true })).toEqual([
+      'Pickup and export clearance at origin are not included unless stated otherwise.',
+      'Customs clearance and delivery at destination are not included unless stated otherwise.',
+    ]);
+    expect(doorScopeNotes({ ...exportAir, serviceScope: 'port_to_port', fromMemory: true })).toEqual([]);
+  });
+
   it('a truck rate is door to door already', () => {
     expect(doorScopeNotes({ ...exportAir, mode: 'road', serviceScope: 'door_to_door' })).toEqual([]);
   });
