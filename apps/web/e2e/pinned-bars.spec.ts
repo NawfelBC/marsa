@@ -63,3 +63,17 @@ test('the sidebar and the phone top bar stay pinned, and the account menu opens 
   });
   expect(hit).toBe(true);
 });
+
+// A wide list-and-detail page fits the window and only its panes scroll: hidden text at the end of a long
+// list once stretched the page, so the header and sidebar scrolled away.
+for (const path of ['/app/inbox', '/app/approvals']) {
+  test(`${path} fits the window on a wide screen`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the phone page scrolls as a whole');
+    await page.setViewportSize({ width: 1500, height: 820 });
+    await signedIn(page, DEMO.faisal, path);
+    await expect(page.locator('.main-panel.fit')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
+    ).toBeLessThanOrEqual(0);
+  });
+}

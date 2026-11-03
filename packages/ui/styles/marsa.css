@@ -3392,7 +3392,10 @@ button.side-user-row:hover {
   .main-panel.fit .aq-col {
     min-height: 0;
   }
+  /* Positioned so absolute content inside (an sr-only reason at the list's end) is clipped by the pane's
+     scroll; anchored to the page instead, it stretched the document and the whole page scrolled away. */
   .main-panel.fit :is(.inb-list, .inb-read, .aq-list, .ap-pane) {
+    position: relative;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
