@@ -32,7 +32,8 @@ Plan (tasks → files → tests):
 Needs Nawfel (Royal Cargo):
 - Rebuild `pnpm demo:local` once and reset the demo before Tuesday (B234).
 - Try one real Exchange .pst through readpst → `pnpm export:prepare` → import (the sent items' headers).
-- Not pushed, not deployed: say when to push and deploy (migrations: none added).
+- ~~Push and deploy~~ Done 2026-11-03: `pnpm verify` tagged `verified/47c51cee`, Deploy run 41682583422
+  succeeded (CI skipped), `/api/health` reports `47c51cee`. No migration in this batch.
 - Azure subscription to pay-as-you-go before 20 Nov (your reminder).
 
 Next concrete step: none for this task. Open items for the pilot are in ROYAL-CARGO-PLAN.md "Later".
