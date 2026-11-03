@@ -63,6 +63,11 @@ export function messageTitle(m: { channel: string; subject: string | null; fromN
 }
 
 /** "Operations Coordinator linked 312 emails and messages today. 4 need a person." */
+/** No message at all yet (not a filter that matched none): the filters describe nothing. */
+function noMessagesYet(data: InboxData, query: InboxQuery): boolean {
+  return query.view === 'all' && data.list.total === 0;
+}
+
 export function inboxSummary(counts: InboxData['counts']): string {
   const linked = `Operations Coordinator linked ${formatNumber(counts.linkedToday)} email${counts.linkedToday === 1 ? '' : 's'} and messages today.`;
   if (counts.review === 0) return `${linked} Nothing needs a person.`;
@@ -245,21 +250,23 @@ export function PhoneInboxList({
   return (
     <>
       <h1 className="sr-only">Inbox</h1>
-      <nav className="seg full nowrap" aria-label="Filter messages">
-        {PHONE_VIEWS.map((v) => {
-          const on = v.key === query.view;
-          return (
-            <a
-              key={v.key}
-              href={inboxHref(query, { view: v.key })}
-              className={on ? 'on' : undefined}
-              aria-current={on ? 'page' : undefined}
-            >
-              {v.label}
-            </a>
-          );
-        })}
-      </nav>
+      {noMessagesYet(data, query) ? null : (
+        <nav className="seg full nowrap" aria-label="Filter messages">
+          {PHONE_VIEWS.map((v) => {
+            const on = v.key === query.view;
+            return (
+              <a
+                key={v.key}
+                href={inboxHref(query, { view: v.key })}
+                className={on ? 'on' : undefined}
+                aria-current={on ? 'page' : undefined}
+              >
+                {v.label}
+              </a>
+            );
+          })}
+        </nav>
+      )}
       {list.rows.length === 0 ? (
         <section className="group" aria-label="Messages">
           {emptyFor(query.view)}
@@ -609,7 +616,7 @@ export function InboxDesktop({
           <h1 className="h1 sm">Inbox</h1>
           <span className="meta num">{inboxSummary(data.counts)}</span>
         </div>
-        <InboxTabs query={query} counts={data.counts} />
+        {noMessagesYet(data, query) ? null : <InboxTabs query={query} counts={data.counts} />}
       </header>
       <div className="inb-split">
         <InboxList
