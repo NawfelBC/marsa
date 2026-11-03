@@ -1773,3 +1773,14 @@ with B-numbers added on main meanwhile.
   re-rendered (`pnpm design:render --only Main,PhoneHome`); `home-design.spec.ts` passes at its unchanged
   limits (1 % desktop, 2 % phone).
   - To reverse: revert the two mockups and their four reference PNGs.
+- **UI9 (2026-11-03, ui-audit D9: New shipment asks for places before codes).** Origin before Origin code,
+  Destination before Destination code (the tab order follows); placeholders read "e.g. Ningbo" so they
+  no longer look filled in; Create shipment and Cancel sit right after the last field instead of in the
+  side card (a row on desktop, full width on phones).
+  - To reverse: swap the four labels back and move `.form-submit` into the aside.
+- **UI10 (2026-11-03, ui-audit D12: two switchers).** Tabs switch between views of the same thing (lists,
+  Inbox, Notifications, every phone view bar, the phone Shipments views); chips filter a list (the
+  Approvals team filter at both widths, FilterChips, and the filter menus' buttons, now pills, solid ink
+  when set). Segmented controls stay only for choosing a value inside a page (X-ray boxes and view, the
+  map's toggles, a crew member's mode, Replay's speed, form fields, the theme).
+  - To reverse: the `seg` class on those navs and the chip/fbtn rules.

@@ -87,7 +87,7 @@ export default async function TendersPage({
     </EmptyState>
   );
   const tabs = (phone: boolean) => (
-    <nav className={phone ? 'seg full nowrap' : 'tabs list-tabs'} aria-label="Views">
+    <nav className={phone ? 'tabs full' : 'tabs list-tabs'} aria-label="Views">
       {TENDER_VIEWS.map((v) => {
         const on = v.key === view;
         return (

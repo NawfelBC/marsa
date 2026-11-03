@@ -160,7 +160,7 @@ export default async function NotificationsPage({
         </div>
         {markAll(false)}
       </header>
-      <nav className="seg" aria-label="Filter notifications">
+      <nav className="tabs" aria-label="Filter notifications">
         {VIEWS.map((v) => {
           const on = v.key === view;
           return (

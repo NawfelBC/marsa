@@ -76,7 +76,7 @@ export function inboxSummary(counts: InboxData['counts']): string {
 
 export function InboxTabs({ query, counts }: { query: InboxQuery; counts: InboxData['counts'] }) {
   return (
-    <nav className="seg" aria-label="Filter messages">
+    <nav className="tabs" aria-label="Filter messages">
       {DESKTOP_VIEWS.map((v) => {
         const on = v.key === query.view;
         const n = v.count ? counts[v.count] : 0;
@@ -251,7 +251,7 @@ export function PhoneInboxList({
     <>
       <h1 className="sr-only">Inbox</h1>
       {noMessagesYet(data, query) ? null : (
-        <nav className="seg full nowrap" aria-label="Filter messages">
+        <nav className="tabs full" aria-label="Filter messages">
           {PHONE_VIEWS.map((v) => {
             const on = v.key === query.view;
             return (

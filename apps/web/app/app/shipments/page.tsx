@@ -3,16 +3,7 @@ import { percentOf } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import { ACTIVE_STAGES, modeLabel, routeLabel, STAGE_LABELS } from '@marsa/core/shipments';
 import { shipmentViewsRepo } from '@marsa/db';
-import {
-  Button,
-  DataTable,
-  EmptyState,
-  FilterChips,
-  FilterMenu,
-  IconButton,
-  StatusDot,
-  TOP_ICON_PROPS,
-} from '@marsa/ui';
+import { Button, DataTable, EmptyState, FilterMenu, IconButton, StatusDot, TOP_ICON_PROPS } from '@marsa/ui';
 import { Download, Map as MapIcon, Package, Plus, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import { hasFilters, listHref, parseListQuery } from '@/lib/shipment-filters';
@@ -350,16 +341,24 @@ export default async function ShipmentsPage({
       {nothingYet ? null : (
         <>
           {searchForm(true)}
-          <FilterChips
-            label="Views"
-            items={views.map((v) => ({
-              key: v.key,
-              label: v.short ?? v.label,
-              count: v.count,
-              href: v.href,
-              active: v.active,
-            }))}
-          />
+          <nav className="tabs scroll" aria-label="Views">
+            {views.map((v) => (
+              <a
+                key={v.key}
+                href={v.href}
+                className={v.active ? 'on' : undefined}
+                aria-current={v.active ? 'page' : undefined}
+              >
+                {v.short ?? v.label}
+                {v.count !== undefined ? (
+                  <>
+                    {' '}
+                    <span>{v.count.toLocaleString('en-US')}</span>
+                  </>
+                ) : null}
+              </a>
+            ))}
+          </nav>
           <div className="cluster" style={{ gap: 8 }}>
             {filterMenus}
           </div>

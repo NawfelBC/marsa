@@ -760,6 +760,23 @@ mark {
 .tabs button:hover {
   color: var(--text);
 }
+.tabs.full,
+.tabs.scroll {
+  flex-wrap: nowrap;
+  gap: var(--space-4);
+}
+.tabs.full > * {
+  flex: 1 1 0;
+  justify-content: center;
+  white-space: nowrap;
+}
+.tabs.scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs.scroll > * {
+  flex: none;
+}
 /* Tabs sit in clipped list headers: the ring goes inside so it is never cut off (AUDIT S15). */
 .tabs a:focus-visible,
 .tabs button:focus-visible {
@@ -828,7 +845,7 @@ mark {
   padding: 0 var(--space-2-5);
   /* Solid like every other control (dashed read as a placeholder); a set filter is tinted. */
   border: 1px solid var(--line-2);
-  border-radius: var(--radius-md);
+  border-radius: 999px;
   background: transparent;
   font: inherit;
   font-size: var(--fs-small);
@@ -839,8 +856,12 @@ mark {
   background: var(--subtle);
 }
 .fbtn.set {
-  border-style: solid;
-  background: var(--subtle);
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.fbtn.set b {
+  color: inherit;
 }
 .fbtn b {
   font-weight: var(--fw-medium);
@@ -2798,6 +2819,17 @@ button.side-user-row:hover {
 .form-submit > .meta {
   text-align: center;
 }
+/* The submit right after the last field (New shipment): a row of normal-width buttons on desktop. */
+@media (min-width: 768px) {
+  .form-main > .form-submit {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .form-main > .form-submit .btn-block {
+    width: auto;
+  }
+}
 .fs {
   border: 0;
   margin: 0;
@@ -3422,26 +3454,41 @@ button.side-user-row:hover {
   color: var(--muted);
   flex: none;
 }
+/* Two switchers only (ui-audit D12): tabs switch between views of the same thing; chips filter a list
+   (FilterChips, the team filter, and the filter menus' buttons, .fbtn). Segmented controls stay for
+   choosing a value inside a page (a mode, a theme, a zoom). */
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  overflow-x: auto;
-  margin: 0 -16px;
-  padding: 0 var(--space-4);
-  scrollbar-width: none;
+}
+@media (max-width: 767px) {
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -16px;
+    padding: 0 var(--space-4);
+    scrollbar-width: none;
+  }
 }
 .app .chip {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1-5);
-  height: 36px;
+  height: var(--control-md);
   padding: 0 var(--space-3);
-  border-radius: var(--radius-lg);
+  border-radius: 999px;
   border: 1px solid var(--line-2);
-  font-size: var(--fs-body);
+  font-size: var(--fs-small);
   color: var(--text-2);
   background: var(--surface);
+}
+@media (max-width: 767px) {
+  .app .chip {
+    height: var(--control-sm);
+    font-size: var(--fs-body);
+  }
 }
 .chip span {
   color: var(--muted);
@@ -6353,7 +6400,7 @@ ul.plain-list {
   justify-content: space-between;
   gap: var(--space-4);
 }
-.nt-page .seg {
+.nt-page .tabs {
   display: flex;
   align-self: stretch;
 }

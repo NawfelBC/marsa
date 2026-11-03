@@ -376,7 +376,7 @@ export default async function CustomersPage({
       {nothingYet ? null : (
         <>
           {searchForm(true)}
-          <nav className="seg full nowrap" aria-label="Customer views">
+          <nav className="tabs full" aria-label="Customer views">
             {VIEWS.filter((v) => v.key !== 'rules').map((v) => {
               const on = v.key === query.view;
               return (

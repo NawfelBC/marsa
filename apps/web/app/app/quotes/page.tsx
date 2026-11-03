@@ -482,7 +482,7 @@ export default async function QuotesPage({
       </dl>
       {nothingYet ? null : (
         <>
-          <nav className="seg full" aria-label="Quote status">
+          <nav className="tabs full" aria-label="Quote status">
             {phoneTabs.map((v) => {
               const on = v.key === phoneView;
               return (

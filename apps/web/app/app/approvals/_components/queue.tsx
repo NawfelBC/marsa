@@ -58,12 +58,12 @@ export function DepartmentFilter({ queue, variant }: { queue: Queue; variant: 'd
     );
   }
   return (
-    <nav className="seg" id="approval-filter" aria-label="Filter by team">
+    <nav className="chips" id="approval-filter" aria-label="Filter by team">
       {filters.map((d) => (
         <a
           key={d.key}
           href={queueHref(d.key)}
-          className={d.key === queue.dept ? 'on' : undefined}
+          className={d.key === queue.dept ? 'chip on' : 'chip'}
           aria-current={d.key === queue.dept ? 'true' : undefined}
         >
           {d.label} <span className="num">{queue.counts[d.key]}</span>

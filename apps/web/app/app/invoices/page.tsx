@@ -506,7 +506,7 @@ export default async function InvoicesPage({
     <>
       <h1 className="sr-only">Supplier invoices</h1>
       {notice}
-      <nav className="seg full nowrap" aria-label="Invoice views">
+      <nav className="tabs full" aria-label="Invoice views">
         {views
           .filter((v) => v.key !== 'all')
           .map((v) => {
