@@ -1826,3 +1826,10 @@ with B-numbers added on main meanwhile.
   desktop it opens the tab (`DesktopReplace`, also used by Settings since UI14). Every "All activity"
   link on the desktop opens the tab. Tests follow (`m2`, `shipment-documents`).
   - To reverse: drop `activity` from TABS and the overview filter; point the links back to `/activity`.
+- **UI16 (2026-11-04, editing a draft happens where the draft is).** Nawfel: Edit draft sat at the top,
+  the text far below, and Done editing back at the top. Now Edit draft scrolls the draft into view with
+  the cursor in the message, and the editor has its own Done editing and the decision (Approve & send,
+  or the page's label) right under the text on desktop; the header's buttons stay (and keep the E and A
+  keys). The phone already has both in its action bar. Kit: `Textarea` takes a ref. `m4.spec` checks the
+  focus and uses the editor's Done editing.
+  - To reverse: remove the effect and `.ap-edit-bar` in workbench.tsx.

@@ -3737,6 +3737,16 @@ button.side-user-row:hover {
   flex-direction: column;
   gap: var(--space-3);
 }
+/* Editing a draft: the editor's own Done editing and decision, right under the text (UI16). */
+.ap-edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.ap-draft {
+  scroll-margin-top: var(--space-6);
+}
 .ap-text {
   margin: 0;
   font-size: var(--fs-body);

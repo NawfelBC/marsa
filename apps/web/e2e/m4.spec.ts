@@ -251,8 +251,11 @@ test.describe('Decisions (M4 gate)', () => {
     await signedIn(page, c.owner.email, `/app/approvals/${id}`, c.password);
     const m = main(page);
     await m.getByRole('button', { name: 'Edit draft' }).click();
+    // The editor opens in view, the cursor in the message, with its own Done editing under the text (UI16).
+    await expect(m.getByLabel('Message')).toBeFocused();
+    await expect(m.getByLabel('Message')).toBeInViewport();
     await m.getByLabel('Message').fill('Hi Sana, please send the signed packing list before noon.');
-    await m.getByRole('button', { name: 'Done editing' }).click();
+    await m.getByRole('region', { name: 'Draft' }).getByRole('button', { name: 'Done editing' }).click();
     await m.getByRole('button', { name: 'Approve edited & send' }).click();
     await page
       .getByRole('dialog', { name: 'Approve edited & send?' })

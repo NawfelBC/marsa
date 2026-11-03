@@ -184,6 +184,15 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
   useEffect(() => {
     if (editing && draftFold.current) draftFold.current.open = true;
   }, [editing]);
+  // Edit draft brings the editor to the person: the draft scrolls into view with the cursor in the message,
+  // so nobody scrolls down to find it (and its own Done editing sits under it).
+  const draftSection = useRef<HTMLElement>(null);
+  const bodyField = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!editing) return;
+    draftSection.current?.scrollIntoView({ block: 'start' });
+    bodyField.current?.focus({ preventScroll: true });
+  }, [editing]);
   // The server asks too (the checks may have changed since the page loaded): its answer opens the
   // dialog until the user closes it.
   const serverAsks = approveState.confirmChecks ?? null;
@@ -525,7 +534,11 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     ) : null;
 
   const draft = message ? (
-    <section className="sec" aria-label={props.variant === 'desktop' ? 'Draft' : undefined}>
+    <section
+      ref={draftSection}
+      className="sec ap-draft"
+      aria-label={props.variant === 'desktop' ? 'Draft' : undefined}
+    >
       <div className="sec-head">
         <h3 className="h2">{message.channel === 'whatsapp' ? 'Draft message' : 'Draft reply'}</h3>
         <span className="meta">
@@ -561,13 +574,32 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
                 </Label>
               ) : null}
               <Label label="Message">
-                <Textarea value={body} rows={14} onChange={(e) => setBody(e.target.value)} />
+                <Textarea ref={bodyField} value={body} rows={14} onChange={(e) => setBody(e.target.value)} />
               </Label>
               {approveState.fieldErrors?.map((f) => (
                 <p key={f.path} className="ap-err" role="alert">
                   {f.message}
                 </p>
               ))}
+              {props.variant === 'desktop' ? (
+                // The editor's own controls, under the text: no scrolling back up to finish (the phone
+                // keeps them in its action bar). The header's buttons stay the keyboard's (E, A).
+                <div className="ap-edit-bar">
+                  <Button variant="secondary" onClick={() => setEditing(false)}>
+                    Done editing
+                  </Button>
+                  {pending ? (
+                    <Button
+                      variant="primary"
+                      loading={approving}
+                      disabled={!props.decidable || needsChoice || emptyBatch || rateMissing}
+                      onClick={onPrimary}
+                    >
+                      {label}
+                    </Button>
+                  ) : null}
+                </div>
+              ) : null}
             </>
           ) : (
             // One paragraph per block of the draft, spaced like the design's letter.

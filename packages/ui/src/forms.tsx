@@ -71,7 +71,11 @@ export function InputWithSuffix({ suffix, className, ...props }: InputWithSuffix
   );
 }
 
-export function Textarea({ className, dir = 'auto', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+export function Textarea({
+  className,
+  dir = 'auto',
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> }) {
   return <textarea className={cx('inp', className)} dir={dir} {...props} />;
 }
 
