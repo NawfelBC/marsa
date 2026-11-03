@@ -27,7 +27,7 @@ jobs:
         run: infra/docker/smoke-web.sh marsa-web:ci
       - name: The worker image reads a TIFF
         run: |
-          docker run --rm --entrypoint node -w /app/packages/integrations marsa-worker:ci -e "
+          docker run --rm --entrypoint node -w /app/apps/worker marsa-worker:ci -e "
             const sharp = require('sharp');
             sharp({ create: { width: 2, height: 2, channels: 3, background: '#fff' } }).tiff().toBuffer()
               .then((tiff) => sharp(tiff).png().toBuffer())

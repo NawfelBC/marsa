@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module';
 import { build } from 'esbuild';
 
-const EXTERNAL = ['pg-native', '@node-rs/argon2'];
+const EXTERNAL = ['pg-native', '@node-rs/argon2', 'sharp'];
 const OPTIONAL = new Set(['pg-native']);
 
 await build({
