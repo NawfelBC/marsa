@@ -61,6 +61,8 @@ export default async function ShipmentsPage({
     shipmentViewsRepo.customerOptions(scope),
   ]);
   const filtered = hasFilters(filter);
+  // No shipment at all (not a filter that matched none): the views, filters and pager describe nothing.
+  const nothingYet = !filtered && list.total === 0;
   const first = (list.page - 1) * list.pageSize + 1;
   const last = first + list.rows.length - 1;
   const showing =
@@ -122,14 +124,14 @@ export default async function ShipmentsPage({
           </Button>
         ) : (
           <Button size="sm" variant="primary" href="/app/settings/connections">
-            Connect inbox
+            Connect a mailbox
           </Button>
         )
       }
     >
       {filtered
         ? 'Search looks in shipment, B/L and container numbers and customer names.'
-        : 'They appear here as soon as your inbox is connected and the first booking email arrives.'}
+        : 'They appear here as soon as your mailbox is connected and the first booking email arrives.'}
     </EmptyState>
   );
 
@@ -248,33 +250,37 @@ export default async function ShipmentsPage({
           </Button>
         </div>
       </header>
-      <nav className="tabs list-tabs" aria-label="Views">
-        {views.map((v) => (
-          <a
-            key={v.key}
-            href={v.href}
-            className={v.active ? 'on' : undefined}
-            aria-current={v.active ? 'page' : undefined}
-          >
-            {v.label}
-            {v.count !== undefined ? (
-              <>
-                {' '}
-                <span>{v.count.toLocaleString('en-US')}</span>
-              </>
+      {nothingYet ? null : (
+        <>
+          <nav className="tabs list-tabs" aria-label="Views">
+            {views.map((v) => (
+              <a
+                key={v.key}
+                href={v.href}
+                className={v.active ? 'on' : undefined}
+                aria-current={v.active ? 'page' : undefined}
+              >
+                {v.label}
+                {v.count !== undefined ? (
+                  <>
+                    {' '}
+                    <span>{v.count.toLocaleString('en-US')}</span>
+                  </>
+                ) : null}
+              </a>
+            ))}
+          </nav>
+          <div className="list-bar">
+            {searchForm(false)}
+            {filterMenus}
+            {k.documentsCompletePercent !== null ? (
+              <span className="meta list-meta">
+                Documents complete <strong className="num">{k.documentsCompletePercent}%</strong>
+              </span>
             ) : null}
-          </a>
-        ))}
-      </nav>
-      <div className="list-bar">
-        {searchForm(false)}
-        {filterMenus}
-        {k.documentsCompletePercent !== null ? (
-          <span className="meta list-meta">
-            Documents complete <strong className="num">{k.documentsCompletePercent}%</strong>
-          </span>
-        ) : null}
-      </div>
+          </div>
+        </>
+      )}
       <section aria-label="Shipment list" className="list-table">
         <DataTable
           caption={views.find((v) => v.active)?.label ?? 'Shipments'}
@@ -283,6 +289,7 @@ export default async function ShipmentsPage({
           rowKey={(r) => r.id}
           rowHref={(r) => `/app/shipments/${r.ref}`}
           empty={empty}
+          bare={nothingYet}
           columns={[
             {
               key: 'ref',
@@ -333,27 +340,31 @@ export default async function ShipmentsPage({
           ]}
         />
       </section>
-      {pager}
+      {nothingYet ? null : pager}
     </>
   );
 
   const mobileBody = (
     <>
       <h1 className="sr-only">Shipments</h1>
-      {searchForm(true)}
-      <FilterChips
-        label="Views"
-        items={views.map((v) => ({
-          key: v.key,
-          label: v.short ?? v.label,
-          count: v.count,
-          href: v.href,
-          active: v.active,
-        }))}
-      />
-      <div className="cluster" style={{ gap: 8 }}>
-        {filterMenus}
-      </div>
+      {nothingYet ? null : (
+        <>
+          {searchForm(true)}
+          <FilterChips
+            label="Views"
+            items={views.map((v) => ({
+              key: v.key,
+              label: v.short ?? v.label,
+              count: v.count,
+              href: v.href,
+              active: v.active,
+            }))}
+          />
+          <div className="cluster" style={{ gap: 8 }}>
+            {filterMenus}
+          </div>
+        </>
+      )}
       {list.rows.length === 0 ? (
         <div className="group">{empty}</div>
       ) : (
