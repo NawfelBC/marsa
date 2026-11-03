@@ -64,7 +64,8 @@ test.describe('Performance budgets (10-testing §6.1)', () => {
     const href = await page.locator('main:visible a[href^="/app/approvals/"]').first().getAttribute('href');
     await page.goto(href!);
     const approve = page.getByRole('button', { name: /^Approve/ }).first();
-    const label = (await approve.innerText()).trim();
+    // The desktop button also shows its shortcut key (aria-hidden), which is not part of its name.
+    const label = (await approve.innerText()).split('\n')[0]!.trim();
     await approve.click();
     // Timed from the confirmation, which is when the decision is posted.
     const started = Date.now();
