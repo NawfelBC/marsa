@@ -197,7 +197,7 @@ export default async function ConnectionsPage({
         />
       ) : null}
       <SettingsSection
-        title="Connections"
+        title="What is connected"
         meta="Your mailboxes, WhatsApp Business, accounting and TMS. Marsa reads what you connect here and sends nothing without your approval."
       >
         {cards}

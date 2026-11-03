@@ -52,7 +52,7 @@ export default async function LocalChargesPage({
     <SettingsFrame section="local-charges">
       <SettingsSection
         id="charge-form"
-        title="Local charges"
+        title="Charges by port and airport"
         meta="What quotes add at each port and airport, by mode and direction. Charges come only from here and from rate sheets."
         action={
           canEdit && !adding && !editing ? (

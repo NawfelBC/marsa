@@ -81,7 +81,7 @@ export default async function RateSheetsPage({
       ) : (
         <>
           <SettingsSection
-            title="Rate sheets"
+            title="Uploaded sheets"
             meta={`${sheets.filter((s) => s.status === 'active').length} active. The prices the Pricing Officer quotes from. A new sheet for a carrier and mode replaces the older one from its first day.`}
           >
             {sheets.length === 0 ? (

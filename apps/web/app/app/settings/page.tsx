@@ -50,7 +50,9 @@ export default async function SettingsIndex() {
       {/* The desktop header every page has; the phone names the page in its top bar. */}
       <header className="list-title set-index-head">
         <h1 className="h1">Settings</h1>
-        <span className="meta">Your profile, your company&apos;s rules and connections.</span>
+        <span className="meta">
+          Change rules here, no code. Every change is logged and applies to the next task.
+        </span>
       </header>
       <a href="/app/settings/profile" className="group more-me">
         <span aria-hidden="true">

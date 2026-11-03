@@ -117,7 +117,7 @@ test.describe('Settings › Connections (M5)', () => {
   test('the demo tenant shows its connections and demo mailboxes as designed', async ({ page }) => {
     await signedIn(page, DEMO.khalid, '/app/settings/connections');
     const m = main(page);
-    const cards = m.getByRole('region', { name: 'Connections' });
+    const cards = m.getByRole('region', { name: 'What is connected' });
     await expect(cards).toContainText('Microsoft 365');
     await expect(cards).toContainText('quotes@, accounts@ and ops@ mailboxes');
     await expect(cards).toContainText('+971 4 ··· 2210');

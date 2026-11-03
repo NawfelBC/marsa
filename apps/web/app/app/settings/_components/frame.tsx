@@ -45,28 +45,138 @@ export interface SectionEntry {
   label: string;
   href: string;
   group: SectionGroup | null;
+  /** One plain line under the page title: what this page is for. */
+  description: string;
 }
 
 // The design's order first (Profile … Approval limits), then the sections it does not show, Onboarding last.
 export const SECTIONS: SectionEntry[] = [
-  { key: 'profile', label: 'Profile', href: '/app/settings/profile', group: null },
-  { key: 'team', label: 'Team', href: '/app/settings/team', group: 'company' },
-  { key: 'connections', label: 'Connections', href: '/app/settings/connections', group: 'company' },
-  { key: 'rate-sheets', label: 'Rate sheets', href: '/app/settings/rate-sheets', group: 'pricing' },
-  { key: 'pricing', label: 'Pricing rules', href: '/app/settings/pricing', group: 'pricing' },
-  { key: 'local-charges', label: 'Local charges', href: '/app/settings/local-charges', group: 'pricing' },
-  { key: 'partners', label: 'Partners', href: '/app/settings/partners', group: 'pricing' },
-  { key: 'approvals', label: 'Approval limits', href: '/app/settings/approvals', group: 'pricing' },
-  { key: 'invoices', label: 'Invoices and VAT', href: '/app/settings/invoices', group: 'work' },
-  { key: 'documents', label: 'Documents', href: '/app/settings/documents', group: 'work' },
-  { key: 'tracking', label: 'Tracking', href: '/app/settings/tracking', group: 'work' },
-  { key: 'brief', label: 'Owner’s brief', href: '/app/settings/brief', group: 'work' },
-  { key: 'email', label: 'Email', href: '/app/settings/email', group: 'company' },
-  { key: 'crew', label: 'Crew', href: '/app/settings/crew', group: 'work' },
-  { key: 'knowledge', label: 'Knowledge', href: '/app/settings/knowledge', group: 'work' },
-  { key: 'data', label: 'Data and security', href: '/app/settings/data', group: 'records' },
-  { key: 'audit', label: 'Audit log', href: '/app/settings/audit', group: 'records' },
-  { key: 'setup', label: 'Onboarding', href: '/app/settings/setup', group: 'company' },
+  {
+    key: 'profile',
+    label: 'Profile',
+    href: '/app/settings/profile',
+    group: null,
+    description: 'Your details and what you can access.',
+  },
+  {
+    key: 'team',
+    label: 'Team',
+    href: '/app/settings/team',
+    group: 'company',
+    description: 'Who can sign in, their role and how much they can approve.',
+  },
+  {
+    key: 'connections',
+    label: 'Connections',
+    href: '/app/settings/connections',
+    group: 'company',
+    description: 'Your mailboxes, WhatsApp, accounting and TMS.',
+  },
+  {
+    key: 'rate-sheets',
+    label: 'Rate sheets',
+    href: '/app/settings/rate-sheets',
+    group: 'pricing',
+    description: 'The carrier and partner prices the Pricing Officer quotes from.',
+  },
+  {
+    key: 'pricing',
+    label: 'Pricing rules',
+    href: '/app/settings/pricing',
+    group: 'pricing',
+    description: 'Margins, how quotes read and what needs a person.',
+  },
+  {
+    key: 'local-charges',
+    label: 'Local charges',
+    href: '/app/settings/local-charges',
+    group: 'pricing',
+    description: 'The charges quotes add at each port and airport.',
+  },
+  {
+    key: 'partners',
+    label: 'Partners',
+    href: '/app/settings/partners',
+    group: 'pricing',
+    description: 'The agents abroad the Procurement Officer asks for rates.',
+  },
+  {
+    key: 'approvals',
+    label: 'Approval limits',
+    href: '/app/settings/approvals',
+    group: 'pricing',
+    description: 'How much each person can approve on their own.',
+  },
+  {
+    key: 'invoices',
+    label: 'Invoices and VAT',
+    href: '/app/settings/invoices',
+    group: 'work',
+    description: 'VAT, exchange rates and the charge codes for your accounting.',
+  },
+  {
+    key: 'documents',
+    label: 'Documents',
+    href: '/app/settings/documents',
+    group: 'work',
+    description: 'The documents each shipment needs and how they are checked.',
+  },
+  {
+    key: 'tracking',
+    label: 'Tracking',
+    href: '/app/settings/tracking',
+    group: 'work',
+    description: 'Where shipment updates come from and when customers hear.',
+  },
+  {
+    key: 'brief',
+    label: 'Owner’s brief',
+    href: '/app/settings/brief',
+    group: 'work',
+    description: 'The owner’s morning summary: when it goes out and to whom.',
+  },
+  {
+    key: 'email',
+    label: 'Email',
+    href: '/app/settings/email',
+    group: 'company',
+    description: 'The address your team forwards email to, and who may forward.',
+  },
+  {
+    key: 'crew',
+    label: 'Crew',
+    href: '/app/settings/crew',
+    group: 'work',
+    description: 'What each crew member does on its own and its instructions.',
+  },
+  {
+    key: 'knowledge',
+    label: 'Knowledge',
+    href: '/app/settings/knowledge',
+    group: 'work',
+    description: 'The procedures and customer rules Ask answers from.',
+  },
+  {
+    key: 'data',
+    label: 'Data and security',
+    href: '/app/settings/data',
+    group: 'records',
+    description: 'How long records are kept and how to export them.',
+  },
+  {
+    key: 'audit',
+    label: 'Audit log',
+    href: '/app/settings/audit',
+    group: 'records',
+    description: 'Every change and decision, with who made it and when.',
+  },
+  {
+    key: 'setup',
+    label: 'Onboarding',
+    href: '/app/settings/setup',
+    group: 'company',
+    description: 'The steps left before your crew runs on its own.',
+  },
 ];
 
 /** The sections this person can open: Team for the owner, the audit log for managers, Knowledge in its package. */
@@ -112,9 +222,7 @@ export async function SettingsFrame({
               {/* The page is named by its section (AUDIT: every sub-page used to say "Settings"). */}
               <span className="set-eyebrow">Settings</span>
               <h1>{phoneTitle}</h1>
-              <span className="meta">
-                Change rules here, no code. Every change is logged and applies to the next task.
-              </span>
+              <span className="meta">{entry.description}</span>
             </div>
             <div className="set-head-actions">
               {actions}

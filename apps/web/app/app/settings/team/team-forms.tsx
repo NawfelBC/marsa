@@ -153,7 +153,7 @@ export function ActiveToggleButton({
   useResultToast(state);
   return (
     <>
-      <Button size="sm" variant={active ? 'danger' : 'secondary'} onClick={() => setOpen(true)}>
+      <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
         {active ? 'Deactivate' : 'Reactivate'}
       </Button>
       <Dialog

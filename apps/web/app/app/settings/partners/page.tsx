@@ -55,7 +55,7 @@ export default async function PartnersPage({
     <SettingsFrame section="partners">
       <SettingsSection
         id="partner-form"
-        title="Partners"
+        title="Your partners"
         meta={`The agents the Procurement Officer asks for rates when no rate sheet or remembered price covers a lane. Each request goes to up to ${perRequest} partners that cover the destination and do the work asked.`}
         action={
           canEdit && !adding && !editing ? (

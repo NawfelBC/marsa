@@ -100,7 +100,7 @@ test('a forwarding client sees its mail as connected on Connections and on the s
   const p = await pilot();
   try {
     await signedIn(page, p.email, '/app/settings/connections', password);
-    const cards = main(page).getByRole('region', { name: 'Connections' });
+    const cards = main(page).getByRole('region', { name: 'What is connected' });
     await expect(cards).toContainText('Email forwarding');
     await expect(cards.getByRole('link', { name: p.alias })).toHaveAttribute('href', '/app/settings/email');
     const mailboxes = main(page).getByRole('region', { name: 'Mailboxes' });
