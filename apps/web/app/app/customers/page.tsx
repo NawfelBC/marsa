@@ -148,6 +148,8 @@ export default async function CustomersPage({
   });
   const list = customerListPage(all, query, PAGE_SIZE);
   const filtered = hasCustomerFilters(query.filter);
+  // No customer at all: views, search, filters and pager describe nothing yet.
+  const nothingYet = customers.length === 0;
   const terms = [...new Set(customers.map((c) => c.paymentTermsDays ?? 0))].sort((a, b) => a - b);
   const quietNames = checkins.map((c) => displayOrganizationName(c.name));
   const checkinsHref = isRoleInPackage('sales_coordinator', tenant.package) ? '/app/quotes/checkins' : null;
@@ -268,42 +270,47 @@ export default async function CustomersPage({
         ) : null}
       </header>
       {quietBanner(false)}
-      <ViewTabs query={query} counts={list.counts} />
-      <div className="list-bar">
-        {searchForm(false)}
-        <FilterMenu
-          label="Payment terms"
-          options={[
-            { label: 'Any terms', href: customersHref(query, { terms: undefined }), active: false },
-            ...terms.map((t) => ({
-              label: t === 0 ? 'Not set' : `${t} days`,
-              href: customersHref(query, { terms: t }),
-              active: query.filter.terms === t,
-            })),
-          ]}
-        />
-        {seesMoney ? (
-          <FilterMenu
-            label="Balance due"
-            options={[
-              { label: 'Any balance', href: customersHref(query, { balance: undefined }), active: false },
-              {
-                label: 'Owes money',
-                href: customersHref(query, { balance: 'owing' }),
-                active: query.filter.balance === 'owing',
-              },
-              {
-                label: 'Overdue',
-                href: customersHref(query, { balance: 'overdue' }),
-                active: query.filter.balance === 'overdue',
-              },
-            ]}
-          />
-        ) : null}
-      </div>
+      {nothingYet ? null : (
+        <>
+          <ViewTabs query={query} counts={list.counts} />
+          <div className="list-bar">
+            {searchForm(false)}
+            <FilterMenu
+              label="Payment terms"
+              options={[
+                { label: 'Any terms', href: customersHref(query, { terms: undefined }), active: false },
+                ...terms.map((t) => ({
+                  label: t === 0 ? 'Not set' : `${t} days`,
+                  href: customersHref(query, { terms: t }),
+                  active: query.filter.terms === t,
+                })),
+              ]}
+            />
+            {seesMoney ? (
+              <FilterMenu
+                label="Balance due"
+                options={[
+                  { label: 'Any balance', href: customersHref(query, { balance: undefined }), active: false },
+                  {
+                    label: 'Owes money',
+                    href: customersHref(query, { balance: 'owing' }),
+                    active: query.filter.balance === 'owing',
+                  },
+                  {
+                    label: 'Overdue',
+                    href: customersHref(query, { balance: 'overdue' }),
+                    active: query.filter.balance === 'overdue',
+                  },
+                ]}
+              />
+            ) : null}
+          </div>
+        </>
+      )}
       <section aria-label="Customer list" className="list-table">
         <DataTable
           caption="Customers"
+          bare={nothingYet}
           rows={list.rows}
           rowKey={(r) => r.id}
           rowHref={(r) => r.href}
@@ -351,10 +358,14 @@ export default async function CustomersPage({
           ]}
         />
       </section>
-      <footer className="list-foot">
-        <span className="meta num">{rangeText(list)}</span>
-        {pager}
-      </footer>
+      {nothingYet ? null : (
+        <>
+          <footer className="list-foot">
+            <span className="meta num">{rangeText(list)}</span>
+            {pager}
+          </footer>
+        </>
+      )}
     </>
   );
 
@@ -362,28 +373,32 @@ export default async function CustomersPage({
   const phoneBody = (
     <>
       <h1 className="sr-only">Customers</h1>
-      {searchForm(true)}
-      <nav className="seg full nowrap" aria-label="Customer views">
-        {VIEWS.filter((v) => v.key !== 'rules').map((v) => {
-          const on = v.key === query.view;
-          return (
-            <a
-              key={v.key}
-              href={customersHref(query, { view: v.key })}
-              className={on ? 'on' : undefined}
-              aria-current={on ? 'page' : undefined}
-            >
-              {v.key === 'shipping' ? 'Shipping' : v.label}
-              {v.counted ? (
-                <>
-                  {' '}
-                  <span className="num">{formatNumber(list.counts[v.key])}</span>
-                </>
-              ) : null}
-            </a>
-          );
-        })}
-      </nav>
+      {nothingYet ? null : (
+        <>
+          {searchForm(true)}
+          <nav className="seg full nowrap" aria-label="Customer views">
+            {VIEWS.filter((v) => v.key !== 'rules').map((v) => {
+              const on = v.key === query.view;
+              return (
+                <a
+                  key={v.key}
+                  href={customersHref(query, { view: v.key })}
+                  className={on ? 'on' : undefined}
+                  aria-current={on ? 'page' : undefined}
+                >
+                  {v.key === 'shipping' ? 'Shipping' : v.label}
+                  {v.counted ? (
+                    <>
+                      {' '}
+                      <span className="num">{formatNumber(list.counts[v.key])}</span>
+                    </>
+                  ) : null}
+                </a>
+              );
+            })}
+          </nav>
+        </>
+      )}
       {query.view === 'all' ? quietBanner(true) : null}
       {list.rows.length === 0 ? (
         <div className="group">{empty}</div>
