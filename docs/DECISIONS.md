@@ -1804,3 +1804,9 @@ with B-numbers added on main meanwhile.
   on the phone it stays a button under the bar). One name for one action: "Mark as correct" replaces
   "Mark B/L as correct", "B/L is correct" and "Not a mismatch" (the dialog still names the document).
   - To reverse: restore the labels and the inline buttons.
+- **UI13 (2026-11-04, Settings opens on its first section on desktop).** The sidebar's Settings link went
+  to Pricing rules (the Settings mockup happens to show that page) and the company menu's "Rules and
+  settings" to `/app/settings`, the phone's Settings menu, which on a desktop is a phone-width list. Both
+  now open Profile, the first section, in the frame with the section list. `/app/settings` stays the
+  phone's menu (More › Settings).
+  - To reverse: the two hrefs in `_shell/screen.tsx` and `_shell/sidebar.tsx`.

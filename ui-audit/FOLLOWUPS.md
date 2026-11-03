@@ -27,3 +27,11 @@ On the canonical demo seed (anchor Tue 27 Oct 2026), signed in as Faisal, on 202
 "Message Nawfel" action. The operator's first name is shown to every customer user. Check whether that is
 the intended product copy for real tenants, or seed data that should come from the tenant's operator
 settings. The data was left untouched.
+
+## 3. A flaky phone test: `instant-tabs.spec.ts` "after a decision, the tabs fetched before it never show the old queue"
+
+Under parallel load the tap on "Back to approvals" sometimes times out: Playwright reports that `<html>`
+intercepts the tap while the page changes under it. On unchanged `main` (`--project=mobile
+--repeat-each=6`) it failed 4 of 60 runs; on `ui-polish` 5 of 66. It passes on its own every time. The
+test needs to wait for the decision's navigation to settle before tapping, or the tap target needs to stay
+mounted. Not changed in the polish pass.

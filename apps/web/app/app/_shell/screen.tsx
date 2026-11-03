@@ -154,7 +154,8 @@ export async function AppScreen(
     {
       key: 'settings',
       label: 'Settings',
-      href: '/app/settings/pricing',
+      // The first section, in the frame with the section list (/app/settings is the phone's menu).
+      href: '/app/settings/profile',
       icon: <SlidersHorizontal {...NAV_ICON_PROPS} />,
       active: active === 'settings' || props.settings === true,
     },

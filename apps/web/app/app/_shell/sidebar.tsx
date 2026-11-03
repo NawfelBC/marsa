@@ -23,7 +23,7 @@ export function CompanyMenu({ name, canManageTeam }: { name: string; canManageTe
       )}
     >
       <MenuHeader title={name} />
-      <MenuLink href="/app/settings" icon={<Settings2 {...ICON} />}>
+      <MenuLink href="/app/settings/profile" icon={<Settings2 {...ICON} />}>
         Rules and settings
       </MenuLink>
       {canManageTeam ? (
