@@ -31,7 +31,9 @@ export function TenantHealth({ card, now }: { card: TenantCard; now: Date }) {
       <Panel>
         <Metric
           label="Last mail sync"
-          value={row.activeMailboxes === 0 ? 'No mailbox' : opsAgo(row.lastMailSyncAt, now)}
+          value={
+            row.activeMailboxes === 0 && !row.lastMailSyncAt ? 'No mailbox' : opsAgo(row.lastMailSyncAt, now)
+          }
           level={metrics.mailSync}
         />
         <Metric

@@ -240,10 +240,13 @@ export async function overview(op: OperatorDb, now: Date, todayStart?: Date): Pr
       .from(documents)
       .where(eq(documents.status, 'needs_review'))
       .groupBy(documents.tenantId),
+    // Only mailboxes mail.sync reads count, as in the alert check: the demo tenant's demo_email
+    // mailboxes are never synced live, so counting them showed the demo as "Mail sync late".
     db
       .select({ tenantId: mailboxes.tenantId, count: sql<number>`count(*)::int` })
       .from(mailboxes)
-      .where(eq(mailboxes.isActive, true))
+      .innerJoin(connections, eq(connections.id, mailboxes.connectionId))
+      .where(and(eq(mailboxes.isActive, true), inArray(connections.kind, ['outlook', 'gmail'])))
       .groupBy(mailboxes.tenantId),
     db
       .select({ tenantId: jobEvents.tenantId, at: sql<Date | null>`max(${jobEvents.createdAt})` })

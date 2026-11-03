@@ -5,7 +5,16 @@ import { createTestTenant, createTestUser, testDb, type TestTenant } from '../te
 import { recordErrorEvent, recordJobEvent, recordRequest } from './observability';
 import { aiCallsRepo, opsConsoleRepo as ops } from './repos';
 import { asOperator, asSystem, unwrap } from './scope';
-import { approvals, auditLog, connections, messages, quotes, shipments, tenantCrew } from './schema';
+import {
+  approvals,
+  auditLog,
+  connections,
+  mailboxes,
+  messages,
+  quotes,
+  shipments,
+  tenantCrew,
+} from './schema';
 
 // The operator console's reads (07 §4): per-tenant figures, filters, paging and the trace merge.
 
@@ -194,6 +203,23 @@ describe('overview', () => {
     expect(alpha.package).toBe('growth');
     expect(alpha.crewHired).toBe(2);
     expect(beta.crewHired).toBe(0);
+  });
+
+  it('counts only the mailboxes mail sync reads, not demo mailboxes', async () => {
+    const t = await createTestTenant(db);
+    const mailbox = async (kind: 'demo_email' | 'outlook', address: string) => {
+      const [c] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: t.id, kind, status: 'connected', displayName: kind })
+        .returning({ id: connections.id });
+      await unwrap(db).insert(mailboxes).values({ tenantId: t.id, connectionId: c!.id, address });
+    };
+    const boxes = async () =>
+      (await ops.overview(op, new Date(now.getTime() + 1000))).find((r) => r.id === t.id)!.activeMailboxes;
+    await mailbox('demo_email', 'ops@demo.test');
+    expect(await boxes()).toBe(0);
+    await mailbox('outlook', 'ops@client.test');
+    expect(await boxes()).toBe(1);
   });
 
   it('lists recent problems for one tenant or all', async () => {
