@@ -62,7 +62,15 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    command: ['sh', '-c', 'pnpm db:migrate && (pnpm seed:verify >/dev/null 2>&1 || pnpm db:seed)']
+    # As root only to hand the files volume to the app's user: a volume made before B234 belongs to root,
+    # and the web app could not store an attachment (scenarios 2, 3 and 6, uploads).
+    user: root
+    command:
+      [
+        'sh',
+        '-c',
+        'chown node:node /data/files && pnpm db:migrate && (pnpm seed:verify >/dev/null 2>&1 || pnpm db:seed)',
+      ]
 
   web:
     <<: *app

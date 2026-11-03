@@ -65,6 +65,9 @@ FROM base AS runtime
 ENV NODE_ENV=production
 COPY --from=deps --chown=node:node /app /app
 COPY --from=app --chown=node:node /out /app
+# Local file storage (STORAGE_DRIVER=local, the offline demo): owned by the app's user, so a new volume
+# mounted here can be written (B234). Azure uses Blob Storage and never writes here.
+RUN mkdir -p /data/files && chown node:node /data/files
 USER node
 
 FROM runtime AS web

@@ -1692,3 +1692,15 @@ Format: date · decision · reason · how to reverse.
     visibly); the Arabic DG phrases are a short list; door notes still read charge names, not a structured
     flag; saving company domains creates the (hidden) upload connection before the first import; the
     importer itself still reads an "Outbox" folder as sent (B205).
+
+- **B234 (2026-11-03, `pnpm demo:local` could not store an attachment).** Found while walking the Royal
+  Cargo demo on the local stack: injecting scenario 6 (the partner's PDF rate) failed in the web app with
+  `EACCES mkdir /data/files/tenants`, and scenarios 2 and 3 (attachments) and any upload would have failed
+  the same way. The `files` volume is created by Docker as root, and the images run as `node`; `demo:check`
+  never saw it because it runs outside Docker. The runtime image now creates `/data/files` owned by `node`
+  (a new volume takes that owner), and the compose `setup` step runs as root to `chown` the volume first
+  (a volume made before this keeps root otherwise). Seeded documents (the KCS-10342 X-ray pages) are
+  served from the repository and were never affected. Checked by rebuilding `pnpm demo:local`, reseeding
+  and running scenarios 7, 1, 10, 6 and 2 from `/ops/demo` (all Done), Q-1197's "I confirm this rate",
+  Settings › Partners and the X-ray's three pages. Azure uses Blob Storage and does not write there.
+  - To reverse: drop the `RUN mkdir` line and the setup's `user: root` and `chown`.

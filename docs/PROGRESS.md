@@ -22,9 +22,20 @@ Plan (tasks → files → tests):
 6. [x] The .pst path end to end: the fixture export as a .pst → `readpst -e` → `export:prepare` →
    `shadow-run:check --input` (the real `history.import` job, a throwaway company): 58/58, 16 drafted, as
    one zip and as four parts. A real Exchange .pst is still to try (Needs Nawfel).
-7. [ ] Review ritual: all checks, `TZ=UTC demo:check`, `seed:verify`, `shadow-run:check`, an independent
-   reviewer on the diff, visual pass of the new screen; update ROYAL-CARGO-PLAN.md. Reviewer and visual
-   pass done; their findings fixed (B233); the final run of every check is under way.
+7. [x] Review ritual: independent reviewer (13 findings, fixed or recorded, B233), two visual passes, and
+   every check after the fixes: format, lint, typecheck, test, test:integration (session database
+   `marsa_test_rc`), build, full e2e 386 passed / 0 failed (temporary Mailpit on 1026/8026),
+   `TZ=UTC demo:check` 7/7, `seed:verify`, `shadow-run:check` 58/58.
+8. [x] `pnpm demo:local` walked as on Tuesday: attachments could not be stored (B234), fixed; scenarios 7, 1,
+   10, 6, 2 Done, Q-1197 confirm, Partners, X-ray checked on the rebuilt stack.
+
+Needs Nawfel (Royal Cargo):
+- Rebuild `pnpm demo:local` once and reset the demo before Tuesday (B234).
+- Try one real Exchange .pst through readpst → `pnpm export:prepare` → import (the sent items' headers).
+- Not pushed, not deployed: say when to push and deploy (migrations: none added).
+- Azure subscription to pay-as-you-go before 20 Nov (your reminder).
+
+Next concrete step: none for this task. Open items for the pilot are in ROYAL-CARGO-PLAN.md "Later".
 
 Verified so far: `TZ=UTC pnpm demo:check` 7/7 before any change (2026-11-03). After item 1: core 2,006
 tests, `shadow-run:check` 58/58 (16 drafted, unchanged).

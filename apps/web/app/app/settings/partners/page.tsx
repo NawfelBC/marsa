@@ -175,7 +175,10 @@ export default async function PartnersPage({
                   title={p.preferred ? `${p.name} · Preferred` : p.name}
                   meta={[p.countryName, p.coversText, p.servicesText].filter(Boolean).join(' · ')}
                   {...(canEdit
-                    ? { href: `/app/settings/partners?partner=${p.id}#partner-form`, aside: 'Edit' }
+                    ? {
+                        href: `/app/settings/partners?partner=${p.id}#partner-form`,
+                        aside: <span className="lnk">Edit</span>,
+                      }
                     : {})}
                 />
               ))}
