@@ -10,7 +10,7 @@ Both are 30 fps, H.264 with AAC audio, and under 20 MB (the render fails if eith
 ## Re-render after the app's design changes (one command)
 
 ```
-cd video && pnpm install && pnpm all
+cd video && pnpm install --ignore-workspace && pnpm all
 ```
 
 `pnpm all` captures the screens again, then renders both formats. It needs Docker's `postgres-test` (port 5433, `docker compose up -d`), `psql`, `ffmpeg` and Playwright's Chromium (`pnpm exec playwright install chromium`). It does not touch `apps/web/.next` or the dev database.
@@ -56,3 +56,33 @@ To use another track (for example from Pixabay), put an instrumental MP3 of at l
 ## Sound effects
 
 `public/sfx/{click,whoosh,chime}.wav` are synthesised by `scripts/sfx.mjs`. Replace them with Pixabay effects of the same names, credit them in `CREDITS.md`, and render again.
+
+# Launch video (in progress)
+
+A ~70-second launch-style video for owners and pricing managers of Dubai forwarders, made for WhatsApp and LinkedIn with the sound off: a pricing desk drowning in quote requests, Marsa arrives, and one job goes through every stage. Compositions `Launch16x9` and `Launch9x16` (folder "Launch" in Studio). The demo video above is unchanged.
+
+| File | What |
+|---|---|
+| `src/launch/script.ts` | The voice-over, one line per scene, and the ElevenLabs voice settings |
+| `scripts/voice.mjs` | `pnpm launch:voice`: one ElevenLabs request per line (`/with-timestamps`), saved as `public/vo/<id>.mp3` + `.json` (word timings) |
+| `src/launch/timing.ts` | Scene lengths from the voice: line + breath, rounded up to whole beats; estimated until a line is generated |
+| `src/launch/Character.tsx` | "Your pricing desk": the flat-vector character, poses blended with springs (`LaunchCharacterPoses`, `LaunchCharacterFlow`) |
+| `src/launch/Rail.tsx` | The 9-step journey rail and HUD |
+| `src/launch/Captions.tsx` | Karaoke captions from the word timings |
+| `scripts/launch-stills.mjs` | `pnpm launch:stills`: one still per scene in both formats + contact sheets, in `.capture/launch/` |
+
+## Voice
+
+- The key lives in `video/.env` as `ELEVENLABS_API_KEY` (git-ignored). It needs text-to-speech and voices permissions.
+- A line is regenerated only when its text, voice, model or settings change. The cache key is stored in its `.json`, so the free plan's credits go only on changed lines.
+- `node scripts/voice.mjs --samples --models eleven_multilingual_v2,eleven_v4` writes the scene 5 line in each candidate voice to `.capture/voice-samples/`.
+- **Before publishing:** regenerate the voice on a paid ElevenLabs plan. Free-plan audio may not be used commercially.
+
+## Honesty notes
+
+- **Scene 13 (Disruption Watch) is cut.** M16 isn't built. Its line is `enabled: false` in `script.ts`. When M16 lands, set it to `true`, add the scene back in `timing.ts`, and capture the advisory impact card.
+- **Scene 14 says "waiting time never billed"**, not "storage never billed". The seed's unbilled cost is AED 600 of waiting time (Cost Controller); there is no seeded storage charge.
+- **The DG Class 3 RFQ (Jebel Ali → Rotterdam, 2 × 20ft paint) is demo scenario 11**, injected from `/ops/demo`. Its rate requests, supplier replies and comparison are the same job. The documents and invoice scenes use other seeded shipments (KCS-10342, INV-20931).
+- **Placeholders:** grey, dashed and labelled "SCREEN: …". They stand in for screens that aren't captured yet; they never imitate one.
+
+Install with `pnpm install --ignore-workspace` (pnpm 10 no longer reads `ignore-workspace` from `.npmrc`). Without the flag, pnpm adds `video` to the root workspace lockfile.
