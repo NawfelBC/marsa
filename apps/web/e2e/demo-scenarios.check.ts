@@ -1,6 +1,6 @@
 import { createDb, schema, verifyDemoSeed } from '@marsa/db/admin';
 import { DEMO_SCENARIOS, DEMO_TENANT } from '@marsa/fixtures';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { confirmDialog, DEMO, signedIn } from './helpers';
 import { CANONICAL, RECORD, SCENARIOS_DATABASE_URL } from './scenarios-env';
@@ -127,6 +127,103 @@ test('what the audience sees after the scenarios', async ({ page }) => {
   await expect(answer.getByRole('button', { name: /^Source 1/ })).toBeVisible();
 });
 
+// M15 (B259, B260): scenarios 11 and 12 past their first step. The batch is approved; the simulated
+// suppliers answer (fast); their offers are read and compared per leg and the quote drafted from the best
+// of each; Maas's WhatsApp text, pasted, prices it again. Scenario 12 is all-in from agents in China.
+test('rate procurement: batches approved, replies read, quotes drafted leg by leg', async ({ browser }) => {
+  const operator = await browser.newPage();
+  await signedIn(operator, DEMO.operator, '/ops/demo');
+  const pace = operator
+    .getByRole('region', { name: 'Controls' })
+    .getByRole('group', { name: 'Supplier replies' });
+  await pace.getByRole('button', { name: 'Fast' }).click();
+  await expect(pace.getByRole('button', { name: 'Fast' })).toHaveAttribute('aria-pressed', 'true', {
+    timeout: WAIT,
+  });
+  const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
+  const d = handle.db;
+  const page = await browser.newPage();
+  try {
+    await signedIn(page, DEMO.sara, '/app/approvals');
+    const batches = await d
+      .select({
+        id: schema.approvals.id,
+        subjectId: schema.approvals.subjectId,
+        title: schema.approvals.title,
+      })
+      .from(schema.approvals)
+      .where(and(eq(schema.approvals.kind, 'send_rate_requests'), eq(schema.approvals.status, 'pending')));
+    const sea = batches.find((b) => b.title.includes('Rotterdam'));
+    const air = batches.find((b) => !b.title.includes('Rotterdam'));
+    expect(sea, 'scenario 11 drafted its batch').toBeDefined();
+    expect(air, 'scenario 12 drafted its batch').toBeDefined();
+    for (const b of [sea!, air!]) {
+      await page.goto(`/app/approvals/${b.id}`);
+      await page.locator('#approval-approve').click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: /^Approve/ })
+        .click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+    }
+    const quoteOf = async (rateRequestId: string) =>
+      (
+        await d
+          .select({ id: schema.quotes.id, status: schema.quotes.status, options: schema.quotes.options })
+          .from(schema.quotes)
+          .innerJoin(schema.rateRequests, eq(schema.rateRequests.quoteId, schema.quotes.id))
+          .where(eq(schema.rateRequests.id, rateRequestId))
+      )[0]!;
+    for (const b of [sea!, air!])
+      await expect
+        .poll(async () => (await quoteOf(b.subjectId!)).status, { timeout: WAIT * 3 })
+        .toBe('pending_approval');
+    const seaQuote = await quoteOf(sea!.subjectId!);
+    expect((seaQuote.options as Array<{ label: string }>)[0]!.label).toBe(
+      'Option A · Meridian Container Line, 24 days',
+    );
+    const [plan] = await d
+      .select({ legs: schema.rateRequests.legs })
+      .from(schema.rateRequests)
+      .where(eq(schema.rateRequests.id, air!.subjectId!));
+    expect((plan!.legs as { bundled: boolean }).bundled).toBe(true);
+
+    // Maas Cargo's WhatsApp answer, pasted from the panel /ops/demo shows.
+    await operator.reload();
+    const text = await operator
+      .getByRole('region', { name: 'Rate procurement' })
+      .locator('pre')
+      .textContent();
+    await page.goto(`/app/quotes/${seaQuote.id}`);
+    const rates = page.locator('main:visible').getByRole('region', { name: 'Supplier rates' });
+    await rates.getByText('Add a reply that came by WhatsApp').click();
+    await rates.getByLabel('Supplier').selectOption({ label: 'Maas Cargo Partners' });
+    await rates.getByLabel('Their message').fill(text!);
+    await rates.getByRole('button', { name: 'Add reply' }).click();
+    await expect(rates.getByText('Added. The Procurement Officer is reading it.')).toBeVisible({
+      timeout: WAIT,
+    });
+    await expect
+      .poll(
+        async () =>
+          (
+            await d.execute<{ n: number }>(
+              sql`select count(*)::int as n from rate_responses where source = 'pasted' and rate_request_id = ${sea!.subjectId}`,
+            )
+          ).rows[0]!.n,
+        { timeout: WAIT },
+      )
+      .toBe(1);
+    await expect
+      .poll(async () => (await quoteOf(sea!.subjectId!)).status, { timeout: WAIT * 2 })
+      .toBe('pending_approval');
+  } finally {
+    await handle.close();
+    await page.close();
+    await operator.close();
+  }
+});
+
 // 09 §3.4: "Advance time" jumps the demo clock and runs the scans that would have run meanwhile.
 test('Advance time runs the follow-up, chase and reminder scans on the later clock', async ({ page }) => {
   const since = new Date();
@@ -137,7 +234,7 @@ test('Advance time runs the follow-up, chase and reminder scans on the later clo
   await expect(controls.getByRole('status')).toContainText('follow-ups, chases and reminders');
   const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
   try {
-    const names = ['quotes.followup_scan', 'requirements.scan', 'ar.overdue_scan'];
+    const names = ['quotes.followup_scan', 'requirements.scan', 'ar.overdue_scan', 'rates.deadline_check'];
     // These scans are quiet (successes are not written to job_events): the queue says how they ended.
     await expect
       .poll(
@@ -152,6 +249,11 @@ test('Advance time runs the follow-up, chase and reminder scans on the later clo
         { timeout: WAIT },
       )
       .toEqual(names.map((n) => `${n}:completed`).sort());
+    // M15: Dhow Point never answered scenario 11's request: 4 working hours on, its follow-up is drafted.
+    const followUps = await handle.db.execute<{ title: string }>(
+      sql`select title from approvals where kind = 'send_email' and title like 'Follow up Dhow Point Shipping on RR-%'`,
+    );
+    expect(followUps.rows.length).toBe(1);
   } finally {
     await handle.close();
   }

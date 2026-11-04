@@ -269,7 +269,7 @@ export const advanceTimeAction = tracedAction(
     revalidatePath('/ops/demo');
     return {
       error: null,
-      done: `Now ${moved.anchor.date} ${moved.anchor.time}: follow-ups, chases, reminders and supplier follow-ups are being checked.`,
+      done: `Now ${moved.anchor.date} ${moved.anchor.time}: follow-ups, chases and reminders are being checked, and the supplier follow-ups.`,
     };
   },
 );
