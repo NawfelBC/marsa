@@ -134,3 +134,14 @@ describe('a rate request reference is a counter (B252)', () => {
     expect(a).toEqual({ subject: 'RE: [RR-n] Rate request' });
   });
 });
+
+describe('attachment sizes (M16)', () => {
+  it('are not part of the key: a file rendered with the day’s dates keeps its recording', () => {
+    const at = (sizeBytes: number) => ({ attachments: [{ filename: 'offer.xlsx', sizeBytes }] });
+    const key = (input: unknown, keepSizes = false) =>
+      fixtureKey({ promptKey: 'message.classify', promptVersion: 1, input, keepSizes });
+    expect(key(at(6808))).toBe(key(at(6811)));
+    // The key recordings made before M16 were stored under still has them.
+    expect(key(at(6808), true)).not.toBe(key(at(6811), true));
+  });
+});

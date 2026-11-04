@@ -224,10 +224,29 @@ export class FakeLlmProvider implements LlmProvider {
 
     // Record mode refreshes every answer; with `onlyMissing` it records only what has no recording yet,
     // so a new scenario is recorded without changing the answers others were checked against.
-    const existing =
-      this.options.mode === 'record' && this.options.onlyMissing
-        ? await this.options.store.get(meta.promptKey, key)
-        : null;
+    // Recordings made before attachment sizes left the key (M16) are stored with them; older ones, before
+    // the weekday rule (M13), under the legacy key.
+    const sizedKey = fixtureKey({
+      promptKey: meta.promptKey,
+      promptVersion: meta.promptVersion,
+      input: meta.input,
+      fileShas: fileShas(req.parts),
+      anchor: meta.anchor ?? null,
+      keepSizes: true,
+    });
+    const legacyKey = fixtureKey({
+      promptKey: meta.promptKey,
+      promptVersion: meta.promptVersion,
+      input: meta.input,
+      fileShas: fileShas(req.parts),
+      anchor: meta.anchor ?? null,
+      legacy: true,
+    });
+    const stored = async () =>
+      (await this.options.store.get(meta.promptKey, key)) ??
+      (sizedKey !== key ? await this.options.store.get(meta.promptKey, sizedKey) : null) ??
+      (legacyKey !== key ? await this.options.store.get(meta.promptKey, legacyKey) : null);
+    const existing = this.options.mode === 'record' && this.options.onlyMissing ? await stored() : null;
     if (this.options.mode === 'record' && !existing) {
       if (!this.options.delegate) throw new Error('Record mode needs a real provider');
       const result = await real(this.options.delegate);
@@ -247,18 +266,7 @@ export class FakeLlmProvider implements LlmProvider {
       return result;
     }
 
-    // Recordings made before the weekday rule were stored under the older key.
-    const legacyKey = fixtureKey({
-      promptKey: meta.promptKey,
-      promptVersion: meta.promptVersion,
-      input: meta.input,
-      fileShas: fileShas(req.parts),
-      anchor: meta.anchor ?? null,
-      legacy: true,
-    });
-    const recording =
-      (await this.options.store.get(meta.promptKey, key)) ??
-      (legacyKey !== key ? await this.options.store.get(meta.promptKey, legacyKey) : null);
+    const recording = await stored();
     if (recording) {
       // Recorded on another anchor (a demo reset on another day): its dates move by the days between.
       const days =

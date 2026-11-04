@@ -2081,3 +2081,12 @@ extended, not duplicated. Decisions B251+.
     on that port); the revised quote's email is drafted like a first quote to the original request;
     quotes still waiting for approval are not flagged; the notice is in English; scanned attachments of an
     emailed advisory are not passed to the model (a person adds the PDF instead).
+- **B267 (2026-11-05, recordings no longer keyed on attachment sizes).** The simulated supplier replies'
+  PDF and Excel files are rendered with the day's dates, so their byte size changes from day to day, and
+  `message.classify` (which sees each attachment's `sizeBytes`) missed its recording on another day: the
+  demo check passed on 4 Nov and failed on 5 Nov. `normalizeForFixture` now drops `sizeBytes` from the key;
+  the fake provider still finds the 44 older recordings under the key with sizes (`keepSizes`), then the
+  legacy one, and record-missing mode checks all three before recording. Separately, a supplier's rate
+  sheet in a reply to our request is no longer sent to document identification (B252: it is read with the
+  reply), which saves an AI call per attachment.
+  - To reverse: drop the `keepSizes` branch and re-record the classifications with attachments.

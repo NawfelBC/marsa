@@ -57,14 +57,16 @@ export function normalizeForFixture(
   anchor: Date | null = null,
   legacy = false,
   key: string | null = null,
+  /** Keep attachments' byte sizes (keys before M16 did; a file rendered with the day's dates changes size). */
+  keepSizes = false,
 ): unknown {
   if (value instanceof Date) return anchor ? anchorOffset(value, anchor, true) : value.toISOString();
-  if (Array.isArray(value)) return value.map((v) => normalizeForFixture(v, anchor, legacy, key));
+  if (Array.isArray(value)) return value.map((v) => normalizeForFixture(v, anchor, legacy, key, keepSizes));
   if (typeof value === 'string') {
     // A rate request's reference is a counter (B252): "[RR-1002]" after one reset is "[RR-1004]" after
     // another, so a recorded answer must not depend on it.
     if (!legacy && RR_REF.test(value))
-      return normalizeForFixture(value.replace(RR_REF_ALL, 'RR-n'), anchor, legacy, key);
+      return normalizeForFixture(value.replace(RR_REF_ALL, 'RR-n'), anchor, legacy, key, keepSizes);
     if (anchor && ISO_DATETIME.test(value))
       // By calendar day: the minutes depend on the time of day the demo was reset at.
       return legacy ? anchorOffset(new Date(value), anchor, true) : calendarOffset(new Date(value), anchor);
@@ -78,9 +80,12 @@ export function normalizeForFixture(
   if (value && typeof value === 'object') {
     return Object.fromEntries(
       Object.keys(value)
-        .filter((k) => !VOLATILE.has(k))
+        .filter((k) => !VOLATILE.has(k) && (k !== 'sizeBytes' || legacy || keepSizes))
         .sort()
-        .map((k) => [k, normalizeForFixture((value as Record<string, unknown>)[k], anchor, legacy, k)]),
+        .map((k) => [
+          k,
+          normalizeForFixture((value as Record<string, unknown>)[k], anchor, legacy, k, keepSizes),
+        ]),
     );
   }
   return value;
@@ -139,8 +144,12 @@ export function fixtureKey(args: {
   anchor?: Date | null;
   /** The key as computed before the weekday rule (recordings made before M13). */
   legacy?: boolean;
+  /** The key as computed before attachment sizes were dropped (recordings made before M16). */
+  keepSizes?: boolean;
 }): string {
-  const input = JSON.stringify(normalizeForFixture(args.input, args.anchor ?? null, args.legacy ?? false));
+  const input = JSON.stringify(
+    normalizeForFixture(args.input, args.anchor ?? null, args.legacy ?? false, null, args.keepSizes ?? false),
+  );
   return sha256(
     `${args.promptKey}@${args.promptVersion}|${input}|${[...(args.fileShas ?? [])].sort().join(',')}`,
   );
