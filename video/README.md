@@ -59,7 +59,7 @@ To use another track (for example from Pixabay), put an instrumental MP3 of at l
 
 # Launch video
 
-An ~83-second launch-style video for owners and pricing managers of Dubai forwarders, made for WhatsApp and LinkedIn with the sound off. A pricing desk drowns in quote requests, Marsa arrives, and one job goes through every stage. The compositions are `Launch16x9` and `Launch9x16` (folder "Launch" in Studio). The demo video above is unchanged and keeps its own screens.
+An 84-second launch-style video for owners and pricing managers of Dubai forwarders, made for WhatsApp and LinkedIn with the sound off. A pricing desk drowns in quote requests, Marsa arrives, and one job goes through every stage. The compositions are `Launch16x9` and `Launch9x16` (folder "Launch" in Studio). The demo video above is unchanged and keeps its own screens.
 
 ```
 pnpm launch:voice     # regenerate changed voice lines (ElevenLabs), then the timeline follows
