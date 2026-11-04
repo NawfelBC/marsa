@@ -2,6 +2,35 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Rate procurement, Disruption Watch, landing, demo prep (M15–M18, started 2026-11-04)
+
+Nawfel's brief (2026-11-04): Peeraj and Royal Cargo demos on Tue 10 Nov. Getting buy rates from the
+forwarder's own suppliers is the slow part; build the cargo.one-style loop on their own suppliers by email,
+for complex one-off cargo, all-in comparison with flags, every number traceable, disruption-aware. Plus:
+every feature connected so a live company runs end to end unattended. Milestones M15–M18 in
+11-milestones.md; decisions B251+. No push or deploy without asking; deployed run in M18 after a yes.
+
+Plan M15 (tasks → files → tests):
+1. [ ] Core: supplier ranking with reasons, offer normalisation, comparison flags, recommendation,
+   follow-up timing (`core/freight/procurement.ts`, `core/freight/offers.ts`) → table tests.
+2. [ ] Rules: `procurement.followUpAfterBusinessHours`, `supervision`, `passThroughClause`; partner
+   `supplierType` tag (`core/rules.ts`, `core/partners.ts`) → rules tests.
+3. [ ] Schema: `rate_responses.offer/source/all_in_minor/flags/late`, `rate_requests.chosen_response_id`,
+   migration → db int tests (tenancy cases).
+4. [ ] Trigger: special cargo to procurement, the supplier-needs question, the customer's answer resumes
+   the quote, "Get fresh rates" on any open quote → crew int tests.
+5. [ ] Requests v2 (prompt, input, fallback template, add/remove supplier) → crew int tests.
+6. [ ] Follow-up + second no-reply flag (`deadlines.ts`) → `deadlines.int.test.ts`.
+7. [ ] Parse v4 (prompt, schema, attachments incl. Excel, "Add reply" paste/screenshot) → fixtures + int.
+8. [ ] Compare/pick/hand-over (partner-rates.ts), pass-through clause, validity → int tests.
+9. [ ] Late replies → rate memory; "Better rate arrived"; scorecard `/app/suppliers` → int + e2e.
+10. [ ] UI: quote page procurement panel (requests, offers table with evidence, flags, pick), approval
+    batch view, tooltips for freight terms → e2e 1440/390.
+11. [ ] Demo: 12 suppliers, scenarios 11 and 12 with timed replies, "Try your own RFQ", demo speed,
+    recordings → demo:check, e2e.
+12. [ ] Live-path integration test (non-demo company, whole loop) → worker int test.
+13. [ ] Review ritual.
+
 ## UI polish pass (2026-11-03 → 2026-11-04, merged)
 
 Nawfel's brief: a presentation-only polish so a new operations user understands every screen; no server,

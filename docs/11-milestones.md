@@ -181,3 +181,91 @@ Every milestone's gate includes these standing requirements, which are not repea
 - Shadow run: `pnpm shadow-run` (and /ops) imports a forwarder's export, observes rates, prices every historical request in dry run and renders one PDF (rate book, what Marsa would have quoted, summary); `pnpm fixtures:export` generates a deterministic 30-day Kanzara Cargo export (.zip of .eml in Inbox/Sent Items, .mbox, answer key); `pnpm shadow-run:check` scores the extraction against the answer key.
 
 **Gate:** `pnpm lint typecheck test test:integration build e2e demo:check seed:verify shadow-run:check` all green (shadow-run:check at ≥ 90% precision and ≥ 80% recall per 10-testing); `pnpm fixtures:export` then `pnpm shadow-run` on the generated zip produces a PDF offline in under 5 minutes; a historical quote request creates no quote, approval, task, notification or memory proposal (tested); approving a memory-priced quote without the confirmation is refused by the server (tested); the review ritual is done, including the independent reviewer subagent.
+
+---
+
+The milestones below come from Nawfel's brief of 2026-11-04 (two Dubai forwarders, demos on Tue 10 Nov 2026):
+the slow part of a quote is getting buy rates from the forwarder's own carriers, NVOCCs, agents and truckers.
+They extend the M9 Procurement Officer (02 §3.7) instead of building a second one. Decisions B251+.
+
+## M15 — Rate procurement (Procurement Officer, second version)
+
+**Scope** (02 §3.7, as extended by B251+)
+- **Trigger.** The Pricing Officer asks for fresh rates when no rate sheet or rate memory price fits, when
+  the rates expired, and for special cargo (dangerous goods, out of gauge, reefer, project cargo), which
+  used to go straight to a person. "Get fresh rates" on any open quote. When suppliers would need details
+  the customer did not give (DG class and UN number, weight, dimensions, incoterm, ready date), a short
+  question to the customer comes first; the customer's answer in the thread resumes the same quote (today
+  it is ignored or priced as a new request).
+- **Supplier directory.** Partners, carriers, NVOCCs and truckers (`supplierType` on Settings › Partners),
+  with the lanes and modes each has quoted (rate replies and rate memory). Ranked in code for each request
+  by lane and mode match, past price competitiveness, reply speed and reply rate; 3–5 by default, each with
+  a one-line reason. People add or remove suppliers before sending.
+- **Requests.** One email per supplier (prompt `rates.draft_request` v2): lane, mode, cargo, packages,
+  weight, volume, dimensions, DG class + UN number + packing group, incoterm, ready date, and an all-in ask
+  (base freight, each surcharge named, local charges, currency, validity, transit time, routing and
+  transshipment port, free days). In the style of the last email to that supplier. No AI signature.
+- **Approval.** One `send_rate_requests` screen for the batch: approve all, edit one, remove one, add one.
+  Settings › Pricing: supervision mode (co-pilot on; supervised and autonomous shown, not available).
+- **Tracking and follow-up.** Sent → replied / partial / declined / no reply. A follow-up is drafted
+  after `procurement.followUpAfterBusinessHours` (4) on the company's working days and hours; still
+  nothing after the follow-up → flagged for a person. Demo companies never send (the demo outbox).
+- **Reading replies.** Email body, PDF, Excel and an "Add reply" box (pasted WhatsApp text or a
+  screenshot). Prompt `rates.parse_reply` v4 returns a normalised offer: base freight, each surcharge
+  (name, amount, basis), local charges, currency, validity, transit time, routing (transshipment port,
+  trucking leg), free days, conditions, exclusions; every number with its source text, "not stated" when
+  absent. Code converts and checks.
+- **Comparison.** All-in totals in AED with the company's FX table and its date; flags for missing items,
+  validity shorter than the quote needs, east-coast routing with a trucking leg, emergency / war-risk /
+  disruption surcharges, and outliers (against the other offers and rate memory). A recommendation with a
+  plain reason; a person can pick another, which re-prices the quote.
+- **Hand-over.** The Pricing Officer prices from the chosen offer with the margin rules: quote validity
+  never past the supplier's validity, and a configurable pass-through clause for carrier surcharges.
+- **Capture.** Late replies are read and stored in rate memory; a cheaper late reply on an open quote shows
+  "Better rate arrived". Supplier scorecard (`/app/suppliers`): reply rate, median reply time, how often
+  cheapest, how often chosen.
+- **Demo.** 12 fictional suppliers; scenario 11 (DG sea export, 2 × 20′ paint UN1263 Jebel Ali →
+  Rotterdam, seven suppliers, replies spread over 1–3 minutes at the demo speed: clean email, PDF sheet,
+  Excel, pasted WhatsApp, no local charges, Khor Fakkan with trucking, one silent → follow-up); scenario
+  12 (air import Shanghai → Dubai, three suppliers); "Try your own RFQ" with code-written replies badged
+  "Simulated reply".
+- **Live path.** One integration test on a non-demo company drives the whole loop through the real entry
+  points (inbound mail → coordinator → pricing → procurement → executor → supplier reply → parse → compare
+  → quote approval → follow-up job), so a live company runs it unattended.
+
+**Gate:** the standing checks; parse fixtures (email, PDF, Excel, WhatsApp text, "not stated" cases) pass
+against the fake provider and live evals; e2e for scenarios 11 and 12 at 1440 and 390; the live-path
+integration test; `TZ=UTC demo:check` with the new scenarios offline; review ritual done.
+
+## M16 — Disruption Watch (thin)
+
+**Scope**
+- Carrier advisories detected in the inbox by code (a carrier or known carrier domain, advisory words),
+  plus an uploaded PDF or pasted text on `/app/advisories`. No scraping.
+- Prompt `advisory.extract`: carrier, advisory and effective dates, affected ports, lanes and cargo, and
+  items (surcharge new or changed with amount and basis, port of discharge change, booking suspension,
+  free-time change, schedule change), each with its source line; "amount not stated" when absent.
+- Matching in code against open quotes, active shipments and open supplier offers (M15); an impact card
+  ("3 open quotes, 2 shipments, 1 supplier offer") with a reason per item and the AED impact where code can
+  compute it. Per affected customer a drafted notice, and for open quotes a revised quote, both approvals.
+- Advisories timeline `/app/advisories` and detail. Two seeded fictional advisories that hit demo quotes
+  and shipments.
+
+**Gate:** standing checks; matcher table tests; e2e of the seeded advisory and of a pasted advisory at
+1440 and 390; a real public advisory PDF read live (recorded for offline).
+
+## M17 — Landing page repositioned
+
+**Scope:** `/` leads with rate procurement, then quote drafting, then Disruption Watch, then document and
+invoice checks; "Works alongside your tools" (Zoho Books, Excel, your TMS stay as they are; no integration
+claimed that does not exist). Every claim checked against the code; no logos, testimonials, invented stats
+or competitor names; trust claims only where already verified.
+
+**Gate:** landing e2e and axe at 1440 and 390 in both themes; a claim-by-claim check written in DECISIONS.
+
+## M18 — Demo prep for 10 Nov
+
+**Scope:** `docs/demo-script-rate-procurement.md` (5–7 minutes, with the three questions to ask first);
+one end-to-end run of scenarios 11 and 12 on the deployed demo (after Nawfel says yes to the deploy), fixes.
+
+**Gate:** the script walked on the local stack and on the deployed demo; DONE.md and DECISIONS.md updated.
