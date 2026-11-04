@@ -20,7 +20,7 @@ export interface LaunchProps extends Record<string, unknown> {
 const SCENES: Record<LaunchSceneId, SceneDef> = { ...CHAOS, ...BRAND, ...CREW };
 
 // The mix: the voice on top, music ducked under it, effects one per moment. The render normalises to −14 LUFS.
-const MUSIC = { full: 0.32, under: 0.1 };
+const MUSIC = { full: 0.4, under: 0.12 };
 const VO_SPANS = LAUNCH.flatMap((s) =>
   s.vo?.generated ? [[s.from + s.voFrom, s.from + s.voFrom + Math.round((s.vo.durationMs / 1000) * 30)] as const] : [],
 );

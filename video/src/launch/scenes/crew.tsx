@@ -351,19 +351,21 @@ function Quote({ scene, portrait }: SceneProps) {
       ) : phase === 'approve' ? (
         <Screen
           name={job.top}
-          box={box}
+          // A shorter window, ending under the buttons: the line below them is about evidence the draft
+          // doesn't store (its figures are computed), which needs explaining the video has no time for.
+          box={portrait ? { ...box, h: 300 } : { ...box, y: box.y + 140, h: 360 }}
           from={approveIn}
           swing={{ x: 0, y: 8 }}
-          keys={[key(0, { x: job.approve.x - (portrait ? 260 : 420), y: job.approve.y - 110, w: portrait ? 460 : 810, h: 230 }, 24, 0.45)]}
+          keys={[key(0, { x: job.approve.x - (portrait ? 260 : 420), y: job.approve.y - 75, w: portrait ? 460 : 810, h: 107 }, 12, portrait ? 0.5 : 0.73)]}
           overlay={(project) => <Cursor project={project} b={job.approve} from={approveIn + 2} clickAt={click} />}
         />
       ) : (
         <Screen
           name={job.sent}
-          box={box}
+          box={portrait ? { ...box, h: 260 } : { ...box, y: box.y + 140, h: 300 }}
           from={click + 2}
           swing={{ x: 0, y: 0 }}
-          keys={[key(0, { x: job.sentBox.x - (portrait ? 370 : 730), y: job.sentBox.y - 30, w: portrait ? 450 : 810, h: portrait ? 120 : 230 }, 24, 0.45)]}
+          keys={[key(0, { x: job.sentBox.x - (portrait ? 720 : 730), y: job.sentBox.y - 20, w: portrait ? 790 : 810, h: 90 }, 12, 0.65)]}
           overlay={(project) => <Ring project={project} b={job.sentBox} from={click + 8} tone="ok" />}
         />
       )}
@@ -520,7 +522,7 @@ function Bills({ scene, portrait }: SceneProps) {
       </AbsoluteFill>
       {frame >= second ? (
         <AbsoluteFill style={{ translate: `${(1 - whip) * 120}% 0` }}>
-          <Screen name="launch-cost" box={L.screen} from={second} swing={{ x: 0, y: 0 }} keys={[key(0, portrait ? { x: 600, y: 110, w: 520, h: 210 } : { x: 600, y: 110, w: 810, h: 200 }, 20, 0.45)]} overlay={(project) => <Ring project={project} b={cost} from={wordFrame(scene, 9)} tone="accent" />} />
+          <Screen name="launch-cost" box={L.screen} from={second} swing={{ x: 0, y: 0 }} keys={[key(0, portrait ? { x: 600, y: 110, w: 720, h: 210 } : { x: 600, y: 110, w: 810, h: 200 }, 20, 0.45)]} overlay={(project) => <Ring project={project} b={cost} from={wordFrame(scene, 9)} tone="accent" />} />
           <div style={{ position: 'absolute', left: L.settled[0], top: L.settled[1], translate: '-50% -50%' }}>
             <RoleBadge role="cost" size={L.badge} from={second + 4} />
           </div>

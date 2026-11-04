@@ -66,7 +66,7 @@ pnpm launch:voice     # regenerate changed voice lines (ElevenLabs), then the ti
 pnpm launch:music     # rewrite public/music-launch.mp3 for the current timeline
 pnpm launch:stills    # one still per scene, both formats, contact sheets in .capture/launch/
 pnpm launch:render    # out/marsa-launch-16x9.mp4 and -9x16.mp4 (−14 LUFS, each under 20 MB)
-VIDEO_SMTP_PORT=1026 node scripts/capture.mjs --launch-only [--skip-build]   # the launch-* screens
+TZ=UTC VIDEO_APP_NOW= VIDEO_SMTP_PORT=1026 node scripts/capture.mjs --launch-only   # the launch-* screens
 ```
 
 | File | What |
@@ -85,6 +85,7 @@ VIDEO_SMTP_PORT=1026 node scripts/capture.mjs --launch-only [--skip-build]   # t
 
 - **Voice and model:** Brian (premade) on `eleven_v4`, speed 0.95. The key is `ELEVENLABS_API_KEY` in `video/.env`, which is git-ignored.
 - **Cache:** a line is regenerated only when its text, voice, model or settings change.
+- **Loudness:** every line is normalised to about −16 LUFS when it is saved (ElevenLabs delivers around −21), so the voice sits above the music. The launch render limits the effects' peaks before the final −14 LUFS pass, so that pass applies one linear gain.
 - **After regenerating:** run `pnpm launch:music` (the render also does it when the timeline changed), then check the stills.
 - **Before publishing:** regenerate the voice on a paid ElevenLabs plan, because free-plan audio may not be used commercially. To do it, delete `public/vo/*.json` and run `pnpm launch:voice`.
 
@@ -92,18 +93,20 @@ VIDEO_SMTP_PORT=1026 node scripts/capture.mjs --launch-only [--skip-build]   # t
 
 **Real (captured from the app, `public/screens/launch-*`, seeded demo tenant):**
 
-- Q-1194: the evidence links each number to the customer's words, and it goes from "Approve & send" to "Sent".
-- The shipment it became: KCS-10377.
+- Q-1194, the fallback for scenes 7 and 10: the evidence links each number to the customer's words, and it goes from "Approve & send" to "Sent".
 - The document check on KCS-10342: the B/L says 18,400 kg, the packing list 18,040 kg.
 - The supplier invoice INV-20931: AED 600 of waiting time not in the quote.
 - The Cost Controller's "Bill AED 600 of waiting time".
 - The owner's WhatsApp brief.
 
-**Real, from demo scenario 11** (DG Class 3 paint, Jebel Ali → Rotterdam; `launch-rfq`, `launch-batch`, `launch-compare`, `launch-draft`, `launch-followup`):
+**Real, from demo scenario 11** (Q-1195: DG Class 3 paint for Arabian Building Supplies, Jebel Ali → Rotterdam):
 
-- These are captured only when the scenario's AI recordings are committed.
-- Until then, scenes 8 and 9 show labelled placeholders, and scene 7 shows Q-1194.
-- The scenes switch over automatically once the shots exist (`captured()` in `scenes/kit.tsx`).
+- **Shots:** `launch-rfq`, `launch-batch`, `launch-compare`, `launch-draft`, `launch-draft-margin`, `launch-draft-sent`, and `launch-followup` (the evidence for "Follow-up drafted", not shown).
+- **How the capture runs it:** from `/ops/demo` with supplier replies on Fast. Maas Cargo's WhatsApp reply is pasted by Sara, and "+2 days" brings Dhow Point's follow-up.
+- **Running it the way `demo:check` does:** demo clock unpinned (`VIDEO_APP_NOW=`), `TZ=UTC`, replay mode. Otherwise the recorded AI answers don't match, because the deadlines and the generated attachments carry the time.
+- **Fallback:** if the scenario can't run, the capture says why and the scenes fall back. Scene 7 shows Q-1194, scenes 8 and 9 show labelled placeholders, and scene 10 shows Q-1194. This is `captured()` in `scenes/kit.tsx`.
+- **Replies vary:** 6 or 7 of the 8 suppliers answer in a capture. The Saltmarsh PDF's recording doesn't match yet; Dhow Point is silent by script.
+- **Figures in chips are quoted from the capture's own box text:** the recommended supplier and its AED all-in (`launch-compare` › `recommended`).
 
 **Diagrams (allowed, and not imitations of a screen):**
 
@@ -123,9 +126,17 @@ VIDEO_SMTP_PORT=1026 node scripts/capture.mjs --launch-only [--skip-build]   # t
 - **M16 lands:** add `/app/advisories` to `captureLaunch` in `capture.mjs`, then swap the placeholder in `Watch` (`scenes/crew.tsx`) for a `Screen`.
 - **The app's design changes:** run `--launch-only` again. The boxes the scenes zoom to come from the manifest; the Q-1194 boxes are measured (`Q` in `crew.tsx`), so check those stills.
 
+## Seen while capturing (app, not video)
+
+- **At 1440 px, Q-1195's price breakdown overflows its panel.** The long line "Destination delivery: Delivery RTM terminal to your buyer, 2x20 DG paint" pushes the AED column past the edge. `launch-draft-margin` is therefore captured at 1680 px.
+- **With the demo clock unpinned, the quote's History shows the real date** ("5 Nov 01:30"), not the demo's. The scenes frame above it.
+
 ## Honesty notes
 
 - **Scene 14** says "waiting time not in the quote" and "not billed yet", as the screens do. The seed has no storage charge.
 - **Booking, customs and delivery** stay grey on the rail and are labelled "your team".
 - **Tools:** Marsa works alongside email, Zoho Books and a TMS. The TMS link is export or deep link, and no direct carrier integration is claimed.
 - **No invented data:** no stats, logos, testimonials or real people. All names are the demo tenant's fictional ones.
+- **Time compressed:** scene 8 shows the suppliers' answers within seconds; in the demo they take 35 s to 3 min.
+- **Framing around one real line:** in scene 10, the DG draft's approval screen also says "No number in this draft has stored evidence". Its figures are computed by Marsa's pricing code, not extracted. The approve and sent shots are framed above that line, because it would need explaining.
+- **Scene 11 is a diagram:** "OK, go ahead.", then "Won", then booking by your team. No shipment screen is shown, because none was captured for this job.

@@ -59,7 +59,7 @@ for (const t of targets) {
     },
   });
   const final = join(OUT, t.file);
-  normalise(raw, final, music);
+  normalise(raw, final, music, launch);
   const size = statSync(final).size;
   console.log(`${final}: ${(size / 1024 / 1024).toFixed(1)} MB`);
   if (size > MAX_BYTES) throw new Error(`${t.file} is over 20 MB`);
@@ -69,8 +69,11 @@ for (const t of targets) {
  * Two-pass EBU R128 loudness normalisation to −14 LUFS, −2 dBTP (AAC adds a little on top); the video stream is copied. Without
  * music the track is a few quiet effects, which normalising would blow up, so it is only limited.
  */
-function normalise(input, output, withMusic) {
-  const filter = 'loudnorm=I=-14:TP=-2:LRA=11';
+function normalise(input, output, withMusic, limitFirst = false) {
+  // The launch video's effects (impact, chime) peak well above its voice: limiting them first lets loudnorm
+  // apply one linear gain instead of falling back to its dynamic mode, which lifts the music bed.
+  const pre = limitFirst ? 'alimiter=limit=0.5:attack=2:release=50:level=false,' : '';
+  const filter = `${pre}loudnorm=I=-14:TP=-2:LRA=11`;
   let af = 'alimiter=limit=0.84';
   if (withMusic) {
     const probe = spawnSync(

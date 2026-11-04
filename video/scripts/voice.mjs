@@ -7,13 +7,15 @@
 //
 // A line is regenerated only when its text, voice, model or settings change (the key is stored in its
 // .json): the free plan has few credits. The key comes from video/.env (ELEVENLABS_API_KEY), git-ignored.
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const VIDEO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const API = 'https://api.elevenlabs.io/v1/text-to-speech';
+const LUFS = -16;
 const { LINES, VOICE, VOICE_CANDIDATES, mergeShown } = await import(join(VIDEO, 'src/launch/script.ts'));
 
 const args = process.argv.slice(2);
@@ -67,7 +69,14 @@ async function generate(line, voice, base) {
   const jsonPath = `${base}.json`;
   if (existsSync(`${base}.mp3`) && existsSync(jsonPath)) {
     const cached = JSON.parse(readFileSync(jsonPath, 'utf8'));
-    if (cached.key === cacheKey) return console.log(`  ${line.id}: cached (${base}.mp3)`);
+    if (cached.key === cacheKey) {
+      if (cached.lufs !== LUFS) {
+        normalise(`${base}.mp3`);
+        writeFileSync(jsonPath, `${JSON.stringify({ ...cached, lufs: LUFS }, null, 1)}\n`);
+        return console.log(`  ${line.id}: cached, normalised to ${LUFS} LUFS`);
+      }
+      return console.log(`  ${line.id}: cached (${base}.mp3)`);
+    }
   }
   const res = await fetch(
     `${API}/${voice.voiceId}/with-timestamps?output_format=${encodeURIComponent(voice.outputFormat)}`,
@@ -83,10 +92,11 @@ async function generate(line, voice, base) {
   const words = toWords(body.alignment, line.show ?? []);
   mkdirSync(dirname(base), { recursive: true });
   writeFileSync(`${base}.mp3`, Buffer.from(body.audio_base64, 'base64'));
+  normalise(`${base}.mp3`);
   const durationMs = Math.round(Math.max(...body.alignment.character_end_times_seconds) * 1000);
   writeFileSync(
     jsonPath,
-    `${JSON.stringify({ key: cacheKey, id: line.id, text: line.text, voiceId: voice.voiceId, model: voice.modelId, durationMs, words }, null, 1)}\n`,
+    `${JSON.stringify({ key: cacheKey, id: line.id, text: line.text, voiceId: voice.voiceId, model: voice.modelId, lufs: LUFS, durationMs, words }, null, 1)}\n`,
   );
   console.log(`  ${line.id}: ${durationMs} ms, ${words.length} words → ${base}.mp3`);
 }
@@ -118,6 +128,17 @@ function toWords(alignment, show) {
     timestampMs: Math.round((w.startMs + w.endMs) / 2),
     confidence: null,
   }));
+}
+
+/**
+ * Every line at the same loudness, so the voice sits clearly on top of the music in the mix. ElevenLabs
+ * delivers around −21 LUFS. Timing is unchanged, so the word timings stay valid.
+ */
+function normalise(path) {
+  const tmp = `${path}.tmp.mp3`;
+  const res = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', path, '-af', `loudnorm=I=${LUFS}:TP=-1.5:LRA=11`, '-ar', '44100', '-b:a', '128k', tmp], { stdio: 'inherit' });
+  if (res.status !== 0) throw new Error(`ffmpeg could not normalise ${path}`);
+  renameSync(tmp, path);
 }
 
 function readKey() {
