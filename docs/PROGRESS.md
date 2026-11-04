@@ -11,32 +11,31 @@ every feature connected so a live company runs end to end unattended. Milestones
 11-milestones.md; decisions B251+. No push or deploy without asking; deployed run in M18 after a yes.
 
 Plan M15 (tasks → files → tests):
-1. [x] Core: supplier ranking with reasons, offer normalisation, comparison flags, recommendation,
-   follow-up timing (`core/freight/procurement.ts`, `core/freight/offers.ts`) → table tests.
-2. [x] Rules: `procurement.followUpAfterBusinessHours`, `supervision`, `passThroughClause`; partner
-   `supplierType` tag (`core/rules.ts`, `core/partners.ts`) → rules tests.
-3. [x] Schema: `rate_responses.offer/source/all_in_minor/flags/late`, `rate_requests.chosen_response_id`,
-   migration → db int tests (tenancy cases).
-4. [~] Trigger: special cargo to procurement, the supplier-needs question, the customer's answer resumes
-   the quote, "Get fresh rates" on any open quote → crew int tests.
-5. [x] Requests v2 (prompt, input, fallback template, add/remove supplier) → crew int tests.
-6. [x] Follow-up + second no-reply flag (`deadlines.ts`) → `deadlines.int.test.ts`.
-7. [~] Parse v4 (prompt, schema, attachments incl. Excel, "Add reply" paste/screenshot) → fixtures + int.
-8. [x] Compare/pick/hand-over (partner-rates.ts), pass-through clause, validity → int tests.
-9. [~] Late replies → rate memory; "Better rate arrived"; scorecard `/app/suppliers` → int + e2e.
-10. [ ] UI: quote page procurement panel (requests, offers table with evidence, flags, pick), approval
-    batch view, tooltips for freight terms → e2e 1440/390.
-11. [ ] Demo: 12 suppliers, scenarios 11 and 12 with timed replies, "Try your own RFQ", demo speed,
-    recordings → demo:check, e2e.
-12. [ ] Live-path integration test (non-demo company, whole loop) → worker int test.
-13. [ ] Review ritual.
+1. [x] Core: supplier ranking with reasons, offers, flags, recommendation, follow-up timing, legs (B260).
+2. [x] Rules: followUpAfterBusinessHours, supervision (co-pilot only), surchargeClause, ownTariff; partner type.
+3. [x] Schema: migrations 0034 (offers, comparison, recipients) and 0035 (legs); tenancy cases.
+4. [x] Trigger: special cargo to suppliers, supplier-needs question, the customer's answer resumes the quote,
+   "Get fresh rates" on any open quote.
+5. [x] Requests v2 per leg, add a supplier, replan ("Change the plan").
+6. [x] Follow-up after 4 working hours, then flagged (deadlines.int.test).
+7. [x] Parse v4: email, PDF, Excel, pasted WhatsApp, screenshot; "not stated"; rate memory from replies.
+8. [x] Compare per leg, job total, pick another offer, priced leg by leg, clause, customer-safe names (B261).
+9. [x] Late replies → rate memory; "Better rate arrived"; scorecard /app/suppliers.
+10. [x] UI: supplier rates panel, batch approval, Settings › Partners (type, procurement settings), /ops/demo.
+11. [~] Demo: 12 suppliers, scenarios 11 and 12 with timed replies, Try your own RFQ, reply pace. Offline
+    recordings for 11/12 being made (`SCENARIO_RECORD=1 SCENARIO_RECORD_MISSING=1 TZ=UTC pnpm demo:check`).
+12. [x] Live-path integration test (apps/worker/src/live-path.int.test.ts).
+13. [ ] Review ritual (independent reviewer, full checks, visual pass done once: fixes applied).
 
-State (2026-11-04 23:30): backend of 1–9 committed (`0cff1a8c`), B251–B258 written. core/ai/db/crew unit
-and the db + crew procurement/pricing/tender integration tests green on `marsa_test_rp`. Not yet: the
-"Get fresh rates" and "Add reply" web actions, int tests for the special-cargo path, the resume path and
-the fixtures (PDF/Excel/WhatsApp/not stated), the scorecard page, every screen, the demo. **The offline
-demo recordings of scenarios 6 and 8 are stale** (parse v4, draft v2, the surcharge clause): re-record
-before `demo:check`. Not pushed.
+State (2026-11-05 01:00): all of the above committed on main locally (not pushed). Checks green so far:
+core/ai/db/crew/worker/web unit, db + crew procurement/pricing/tender/coordinator integration (session DB
+`marsa_test_rp`), e2e `rate-procurement`, `m9`, `partners`, `m4`, `approvals-batch` (ports 3150/3152).
+Scenario 11 walked by hand on `marsa_dev_rp` (web 3310, worker 3311): 8 requests, 6 replies, quote AED
+20,688, WhatsApp paste re-priced. **When running e2e or demo:check, rebuild the worker first** (`pnpm
+--filter @marsa/worker build`): both run `dist/`.
+
+Next: finish the recordings and `TZ=UTC pnpm demo:check` offline; M15 review ritual; then M16 Disruption
+Watch, M17 landing, M18 demo script and the deployed run (ask Nawfel before deploying).
 
 ## UI polish pass (2026-11-03 → 2026-11-04, merged)
 
