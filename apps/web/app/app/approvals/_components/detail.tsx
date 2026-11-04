@@ -363,7 +363,16 @@ export function ApprovalDetail({
               <MemoryContext lines={approval.evidence.memoryContext} />
             </>
           ) : (
-            <KindFacts detail={detail} timeZone={tz} />
+            <>
+              {detail.rateBatch ? (
+                <LegPlanPanel
+                  planText={detail.rateBatch.plan.planText}
+                  rows={detail.rateBatch.plan.rows}
+                  edit={detail.rateBatch.plan.edit}
+                />
+              ) : null}
+              <KindFacts detail={detail} timeZone={tz} />
+            </>
           )
         }
         mobileChecks={<ChecksCard checks={checks} folded />}

@@ -50,7 +50,7 @@ export function LegPlanPanel({
       <strong>{planText}</strong>
       <ul className="plain-list stack" style={{ gap: 4, margin: 0 }}>
         {rows.map((r) => (
-          <li key={r.key} className="cluster" style={{ gap: 8, justifyContent: 'space-between' }}>
+          <li key={r.key} className="stack" style={{ gap: 2 }}>
             <span>{r.label}</span>
             <span className="meta">{r.who}</span>
           </li>

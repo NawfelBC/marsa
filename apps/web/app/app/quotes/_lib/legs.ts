@@ -32,7 +32,7 @@ export function legRows(
       key: l.key,
       label,
       who: names.length
-        ? `${names.length} asked: ${names.slice(0, 3).join(', ')}${names.length > 3 ? '…' : ''}`
+        ? `${names.length} asked: ${names.join(', ')}`
         : l.supplierTypes.map((t) => SUPPLIER_TYPE_LABEL[t]).join(', '),
     };
   });

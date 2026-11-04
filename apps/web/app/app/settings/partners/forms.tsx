@@ -1,6 +1,17 @@
 'use client';
 
-import { Badge, Button, Checkbox, ConfirmButton, FileDrop, Input, Label, Select, Switch } from '@marsa/ui';
+import {
+  Badge,
+  Button,
+  Checkbox,
+  ConfirmButton,
+  FileDrop,
+  Input,
+  Label,
+  Select,
+  Switch,
+  Textarea,
+} from '@marsa/ui';
 import { useActionState, useState } from 'react';
 import {
   importPartnersAction,
@@ -325,8 +336,9 @@ export function ProcurementSettingsForm({
         error={err('surchargeClause')}
         help="Added to every such quote. Leave empty to say nothing."
       >
-        <Input
+        <Textarea
           name="surchargeClause"
+          rows={2}
           defaultValue={values.surchargeClause}
           maxLength={300}
           disabled={!canEdit}

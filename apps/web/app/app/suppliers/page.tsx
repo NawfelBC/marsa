@@ -35,20 +35,28 @@ export default async function SuppliersPage() {
       lanes: c.lanes.reduce((s, l) => s + l.count, 0),
     }))
     .sort((a, b) => b.asked - a.asked || b.lanes - a.lanes || a.name.localeCompare(b.name));
-  const asked = rows.filter((r) => r.asked > 0).length;
+  const askedRows = rows.filter((r) => r.asked > 0);
+  const notAsked = rows.filter((r) => r.asked === 0).map((r) => r.name);
   const intro = (
     <p className="meta" style={{ margin: 0 }}>
-      How your suppliers answer rate requests: {asked} of {rows.length} asked so far. “Cheapest” counts
-      requests where two or more offers were compared <Term tip={FREIGHT_TERMS.allIn}>all-in</Term>.{' '}
-      <a href="/app/settings/partners" className="lnk">
-        Manage suppliers
-      </a>
+      How your suppliers answer rate requests. “Cheapest” counts requests where two or more offers were
+      compared <Term tip={FREIGHT_TERMS.allIn}>all-in</Term>.
     </p>
   );
+  const notAskedLine =
+    notAsked.length > 0 ? (
+      <p className="meta" style={{ margin: 0 }}>
+        Not asked yet: {notAsked.join(', ')}.{' '}
+        <a href="/app/settings/partners" className="lnk">
+          Manage suppliers
+        </a>
+      </p>
+    ) : null;
   const empty = (
-    <EmptyState title="No suppliers yet">
-      Add your shipping lines, NVOCCs, agents and truckers in Settings › Partners. Their replies fill this
-      page.
+    <EmptyState title={rows.length ? 'No rate requests sent yet' : 'No suppliers yet'}>
+      {rows.length
+        ? 'Their replies fill this page once the Procurement Officer’s first requests go out.'
+        : 'Add your shipping lines, NVOCCs, agents and truckers in Settings › Partners. Their replies fill this page.'}
     </EmptyState>
   );
   return (
@@ -60,23 +68,28 @@ export default async function SuppliersPage() {
         body: (
           <div className="stack" style={{ gap: 12 }}>
             {intro}
-            {rows.length === 0 ? (
+            {askedRows.length === 0 ? (
               empty
             ) : (
               <MobileList>
-                {rows.map((r) => (
+                {askedRows.map((r) => (
                   <MobileListItem
                     key={r.id}
                     title={r.name}
-                    meta={
-                      r.asked > 0
-                        ? `${r.type} · asked ${r.asked} · replied ${r.replyRate} · ${r.median} · cheapest ${r.cheapest}`
-                        : `${r.type} · not asked yet`
-                    }
+                    meta={[
+                      r.type,
+                      `asked ${r.asked}`,
+                      `replied ${r.replyRate}`,
+                      r.median !== '—' ? `median ${r.median}` : null,
+                      r.cheapest !== '—' ? `cheapest ${r.cheapest}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                   />
                 ))}
               </MobileList>
             )}
+            {notAskedLine}
           </div>
         ),
       }}
@@ -88,7 +101,7 @@ export default async function SuppliersPage() {
             </div>
           </header>
           {intro}
-          {rows.length === 0 ? (
+          {askedRows.length === 0 ? (
             empty
           ) : (
             <div className="panel">
@@ -109,6 +122,7 @@ export default async function SuppliersPage() {
               />
             </div>
           )}
+          {notAskedLine}
         </div>
       }
     />

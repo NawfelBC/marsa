@@ -209,13 +209,13 @@ export function offerFlags(o: Offer, ctx: CompareContext): OfferFlag[] {
     flags.push({
       code: 'missing_local_charges',
       level: 'warn',
-      text: 'No local charges stated (THC, documents): the all-in is not complete',
+      text: 'No local charges stated (THC, documents)',
     });
   if (o.lines.some((l) => l.basis === 'unknown'))
     flags.push({
       code: 'unclear_basis',
       level: 'warn',
-      text: 'A charge does not say per what: counted once per shipment',
+      text: 'A charge without a basis: counted once',
     });
   if (o.validUntil.value === null)
     flags.push({ code: 'missing_validity', level: 'warn', text: 'Validity not stated' });

@@ -25,10 +25,11 @@ export default async function PartnersPage({
 }) {
   const sp = await searchParams;
   const { user, scope } = await requireAppUser('/app/settings/partners');
-  const [partners, rules, mode] = await Promise.all([
+  const [partners, rules, mode, stats] = await Promise.all([
     rateRequestsRepo.partnerCandidates(scope),
     tenantsRepo.getRules(scope),
     tenantsRepo.crewMode(scope, 'procurement_officer'),
+    rateRequestsRepo.supplierCandidates(scope),
   ]);
   const canEdit = canEditSettings(user, 'sales');
   const actingAs = user.operator ? user.name : null;
@@ -48,7 +49,13 @@ export default async function PartnersPage({
         own.type === 'agent'
           ? own.services.map((s) => SERVICE_LABELS[s]).join(', ') || 'General agent'
           : SUPPLIER_TYPE_LABEL[own.type ?? 'agent'],
-      replied: p.responseRate === null ? 'Not asked yet' : `${Math.round(p.responseRate * 100)}% replied`,
+      // The same figure as the supplier scorecard: answers (a price or a "no") of requests sent.
+      replied: (() => {
+        const st = stats.find((x) => x.id === p.id);
+        return !st || st.asked === 0
+          ? 'Not asked yet'
+          : `${Math.round((st.answered / st.asked) * 100)}% replied`;
+      })(),
     };
   });
   const editing = sp.partner ? rows.find((p) => p.id === sp.partner) : undefined;
@@ -114,6 +121,22 @@ export default async function PartnersPage({
             No partners yet. Add your overseas agents, or import the list you keep in a spreadsheet.
           </p>
         ) : null}
+      </SettingsSection>
+      <SettingsSection
+        title="How suppliers are asked"
+        meta="One email per supplier, approved by a person in Approvals, followed up on your working days and hours."
+      >
+        <ProcurementSettingsForm
+          canEdit={canEdit}
+          actingAs={actingAs}
+          values={{
+            partnersPerRequest: rules.procurement.partnersPerRequest,
+            responseDeadlineBusinessHours: rules.procurement.responseDeadlineBusinessHours,
+            followUpAfterBusinessHours: rules.procurement.followUpAfterBusinessHours,
+            minResponsesToProceed: rules.procurement.minResponsesToProceed,
+            surchargeClause: rules.procurement.surchargeClause,
+          }}
+        />
       </SettingsSection>
       {rows.length > 0 ? (
         <SettingsSection
@@ -191,22 +214,6 @@ export default async function PartnersPage({
           </div>
         </SettingsSection>
       ) : null}
-      <SettingsSection
-        title="How suppliers are asked"
-        meta="One email per supplier, approved by a person in Approvals, followed up on your working days and hours."
-      >
-        <ProcurementSettingsForm
-          canEdit={canEdit}
-          actingAs={actingAs}
-          values={{
-            partnersPerRequest: rules.procurement.partnersPerRequest,
-            responseDeadlineBusinessHours: rules.procurement.responseDeadlineBusinessHours,
-            followUpAfterBusinessHours: rules.procurement.followUpAfterBusinessHours,
-            minResponsesToProceed: rules.procurement.minResponsesToProceed,
-            surchargeClause: rules.procurement.surchargeClause,
-          }}
-        />
-      </SettingsSection>
       {canEdit ? (
         <SettingsSection
           title="Import a list"

@@ -193,9 +193,7 @@ export function SupplierRates(p: SupplierRatesProps) {
             <span className="meta">{p.request.recommendation.reason}</span>
           ) : null}
           <span className="meta">
-            Freight, surcharges and local charges are shown as each supplier quoted them (per container or
-            shipment); the all-in is the whole shipment. Totals in {p.currency} at the company’s exchange
-            rates ({fxLine}
+            The all-in is the whole shipment in {p.currency}, at the company’s exchange rates ({fxLine}
             {p.fx.updatedAt ? `, set ${day(p.fx.updatedAt)}` : ''}).
           </span>
         </div>
@@ -247,15 +245,6 @@ export function SupplierRates(p: SupplierRatesProps) {
                         <th scope="col" className="r">
                           <Term tip={FREIGHT_TERMS.allIn}>All-in</Term> {p.currency}
                         </th>
-                        <th scope="col" className="r">
-                          <Term tip={FREIGHT_TERMS.freight}>Freight</Term>
-                        </th>
-                        <th scope="col" className="r">
-                          <Term tip={FREIGHT_TERMS.surcharge}>Surcharges</Term>
-                        </th>
-                        <th scope="col" className="r">
-                          <Term tip={FREIGHT_TERMS.localCharges}>Local</Term>
-                        </th>
                         <th scope="col">
                           <Term tip={FREIGHT_TERMS.validity}>Valid to</Term>
                         </th>
@@ -277,7 +266,7 @@ export function SupplierRates(p: SupplierRatesProps) {
                                 {r.reason ? ` · ${r.reason}` : ''}
                               </span>
                               {reply?.source === 'simulated' ? (
-                                <Badge tone="info">Simulated reply</Badge>
+                                <span className="meta">Simulated reply</span>
                               ) : null}
                               {reply?.source === 'pasted' || reply?.source === 'screenshot' ? (
                                 <span className="meta">Added by hand from WhatsApp</span>
@@ -287,11 +276,14 @@ export function SupplierRates(p: SupplierRatesProps) {
                             </div>
                           </td>
                           <td className="r num">
-                            <strong>{reply ? money(reply.allInMinor) : '—'}</strong>
+                            {reply ? (
+                              <strong>{money(reply.allInMinor)}</strong>
+                            ) : (
+                              <span className="meta">
+                                {status.label === 'Declined' ? 'Declined' : 'No reply yet'}
+                              </span>
+                            )}
                           </td>
-                          <td className="r num">{offer ? partTotal(offer, 'freight') : '—'}</td>
-                          <td className="r num">{offer ? partTotal(offer, 'surcharge') : '—'}</td>
-                          <td className="r num">{offer ? partTotal(offer, 'local') : '—'}</td>
                           <td>{offer ? stated(offer.validUntil, day) : '—'}</td>
                           <td>{offer ? stated(offer.transitDays, (d) => `${d} days`) : '—'}</td>
                           <td>{offer ? stated(offer.freeDays, (d) => `${d} days`) : '—'}</td>
@@ -331,7 +323,7 @@ export function SupplierRates(p: SupplierRatesProps) {
                           ? `${money(reply.allInMinor)} all-in${offer?.transitDays.value ? ` · ${offer.transitDays.value} days` : ''}${offer?.validUntil.value ? ` · valid to ${day(offer.validUntil.value)}` : ''}`
                           : (r.reason ?? 'No reply yet')}
                       </span>
-                      {reply?.source === 'simulated' ? <Badge tone="info">Simulated reply</Badge> : null}
+                      {reply?.source === 'simulated' ? <span className="meta">Simulated reply</span> : null}
                       {flags.length ? <FlagList flags={flags} /> : null}
                       {offer ? <OfferDetails offer={offer} day={day} /> : null}
                       {p.canAct && open && reply && !used && reply.allInMinor !== null ? (
@@ -413,6 +405,11 @@ function OfferDetails({ offer, day }: { offer: Offer; day: (iso: string) => stri
   return (
     <details className="offer-detail">
       <summary className="meta">The supplier’s words</summary>
+      <p className="meta" style={{ margin: '6px 0' }}>
+        <Term tip={FREIGHT_TERMS.freight}>Freight</Term> {partTotal(offer, 'freight')} ·{' '}
+        <Term tip={FREIGHT_TERMS.surcharge}>surcharges</Term> {partTotal(offer, 'surcharge')} ·{' '}
+        <Term tip={FREIGHT_TERMS.localCharges}>local charges</Term> {partTotal(offer, 'local')}, as quoted
+      </p>
       <table className="tbl compact" aria-label="Offer lines">
         <tbody>
           {offer.lines.map((l, i) => (
