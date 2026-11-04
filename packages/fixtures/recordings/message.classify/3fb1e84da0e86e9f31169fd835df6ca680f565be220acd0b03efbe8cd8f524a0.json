@@ -1,0 +1,45 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "3fb1e84da0e86e9f31169fd835df6ca680f565be220acd0b03efbe8cd8f524a0",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Reema, PVG to DXB, 6 plts / 1,450 kg, general cargo: Air freight USD 3.10 per kg (+1000 kg) Fuel surcharge USD 0.85 per kg Security USD 0.15 per kg Pick-up at the factory and export customs USD 180 per shipment Direct flight, 2 days. Valid until 3 November 2026. Re",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.98,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "RR-1003",
+          "quote": "[RR-1003] Rate request: Shanghai Pudong airport (PVG) to Dubai"
+        }
+      ],
+      "summary": "Sino Bridge Logistics replied with air freight rates for PVG to DXB referencing quote RR-1003.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-1003\",\n      \"quote\": \"[RR-1003] Rate request: Shanghai Pudong airport (PVG) to Dubai\"\n    }\n  ],\n  \"summary\": \"Sino Bridge Logistics replied with air freight rates for PVG to DXB referencing quote RR-1003.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1123,
+    "outputTokens": 151
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:07.402Z",
+  "latencyMs": 1295,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Reema, PVG to DXB, 6 plts / 1,450 kg, general cargo: Air freight USD 3.10 per kg (+1000 kg) Fuel surcharge USD 0.85 per kg Security USD 0.15 per kg Pick-up at the factory and export customs USD 180 per shipment Direct flight, 2 days. Valid until 3 November 2026. Regards, Sino Bridge Logistics",
+    "channel": "email",
+    "from": {
+      "address": "ops@sinobridge.cn",
+      "name": "Sino Bridge Logistics"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: [RR-n] Rate request: Shanghai Pudong airport (PVG) to Dubai"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

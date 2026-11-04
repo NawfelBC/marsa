@@ -1,0 +1,100 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "92001574da2983bbbbd143d07395fccebebae823ebc4d7862b525c164708a8ea",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\",\"Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Li Wei\",\"name\":\"Zenith Electronics\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclu",
+  "response": {
+    "data": {
+      "subject": "Re: Air import Shanghai to Dubai, 6 pallets",
+      "body": "Dear Li Wei,\n\nThank you for your request. Our offer for Shanghai Pudong airport (PVG) → Dubai airport (DXB), ready Wed 4 Nov is below.\n\nOption A · Air freight, 4 days\nRouting: via Hong Kong\nTransit time: 4 days\nPrice: AED 28,695 all-in\nIncludes: A/F, FSC, SSC, War risk surcharge, Origin: pick-up, export declaration, handling, Import customs clearance in Dubai, Delivery in Dubai, Customs clearance, Delivery order, Import documentation, Gate pass, Cargo terminal storage (first 48 h free), Terminal handling (import)\nExcludes: Duties and taxes\n\nOption B · Air freight, 3 days\nRouting: Shanghai Pudong airport (PVG) → Dubai\nTransit time: 3 days\nPrice: AED 36,479 all-in\nIncludes: Air freight, Fuel surcharge, Security, War risk surcharge, Origin handling and documents, Import customs clearance in Dubai, Delivery in Dubai, Customs clearance, Delivery order, Import documentation, Gate pass, Cargo terminal storage (first 48 h free), Terminal handling (import)\nExcludes: Duties and taxes\n\nValidity and conditions:\n- Valid until: Tue 3 Nov\n- Rates subject to space and final dimensions\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\n\nPlease confirm the option you prefer.\n\nSara Thomas\nKanzara Cargo Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A · Air freight, 4 days",
+        "Option B · Air freight, 3 days"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Air import Shanghai to Dubai, 6 pallets\",\n  \"body\": \"Dear Li Wei,\\n\\nThank you for your request. Our offer for Shanghai Pudong airport (PVG) → Dubai airport (DXB), ready Wed 4 Nov is below.\\n\\nOption A · Air freight, 4 days\\nRouting: via Hong Kong\\nTransit time: 4 days\\nPrice: AED 28,695 all-in\\nIncludes: A/F, FSC, SSC, War risk surcharge, Origin: pick-up, export declaration, handling, Import customs clearance in Dubai, Delivery in Dubai, Customs clearance, Delivery order, Import documentation, Gate pass, Cargo terminal storage (first 48 h free), Terminal handling (import)\\nExcludes: Duties and taxes\\n\\nOption B · Air freight, 3 days\\nRouting: Shanghai Pudong airport (PVG) → Dubai\\nTransit time: 3 days\\nPrice: AED 36,479 all-in\\nIncludes: Air freight, Fuel surcharge, Security, War risk surcharge, Origin handling and documents, Import customs clearance in Dubai, Delivery in Dubai, Customs clearance, Delivery order, Import documentation, Gate pass, Cargo terminal storage (first 48 h free), Terminal handling (import)\\nExcludes: Duties and taxes\\n\\nValidity and conditions:\\n- Valid until: Tue 3 Nov\\n- Rates subject to space and final dimensions\\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\\n\\nPlease confirm the option you prefer.\\n\\nSara Thomas\\nKanzara Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Air freight, 4 days\",\n    \"Option B · Air freight, 3 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1517,
+    "outputTokens": 420,
+    "thinkingTokens": 674
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-11-04T21:03:53.667Z",
+  "latencyMs": 8820,
+  "input": {
+    "assumptions": [
+      "Rates subject to space and final dimensions",
+      "Surcharges a carrier announces after the date of this quote are added as the carrier charges them."
+    ],
+    "channel": "email",
+    "customer": {
+      "contactName": "Li Wei",
+      "name": "Zenith Electronics"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "A/F",
+          "FSC",
+          "SSC",
+          "War risk surcharge",
+          "Origin: pick-up, export declaration, handling",
+          "Import customs clearance in Dubai",
+          "Delivery in Dubai",
+          "Customs clearance",
+          "Delivery order",
+          "Import documentation",
+          "Gate pass",
+          "Cargo terminal storage (first 48 h free)",
+          "Terminal handling (import)"
+        ],
+        "label": "Option A · Air freight, 4 days",
+        "routing": "via Hong Kong",
+        "sellTotal": "AED 28,695",
+        "transitDays": "4 days"
+      },
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "Air freight",
+          "Fuel surcharge",
+          "Security",
+          "War risk surcharge",
+          "Origin handling and documents",
+          "Import customs clearance in Dubai",
+          "Delivery in Dubai",
+          "Customs clearance",
+          "Delivery order",
+          "Import documentation",
+          "Gate pass",
+          "Cargo terminal storage (first 48 h free)",
+          "Terminal handling (import)"
+        ],
+        "label": "Option B · Air freight, 3 days",
+        "routing": "Shanghai Pudong airport (PVG) → Dubai",
+        "sellTotal": "AED 36,479",
+        "transitDays": "3 days"
+      }
+    ],
+    "originalMessageExcerpt": "Hi, We have an air shipment from Shanghai Pudong airport (PVG) to Dubai airport (DXB): 6 pallets, 120 x 100 x 110 cm each, total 1,450 kg, mobile phone accessories (no batteries). EXW our supplier’s factory in Shanghai (pick-up needed), ready {{day+8}}. Please quote door to door to our warehouse in Dubai Silicon Oasis, with transit time. Thanks, Li Wei Zenith Electronics",
+    "originalSubject": "Air import Shanghai to Dubai, 6 pallets",
+    "request": "Shanghai Pudong airport (PVG) → Dubai airport (DXB), ready {{day+8}}",
+    "signature": "Sara Thomas\nKanzara Cargo Services",
+    "styleRules": [
+      "Write \"all-in\" next to every price"
+    ],
+    "tone": "formal",
+    "validUntil": "{{day+7}}"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

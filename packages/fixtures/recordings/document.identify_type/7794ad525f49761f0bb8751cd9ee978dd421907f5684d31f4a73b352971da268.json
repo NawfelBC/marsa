@@ -1,0 +1,35 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "7794ad525f49761f0bb8751cd9ee978dd421907f5684d31f4a73b352971da268",
+  "inputPreview": "{\"emailSubject\":\"RE: [RR-n] Rate request: Jebel Ali to Rotterdam\",\"filename\":\"Saltmarsh rate offer Jebel Ali Rotterdam.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "rate_reply",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "RATE OFFER - Jebel Ali to Rotterdam",
+          "confidence": 0.99
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"rate_reply\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"RATE OFFER - Jebel Ali to Rotterdam\",\n      \"confidence\": 0.99\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1299,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:17.022Z",
+  "latencyMs": 1268,
+  "input": {
+    "emailSubject": "RE: [RR-n] Rate request: Jebel Ali to Rotterdam",
+    "filename": "Saltmarsh rate offer Jebel Ali Rotterdam.pdf",
+    "pageCount": 1
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

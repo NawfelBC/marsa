@@ -1,0 +1,45 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "50568291f136333307c1b75f3851985fdbb96c1c0de80c9add12687844538d40",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Reema, Thanks for the enquiry. We can accept the Class 3 UN1263 cargo. Our offer for 2 x 20DV Jebel Ali to Rotterdam: Ocean freight: USD 1,180 per 20ft BAF: USD 165 per 20ft DG surcharge: USD 240 per 20ft THC Jebel Ali: AED 840 per 20ft B/L fee: AED 275 per B/L Rou",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "RR-1002",
+          "quote": "RE: [RR-1002] Rate request: Jebel Ali to Rotterdam"
+        }
+      ],
+      "summary": "Meridian Container Line replied with rates and conditions for the Class 3 UN1263 cargo from Jebel Ali to Rotterdam under quote reference RR-1002.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-1002\",\n      \"quote\": \"RE: [RR-1002] Rate request: Jebel Ali to Rotterdam\"\n    }\n  ],\n  \"summary\": \"Meridian Container Line replied with rates and conditions for the Class 3 UN1263 cargo from Jebel Ali to Rotterdam under quote reference RR-1002.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1197,
+    "outputTokens": 161
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:05.767Z",
+  "latencyMs": 1546,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Reema, Thanks for the enquiry. We can accept the Class 3 UN1263 cargo. Our offer for 2 x 20DV Jebel Ali to Rotterdam: Ocean freight: USD 1,180 per 20ft BAF: USD 165 per 20ft DG surcharge: USD 240 per 20ft THC Jebel Ali: AED 840 per 20ft B/L fee: AED 275 per B/L Routing: via Salalah, transit 24 days. Free time at Rotterdam: 14 days combined demurrage and detention. Validity: until 17 November 2026. Destination charges for consignee account. Best regards, Omar Siddiqui Meridian Container Line, Dubai",
+    "channel": "email",
+    "from": {
+      "address": "rates@meridiancl.example",
+      "name": "Meridian Container Line"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: [RR-n] Rate request: Jebel Ali to Rotterdam"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

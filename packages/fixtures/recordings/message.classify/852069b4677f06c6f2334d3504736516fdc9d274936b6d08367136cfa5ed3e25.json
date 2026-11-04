@@ -1,0 +1,39 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "852069b4677f06c6f2334d3504736516fdc9d274936b6d08367136cfa5ed3e25",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Kanzara team, Please quote 2 x 20ft containers of paint (dangerous goods) from our warehouse in Jebel Ali to our buyer in Rotterdam. Cargo: 160 drums of water-based paint, Class 3, UN 1263, PG III Gross weight: 34,800 kg in total (17,400 kg per container) Incoterm:",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Request for a quote to move 2 x 20ft DG paint containers from Jebel Ali to Rotterdam on DAP terms.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for a quote to move 2 x 20ft DG paint containers from Jebel Ali to Rotterdam on DAP terms.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1161,
+    "outputTokens": 91
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:55:41.480Z",
+  "latencyMs": 1472,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Kanzara team, Please quote 2 x 20ft containers of paint (dangerous goods) from our warehouse in Jebel Ali to our buyer in Rotterdam. Cargo: 160 drums of water-based paint, Class 3, UN 1263, PG III Gross weight: 34,800 kg in total (17,400 kg per container) Incoterm: DAP, door delivery to the buyer’s warehouse in the Rotterdam port area (not cleared) Cargo ready: Sun 1 Nov MSDS attached on request. Please send your best all-in rate. Regards, Lina Haddad Arabian Building Supplies",
+    "channel": "email",
+    "from": {
+      "address": "logistics@arabianbuildingsuppl.example",
+      "name": "Lina Haddad"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

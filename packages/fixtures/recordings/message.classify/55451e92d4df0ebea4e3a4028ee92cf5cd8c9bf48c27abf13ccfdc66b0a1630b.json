@@ -1,0 +1,45 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "55451e92d4df0ebea4e3a4028ee92cf5cd8c9bf48c27abf13ccfdc66b0a1630b",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Reema, Our offer for Shanghai Pudong airport (PVG) to Dubai: Air freight: USD 4.29 per kg Fuel surcharge: USD 0.85 per kg Security: USD 0.15 per kg War risk surcharge: USD 0.10 per kg Origin handling and documents: USD 120 per shipment Transit about 3 days. Valid u",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "RR-1003",
+          "quote": "[RR-1003] Rate request: Shanghai Pudong airport (PVG) to Dubai"
+        }
+      ],
+      "summary": "Western Ghats Logistics provided a rate offer for the air shipment from Shanghai Pudong airport to Dubai, valid until 23 November 2026.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-1003\",\n      \"quote\": \"[RR-1003] Rate request: Shanghai Pudong airport (PVG) to Dubai\"\n    }\n  ],\n  \"summary\": \"Western Ghats Logistics provided a rate offer for the air shipment from Shanghai Pudong airport to Dubai, valid until 23 November 2026.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1127,
+    "outputTokens": 160
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:13.069Z",
+  "latencyMs": 1152,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Reema, Our offer for Shanghai Pudong airport (PVG) to Dubai: Air freight: USD 4.29 per kg Fuel surcharge: USD 0.85 per kg Security: USD 0.15 per kg War risk surcharge: USD 0.10 per kg Origin handling and documents: USD 120 per shipment Transit about 3 days. Valid until 23 November 2026. Regards, Western Ghats Logistics",
+    "channel": "email",
+    "from": {
+      "address": "rates@westernghatslogistic.example",
+      "name": "Western Ghats Logistics"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: [RR-n] Rate request: Shanghai Pudong airport (PVG) to Dubai"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

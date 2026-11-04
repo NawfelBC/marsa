@@ -1,0 +1,145 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "ad009803e98fa72c348ea45323c460d9e2a3407ec88e95ed843da49661056e5f",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":null,\\\"pieces\\\":6,\\\"special\\\":null,\\\"incoterm\\\":\\\"EXW\\\",\\\"unNumber\\\":null,\\\"commodity\\\":\\\"mobile phone accessories\\\",\\\"readyDate\\\":\\\"2026-11-04\\\",\\\"volumeCbm\\\":7.92,\\\"containers\\\":[],\\\"dimensions\\\":[{\\\"h\\\"",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "All-in rate",
+            "confidence": 0.9,
+            "source": {
+              "quote": "All-in USD 4.40 per kg including pick-up and export customs",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 4.4,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 4.40 per kg",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 4.40 per kg",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_kg",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 4.40 per kg",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "All-in USD 4.40 per kg",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-01",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid until 1 November 2026.",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 2,
+        "confidence": 1,
+        "source": {
+          "quote": "2 days.",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [
+        "including pick-up and export customs",
+        "direct service PVG-DXB"
+      ],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"All-in rate\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"All-in USD 4.40 per kg including pick-up and export customs\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 4.4,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 4.40 per kg\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 4.40 per kg\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_kg\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 4.40 per kg\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"All-in USD 4.40 per kg\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-01\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Valid until 1 November 2026.\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 2,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"2 days.\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"including pick-up and export customs\",\n    \"direct service PVG-DXB\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1414,
+    "outputTokens": 754
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:44.467Z",
+  "latencyMs": 2347,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":null,\"pieces\":6,\"special\":null,\"incoterm\":\"EXW\",\"unNumber\":null,\"commodity\":\"mobile phone accessories\",\"readyDate\":\"2026-11-04\",\"volumeCbm\":7.92,\"containers\":[],\"dimensions\":[{\"h\":110,\"l\":120,\"w\":100,\"qty\":6,\"unit\":\"cm\"}],\"assumptions\":[],\"isHazardous\":false,\"packageType\":\"pallets\",\"serviceScope\":\"door_to_door\",\"grossWeightKg\":1450,\"readyDateStated\":true,\"temperatureControlled\":false}",
+      "lane": "Shanghai Pudong airport (PVG) → Dubai",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Hi Reema, All-in USD 4.40 per kg including pick-up and export customs, direct service PVG-DXB, 2 days. Valid until 1 November 2026. Best regards, Yangtze Air Logistics",
+      "from": "rates@yangtzeair.example",
+      "subject": "RE: [RR] Rate request: Shanghai Pudong airport (PVG) to Dubai"
+    }
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

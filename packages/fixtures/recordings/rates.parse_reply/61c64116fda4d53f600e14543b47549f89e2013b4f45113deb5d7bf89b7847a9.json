@@ -1,0 +1,317 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "61c64116fda4d53f600e14543b47549f89e2013b4f45113deb5d7bf89b7847a9",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":{\\\"dgClass\\\":\\\"3\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"packingGroup\\\":\\\"III\\\"},\\\"pieces\\\":160,\\\"special\\\":{\\\"kind\\\":\\\"dg\\\",\\\"label\\\":\\\"Hazardous cargo\\\"},\\\"incoterm\\\":\\\"DAP\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"commodity\\\":\\\"",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "Trucking Jebel Ali to Khor Fakkan (DG truck)",
+            "confidence": 1,
+            "source": {
+              "quote": "Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 310,
+            "confidence": 1,
+            "source": {
+              "quote": "Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "freight",
+          "description": {
+            "value": "Ocean freight Khor Fakkan to Rotterdam",
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 980,
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "Emergency Operations Surcharge",
+            "confidence": 1,
+            "source": {
+              "quote": "Emergency Operations Surcharge: USD 150 per 20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 150,
+            "confidence": 1,
+            "source": {
+              "quote": "Emergency Operations Surcharge: USD 150 per 20ft",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Emergency Operations Surcharge: USD 150 per 20ft",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "Emergency Operations Surcharge: USD 150 per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "DG surcharge",
+            "confidence": 1,
+            "source": {
+              "quote": "DG surcharge: USD 200 per 20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 200,
+            "confidence": 1,
+            "source": {
+              "quote": "DG surcharge: USD 200 per 20ft",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "DG surcharge: USD 200 per 20ft",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "DG surcharge: USD 200 per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "origin_charge",
+          "description": {
+            "value": "THC Khor Fakkan",
+            "confidence": 1,
+            "source": {
+              "quote": "THC Khor Fakkan: AED 790 per 20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 790,
+            "confidence": 1,
+            "source": {
+              "quote": "THC Khor Fakkan: AED 790 per 20ft",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "THC Khor Fakkan: AED 790 per 20ft",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "THC Khor Fakkan: AED 790 per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "origin_charge",
+          "description": {
+            "value": "B/L fee",
+            "confidence": 1,
+            "source": {
+              "quote": "B/L fee: AED 250 per B/L",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 250,
+            "confidence": 1,
+            "source": {
+              "quote": "B/L fee: AED 250 per B/L",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "B/L fee: AED 250 per B/L",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_bl",
+            "confidence": 1,
+            "source": {
+              "quote": "B/L fee: AED 250 per B/L",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-10",
+        "confidence": 1,
+        "source": {
+          "quote": "Rates valid until 10 November 2026.",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 22,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit 22 days including the trucking day.",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": "Khor Fakkan",
+        "confidence": 1,
+        "source": {
+          "quote": "With the current situation our service loads at Khor Fakkan.",
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": "Jebel Ali to Khor Fakkan",
+        "confidence": 1,
+        "source": {
+          "quote": "Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft",
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": 10,
+        "confidence": 1,
+        "source": {
+          "quote": "10 days free time at Rotterdam.",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"Trucking Jebel Ali to Khor Fakkan (DG truck)\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 310,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"Ocean freight Khor Fakkan to Rotterdam\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 980,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"Emergency Operations Surcharge\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Emergency Operations Surcharge: USD 150 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 150,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Emergency Operations Surcharge: USD 150 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Emergency Operations Surcharge: USD 150 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Emergency Operations Surcharge: USD 150 per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"DG surcharge\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG surcharge: USD 200 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 200,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG surcharge: USD 200 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG surcharge: USD 200 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG surcharge: USD 200 per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"origin_charge\",\n      \"description\": {\n        \"value\": \"THC Khor Fakkan\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"THC Khor Fakkan: AED 790 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 790,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"THC Khor Fakkan: AED 790 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"THC Khor Fakkan: AED 790 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"THC Khor Fakkan: AED 790 per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"origin_charge\",\n      \"description\": {\n        \"value\": \"B/L fee\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"B/L fee: AED 250 per B/L\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 250,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"B/L fee: AED 250 per B/L\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"B/L fee: AED 250 per B/L\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_bl\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"B/L fee: AED 250 per B/L\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-10\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Rates valid until 10 November 2026.\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 22,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit 22 days including the trucking day.\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": \"Khor Fakkan\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"With the current situation our service loads at Khor Fakkan.\",\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": \"Jebel Ali to Khor Fakkan\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft\",\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": 10,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"10 days free time at Rotterdam.\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1536,
+    "outputTokens": 2195
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:41.779Z",
+  "latencyMs": 4797,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":{\"dgClass\":\"3\",\"unNumber\":\"UN1263\",\"packingGroup\":\"III\"},\"pieces\":160,\"special\":{\"kind\":\"dg\",\"label\":\"Hazardous cargo\"},\"incoterm\":\"DAP\",\"unNumber\":\"UN1263\",\"commodity\":\"paint\",\"readyDate\":\"2026-11-01\",\"volumeCbm\":null,\"containers\":[{\"type\":\"20ft\",\"unit\":\"per_20\",\"count\":2}],\"dimensions\":[],\"assumptions\":[],\"isHazardous\":true,\"packageType\":\"drums\",\"serviceScope\":\"door_to_door\",\"grossWeightKg",
+      "lane": "Jebel Ali → Rotterdam",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Dear Reema, With the current situation our service loads at Khor Fakkan. We truck the boxes from Jebel Ali. Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft Emergency Operations Surcharge: USD 150 per 20ft DG surcharge: USD 200 per 20ft THC Khor Fakkan: AED 790 per 20ft B/L fee: AED 250 per B/L Transit 22 days including the trucking day. 10 days free time at Rotterdam. Rates valid until 10 November 2026. Regards, Eastgate Feeder Lines",
+      "from": "rates@eastgatefeeder.example",
+      "subject": "RE: [RR] Rate request: Jebel Ali to Rotterdam"
+    }
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

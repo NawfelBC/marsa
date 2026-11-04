@@ -1,0 +1,45 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "795bc66b68ee6a7eb0d353192b670e18c243c70ef7a134e29fc306e1b65a7e90",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hello Reema, Our offer Shanghai PVG - Dubai DXB via Hong Kong: - A/F USD 2.85/kg - FSC USD 0.90/kg - SSC USD 0.18/kg - War risk surcharge USD 0.12/kg - Origin: pick-up, export declaration, handling USD 220 per shipment Transit 4 days. Valid until 6 November 2026. Thanks",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "RR-1003",
+          "quote": "RE: [RR-1003] Rate request: Shanghai Pudong airport (PVG) to Dubai"
+        }
+      ],
+      "summary": "Pearl River Pacific Logistics provided rates for air freight from Shanghai PVG to Dubai.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-1003\",\n      \"quote\": \"RE: [RR-1003] Rate request: Shanghai Pudong airport (PVG) to Dubai\"\n    }\n  ],\n  \"summary\": \"Pearl River Pacific Logistics provided rates for air freight from Shanghai PVG to Dubai.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1126,
+    "outputTokens": 146
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:17.053Z",
+  "latencyMs": 1143,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hello Reema, Our offer Shanghai PVG - Dubai DXB via Hong Kong: - A/F USD 2.85/kg - FSC USD 0.90/kg - SSC USD 0.18/kg - War risk surcharge USD 0.12/kg - Origin: pick-up, export declaration, handling USD 220 per shipment Transit 4 days. Valid until 6 November 2026. Thanks, Pearl River Pacific Logistics",
+    "channel": "email",
+    "from": {
+      "address": "rates@pearlriverpacificlog.example",
+      "name": "Pearl River Pacific Logistics"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: [RR-n] Rate request: Shanghai Pudong airport (PVG) to Dubai"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

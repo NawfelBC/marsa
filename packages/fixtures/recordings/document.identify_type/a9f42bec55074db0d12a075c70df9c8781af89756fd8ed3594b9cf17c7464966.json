@@ -1,0 +1,35 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "a9f42bec55074db0d12a075c70df9c8781af89756fd8ed3594b9cf17c7464966",
+  "inputPreview": "{\"emailSubject\":\"RE: [RR-n] Rate request: Jebel Ali to Rotterdam\",\"filename\":\"BHL offer JEA-RTM DG.xlsx\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "rate_reply",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "Blue Harbour Lines - rate offer",
+          "confidence": 0.95
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"rate_reply\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"Blue Harbour Lines - rate offer\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 965,
+    "outputTokens": 84
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:32.771Z",
+  "latencyMs": 1014,
+  "input": {
+    "emailSubject": "RE: [RR-n] Rate request: Jebel Ali to Rotterdam",
+    "filename": "BHL offer JEA-RTM DG.xlsx",
+    "pageCount": 1
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -67,9 +67,13 @@ export async function planSupplierReplies(
   const full = request ? await rateRequestsRepo.requestByRef(scope, request.ref) : null;
   if (!request || !full) return [];
   const factor = PACE[input.pace];
-  const others = full.recipients.filter((r) => !input.scripts.some((s) => s.supplierName === r.name));
+  // Only the demo's own partner organisations answer (B259): never a carrier, whose seeded names are
+  // real companies; a simulated reply in their name would be an impersonation.
+  const kinds = new Map((await rateRequestsRepo.supplierCandidates(scope)).map((c) => [c.id, c.kind]));
+  const answering = full.recipients.filter((r) => kinds.get(r.partnerId) === 'partner_agent');
+  const others = answering.filter((r) => !input.scripts.some((s) => s.supplierName === r.name));
   const planned: PlannedReply[] = [];
-  for (const r of full.recipients) {
+  for (const r of answering) {
     const script = input.scripts.find((s) => s.supplierName === r.name);
     if (script) {
       planned.push({

@@ -1,0 +1,249 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "1fcd7eb7884ea5fa9ad279b71b64e60a94961fc83138b0bfb2de1e53b30ba06c",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":null,\\\"pieces\\\":6,\\\"special\\\":null,\\\"incoterm\\\":\\\"EXW\\\",\\\"unNumber\\\":null,\\\"commodity\\\":\\\"mobile phone accessories\\\",\\\"readyDate\\\":\\\"2026-11-04\\\",\\\"volumeCbm\\\":7.92,\\\"containers\\\":[],\\\"dimensions\\\":[{\\\"h\\\"",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "Air freight",
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight USD 3.10 per kg (+1000 kg)",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 3.1,
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight USD 3.10 per kg (+1000 kg)",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight USD 3.10 per kg (+1000 kg)",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_kg",
+            "confidence": 1,
+            "source": {
+              "quote": "Air freight USD 3.10 per kg (+1000 kg)",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "Fuel surcharge",
+            "confidence": 1,
+            "source": {
+              "quote": "Fuel surcharge USD 0.85 per kg",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 0.85,
+            "confidence": 1,
+            "source": {
+              "quote": "Fuel surcharge USD 0.85 per kg",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Fuel surcharge USD 0.85 per kg",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_kg",
+            "confidence": 1,
+            "source": {
+              "quote": "Fuel surcharge USD 0.85 per kg",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "Security",
+            "confidence": 1,
+            "source": {
+              "quote": "Security USD 0.15 per kg",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 0.15,
+            "confidence": 1,
+            "source": {
+              "quote": "Security USD 0.15 per kg",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Security USD 0.15 per kg",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_kg",
+            "confidence": 1,
+            "source": {
+              "quote": "Security USD 0.15 per kg",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "origin_charge",
+          "description": {
+            "value": "Pick-up at the factory and export customs",
+            "confidence": 1,
+            "source": {
+              "quote": "Pick-up at the factory and export customs USD 180 per shipment",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 180,
+            "confidence": 1,
+            "source": {
+              "quote": "Pick-up at the factory and export customs USD 180 per shipment",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Pick-up at the factory and export customs USD 180 per shipment",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_shipment",
+            "confidence": 1,
+            "source": {
+              "quote": "Pick-up at the factory and export customs USD 180 per shipment",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "Air freight USD 3.10 per kg (+1000 kg)",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-03",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid until 3 November 2026.",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 2,
+        "confidence": 1,
+        "source": {
+          "quote": "Direct flight, 2 days.",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [
+        "Direct flight"
+      ],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"Air freight\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight USD 3.10 per kg (+1000 kg)\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 3.1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight USD 3.10 per kg (+1000 kg)\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight USD 3.10 per kg (+1000 kg)\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_kg\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Air freight USD 3.10 per kg (+1000 kg)\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"Fuel surcharge\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Fuel surcharge USD 0.85 per kg\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 0.85,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Fuel surcharge USD 0.85 per kg\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Fuel surcharge USD 0.85 per kg\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_kg\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Fuel surcharge USD 0.85 per kg\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"Security\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Security USD 0.15 per kg\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 0.15,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Security USD 0.15 per kg\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Security USD 0.15 per kg\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_kg\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Security USD 0.15 per kg\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"origin_charge\",\n      \"description\": {\n        \"value\": \"Pick-up at the factory and export customs\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Pick-up at the factory and export customs USD 180 per shipment\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 180,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Pick-up at the factory and export customs USD 180 per shipment\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Pick-up at the factory and export customs USD 180 per shipment\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_shipment\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Pick-up at the factory and export customs USD 180 per shipment\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Air freight USD 3.10 per kg (+1000 kg)\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-03\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Valid until 3 November 2026.\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 2,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Direct flight, 2 days.\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"Direct flight\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1470,
+    "outputTokens": 1540
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:16.137Z",
+  "latencyMs": 3587,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":null,\"pieces\":6,\"special\":null,\"incoterm\":\"EXW\",\"unNumber\":null,\"commodity\":\"mobile phone accessories\",\"readyDate\":\"2026-11-04\",\"volumeCbm\":7.92,\"containers\":[],\"dimensions\":[{\"h\":110,\"l\":120,\"w\":100,\"qty\":6,\"unit\":\"cm\"}],\"assumptions\":[],\"isHazardous\":false,\"packageType\":\"pallets\",\"serviceScope\":\"door_to_door\",\"grossWeightKg\":1450,\"readyDateStated\":true,\"temperatureControlled\":false}",
+      "lane": "Shanghai Pudong airport (PVG) → Dubai",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Dear Reema, PVG to DXB, 6 plts / 1,450 kg, general cargo: Air freight USD 3.10 per kg (+1000 kg) Fuel surcharge USD 0.85 per kg Security USD 0.15 per kg Pick-up at the factory and export customs USD 180 per shipment Direct flight, 2 days. Valid until 3 November 2026. Regards, Sino Bridge Logistics",
+      "from": "ops@sinobridge.cn",
+      "subject": "RE: [RR] Rate request: Shanghai Pudong airport (PVG) to Dubai"
+    }
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

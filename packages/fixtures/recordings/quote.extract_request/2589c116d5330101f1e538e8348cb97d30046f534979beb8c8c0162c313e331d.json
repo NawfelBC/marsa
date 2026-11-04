@@ -1,0 +1,180 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "2589c116d5330101f1e538e8348cb97d30046f534979beb8c8c0162c313e331d",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Dear Kanzara team, Please quote 2 x 20ft containers of paint (dangerous goods) from our warehouse in Jebel Ali to our buyer in Rotterdam. Cargo: 160 drums of water-based paint, Class 3, UN 1263, PG III Gross weight: 34,800 kg in total (17,400 kg per container) Inc",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2 x 20ft containers",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Rotterdam",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Rotterdam",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "door_to_door",
+        "confidence": 0.9,
+        "source": {
+          "quote": "door delivery to the buyer’s warehouse",
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": "DAP",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DAP",
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 160,
+        "confidence": 0.99,
+        "source": {
+          "quote": "160 drums",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "drums",
+        "confidence": 0.99,
+        "source": {
+          "quote": "drums",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 34800,
+        "confidence": 0.99,
+        "source": {
+          "quote": "34,800 kg in total",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 0.99,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "20ft",
+            "confidence": 0.99,
+            "source": {
+              "quote": "20ft",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2 x 20ft",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "paint",
+        "confidence": 0.99,
+        "source": {
+          "quote": "paint",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "yes",
+        "confidence": 0.99,
+        "source": {
+          "quote": "dangerous goods",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": "1263",
+        "confidence": 0.99,
+        "source": {
+          "quote": "UN 1263",
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.7,
+        "source": {
+          "quote": "water-based paint",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-11-01",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Sun 1 Nov",
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2 x 20ft containers\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Rotterdam\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Rotterdam\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"door_to_door\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"door delivery to the buyer’s warehouse\",\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"DAP\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DAP\",\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 160,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"160 drums\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"drums\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"drums\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 34800,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"34,800 kg in total\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"20ft\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"20ft\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2 x 20ft\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"paint\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"paint\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"yes\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"dangerous goods\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": \"1263\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"UN 1263\",\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": \"water-based paint\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-11-01\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Sun 1 Nov\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1349,
+    "outputTokens": 1018
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:55:45.011Z",
+  "latencyMs": 3035,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Dear Kanzara team, Please quote 2 x 20ft containers of paint (dangerous goods) from our warehouse in Jebel Ali to our buyer in Rotterdam. Cargo: 160 drums of water-based paint, Class 3, UN 1263, PG III Gross weight: 34,800 kg in total (17,400 kg per container) Incoterm: DAP, door delivery to the buyer’s warehouse in the Rotterdam port area (not cleared) Cargo ready: Sun 1 Nov MSDS attached on request. Please send your best all-in rate. Regards, Lina Haddad Arabian Building Supplies",
+    "channel": "email",
+    "customer": {
+      "name": "Arabian Building Supplies",
+      "preferredLanguage": "en"
+    },
+    "from": {
+      "address": "logistics@arabianbuildingsuppl.example",
+      "name": "Lina Haddad"
+    },
+    "messageDate": "{{anchor-1d}}",
+    "subject": "RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

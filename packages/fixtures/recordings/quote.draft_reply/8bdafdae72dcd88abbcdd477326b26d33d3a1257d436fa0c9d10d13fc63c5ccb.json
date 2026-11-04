@@ -1,0 +1,97 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "8bdafdae72dcd88abbcdd477326b26d33d3a1257d436fa0c9d10d13fc63c5ccb",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\",\"Destination charges for consignee account.\",\"Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Lina Haddad\",\"name\":\"Arabian Building Supplies",
+  "response": {
+    "data": {
+      "subject": "Re: RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam",
+      "body": "Dear Ms. Haddad,\n\nThank you for your request for Jebel Ali → Rotterdam, ready Sun 1 Nov. Our offer is below.\n\nOption A · Meridian Container Line, 24 days\nRouting: via Salalah\nTransit time: 24 days\nPrice: AED 20,688 all-in\nKey inclusions: Ocean freight, BAF, DG surcharge, THC Jebel Ali, B/L fee, Export customs and trucking to Jebel Ali, Destination delivery: DG trucking, Destination delivery: Transit documents (T1, goods not cleared)\nKey exclusions: Duties and taxes\n\nOption B · Sea freight, 26 days\nRouting: via Jeddah\nTransit time: 26 days\nPrice: AED 21,623 all-in\nKey inclusions: O/F, BAF, DG, Export customs and trucking to Jebel Ali, Destination delivery: DG trucking, Destination delivery: Transit documents (T1, goods not cleared), Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\nKey exclusions: Duties and taxes\n\nRates are valid until Tue 3 Nov.\nAssumptions:\n- Rates subject to space and final dimensions\n- Destination charges for consignee account.\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\n\nPlease confirm the option you prefer.\n\nSara Thomas\nKanzara Cargo Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A · Meridian Container Line, 24 days",
+        "Option B · Sea freight, 26 days"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam\",\n  \"body\": \"Dear Ms. Haddad,\\n\\nThank you for your request for Jebel Ali → Rotterdam, ready Sun 1 Nov. Our offer is below.\\n\\nOption A · Meridian Container Line, 24 days\\nRouting: via Salalah\\nTransit time: 24 days\\nPrice: AED 20,688 all-in\\nKey inclusions: Ocean freight, BAF, DG surcharge, THC Jebel Ali, B/L fee, Export customs and trucking to Jebel Ali, Destination delivery: DG trucking, Destination delivery: Transit documents (T1, goods not cleared)\\nKey exclusions: Duties and taxes\\n\\nOption B · Sea freight, 26 days\\nRouting: via Jeddah\\nTransit time: 26 days\\nPrice: AED 21,623 all-in\\nKey inclusions: O/F, BAF, DG, Export customs and trucking to Jebel Ali, Destination delivery: DG trucking, Destination delivery: Transit documents (T1, goods not cleared), Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\\nKey exclusions: Duties and taxes\\n\\nRates are valid until Tue 3 Nov.\\nAssumptions:\\n- Rates subject to space and final dimensions\\n- Destination charges for consignee account.\\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\\n\\nPlease confirm the option you prefer.\\n\\nSara Thomas\\nKanzara Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Meridian Container Line, 24 days\",\n    \"Option B · Sea freight, 26 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1553,
+    "outputTokens": 430,
+    "thinkingTokens": 2122
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-11-04T21:04:15.094Z",
+  "latencyMs": 16655,
+  "input": {
+    "assumptions": [
+      "Rates subject to space and final dimensions",
+      "Destination charges for consignee account.",
+      "Surcharges a carrier announces after the date of this quote are added as the carrier charges them."
+    ],
+    "channel": "email",
+    "customer": {
+      "contactName": "Lina Haddad",
+      "name": "Arabian Building Supplies"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "Ocean freight",
+          "BAF",
+          "DG surcharge",
+          "THC Jebel Ali",
+          "B/L fee",
+          "Export customs and trucking to Jebel Ali",
+          "Destination delivery: DG trucking",
+          "Destination delivery: Transit documents (T1, goods not cleared)"
+        ],
+        "label": "Option A · Meridian Container Line, 24 days",
+        "routing": "via Salalah",
+        "sellTotal": "AED 20,688",
+        "transitDays": "24 days"
+      },
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "O/F",
+          "BAF",
+          "DG",
+          "Export customs and trucking to Jebel Ali",
+          "Destination delivery: DG trucking",
+          "Destination delivery: Transit documents (T1, goods not cleared)",
+          "Bill of lading fee",
+          "Certificate of origin (chamber)",
+          "Export documentation",
+          "Export declaration",
+          "Pickup from Dubai warehouse",
+          "Seal fee",
+          "Terminal handling",
+          "VGM declaration"
+        ],
+        "label": "Option B · Sea freight, 26 days",
+        "routing": "via Jeddah",
+        "sellTotal": "AED 21,623",
+        "transitDays": "26 days"
+      }
+    ],
+    "originalMessageExcerpt": "Dear Kanzara team, Please quote 2 x 20ft containers of paint (dangerous goods) from our warehouse in Jebel Ali to our buyer in Rotterdam. Cargo: 160 drums of water-based paint, Class 3, UN 1263, PG III Gross weight: 34,800 kg in total (17,400 kg per container) Incoterm: DAP, door delivery to the buyer’s warehouse in the Rotterdam port area (not cleared) Cargo ready: {{day+5}} MSDS attached on request. Please send your best all-in rate. Regards, Lina Haddad Arabian Building Supplies",
+    "originalSubject": "RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam",
+    "request": "Jebel Ali → Rotterdam, ready {{day+5}}",
+    "signature": "Sara Thomas\nKanzara Cargo Services",
+    "styleRules": [
+      "Write \"all-in\" next to every price"
+    ],
+    "tone": "formal",
+    "validUntil": "{{day+7}}"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

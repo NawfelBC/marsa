@@ -1,0 +1,282 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "9a06783cc5770b32c308dd4a3bda487ae6d7b2c8832843792d6abe949c51b9d6",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":null,\\\"pieces\\\":6,\\\"special\\\":null,\\\"incoterm\\\":\\\"EXW\\\",\\\"unNumber\\\":null,\\\"commodity\\\":\\\"mobile phone accessories\\\",\\\"readyDate\\\":\\\"2026-11-04\\\",\\\"volumeCbm\\\":7.92,\\\"containers\\\":[],\\\"dimensions\\\":[{\\\"h\\\"",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "A/F",
+            "confidence": 1,
+            "source": {
+              "quote": "A/F USD 2.85/kg",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 2.85,
+            "confidence": 1,
+            "source": {
+              "quote": "A/F USD 2.85/kg",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "A/F USD 2.85/kg",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_kg",
+            "confidence": 1,
+            "source": {
+              "quote": "A/F USD 2.85/kg",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "FSC",
+            "confidence": 1,
+            "source": {
+              "quote": "FSC USD 0.90/kg",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 0.9,
+            "confidence": 1,
+            "source": {
+              "quote": "FSC USD 0.90/kg",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "FSC USD 0.90/kg",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_kg",
+            "confidence": 1,
+            "source": {
+              "quote": "FSC USD 0.90/kg",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "SSC",
+            "confidence": 1,
+            "source": {
+              "quote": "SSC USD 0.18/kg",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 0.18,
+            "confidence": 1,
+            "source": {
+              "quote": "SSC USD 0.18/kg",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "SSC USD 0.18/kg",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_kg",
+            "confidence": 1,
+            "source": {
+              "quote": "SSC USD 0.18/kg",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "War risk surcharge",
+            "confidence": 1,
+            "source": {
+              "quote": "War risk surcharge USD 0.12/kg",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 0.12,
+            "confidence": 1,
+            "source": {
+              "quote": "War risk surcharge USD 0.12/kg",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "War risk surcharge USD 0.12/kg",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_kg",
+            "confidence": 1,
+            "source": {
+              "quote": "War risk surcharge USD 0.12/kg",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "origin_charge",
+          "description": {
+            "value": "Origin: pick-up, export declaration, handling",
+            "confidence": 1,
+            "source": {
+              "quote": "Origin: pick-up, export declaration, handling USD 220 per shipment",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 220,
+            "confidence": 1,
+            "source": {
+              "quote": "Origin: pick-up, export declaration, handling USD 220 per shipment",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "Origin: pick-up, export declaration, handling USD 220 per shipment",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_shipment",
+            "confidence": 1,
+            "source": {
+              "quote": "Origin: pick-up, export declaration, handling USD 220 per shipment",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "A/F USD 2.85/kg",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-06",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid until 6 November 2026.",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 4,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit 4 days.",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": "Hong Kong",
+        "confidence": 1,
+        "source": {
+          "quote": "- Dubai DXB via Hong Kong:",
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"A/F\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"A/F USD 2.85/kg\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2.85,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"A/F USD 2.85/kg\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"A/F USD 2.85/kg\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_kg\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"A/F USD 2.85/kg\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"FSC\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"FSC USD 0.90/kg\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 0.9,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"FSC USD 0.90/kg\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"FSC USD 0.90/kg\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_kg\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"FSC USD 0.90/kg\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"SSC\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"SSC USD 0.18/kg\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 0.18,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"SSC USD 0.18/kg\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"SSC USD 0.18/kg\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_kg\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"SSC USD 0.18/kg\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"War risk surcharge\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"War risk surcharge USD 0.12/kg\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 0.12,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"War risk surcharge USD 0.12/kg\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"War risk surcharge USD 0.12/kg\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_kg\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"War risk surcharge USD 0.12/kg\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"origin_charge\",\n      \"description\": {\n        \"value\": \"Origin: pick-up, export declaration, handling\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Origin: pick-up, export declaration, handling USD 220 per shipment\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 220,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Origin: pick-up, export declaration, handling USD 220 per shipment\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Origin: pick-up, export declaration, handling USD 220 per shipment\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_shipment\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Origin: pick-up, export declaration, handling USD 220 per shipment\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"A/F USD 2.85/kg\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-06\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Valid until 6 November 2026.\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 4,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit 4 days.\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": \"Hong Kong\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"- Dubai DXB via Hong Kong:\",\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1473,
+    "outputTokens": 1771
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:33.516Z",
+  "latencyMs": 4116,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":null,\"pieces\":6,\"special\":null,\"incoterm\":\"EXW\",\"unNumber\":null,\"commodity\":\"mobile phone accessories\",\"readyDate\":\"2026-11-04\",\"volumeCbm\":7.92,\"containers\":[],\"dimensions\":[{\"h\":110,\"l\":120,\"w\":100,\"qty\":6,\"unit\":\"cm\"}],\"assumptions\":[],\"isHazardous\":false,\"packageType\":\"pallets\",\"serviceScope\":\"door_to_door\",\"grossWeightKg\":1450,\"readyDateStated\":true,\"temperatureControlled\":false}",
+      "lane": "Shanghai Pudong airport (PVG) → Dubai",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Hello Reema, Our offer Shanghai PVG - Dubai DXB via Hong Kong: - A/F USD 2.85/kg - FSC USD 0.90/kg - SSC USD 0.18/kg - War risk surcharge USD 0.12/kg - Origin: pick-up, export declaration, handling USD 220 per shipment Transit 4 days. Valid until 6 November 2026. Thanks, Pearl River Pacific Logistics",
+      "from": "rates@pearlriverpacificlog.example",
+      "subject": "RE: [RR] Rate request: Shanghai Pudong airport (PVG) to Dubai"
+    }
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

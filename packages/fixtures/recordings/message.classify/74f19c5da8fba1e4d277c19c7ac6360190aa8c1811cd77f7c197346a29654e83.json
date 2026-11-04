@@ -1,0 +1,45 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "74f19c5da8fba1e4d277c19c7ac6360190aa8c1811cd77f7c197346a29654e83",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Reema, For the delivery in Rotterdam of 2 x 20ft DG (class 3), terminal to the consignee in the port area: DG trucking: USD 420 per container Transit documents (T1, goods not cleared): USD 45 per shipment 2 hours free waiting time, then USD 60 per hour. Valid until",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "RR-1002",
+          "quote": "[RR-1002] Rate request: Jebel Ali to Rotterdam"
+        }
+      ],
+      "summary": "Hanse Forwarding GmbH provides rates for DG trucking, transit documents, and waiting time for quote RR-1002.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-1002\",\n      \"quote\": \"[RR-1002] Rate request: Jebel Ali to Rotterdam\"\n    }\n  ],\n  \"summary\": \"Hanse Forwarding GmbH provides rates for DG trucking, transit documents, and waiting time for quote RR-1002.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1110,
+    "outputTokens": 148
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:18.996Z",
+  "latencyMs": 1083,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Reema, For the delivery in Rotterdam of 2 x 20ft DG (class 3), terminal to the consignee in the port area: DG trucking: USD 420 per container Transit documents (T1, goods not cleared): USD 45 per shipment 2 hours free waiting time, then USD 60 per hour. Valid until 16 November 2026. Best regards, Hanse Forwarding GmbH",
+    "channel": "email",
+    "from": {
+      "address": "rates@hanseforwardinggmbh.example",
+      "name": "Hanse Forwarding GmbH"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: [RR-n] Rate request: Jebel Ali to Rotterdam"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

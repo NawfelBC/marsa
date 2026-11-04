@@ -1,0 +1,45 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "272787687e5bc38bf8e43b74501918d23bf0fe0f757c9782cc268ae3fa7ec291",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Reema, With the current situation our service loads at Khor Fakkan. We truck the boxes from Jebel Ali. Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft Emergency Operations Surcharge: USD 150 pe",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "RR-1002",
+          "quote": "[RR-1002] Rate request: Jebel Ali to Rotterdam"
+        }
+      ],
+      "summary": "Eastgate Feeder Lines provided a rate reply for quote RR-1002, including trucking, ocean freight, surcharges, and transit details.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-1002\",\n      \"quote\": \"[RR-1002] Rate request: Jebel Ali to Rotterdam\"\n    }\n  ],\n  \"summary\": \"Eastgate Feeder Lines provided a rate reply for quote RR-1002, including trucking, ocean freight, surcharges, and transit details.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1191,
+    "outputTokens": 153
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:20.942Z",
+  "latencyMs": 1032,
+  "input": {
+    "attachments": [],
+    "bodyText": "Dear Reema, With the current situation our service loads at Khor Fakkan. We truck the boxes from Jebel Ali. Trucking Jebel Ali to Khor Fakkan (DG truck): USD 310 per 20ft Ocean freight Khor Fakkan to Rotterdam: USD 980 per 20ft Emergency Operations Surcharge: USD 150 per 20ft DG surcharge: USD 200 per 20ft THC Khor Fakkan: AED 790 per 20ft B/L fee: AED 250 per B/L Transit 22 days including the trucking day. 10 days free time at Rotterdam. Rates valid until 10 November 2026. Regards, Eastgate Feeder Lines",
+    "channel": "email",
+    "from": {
+      "address": "rates@eastgatefeeder.example",
+      "name": "Eastgate Feeder Lines"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: [RR-n] Rate request: Jebel Ali to Rotterdam"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

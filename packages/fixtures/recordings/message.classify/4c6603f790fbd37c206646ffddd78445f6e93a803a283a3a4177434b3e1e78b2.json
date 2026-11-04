@@ -1,0 +1,45 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "4c6603f790fbd37c206646ffddd78445f6e93a803a283a3a4177434b3e1e78b2",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi Reema, All-in USD 4.40 per kg including pick-up and export customs, direct service PVG-DXB, 2 days. Valid until 1 November 2026. Best regards, Yangtze Air Logistics\",\"channel\":\"email\",\"from\":{\"address\":\"rates@yangtzeair.example\",\"name\":\"Yangtze Air Logistics\"},\"mailb",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "RR-1003",
+          "quote": "[RR-1003]"
+        }
+      ],
+      "summary": "Yangtze Air Logistics provided a rate of USD 4.40 per kg for the PVG to DXB shipment, valid until November 1, 2026.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-1003\",\n      \"quote\": \"[RR-1003]\"\n    }\n  ],\n  \"summary\": \"Yangtze Air Logistics provided a rate of USD 4.40 per kg for the PVG to DXB shipment, valid until November 1, 2026.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1067,
+    "outputTokens": 149
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:28.869Z",
+  "latencyMs": 970,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi Reema, All-in USD 4.40 per kg including pick-up and export customs, direct service PVG-DXB, 2 days. Valid until 1 November 2026. Best regards, Yangtze Air Logistics",
+    "channel": "email",
+    "from": {
+      "address": "rates@yangtzeair.example",
+      "name": "Yangtze Air Logistics"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: [RR-n] Rate request: Shanghai Pudong airport (PVG) to Dubai"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

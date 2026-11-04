@@ -1,0 +1,85 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "a3c12b63f238d4379f406874f4b4e7815849317d489d744f2c539935dbe22499",
+  "inputPreview": "{\"ask\":[\"Delivery from the port to the door, per container\",\"Any DG, waiting or tail-lift charges\",\"Currency and validity date\"],\"cargo\":\"2 × 20ft, 160 pieces, 34800 kg, paint, ready 2026-11-01\",\"deadline\":\"13:47 Dubai time today\",\"facts\":[{\"label\":\"Mode\",\"value\":\"Sea freight, FCL\"},{\"label\":\"Equipm",
+  "response": {
+    "data": {
+      "subject": "[RR-1002] Rate request: Jebel Ali to Rotterdam, sea freight, FCL",
+      "body": "Dear Hanse Forwarding GmbH team,\n\nPlease provide a rate for the following:\n- Mode: Sea freight, FCL\n- Equipment: 2 × 20ft\n- Commodity: paint\n- Packages: 160 drums\n- Gross weight: 34,800 kg\n- Dangerous goods: Class 3, UN1263, packing group III\n- Incoterm: DAP\n- Cargo ready: Sun 1 Nov\n- Service: Port to door\n\nService needed: Delivery from the port of Rotterdam to the consignee's door, after discharge.\nDeadline: 13:47 Dubai time today.\n\nPlease provide an all-in offer that shows each item:\n- Delivery from the port to the door, per container\n- Any DG, waiting or tail-lift charges\n- Currency and validity date\n\nSara Thomas\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1002] Rate request: Jebel Ali to Rotterdam, sea freight, FCL\",\n  \"body\": \"Dear Hanse Forwarding GmbH team,\\n\\nPlease provide a rate for the following:\\n- Mode: Sea freight, FCL\\n- Equipment: 2 × 20ft\\n- Commodity: paint\\n- Packages: 160 drums\\n- Gross weight: 34,800 kg\\n- Dangerous goods: Class 3, UN1263, packing group III\\n- Incoterm: DAP\\n- Cargo ready: Sun 1 Nov\\n- Service: Port to door\\n\\nService needed: Delivery from the port of Rotterdam to the consignee's door, after discharge.\\nDeadline: 13:47 Dubai time today.\\n\\nPlease provide an all-in offer that shows each item:\\n- Delivery from the port to the door, per container\\n- Any DG, waiting or tail-lift charges\\n- Currency and validity date\\n\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1161,
+    "outputTokens": 253
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:59:46.035Z",
+  "latencyMs": 1462,
+  "input": {
+    "ask": [
+      "Delivery from the port to the door, per container",
+      "Any DG, waiting or tail-lift charges",
+      "Currency and validity date"
+    ],
+    "cargo": "2 × 20ft, 160 pieces, 34800 kg, paint, ready 2026-11-01",
+    "deadline": "13:47 Dubai time today",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Sea freight, FCL"
+      },
+      {
+        "label": "Equipment",
+        "value": "2 × 20ft"
+      },
+      {
+        "label": "Commodity",
+        "value": "paint"
+      },
+      {
+        "label": "Packages",
+        "value": "160 drums"
+      },
+      {
+        "label": "Gross weight",
+        "value": "34,800 kg"
+      },
+      {
+        "label": "Dangerous goods",
+        "value": "Class 3, UN1263, packing group III"
+      },
+      {
+        "label": "Incoterm",
+        "value": "DAP"
+      },
+      {
+        "label": "Cargo ready",
+        "value": "{{day+5}}"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Rotterdam",
+      "mode": "sea freight, FCL",
+      "origin": "Jebel Ali",
+      "scope": "port to door"
+    },
+    "partner": {
+      "contactName": null,
+      "language": "en",
+      "name": "Hanse Forwarding GmbH",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "Delivery from the port of Rotterdam to the consignee's door, after discharge",
+    "signature": "Sara Thomas\nKanzara Cargo Services",
+    "styleSample": null
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

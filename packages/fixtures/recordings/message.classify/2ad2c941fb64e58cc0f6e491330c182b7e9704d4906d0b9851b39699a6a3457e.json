@@ -1,0 +1,51 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "2ad2c941fb64e58cc0f6e491330c182b7e9704d4906d0b9851b39699a6a3457e",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"BHL offer JEA-RTM DG.xlsx\",\"mimeType\":\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\"sizeBytes\":6807}],\"bodyText\":\"Dear Reema, Attached our offer in Excel as usual. Let us know if you need anything else. Best, Blue Harbour Lines\",\"channel\":\"email\",\"",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "RR-1002",
+          "quote": "[RR-1002] Rate request: Jebel Ali to Rotterdam"
+        }
+      ],
+      "summary": "Blue Harbour Lines sent their rate offer in an attached Excel file in response to a rate request.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-1002\",\n      \"quote\": \"[RR-1002] Rate request: Jebel Ali to Rotterdam\"\n    }\n  ],\n  \"summary\": \"Blue Harbour Lines sent their rate offer in an attached Excel file in response to a rate request.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1096,
+    "outputTokens": 141
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:30.947Z",
+  "latencyMs": 1048,
+  "input": {
+    "attachments": [
+      {
+        "filename": "BHL offer JEA-RTM DG.xlsx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "sizeBytes": 6807
+      }
+    ],
+    "bodyText": "Dear Reema, Attached our offer in Excel as usual. Let us know if you need anything else. Best, Blue Harbour Lines",
+    "channel": "email",
+    "from": {
+      "address": "rates@blueharbourlines.example",
+      "name": "Blue Harbour Lines"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: [RR-n] Rate request: Jebel Ali to Rotterdam"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

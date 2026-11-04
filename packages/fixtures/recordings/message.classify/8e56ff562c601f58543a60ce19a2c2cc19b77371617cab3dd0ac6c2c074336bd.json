@@ -1,0 +1,45 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "8e56ff562c601f58543a60ce19a2c2cc19b77371617cab3dd0ac6c2c074336bd",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi Reema, Good rate for you on this one: O/F USD 1,090/20ft + BAF USD 150/20ft + DG USD 230/20ft Transit 26 days via Jeddah. 14 days free at destination. Valid till 21 November 2026. Rgds, Faisal Coral Bay Logistics\",\"channel\":\"email\",\"from\":{\"address\":\"rates@coralbaylo",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "RR-1002",
+          "quote": "RE: [RR-1002] Rate request: Jebel Ali to Rotterdam"
+        }
+      ],
+      "summary": "Coral Bay Logistics provided rates, transit time, and validity for quote request RR-1002 from Jebel Ali to Rotterdam.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-1002\",\n      \"quote\": \"RE: [RR-1002] Rate request: Jebel Ali to Rotterdam\"\n    }\n  ],\n  \"summary\": \"Coral Bay Logistics provided rates, transit time, and validity for quote request RR-1002 from Jebel Ali to Rotterdam.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1099,
+    "outputTokens": 152
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:03:09.707Z",
+  "latencyMs": 1575,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi Reema, Good rate for you on this one: O/F USD 1,090/20ft + BAF USD 150/20ft + DG USD 230/20ft Transit 26 days via Jeddah. 14 days free at destination. Valid till 21 November 2026. Rgds, Faisal Coral Bay Logistics",
+    "channel": "email",
+    "from": {
+      "address": "rates@coralbaylogistics.example",
+      "name": "Coral Bay Logistics"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "RE: [RR-n] Rate request: Jebel Ali to Rotterdam"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}
