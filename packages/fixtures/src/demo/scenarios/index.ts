@@ -18,7 +18,8 @@ export type ScenarioKey =
   | 'staff_question'
   | 'rate_memory_quote'
   | 'dg_sea_export'
-  | 'air_import';
+  | 'air_import'
+  | 'carrier_advisory';
 
 export interface ScenarioAttachment {
   /** Path under packages/fixtures/committed/. */
@@ -256,6 +257,35 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     email: AIR_IMPORT_RFQ,
     sees: 'The air sheet ends before the cargo is ready: all-in from an agent in China (pickup, export customs, air freight) from three agents, clearance and delivery in Dubai from the company’s own tariff.',
     doneWhen: ['rate_request.drafted', 'quote.drafted', 'quote.handed_to_person'],
+  },
+  {
+    number: 13,
+    key: 'carrier_advisory',
+    title: 'Carrier advisory: a new war risk surcharge',
+    full: false,
+    // Disruption Watch (M16, B264): Meridian's advisory email, detected by code, read by the AI with
+    // each line's source, matched against the quotes and shipments on Meridian; the notices to the
+    // customers and the revised quotes come to Approvals.
+    email: {
+      mailbox: 'operations',
+      fromAddress: 'rates@meridiancl.example',
+      fromName: 'Meridian Container Line',
+      subject: 'Customer Advisory: War Risk Surcharge, Arabian Gulf',
+      bodyText: [
+        'Dear valued customer,',
+        '',
+        'Following the latest insurance market notices for the Arabian Gulf, Meridian Container Line will apply a War Risk Surcharge (WRS) on all cargo loaded at or discharged in UAE ports from {{date+3}}.',
+        '',
+        'WRS: USD 75 per container (20ft and 40ft).',
+        'Reefer bookings to Umm Qasr are suspended until further notice.',
+        '',
+        'We thank you for your understanding.',
+        'Meridian Container Line, Customer Service',
+      ].join('\n'),
+      attachments: [],
+    },
+    sees: 'The advisory is read into its changes, each with the carrier’s line; the card shows which open quotes and shipments it touches and the AED impact; a notice per customer and a revised quote with the surcharge at cost wait in Approvals.',
+    doneWhen: ['advisory.read'],
   },
 ];
 

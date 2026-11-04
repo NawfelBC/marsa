@@ -4,6 +4,7 @@ import { newTraceId } from '@marsa/core/trace';
 import {
   advisoriesRepo,
   approvalsRepo,
+  filesRepo,
   forTenant,
   inboxRepo,
   organizationsRepo,
@@ -277,6 +278,49 @@ describe('Disruption Watch (M16)', () => {
     expect((await quotesRepo.getQuoteDetail(scope, quoteId))!.status).toBe('sent');
   });
 
+  it('a sent quote without a validity date gets its revised quote too (valid the usual days from today)', async () => {
+    // Sent without a validity, and no rate validity on its option either (as today's demo quotes).
+    const [parent] = await rawDb(db).select().from(schema.quotes).where(eq(schema.quotes.id, quoteId));
+    const options = (parent!.options as unknown as Array<Record<string, unknown>>).map(
+      ({ rateValidTo: _r, ...o }) => o,
+    );
+    await rawDb(db)
+      .update(schema.quotes)
+      .set({ validUntil: null, options } as never)
+      .where(eq(schema.quotes.id, quoteId));
+    // The first revision was turned down: the quote itself is still the customer's offer.
+    await rawDb(db)
+      .update(schema.quotes)
+      .set({ status: 'lost' })
+      .where(and(eq(schema.quotes.tenantId, t.id), eq(schema.quotes.parentQuoteId, quoteId)));
+    const created = await advisoriesRepo.createAdvisory(scope, {
+      source: 'pasted',
+      pastedText: ADVISORY.replace(
+        'USD 150 per 20ft and USD 300 per 40ft',
+        'USD 175 per 20ft and USD 350 per 40ft',
+      ),
+      requestKey: newTraceId(),
+      now,
+    });
+    expect(await readAdvisory(deps(), { advisoryId: created.id })).toMatchObject({ kind: 'read' });
+    expect(await draftAdvisoryActions(deps(), { advisoryId: created.id })).toMatchObject({
+      kind: 'drafted',
+      revisions: 1,
+    });
+    const children = await rawDb(db)
+      .select()
+      .from(schema.quotes)
+      .where(
+        and(
+          eq(schema.quotes.tenantId, t.id),
+          eq(schema.quotes.parentQuoteId, quoteId),
+          eq(schema.quotes.status, 'pending_approval'),
+        ),
+      );
+    expect(children).toHaveLength(1);
+    expect(children[0]!.validUntil).toBe('2026-11-03');
+  });
+
   it('a newsletter is not an advisory', async () => {
     const created = await advisoriesRepo.createAdvisory(scope, {
       source: 'pasted',
@@ -286,5 +330,52 @@ describe('Disruption Watch (M16)', () => {
       now,
     });
     expect(await readAdvisory(deps(), { advisoryId: created.id })).toEqual({ kind: 'not_advisory' });
+  });
+
+  // A real carrier's public advisory PDF, read live (M16 gate): not committed (it is the carrier's), run
+  // with ADVISORY_PDF=/path/to.pdf MARSA_RECORD=1 and a GEMINI_API_KEY.
+  it.skipIf(!process.env.ADVISORY_PDF || !RECORD)('a real public advisory PDF, read live', async () => {
+    const { readFileSync } = await import('node:fs');
+    const bytes = new Uint8Array(readFileSync(process.env.ADVISORY_PDF!));
+    const storage = new FakeStorage();
+    const key = `tests/${newTraceId()}/advisory.pdf`;
+    await storage.put(key, bytes, 'application/pdf');
+    const fileId = await filesRepo.createUpload(scope, {
+      storageKey: key,
+      filename: 'advisory.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: bytes.byteLength,
+      sha256: newTraceId(),
+    });
+    const created = await advisoriesRepo.createAdvisory(scope, {
+      source: 'upload',
+      fileId,
+      requestKey: newTraceId(),
+      now,
+    });
+    const read = await readAdvisory({ ...deps(), storage }, { advisoryId: created.id });
+    const row = await advisoriesRepo.getAdvisory(scope, created.id);
+    console.log(
+      JSON.stringify(
+        {
+          read,
+          carrier: row!.carrierName,
+          title: row!.title,
+          effective: row!.effectiveDate,
+          items: row!.items,
+        },
+        null,
+        2,
+      ),
+    );
+    expect(read.kind).toBe('read');
+    const items = row!.items as unknown as Array<{
+      change: string;
+      amountMinor: number | null;
+      source: string | null;
+    }>;
+    expect(items.some((i) => i.change === 'surcharge' && i.amountMinor !== null)).toBe(true);
+    // Every amount kept is in the PDF's own words.
+    expect(items.every((i) => i.amountMinor === null || (i.source ?? '').length > 0)).toBe(true);
   });
 });

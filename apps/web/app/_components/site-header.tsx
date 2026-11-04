@@ -5,6 +5,7 @@ import { requestTheme } from '@/lib/theme';
 import { MenuCloser } from './menu-closer';
 
 const SECTIONS: Array<[string, string]> = [
+  ['work', 'What it does'],
   ['crew', 'The crew'],
   ['how', 'How it works'],
   ['packages', 'Packages'],

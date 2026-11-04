@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  checkAdvisory,
   checkQuestionDraft,
   checkQuoteExtraction,
   checkQuoteReply,
@@ -375,5 +376,47 @@ describe('each price stays with its option', () => {
     expect(mismatchedTotal('Option B, via Doha, 2 days: AED 6,692 all-in', options)).toBe(
       "Option A's price is written next to option B",
     );
+  });
+});
+
+describe('advisory.extract checks (B264)', () => {
+  const text =
+    'Emergency Surcharge (EMS): USD 1,200 per container dry, USD 2,200 per container reefer. Effective 4 March 2026.';
+  const item = (amount: number, quote: string) => ({
+    change: 'surcharge' as const,
+    description: f('Emergency Surcharge (EMS)', 'Emergency Surcharge (EMS)'),
+    amount: f(amount, quote),
+    currency: f('USD', 'USD'),
+    basis: f('per_container' as const, 'per container'),
+    ports: [],
+    cargoTypes: [],
+    effectiveDate: f(null, null, 0),
+  });
+  const data = (items: ReturnType<typeof item>[]) => ({
+    isAdvisory: true,
+    carrier: f('Ocean carrier', null),
+    title: f('Emergency Surcharge', 'Emergency Surcharge'),
+    advisoryDate: f(null, null, 0),
+    effectiveDate: f('2026-03-04', 'Effective 4 March 2026'),
+    items,
+    confidence: 0.9,
+  });
+  const input = { from: null, subject: null, text, attachmentsText: null, today: '2026-03-06' };
+
+  it('an amount not in the text is "not stated"', () => {
+    const r = checkAdvisory(data([item(1500, 'USD 1,500')]), input, new Date('2026-03-06T08:00:00Z'));
+    expect(r.data.items[0]!.amount.value).toBeNull();
+  });
+
+  it('one surcharge with several amounts "per container" gets an unknown basis, never a sum', () => {
+    const r = checkAdvisory(
+      data([item(1200, 'USD 1,200'), item(2200, 'USD 2,200')]),
+      input,
+      new Date('2026-03-06T08:00:00Z'),
+    );
+    expect(r.data.items.map((i) => [i.amount.value, i.basis.value])).toEqual([
+      [1200, 'unknown'],
+      [2200, 'unknown'],
+    ]);
   });
 });

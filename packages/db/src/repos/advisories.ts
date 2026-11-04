@@ -152,6 +152,9 @@ export async function matchSubjects(scope: TenantDb, input: { today: string }) {
         quotes.tenantId,
         eq(quotes.status, 'sent'),
         sql`(${quotes.validUntil} is null or ${quotes.validUntil} >= ${input.today})`,
+        // A quote whose revision went out is replaced by it: only the revision is the customer's offer.
+        sql`not exists (select 1 from quotes r where r.tenant_id = ${quotes.tenantId}
+          and r.parent_quote_id = ${quotes.id} and r.status in ('sent', 'won'))`,
       ),
     );
   const carriers = await db

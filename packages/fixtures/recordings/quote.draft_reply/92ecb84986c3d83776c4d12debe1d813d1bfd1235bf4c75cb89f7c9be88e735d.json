@@ -1,0 +1,63 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "92ecb84986c3d83776c4d12debe1d813d1bfd1235bf4c75cb89f7c9be88e735d",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\",\"Includes Meridian Container Line's new surcharge as the carrier charges it\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Omar Haddad\",\"name\":\"Crescent Auto Parts\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties an",
+  "response": {
+    "data": {
+      "subject": "Re: Rates Jebel Ali to Nhava Sheva, 2 x 20",
+      "body": "Dear Mr. Haddad,\n\nThank you for reaching out. Please find below our quote for Jebel Ali to Nhava Sheva, revised for Meridian Container Line's new surcharge.\n\nOption A: direct, transit time 6 days – AED 11,476.38 all-in\nKey inclusions: Ocean freight and local charges, Emergency Operations Surcharge (EOS), 20ft container from 1 Nov\nKey exclusions: Duties and taxes\n\nThis quote is valid until Tue 10 Nov.\n\nAssumptions:\n- Rates subject to space and final dimensions\n- Includes Meridian Container Line's new surcharge as the carrier charges it\n\nPlease let us know if you would like to confirm this option.\n\nArwa Logistics",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A"
+      ],
+      "notes": null
+    },
+    "rawText": "{\"subject\":\"Re: Rates Jebel Ali to Nhava Sheva, 2 x 20\",\"body\":\"Dear Mr. Haddad,\\n\\nThank you for reaching out. Please find below our quote for Jebel Ali to Nhava Sheva, revised for Meridian Container Line's new surcharge.\\n\\nOption A: direct, transit time 6 days – AED 11,476.38 all-in\\nKey inclusions: Ocean freight and local charges, Emergency Operations Surcharge (EOS), 20ft container from 1 Nov\\nKey exclusions: Duties and taxes\\n\\nThis quote is valid until Tue 10 Nov.\\n\\nAssumptions:\\n- Rates subject to space and final dimensions\\n- Includes Meridian Container Line's new surcharge as the carrier charges it\\n\\nPlease let us know if you would like to confirm this option.\\n\\nArwa Logistics\",\"language\":\"en\",\"usedOptionLabels\":[\"Option A\"],\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 967,
+    "outputTokens": 211,
+    "thinkingTokens": 3882
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-11-04T22:14:40.373Z",
+  "latencyMs": 33428,
+  "input": {
+    "assumptions": [
+      "Rates subject to space and final dimensions",
+      "Includes Meridian Container Line's new surcharge as the carrier charges it"
+    ],
+    "channel": "email",
+    "customer": {
+      "contactName": "Omar Haddad",
+      "name": "Crescent Auto Parts"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "Ocean freight and local charges",
+          "Emergency Operations Surcharge (EOS), 20ft container from 1 Nov"
+        ],
+        "label": "Option A",
+        "routing": "direct",
+        "sellTotal": "AED 11,476.38",
+        "transitDays": "6 days"
+      }
+    ],
+    "originalMessageExcerpt": "Please quote 2 x 20ft Jebel Ali to Nhava Sheva, ready next week.",
+    "originalSubject": "Rates Jebel Ali to Nhava Sheva, 2 x 20",
+    "request": "Jebel Ali to Nhava Sheva, revised for Meridian Container Line's new surcharge",
+    "signature": "Arwa Logistics",
+    "styleRules": [
+      "Write \"all-in\" next to every price"
+    ],
+    "tone": "formal",
+    "validUntil": "Tue 10 Nov"
+  }
+}

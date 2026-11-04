@@ -712,10 +712,19 @@ test.describe('Landing page (M12)', () => {
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: 'Send quotes in minutes. Catch costly mistakes before they happen.',
+        name: 'Ask your suppliers for rates. Quote from the best one.',
       }),
     ).toBeVisible();
-    for (const id of ['crew', 'how', 'packages', 'security', 'visit'])
+    // M17: rate procurement leads, then quotes, Disruption Watch and the checks; tools stay as they are.
+    await expect(page.locator('#work h3')).toHaveText([
+      'Rate procurement',
+      'Quote drafting',
+      'Disruption Watch',
+      'Document and invoice checks',
+    ]);
+    await expect(page.getByText('Works alongside your tools. They stay as they are')).toBeVisible();
+    await expect(page.locator('main')).not.toContainText(/CargoWise|Logi-Sys|hours, not weeks/);
+    for (const id of ['work', 'crew', 'how', 'packages', 'security', 'visit'])
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     await expect(page.locator('#about')).toHaveCount(0);
     await expect(page.getByText('Data stored in the UAE')).toBeVisible();

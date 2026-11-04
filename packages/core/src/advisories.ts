@@ -370,14 +370,25 @@ const REGIONS: Array<[RegExp, string[]]> = [
 export function advisoryPlaces(words: string[]): { ports: string[]; unplaced: string[] } {
   const ports = new Set<string>();
   const unplaced: string[] = [];
+  const official = /^(the )?(kingdom|state|sultanate|republic|emirate) of (the )?/i;
   for (const w of words) {
-    const text = w.trim();
+    // "Kingdom of Saudi Arabia (Dammam, Jubail)": the ports in brackets when code knows them.
+    const bracket = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(w.trim());
+    const inner = bracket
+      ? bracket[2]!.split(/,|\band\b/).map((p) => resolveLocation(p.trim(), 'sea_fcl'))
+      : [];
+    if (inner.length && inner.every(Boolean)) {
+      inner.forEach((p) => ports.add(p!));
+      continue;
+    }
+    const text = (bracket ? bracket[1]! : w).trim().replace(official, '');
     if (!text || /^all( ports)?$/i.test(text)) continue;
-    const port = resolveLocation(text, 'sea_fcl');
-    const country = port ? null : countryCode(text.replace(/^(all )?(ports in |ports of )?/i, ''));
+    // A country first: "Bahrain" or "Kuwait" in an advisory means the whole country, not its main port.
+    const country = countryCode(text.replace(/^(all )?(ports in |ports of )?/i, ''));
+    const port = country ? null : resolveLocation(text, 'sea_fcl');
     const region = port || country ? null : REGIONS.find(([re]) => re.test(text))?.[1];
-    if (port) ports.add(port);
-    else if (country) ports.add(country);
+    if (country) ports.add(country);
+    else if (port) ports.add(port);
     else if (region) region.forEach((c) => ports.add(c));
     else unplaced.push(text);
   }

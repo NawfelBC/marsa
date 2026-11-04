@@ -55,7 +55,7 @@ export default async function AdvisoriesPage() {
     }),
   );
   const intro = (
-    <p className="meta" style={{ margin: 0 }}>
+    <p className="meta" style={{ margin: 0, maxWidth: '70ch' }}>
       Carriers’ advisories about surcharges, port changes, suspended bookings and free time. Emails are read
       when they arrive; add a PDF or pasted text below. What they touch is worked out from your open quotes,
       shipments and supplier offers.
@@ -85,7 +85,7 @@ export default async function AdvisoriesPage() {
                     key={r.id}
                     href={href(r.id)}
                     title={`${r.carrier}: ${r.title}`}
-                    meta={`${r.date} · ${r.affects}`}
+                    meta={`${r.date} · ${r.status.word} · ${r.affects}`}
                   />
                 ))}
               </MobileList>

@@ -127,6 +127,28 @@ test('what the audience sees after the scenarios', async ({ page }) => {
   await expect(answer.getByRole('button', { name: /^Source 1/ })).toBeVisible();
 });
 
+// M16 (B264): scenario 13's advisory read and matched; the two seeded Meridian advisories next to it; the
+// notices and revised quotes it drafted wait in Approvals.
+test('Disruption Watch: the advisory read, what it touches, its drafts in Approvals', async ({ page }) => {
+  await signedIn(page, DEMO.khalid, '/app/advisories');
+  const main = page.locator('main:visible');
+  await expect(main.getByText('Customer Advisory: War Risk Surcharge, Arabian Gulf').first()).toBeVisible();
+  await expect(main.getByText(/Emergency Operations Surcharge, Arabian Gulf/).first()).toBeVisible();
+  await main.getByText('Customer Advisory: War Risk Surcharge, Arabian Gulf').first().click();
+  await expect(page).toHaveURL(/\/app\/advisories\/[0-9a-f-]{36}$/);
+  await expect(main.getByText(/open quotes?, \d+ shipments? affected/).first()).toBeVisible({
+    timeout: WAIT,
+  });
+  await expect(main.getByText(/War Risk Surcharge \(WRS\)/).first()).toBeVisible();
+  await expect(main.getByText(/Notices to the customers and revised quotes were drafted/)).toBeVisible({
+    timeout: WAIT,
+  });
+  await page.goto('/app/approvals');
+  await expect(
+    main.getByText(/about Meridian Container Line’s update|about Meridian Container Line's update/).first(),
+  ).toBeVisible();
+});
+
 // M15 (B259, B260): scenarios 11 and 12 past their first step. The batch is approved; the simulated
 // suppliers answer (fast); their offers are read and compared per leg and the quote drafted from the best
 // of each; Maas's WhatsApp text, pasted, prices it again. Scenario 12 is all-in from agents in China.

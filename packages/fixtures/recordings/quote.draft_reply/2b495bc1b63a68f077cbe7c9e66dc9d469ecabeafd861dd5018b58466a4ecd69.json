@@ -1,0 +1,64 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "2b495bc1b63a68f077cbe7c9e66dc9d469ecabeafd861dd5018b58466a4ecd69",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\",\"Includes Meridian Container Line's new surcharge as the carrier charges it\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Sami Nasser\",\"name\":\"Jumeirah Interiors\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties and",
+  "response": {
+    "data": {
+      "subject": "Re: Rate request: Sea Jebel Ali to Nhava Sheva",
+      "body": "Dear Mr. Sami Nasser,\n\nThank you for your request regarding the shipment from Jebel Ali to Nhava Sheva, revised for Meridian Container Line's new surcharge. Our offer is below:\n\nOption A (direct): AED 11,360.88 all-in\nKey inclusions: Ocean freight and local charges, War Risk Surcharge (WRS) from 30 Oct\nKey exclusions: Duties and taxes\n\nRates are valid until Tue 3 Nov.\nSubject to the following assumptions:\n- Rates subject to space and final dimensions\n- Includes Meridian Container Line's new surcharge as the carrier charges it\n\nPlease let us know if you would like to proceed with this option.\n\nSara Thomas\nKanzara Cargo Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Rate request: Sea Jebel Ali to Nhava Sheva\",\n  \"body\": \"Dear Mr. Sami Nasser,\\n\\nThank you for your request regarding the shipment from Jebel Ali to Nhava Sheva, revised for Meridian Container Line's new surcharge. Our offer is below:\\n\\nOption A (direct): AED 11,360.88 all-in\\nKey inclusions: Ocean freight and local charges, War Risk Surcharge (WRS) from 30 Oct\\nKey exclusions: Duties and taxes\\n\\nRates are valid until Tue 3 Nov.\\nSubject to the following assumptions:\\n- Rates subject to space and final dimensions\\n- Includes Meridian Container Line's new surcharge as the carrier charges it\\n\\nPlease let us know if you would like to proceed with this option.\\n\\nSara Thomas\\nKanzara Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1177,
+    "outputTokens": 232,
+    "thinkingTokens": 787
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-11-04T22:19:14.480Z",
+  "latencyMs": 8488,
+  "input": {
+    "assumptions": [
+      "Rates subject to space and final dimensions",
+      "Includes Meridian Container Line's new surcharge as the carrier charges it"
+    ],
+    "channel": "email",
+    "customer": {
+      "contactName": "Sami Nasser",
+      "name": "Jumeirah Interiors"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "Ocean freight and local charges",
+          "War Risk Surcharge (WRS) from {{day+3}}"
+        ],
+        "label": "Option A",
+        "routing": "direct",
+        "sellTotal": "AED 11,360.88",
+        "transitDays": null
+      }
+    ],
+    "originalMessageExcerpt": "Hi, Please quote sea freight (FCL) from Jebel Ali to Nhava Sheva: 2 x 20GP, flat-packed furniture. Ready this week. Thanks, Sami Nasser Jumeirah Interiors",
+    "originalSubject": "Rate request: Sea Jebel Ali to Nhava Sheva",
+    "request": "Jebel Ali to Nhava Sheva, revised for Meridian Container Line's new surcharge",
+    "signature": "Sara Thomas\nKanzara Cargo Services",
+    "styleRules": [
+      "Write \"all-in\" next to every price"
+    ],
+    "tone": "formal",
+    "validUntil": "{{day+7}}"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

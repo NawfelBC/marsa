@@ -21,11 +21,11 @@ export function generateMetadata(): Metadata {
     alternates: { canonical: `${new URL(env().MARKETING_URL ?? env().APP_URL).origin}/` },
     robots: { index: true, follow: true },
     description:
-      'Marsa is the AI back office for Gulf freight forwarders. It reads your emails, documents and invoices, prices quotes from your own rate sheets and flags errors. Your team approves every step.',
+      'Marsa asks your suppliers for rates, compares their replies all-in and drafts the quote from your margin rules. It also watches carrier advisories and checks documents and invoices. Your team approves every step.',
     openGraph: {
       title: 'Marsa · AI crew for Gulf freight forwarders',
       description:
-        'Send quotes in minutes. Catch costly mistakes before they happen. Data stored in the UAE; nothing leaves without your approval.',
+        'Ask your suppliers for rates. Quote from the best one. Data stored in the UAE; nothing leaves without your approval.',
       type: 'website',
       images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Marsa' }],
     },
@@ -67,7 +67,7 @@ const CREW: Array<{ team: string; pkg: string; roles: Array<[string, string]> }>
     roles: [
       ['Operations Coordinator', 'Links every email and file to the right shipment'],
       ['Documentation Officer', 'Cross-checks B/Ls, invoices and packing lists'],
-      ['Shipment Controller', 'Chases missing documents before they cause delays'],
+      ['Shipment Controller', 'Chases missing documents and watches carrier advisories'],
       ['Accounts Payable Officer', 'Checks supplier invoices and VAT, posts them'],
       ['Chief of Staff', 'Sends the owner a brief every morning'],
     ],
@@ -77,7 +77,7 @@ const CREW: Array<{ team: string; pkg: string; roles: Array<[string, string]> }>
     pkg: 'Growth',
     roles: [
       ['Pricing Officer', 'Prices quote requests from your own rate sheets'],
-      ['Procurement Officer', 'Gets and compares rates from overseas partners'],
+      ['Procurement Officer', 'Asks your suppliers for rates and compares their replies all-in'],
       ['Sales Coordinator', 'Follows up every quote and quiet customer'],
       ['Customer Service Officer', 'Answers your customers on WhatsApp, day and night'],
     ],
@@ -88,7 +88,7 @@ const CREW: Array<{ team: string; pkg: string; roles: Array<[string, string]> }>
     roles: [
       ['Cost Controller', 'Finds costs never billed to customers'],
       ['Credit Controller', 'Politely chases overdue customer invoices'],
-      ['Tender Analyst', 'Prices big Excel tenders in hours, not weeks'],
+      ['Tender Analyst', 'Prices big Excel tenders lane by lane from your rates'],
       ['Knowledge Officer', 'Answers your staff’s process questions'],
     ],
   },
@@ -142,10 +142,46 @@ const PACKAGES: Array<{ name: string; sub: string; items: string[]; featured?: b
   },
 ];
 
+// What Marsa does, in the order owners ask about it (M17): rates first, then the quote, then carrier
+// changes, then the checks. Each line is something the crew does today.
+const WORK: Array<{ title: string; text: string; points: string[] }> = [
+  {
+    title: 'Rate procurement',
+    text: 'No valid rate, or cargo that is dangerous, out of gauge or reefer: the Procurement Officer picks the right suppliers for each leg and drafts one email each, with every cargo fact.',
+    points: [
+      'You approve the batch before anything goes out',
+      'Replies by email, PDF, Excel or a WhatsApp message you paste',
+      'Compared all-in, with missing charges and short validity flagged',
+    ],
+  },
+  {
+    title: 'Quote drafting',
+    text: 'The Pricing Officer prices from your rate sheets or the best supplier offer, through your margin rules, and drafts the reply to your customer.',
+    points: ['Every number from your rates, never made up', 'Quote validity never past the supplier’s'],
+  },
+  {
+    title: 'Disruption Watch',
+    text: 'A carrier’s advisory, a new surcharge or a port switch, is read when it arrives or when you paste it.',
+    points: [
+      'Which open quotes, shipments and supplier offers it touches',
+      'A notice to each customer and a revised quote, drafted for you',
+    ],
+  },
+  {
+    title: 'Document and invoice checks',
+    text: 'B/Ls, invoices and packing lists are cross-checked field by field, and supplier invoices line by line before you pay.',
+    points: ['The correction email drafted', 'Overcharges flagged before payment'],
+  },
+];
+
 const FAQ: Array<[string, string]> = [
   [
     'Do we have to change our system?',
-    'No. Marsa runs alongside whatever you use today, whether that’s CargoWise, Logi-Sys, Zoho Books or Excel. Approved work comes back as a file your system imports in one click, and where your system allows it, we connect it directly during setup.',
+    'No. Marsa works alongside what you use today, whether that’s Zoho Books, Excel or your TMS. They stay as they are.',
+  ],
+  [
+    'Does it email our suppliers by itself?',
+    'Only after your team approves the batch. Each supplier gets one email from your own mailbox, and a follow-up after four working hours if they have not replied.',
   ],
   [
     'What if the AI makes a mistake?',
@@ -245,11 +281,13 @@ export default async function HomePage() {
             <div className="site-hero-copy">
               <span className="site-eyebrow">AI operations for Gulf freight forwarders</span>
               <h1 id="hero-h" className="site-h1">
-                Send quotes in minutes. Catch costly mistakes before they happen.
+                Ask your suppliers for rates. Quote from the best one.
               </h1>
               <p className="site-lead">
-                Marsa reads your emails, documents and invoices, prices quotes from your own rate sheets and
-                flags errors. Your team approves every step. We set it up and run it for you.
+                Marsa emails your carriers, NVOCCs and agents for a price, reads what they send back, compares
+                the offers all-in and drafts the quote with your margin. It also watches carrier advisories
+                and checks your documents and invoices. Your team approves every step. We set it up and run it
+                for you.
               </p>
               <div className="site-ctas">
                 <a className="btn btn-primary" href="#visit">
@@ -283,14 +321,21 @@ export default async function HomePage() {
                 <div className="site-prow">
                   <span className="site-dot" aria-hidden="true" />
                   <div className="site-prow-main">
-                    <span>Pricing Officer · drafted in 41 s</span>
+                    <span>Procurement Officer · 5 of 6 suppliers replied</span>
                     <b>
-                      Air, Dubai → Frankfurt · <span className="num">AED 5,816</span>
+                      Sea, Jebel Ali → Rotterdam · <span className="num">AED 20,688</span> all-in
                     </b>
                   </div>
                   <span className="btn btn-primary site-fake-btn" aria-hidden="true">
                     Approve
                   </span>
+                </div>
+                <div className="site-prow">
+                  <span className="site-dot" aria-hidden="true" />
+                  <div className="site-prow-main">
+                    <span>Shipment Controller · carrier advisory</span>
+                    <b>New surcharge: 2 open quotes, 3 shipments affected</b>
+                  </div>
                 </div>
                 <div className="site-prow">
                   <span className="site-dot" aria-hidden="true" />
@@ -302,19 +347,8 @@ export default async function HomePage() {
                     </b>
                   </div>
                 </div>
-                <div className="site-prow">
-                  <span className="site-dot" aria-hidden="true" />
-                  <div className="site-prow-main">
-                    <span>Accounts Payable Officer</span>
-                    <b>
-                      Invoice total <span className="num">AED 2,150</span> above its lines
-                    </b>
-                  </div>
-                </div>
                 <div className="site-approvals-foot">
-                  <span>
-                    Median first reply to a quote request <strong className="num">14 min</strong>
-                  </span>
+                  <span>Your team decides</span>
                   <span>Sample data</span>
                 </div>
               </div>
@@ -333,10 +367,10 @@ export default async function HomePage() {
 
           <section className="site-wrap site-tools-row" aria-label="Tools">
             <p className="site-tools">
-              <span>Runs alongside the tools your team already uses</span>
-              <b>Outlook</b>
-              <b>WhatsApp</b>
+              <span>Works alongside your tools. They stay as they are</span>
+              <b>Zoho Books</b>
               <b>Excel</b>
+              <b>Your TMS</b>
             </p>
           </section>
         </div>
@@ -349,26 +383,47 @@ export default async function HomePage() {
           />
           <div className="site-grid3">
             <div className="site-cell">
-              <h3>Quotes go out hours later</h3>
+              <h3>Rates take hours to collect</h3>
               <p>
-                Someone reads the email, opens the rate sheet, asks overseas partners, builds the price. The
-                fastest forwarder often wins the job.
+                Someone emails five suppliers, waits, chases the silent ones and copies every reply into a
+                sheet. The fastest forwarder often wins the job.
               </p>
             </div>
             <div className="site-cell">
-              <h3>Documents are checked by eye</h3>
+              <h3>Carrier changes slip through</h3>
               <p>
-                One swapped digit between the B/L and the packing list means amendment fees, customs holds and
-                storage costs.
+                A new emergency surcharge or a port switch lands in one inbox. The quotes and shipments it
+                touches are found later, when the invoice arrives.
               </p>
             </div>
             <div className="site-cell">
-              <h3>Supplier invoices are paid on trust</h3>
+              <h3>Documents and invoices are checked by eye</h3>
               <p>
-                Totals that don’t add up, missing tax numbers, charges never billed to the customer. Nobody
-                has time to check every line.
+                One swapped digit between the B/L and the packing list, or an invoice total that doesn’t add
+                up, means fees, holds and money paid twice.
               </p>
             </div>
+          </div>
+        </section>
+
+        <section id="work" className="site-wrap site-sec" aria-labelledby="work-h">
+          <SectionHead
+            id="work-h"
+            eyebrow="What it does"
+            title="From the rate request to the quote, and everything that changes after."
+          />
+          <div className="site-grid4">
+            {WORK.map((w) => (
+              <div key={w.title} className="site-cell">
+                <h3>{w.title}</h3>
+                <p>{w.text}</p>
+                <ul className="site-cks">
+                  {w.points.map((point) => (
+                    <Tick key={point}>{point}</Tick>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -414,6 +469,7 @@ export default async function HomePage() {
               <ul className="site-cks">
                 <Tick>The original email, with the words it used highlighted</Tick>
                 <Tick>A price breakdown line by line, with rate sheet and validity</Tick>
+                <Tick>Every supplier offer linked to the supplier’s own words</Tick>
                 <Tick>Automatic checks: hazardous cargo, expired rates, margin floor</Tick>
                 <Tick>Every correction your team makes teaches the crew</Tick>
               </ul>
@@ -554,7 +610,7 @@ export default async function HomePage() {
           <div className="site-cta">
             <div className="site-cta-glow" aria-hidden="true" />
             <div className="site-cta-copy">
-              <h2 id="visit-h">See your own emails turned into quotes, in 20 minutes.</h2>
+              <h2 id="visit-h">See your own rate requests answered and quoted, in a 20-minute visit.</h2>
               <p>
                 We come to your office in Dubai, run a live demo on your real requests, and show you where
                 your crew would save the most.

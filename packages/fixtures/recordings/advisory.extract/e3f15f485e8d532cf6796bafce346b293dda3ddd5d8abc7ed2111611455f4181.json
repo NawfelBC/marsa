@@ -1,0 +1,200 @@
+{
+  "promptKey": "advisory.extract",
+  "promptVersion": 1,
+  "key": "e3f15f485e8d532cf6796bafce346b293dda3ddd5d8abc7ed2111611455f4181",
+  "inputPreview": "{\"attachmentsText\":null,\"from\":null,\"subject\":null,\"text\":\"Subject: Customer Advisory – Emergency Operations Surcharge (EOS), Arabian Gulf Dear valued customer, Due to continued disruption to vessel operations in the region, Meridian Container Line will apply an Emergency Operations Surcharge (EOS) ",
+  "response": {
+    "data": {
+      "isAdvisory": true,
+      "carrier": {
+        "value": "Meridian Container Line",
+        "confidence": 1,
+        "source": {
+          "quote": "Meridian Container Line will apply an Emergency Operations Surcharge",
+          "page": null
+        }
+      },
+      "title": {
+        "value": "Customer Advisory – Emergency Operations Surcharge (EOS), Arabian Gulf",
+        "confidence": 1,
+        "source": {
+          "quote": "Customer Advisory – Emergency Operations Surcharge (EOS), Arabian Gulf",
+          "page": null
+        }
+      },
+      "advisoryDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "effectiveDate": {
+        "value": "2026-11-01",
+        "confidence": 1,
+        "source": {
+          "quote": "effective 1 November 2026.",
+          "page": null
+        }
+      },
+      "items": [
+        {
+          "change": "surcharge",
+          "description": {
+            "value": "Emergency Operations Surcharge (EOS), 20ft container",
+            "confidence": 1,
+            "source": {
+              "quote": "EOS: USD 175 per 20ft and USD 350 per 40ft container.",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 175,
+            "confidence": 1,
+            "source": {
+              "quote": "EOS: USD 175 per 20ft",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "EOS: USD 175 per 20ft",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_20",
+            "confidence": 1,
+            "source": {
+              "quote": "EOS: USD 175 per 20ft",
+              "page": null
+            }
+          },
+          "ports": [
+            "UAE ports"
+          ],
+          "cargoTypes": [],
+          "effectiveDate": {
+            "value": "2026-11-01",
+            "confidence": 1,
+            "source": {
+              "quote": "effective 1 November 2026.",
+              "page": null
+            }
+          }
+        },
+        {
+          "change": "surcharge",
+          "description": {
+            "value": "Emergency Operations Surcharge (EOS), 40ft container",
+            "confidence": 1,
+            "source": {
+              "quote": "EOS: USD 175 per 20ft and USD 350 per 40ft container.",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 350,
+            "confidence": 1,
+            "source": {
+              "quote": "and USD 350 per 40ft container.",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "and USD 350 per 40ft container.",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_40",
+            "confidence": 1,
+            "source": {
+              "quote": "and USD 350 per 40ft container.",
+              "page": null
+            }
+          },
+          "ports": [
+            "UAE ports"
+          ],
+          "cargoTypes": [],
+          "effectiveDate": {
+            "value": "2026-11-01",
+            "confidence": 1,
+            "source": {
+              "quote": "effective 1 November 2026.",
+              "page": null
+            }
+          }
+        },
+        {
+          "change": "surcharge",
+          "description": {
+            "value": "peak season surcharge",
+            "confidence": 1,
+            "source": {
+              "quote": "A peak season surcharge will also apply; the amount will follow in a separate notice.",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": "the amount will follow in a separate notice.",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "unknown",
+            "confidence": 1,
+            "source": {
+              "quote": "A peak season surcharge will also apply; the amount will follow in a separate notice.",
+              "page": null
+            }
+          },
+          "ports": [],
+          "cargoTypes": [],
+          "effectiveDate": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "confidence": 1
+    },
+    "rawText": "{\n  \"isAdvisory\": true,\n  \"carrier\": {\n    \"value\": \"Meridian Container Line\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Meridian Container Line will apply an Emergency Operations Surcharge\",\n      \"page\": null\n    }\n  },\n  \"title\": {\n    \"value\": \"Customer Advisory – Emergency Operations Surcharge (EOS), Arabian Gulf\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Customer Advisory – Emergency Operations Surcharge (EOS), Arabian Gulf\",\n      \"page\": null\n    }\n  },\n  \"advisoryDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"effectiveDate\": {\n    \"value\": \"2026-11-01\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"effective 1 November 2026.\",\n      \"page\": null\n    }\n  },\n  \"items\": [\n    {\n      \"change\": \"surcharge\",\n      \"description\": {\n        \"value\": \"Emergency Operations Surcharge (EOS), 20ft container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"EOS: USD 175 per 20ft and USD 350 per 40ft container.\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 175,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"EOS: USD 175 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"EOS: USD 175 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_20\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"EOS: USD 175 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"ports\": [\n        \"UAE ports\"\n      ],\n      \"cargoTypes\": [],\n      \"effectiveDate\": {\n        \"value\": \"2026-11-01\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"effective 1 November 2026.\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"change\": \"surcharge\",\n      \"description\": {\n        \"value\": \"Emergency Operations Surcharge (EOS), 40ft container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"EOS: USD 175 per 20ft and USD 350 per 40ft container.\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 350,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"and USD 350 per 40ft container.\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"and USD 350 per 40ft container.\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_40\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"and USD 350 per 40ft container.\",\n          \"page\": null\n        }\n      },\n      \"ports\": [\n        \"UAE ports\"\n      ],\n      \"cargoTypes\": [],\n      \"effectiveDate\": {\n        \"value\": \"2026-11-01\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"effective 1 November 2026.\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"change\": \"surcharge\",\n      \"description\": {\n        \"value\": \"peak season surcharge\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"A peak season surcharge will also apply; the amount will follow in a separate notice.\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": null,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"the amount will follow in a separate notice.\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"A peak season surcharge will also apply; the amount will follow in a separate notice.\",\n          \"page\": null\n        }\n      },\n      \"ports\": [],\n      \"cargoTypes\": [],\n      \"effectiveDate\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1070,
+    "outputTokens": 1310
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T22:14:06.898Z",
+  "latencyMs": 3956,
+  "input": {
+    "attachmentsText": null,
+    "from": null,
+    "subject": null,
+    "text": "Subject: Customer Advisory – Emergency Operations Surcharge (EOS), Arabian Gulf Dear valued customer, Due to continued disruption to vessel operations in the region, Meridian Container Line will apply an Emergency Operations Surcharge (EOS) on all cargo to and from UAE ports, effective 1 November 2026. EOS: USD 175 per 20ft and USD 350 per 40ft container. A peak season surcharge will also apply; the amount will follow in a separate notice. Meridian Container Line, Customer Service",
+    "today": "2026-10-27"
+  }
+}

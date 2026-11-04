@@ -5,7 +5,7 @@ import { FREIGHT_TERMS } from '@marsa/core/freight';
 import { locodeName } from '@marsa/core/locodes';
 import { longDate } from '@marsa/core/metrics';
 import { advisoriesRepo, filesRepo, inboxRepo, tenantsRepo } from '@marsa/db';
-import { DataTable, MobileList, MobileListItem, Section, StatusDot, Term } from '@marsa/ui';
+import { Breadcrumbs, DataTable, MobileList, MobileListItem, Section, StatusDot, Term } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAppUser } from '@/lib/session';
@@ -92,7 +92,6 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
         ? 'Email from the carrier'
         : 'Pasted text';
   const title = row.title ?? (row.status === 'reading' ? 'Being read' : 'Carrier advisory');
-  const heading = row.carrierName ? `${row.carrierName}: ${title}` : title;
   const dates = [
     row.advisoryDate
       ? `Issued ${isoDay(row.advisoryDate)}`
@@ -179,7 +178,9 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
       None of your open quotes, active shipments or open supplier offers is on this carrier and these ports.
     </p>
   );
-  const affectedTitle = impact?.headline ?? 'What it affects';
+  // "1 open quote, 1 shipment affected": the carrier is in the line above.
+  const counted = impact?.headline.replace(/^.* update: /, '') ?? 'What it affects';
+  const affectedTitle = counted.charAt(0).toUpperCase() + counted.slice(1);
 
   return (
     <AppScreen
@@ -194,7 +195,7 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
                 {title}
               </h1>
               <p className="meta" style={{ margin: '4px 0 0' }}>
-                {dates} · {source}
+                {[row.carrierName, dates, source].filter(Boolean).join(' · ')}
               </p>
             </div>
             {state}
@@ -241,12 +242,18 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
       }}
       desktop={
         <div className="stack" style={{ gap: 16 }}>
-          <header className="list-head">
-            <div className="list-title">
-              <h1 className="h1 sm">{heading}</h1>
-              <span className="meta">
-                {dates} · {source}
-              </span>
+          <header className="stack" style={{ gap: 10 }}>
+            <Breadcrumbs
+              items={[
+                { label: 'Carrier advisories', href: '/app/advisories' },
+                { label: row.carrierName ?? 'Advisory' },
+              ]}
+            />
+            <div className="detail-head">
+              <div className="stack" style={{ gap: 6, minWidth: 0 }}>
+                <h1 className="h1 detail-title">{title}</h1>
+                <span className="meta">{[row.carrierName, dates, source].filter(Boolean).join(' · ')}</span>
+              </div>
             </div>
           </header>
           {state}
@@ -277,7 +284,12 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
                           ),
                       },
                       { key: 'customer', header: 'Customer', render: (r) => r.customer },
-                      { key: 'why', header: 'Why', render: (r) => r.why },
+                      {
+                        key: 'why',
+                        header: 'Why',
+                        wrap: true,
+                        render: (r) => r.why,
+                      },
                       {
                         key: 'impact',
                         header: `Impact (${tenant.currency})`,
@@ -301,14 +313,24 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
                   rowKey={(r) => r.key}
                   columns={[
                     { key: 'change', header: 'Change', muted: true, render: (r) => r.change },
-                    { key: 'title', header: 'What', strong: true, render: (r) => r.title },
+                    { key: 'title', header: 'What', strong: true, wrap: true, render: (r) => r.title },
                     { key: 'amount', header: 'Amount', render: (r) => r.amount },
                     { key: 'where', header: 'Where', render: (r) => r.where },
-                    { key: 'cargo', header: 'Cargo', muted: true, render: (r) => r.cargo },
+                    ...(items.some((i) => i.cargo !== 'All cargo')
+                      ? [
+                          {
+                            key: 'cargo',
+                            header: 'Cargo',
+                            muted: true,
+                            render: (r: (typeof items)[number]) => r.cargo,
+                          },
+                        ]
+                      : []),
                     { key: 'from', header: 'From', render: (r) => r.from },
                     {
                       key: 'source',
                       header: 'The carrier’s words',
+                      wrap: true,
                       muted: true,
                       render: (r) => (r.source ? `“${r.source}”` : '—'),
                     },

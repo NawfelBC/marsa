@@ -1996,3 +1996,66 @@ extended, not duplicated. Decisions B251+.
     stated validity does not cap the quote's validity.
   - To reverse: each is its own small change in `request-rates.ts`, `choose.ts`, `parse-reply.ts`,
     `partner-rates.ts`, `offers.ts`, `quote-checks.ts` and the 0037 migration.
+- **B264 (2026-11-05, Disruption Watch, M16).** A carrier's advisory becomes one row in `advisories`
+  (email, uploaded PDF, pasted text, or seed), read once by the Shipment Controller.
+  - Detection is code (`isAdvisoryEmail`): a carrier, supplier or agent writing about a change
+    (surcharge, port omission or switch, suspension, free time, detention, emergency...), or anyone whose
+    subject says "advisory" or "customer notice" and whose text names a change. Rate replies and quote
+    requests never are. No scraping of carrier sites.
+  - The AI (`advisory.extract`, fast tier) lists the items with their source lines. Code checks every
+    amount against the text ("amount not stated" otherwise), places the ports (port, country first for a
+    name that is both, sea region, "Kingdom of X (Port, Port)"), turns a table row's size into the basis
+    ("EMS 20' Dry" → per 20'), keeps a "Dry" row for general cargo only, and makes the basis unknown when
+    one surcharge "per container" has several amounts (never a sum). Proven on a real public carrier
+    advisory PDF read live (ONE's Persian Gulf Emergency Surcharge of 6 March 2026, four rows by
+    container type); that PDF and its recording are not committed (they are the carrier's).
+  - Matching is code (`matchAdvisory`), worked out when a page is read and when drafting, so it never
+    goes stale: sent quotes still valid on the item's date with an option on that carrier, shipments not
+    sailed (a surcharge or suspension) or not arrived (a port or schedule change), and the latest
+    supplier offers of open rate requests. A surcharge for a size the job does not have does not touch it.
+    The AED impact is computed only when every applying item has an amount and a countable basis.
+  - Drafting happens once per advisory (`markDrafted`), automatically after an emailed advisory that
+    touches something, or by "Draft notices and revised quotes" for one added by hand or seeded:
+    - a notice to each affected customer, in code's words, in their quote's thread when there is one
+      (`send_email`, Shipment Controller);
+    - for a sent quote, a revised child quote with each priced surcharge as a line at cost on the options
+      on that carrier (sell equals cost, the margin unchanged), drafted like any quote.
+    Both wait in Approvals.
+  - Demo: two seeded Meridian Container Line advisories (an emergency surcharge from day +2, a Jebel Ali
+    → Khor Fakkan switch with shorter free time from day +7). Two background FCL exports from Jebel Ali,
+    one FCL import into it, and two of today's sent FCL quotes from Jebel Ali (Q-1185, Q-1193) are put on
+    Meridian in a last pass without a random stream (`onMeridian`), so every canonical value stays.
+    Scenario 13 is Meridian's war risk surcharge email arriving live.
+  - Known limits: the notice is in English; an advisory's effect on a shipment's own costs (a supplier
+    invoice to come) is named, not booked; WhatsApp-forwarded advisories go through "Add a carrier
+    advisory".
+  - To reverse: drop the `advisory.read` downstream in the coordinator and the two jobs; the table and
+    pages can stay empty.
+- **B265 (2026-11-05, landing page repositioned, M17).** `/` now leads with rate procurement, then quote
+  drafting, Disruption Watch, then document and invoice checks (a new "What it does" section, `#work`,
+  first in the header menu). Claim by claim, each checked against the code:
+  - "Ask your suppliers for rates. Quote from the best one." and the lead: `requestRates` drafts one email
+    per supplier per leg, `parseRateReply` reads email, PDF, Excel and pasted WhatsApp text or a
+    screenshot, `compareOffers` totals all-in in the company currency, `priceFromPartnerRates` drafts the
+    quote through the margin rules. Built and tested (M15).
+  - "You approve the batch before anything goes out", "Only after your team approves the batch":
+    `send_rate_requests` approval, sent only by the approval executor (D4).
+  - "from your own mailbox, and a follow-up after four working hours": the connected Microsoft 365
+    mailbox (`GraphEmailAdapter`); `procurement.followUpAfterBusinessHours` defaults to 4, on the
+    company's working days. In the demo nothing leaves (demo outbox).
+  - "Compared all-in, with missing charges and short validity flagged": `offerFlags`.
+  - "Quote validity never past the supplier's": the quote's validity is the earliest stated supplier
+    validity across the legs. An offer with no stated validity does not cap it (B263): the claim is
+    about a stated validity.
+  - Disruption Watch lines: B264. Detection, matching, notices and revised quotes are built and tested.
+  - "Works alongside your tools. They stay as they are: Zoho Books, Excel, Your TMS": no integration is
+    implied. The old FAQ's CargoWise and Logi-Sys names (other products) and "we connect it directly
+    during setup" are gone, so are "hours, not weeks" (Tender Analyst) and the hero's "median first reply
+    14 min" (a number not measured for a client).
+  - The hero's cards stay an illustration labelled "Sample data" (fictional lane and figures from the
+    demo's scenario 11 and the seeded advisories).
+  - Kept unchanged, verified before: "Data stored in the UAE", "Not used for AI training", Arabic reading.
+    No logos, testimonials, invented statistics or competitor names.
+  - These claims are true of the deployed app only once M15 and M16 are deployed: the landing goes out
+    with the same deploy.
+  - To reverse: the previous copy is in git (`app/page.tsx` before this entry).

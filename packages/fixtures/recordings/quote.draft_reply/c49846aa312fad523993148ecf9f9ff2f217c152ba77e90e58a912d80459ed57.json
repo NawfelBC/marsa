@@ -1,0 +1,64 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "c49846aa312fad523993148ecf9f9ff2f217c152ba77e90e58a912d80459ed57",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\",\"Includes Meridian Container Line's new surcharge as the carrier charges it\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Karim Haddad\",\"name\":\"Crescent Auto Parts\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties a",
+  "response": {
+    "data": {
+      "subject": "Re: Rate request: Sea Jebel Ali to Nhava Sheva",
+      "body": "Dear Mr. Haddad,\n\nThank you for your request regarding Jebel Ali to Nhava Sheva, revised for Meridian Container Line's new surcharge. Our offer is below.\n\nOption A: direct, AED 10,741.88 all-in.\nKey inclusions: Ocean freight and local charges; War Risk Surcharge (WRS) from 30 Oct.\nKey exclusions: Duties and taxes.\n\nRates are valid until Tue 3 Nov.\nAssumptions:\n- Rates subject to space and final dimensions\n- Includes Meridian Container Line's new surcharge as the carrier charges it\n\nPlease confirm the option you prefer.\n\nSara Thomas\nKanzara Cargo Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A"
+      ],
+      "notes": null
+    },
+    "rawText": "{\"subject\":\"Re: Rate request: Sea Jebel Ali to Nhava Sheva\",\"body\":\"Dear Mr. Haddad,\\n\\nThank you for your request regarding Jebel Ali to Nhava Sheva, revised for Meridian Container Line's new surcharge. Our offer is below.\\n\\nOption A: direct, AED 10,741.88 all-in.\\nKey inclusions: Ocean freight and local charges; War Risk Surcharge (WRS) from 30 Oct.\\nKey exclusions: Duties and taxes.\\n\\nRates are valid until Tue 3 Nov.\\nAssumptions:\\n- Rates subject to space and final dimensions\\n- Includes Meridian Container Line's new surcharge as the carrier charges it\\n\\nPlease confirm the option you prefer.\\n\\nSara Thomas\\nKanzara Cargo Services\",\"language\":\"en\",\"usedOptionLabels\":[\"Option A\"],\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1178,
+    "outputTokens": 193,
+    "thinkingTokens": 2004
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-11-04T22:19:05.624Z",
+  "latencyMs": 17294,
+  "input": {
+    "assumptions": [
+      "Rates subject to space and final dimensions",
+      "Includes Meridian Container Line's new surcharge as the carrier charges it"
+    ],
+    "channel": "email",
+    "customer": {
+      "contactName": "Karim Haddad",
+      "name": "Crescent Auto Parts"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "Ocean freight and local charges",
+          "War Risk Surcharge (WRS) from {{day+3}}"
+        ],
+        "label": "Option A",
+        "routing": "direct",
+        "sellTotal": "AED 10,741.88",
+        "transitDays": null
+      }
+    ],
+    "originalMessageExcerpt": "Hi, Please quote sea freight (FCL) from Jebel Ali to Nhava Sheva: 2 x 20GP, auto spare parts. Ready this week. Thanks, Karim Haddad Crescent Auto Parts",
+    "originalSubject": "Rate request: Sea Jebel Ali to Nhava Sheva",
+    "request": "Jebel Ali to Nhava Sheva, revised for Meridian Container Line's new surcharge",
+    "signature": "Sara Thomas\nKanzara Cargo Services",
+    "styleRules": [
+      "Write \"all-in\" next to every price"
+    ],
+    "tone": "formal",
+    "validUntil": "{{day+7}}"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -14,10 +14,10 @@ import {
   type CargoKind,
   type Impact,
 } from '@marsa/core/advisories';
-import { floorFor, quoteChecks, type QuoteOption } from '@marsa/core/freight';
+import { containerSizeIn, floorFor, quoteChecks, type QuoteOption } from '@marsa/core/freight';
 import { currencyExponent, formatMoney } from '@marsa/core/format';
 import { displayOrganizationName } from '@marsa/core/names';
-import { localDateString } from '@marsa/core/time';
+import { addDays, localDateString } from '@marsa/core/time';
 import {
   advisoriesRepo,
   filesRepo,
@@ -116,9 +116,18 @@ export function itemsOf(x: Extraction): AdvisoryItem[] {
     const currency = i.currency.value?.toUpperCase() ?? null;
     const amount = i.amount.value;
     const places = advisoryPlaces(i.ports);
-    const basis = (ADVISORY_BASES as readonly string[]).includes(i.basis.value ?? '')
+    const said = (ADVISORY_BASES as readonly string[]).includes(i.basis.value ?? '')
       ? (i.basis.value as AdvisoryBasis)
       : 'unknown';
+    // A table row by container type ("EMS 20' Dry"): its size, read by code, is the basis.
+    const size = containerSizeIn(i.description.value);
+    const basis: AdvisoryBasis =
+      said === 'per_container' && size ? (size === '20' ? 'per_20' : 'per_40') : said;
+    // A "Dry" row next to reefer and hazardous rows is for general cargo only, never both.
+    const cargo =
+      i.cargoTypes.length === 0 && /\bdry\b/i.test(i.description.value ?? '')
+        ? (['general'] as CargoKind[])
+        : (i.cargoTypes as CargoKind[]);
     return {
       change: i.change,
       title: i.description.value ?? 'Change',
@@ -130,7 +139,7 @@ export function itemsOf(x: Extraction): AdvisoryItem[] {
       basis,
       ports: places.ports,
       ...(places.unplaced.length ? { unplaced: places.unplaced } : {}),
-      cargo: i.cargoTypes as CargoKind[],
+      cargo,
       effectiveDate: nothingStated(i.effectiveDate) ? null : i.effectiveDate.value,
       source: i.amount.source.quote ?? i.description.source.quote,
     };
@@ -258,7 +267,9 @@ export async function draftAdvisoryActions(
   const { scope, rules, now } = deps;
   const found = await advisoryImpact(deps, input.advisoryId);
   if (!found) return { kind: 'not_found' };
-  if (!(await advisoriesRepo.markDrafted(scope, input.advisoryId, now))) return { kind: 'already' };
+  // Once per advisory: marked when the drafts exist, so a retried job finishes the work it started
+  // (each notice has its idempotency key, each revision is found by `openRevisionOf`).
+  if ((await advisoriesRepo.getAdvisory(scope, input.advisoryId))?.draftedAt) return { kind: 'already' };
   const { advisory, impacts, currency } = found;
   const tenant = await tenantsRepo.getTenant(scope);
   const subjects = await advisoriesRepo.matchSubjects(scope, { today: localDateString(now, deps.timeZone) });
@@ -343,6 +354,7 @@ export async function draftAdvisoryActions(
     );
     notices += 1;
   }
+  await advisoriesRepo.markDrafted(scope, input.advisoryId, now);
   return { kind: 'drafted', notices, revisions: revised.size };
 }
 
@@ -404,7 +416,9 @@ async function reviseForAdvisory(
   const { scope, rules, now } = deps;
   const quote = await quotesRepo.getQuoteDetail(scope, input.impact.subjectId);
   if (!quote?.mode || !quote.originCode || !quote.destinationCode || !quote.requestMessageId) return null;
-  if (await quotesRepo.openRevisionOf(scope, quote.id)) return null;
+  // A retried job finds the revision it drafted the first time.
+  const open = await quotesRepo.openRevisionOf(scope, quote.id);
+  if (open) return open.id;
   const message = await inboxRepo.getForProcessing(scope, quote.requestMessageId);
   if (!message) return null;
   const options = quote.options as unknown as QuoteOption[];
@@ -457,7 +471,11 @@ async function reviseForAdvisory(
     },
     rules.pricing.minimumMarginPercent,
   );
-  const validUntil = quote.validUntil ?? revisedOptions[0]!.rateValidTo;
+  // The parent's validity; one sent without a date gets the company's usual validity from today.
+  const validUntil =
+    quote.validUntil ??
+    (revisedOptions[0]!.rateValidTo ||
+      addDays(localDateString(now, deps.timeZone), rules.pricing.quoteValidityDays));
   const cargo = quote.cargo as Record<string, unknown>;
   const customer = quote.customerName ? displayOrganizationName(quote.customerName) : 'Customer';
   const outcome = await proposeQuote(deps, {

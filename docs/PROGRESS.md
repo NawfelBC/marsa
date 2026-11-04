@@ -22,20 +22,35 @@ Plan M15 (tasks → files → tests):
 8. [x] Compare per leg, job total, pick another offer, priced leg by leg, clause, customer-safe names (B261).
 9. [x] Late replies → rate memory; "Better rate arrived"; scorecard /app/suppliers.
 10. [x] UI: supplier rates panel, batch approval, Settings › Partners (type, procurement settings), /ops/demo.
-11. [~] Demo: 12 suppliers, scenarios 11 and 12 with timed replies, Try your own RFQ, reply pace. Offline
-    recordings for 11/12 being made (`SCENARIO_RECORD=1 SCENARIO_RECORD_MISSING=1 TZ=UTC pnpm demo:check`).
+11. [x] Demo: 12 suppliers, scenarios 11 and 12 with timed replies, Try your own RFQ, reply pace; offline
+    recordings; `TZ=UTC pnpm demo:check` 8/8 offline on 2927c6a1.
 12. [x] Live-path integration test (apps/worker/src/live-path.int.test.ts).
-13. [ ] Review ritual (independent reviewer, full checks, visual pass done once: fixes applied).
+13. [x] Review ritual: independent reviewer's 18 findings, fixed or written down in B263 (2927c6a1).
 
-State (2026-11-05 01:00): all of the above committed on main locally (not pushed). Checks green so far:
-core/ai/db/crew/worker/web unit, db + crew procurement/pricing/tender/coordinator integration (session DB
-`marsa_test_rp`), e2e `rate-procurement`, `m9`, `partners`, `m4`, `approvals-batch` (ports 3150/3152).
-Scenario 11 walked by hand on `marsa_dev_rp` (web 3310, worker 3311): 8 requests, 6 replies, quote AED
-20,688, WhatsApp paste re-priced. **When running e2e or demo:check, rebuild the worker first** (`pnpm
---filter @marsa/worker build`): both run `dist/`.
+Plan M16 Disruption Watch (B264), done:
+1. [x] Core `advisories.ts`: matching, places, units, pass-through lines, `isAdvisoryEmail`; 42 tests.
+2. [x] Prompt `advisory.extract` v1 + `checkAdvisory` (ungrounded amounts dropped, ambiguous rows unknown).
+3. [x] Table `advisories` (0036, 0038), repo, tenancy cases; migration 0037 one open rate request per quote.
+4. [x] Crew `shipment-controller/advisories.ts`: read, impact, notices + revised quotes once per advisory;
+   coordinator detection → `advisory.read` → `advisory.draft`; jobs in the worker.
+5. [x] Pages `/app/advisories` (timeline, add by PDF or text) and `/app/advisories/[id]`; links from
+   Shipments and Quotes; authz entries; e2e `advisories.spec.ts` 9/9 at 1440/390 both themes.
+6. [x] Seed: two Meridian advisories; KCS-10231, KCS-10285, KCS-10312, Q-1185, Q-1193 on Meridian
+   (`onMeridian`, last pass); seed:verify green. Scenario 13 (war risk surcharge email).
+7. [x] A real public carrier advisory PDF read live (ONE, 6 Mar 2026; not committed): carrier, dates and
+   the four amounts by container type, each with its line. Opt-in test `ADVISORY_PDF=… MARSA_RECORD=1`.
 
-Next: finish the recordings and `TZ=UTC pnpm demo:check` offline; M15 review ritual; then M16 Disruption
-Watch, M17 landing, M18 demo script and the deployed run (ask Nawfel before deploying).
+M17 landing (B265): copy rewritten (rates → quotes → Disruption Watch → checks), claims checked; e2e m12
+landing and landing-globe updated.
+M18: `docs/demo-script-rate-procurement.md` written, labels checked against the code.
+
+State (2026-11-05 ~02:30): commits on main locally, not pushed. Scenario 13 recordings and the advisory
+demo check being made (`SCENARIO_RECORD=1 SCENARIO_RECORD_MISSING=1 TZ=UTC pnpm demo:check`). **Rebuild
+(`pnpm build`) before e2e or demo:check: both run the built web and worker.**
+
+Next concrete step: demo:check offline 9/9 incl. the Disruption Watch check; full checks (`pnpm lint
+typecheck test test:integration build`, e2e of the touched specs); commit; push after local checks; then
+ask Nawfel before deploying (M18's deployed run of scenarios 11, 12, 13).
 
 ## UI polish pass (2026-11-03 → 2026-11-04, merged)
 

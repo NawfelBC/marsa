@@ -317,6 +317,9 @@ describe('the places an advisory names (B264)', () => {
     [['all Arabian Gulf ports'], ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'IQ', 'IR'], []],
     [['all ports'], [], []],
     [['Bandar Nowhere'], [], ['Bandar Nowhere']],
+    [['Kingdom of Saudi Arabia (Dammam, Jubail)'], ['SADMM', 'SAJUB'], []],
+    [['United Arab Emirates', 'Oman'], ['AE', 'OM'], []],
+    [['Kingdom of Bahrain'], ['BH'], []],
   ])('%j → %j', (words, ports, unplaced) => {
     expect(advisoryPlaces(words)).toEqual({ ports, unplaced });
   });

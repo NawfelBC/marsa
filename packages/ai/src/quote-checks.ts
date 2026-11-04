@@ -365,6 +365,22 @@ export function checkAdvisory(
     const f = copy[key];
     if (f.value !== null) f.confidence = checkField(f, { sourceText, now }).confidence;
   }
+  // Several amounts for one surcharge "per container" (a table by size or type read without the size):
+  // adding them up would overcharge, so their basis becomes unknown and the impact is not computed.
+  const keyOf = (i: (typeof copy.items)[number]) =>
+    JSON.stringify([
+      i.description.value?.toLowerCase(),
+      i.basis.value,
+      [...i.ports].sort(),
+      [...i.cargoTypes].sort(),
+    ]);
+  const amounts = new Map<string, Set<number>>();
+  for (const i of copy.items)
+    if (i.change === 'surcharge' && i.amount.value !== null)
+      amounts.set(keyOf(i), (amounts.get(keyOf(i)) ?? new Set()).add(i.amount.value));
+  for (const i of copy.items)
+    if (i.change === 'surcharge' && (amounts.get(keyOf(i))?.size ?? 0) > 1)
+      i.basis = { ...i.basis, value: 'unknown', confidence: 0 };
   if (!copy.isAdvisory) copy.items = [];
   return { data: copy, confidence: copy.confidence };
 }
