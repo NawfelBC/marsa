@@ -144,9 +144,7 @@
           "page": null
         }
       },
-      "conditions": [
-        "2 hours free waiting time, then USD 60 per hour."
-      ],
+      "conditions": ["2 hours free waiting time, then USD 60 per hour."],
       "exclusions": [],
       "isOutOfOffice": false,
       "confidence": 1

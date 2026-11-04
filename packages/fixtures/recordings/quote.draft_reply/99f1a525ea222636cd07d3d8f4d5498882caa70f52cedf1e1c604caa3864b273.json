@@ -8,9 +8,7 @@
       "subject": "Re: Rates Jebel Ali to Nhava Sheva, 2 x 20",
       "body": "Dear Mr. Haddad,\n\nThank you for reaching out. Please find below our revised quote for your shipment from Jebel Ali to Nhava Sheva, updated for Meridian Container Line's new surcharge.\n\nOption A:\nRouting: direct\nTransit time: 6 days\nPrice: AED 11,292.75 all-in\nInclusions: Ocean freight and local charges, Emergency Operations Surcharge (EOS) from 1 Nov\nExclusions: Duties and taxes\n\nThis quote is valid until Tue 10 Nov.\n\nAssumptions:\n- Rates subject to space and final dimensions\n- Includes Meridian Container Line's new surcharge as the carrier charges it\n\nPlease let us know if you would like to proceed with this option.\n\nBest regards,\nArwa Logistics",
       "language": "en",
-      "usedOptionLabels": [
-        "Option A"
-      ],
+      "usedOptionLabels": ["Option A"],
       "notes": null
     },
     "rawText": "{\"subject\":\"Re: Rates Jebel Ali to Nhava Sheva, 2 x 20\",\"body\":\"Dear Mr. Haddad,\\n\\nThank you for reaching out. Please find below our revised quote for your shipment from Jebel Ali to Nhava Sheva, updated for Meridian Container Line's new surcharge.\\n\\nOption A:\\nRouting: direct\\nTransit time: 6 days\\nPrice: AED 11,292.75 all-in\\nInclusions: Ocean freight and local charges, Emergency Operations Surcharge (EOS) from 1 Nov\\nExclusions: Duties and taxes\\n\\nThis quote is valid until Tue 10 Nov.\\n\\nAssumptions:\\n- Rates subject to space and final dimensions\\n- Includes Meridian Container Line's new surcharge as the carrier charges it\\n\\nPlease let us know if you would like to proceed with this option.\\n\\nBest regards,\\nArwa Logistics\",\"language\":\"en\",\"usedOptionLabels\":[\"Option A\"],\"notes\":null}"
@@ -37,9 +35,7 @@
     "missingInfo": [],
     "options": [
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "Ocean freight and local charges",
           "Emergency Operations Surcharge (EOS) from 1 Nov"
@@ -54,9 +50,7 @@
     "originalSubject": "Rates Jebel Ali to Nhava Sheva, 2 x 20",
     "request": "Jebel Ali to Nhava Sheva, revised for Meridian Container Line's new surcharge",
     "signature": "Arwa Logistics",
-    "styleRules": [
-      "Write \"all-in\" next to every price"
-    ],
+    "styleRules": ["Write \"all-in\" next to every price"],
     "tone": "formal",
     "validUntil": "Tue 10 Nov"
   }

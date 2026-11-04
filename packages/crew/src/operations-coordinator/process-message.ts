@@ -628,7 +628,9 @@ export function followUps(
   // Every file is identified first, a supplier invoice's too: the invoice goes on to the Accounts Payable
   // Officer (document.extract queues invoice.process for it) and a POD or B/L sent with it still reaches
   // the shipment's documents instead of being read as a bill.
-  const out: Downstream[] = attachments
+  // A supplier's rate sheet (PDF, Excel) in a reply to our request is read by the Procurement Officer
+  // with the reply (B252): it is not a shipment document to identify.
+  const out: Downstream[] = (classification === 'rate_reply' ? [] : attachments)
     .filter(
       (a) =>
         !isNoiseAttachment({

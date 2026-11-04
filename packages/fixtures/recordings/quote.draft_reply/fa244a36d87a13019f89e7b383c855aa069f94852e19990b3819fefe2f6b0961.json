@@ -8,10 +8,7 @@
       "subject": "Re: RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam",
       "body": "Dear Ms. Haddad,\n\nThank you for reaching out to us. Please find our quotation below for your shipment from Jebel Ali to Rotterdam, ready Wed 28 Oct.\n\nOption A · Meridian Container Line, 24 days\nRouting: via Salalah\nTransit time: 24 days\nPrice: AED 20,688 all-in\nIncludes: Ocean freight, BAF, DG surcharge, THC Jebel Ali, B/L fee, Export customs and trucking to Jebel Ali, Destination delivery: DG trucking, Destination delivery: Transit documents (T1, goods not cleared)\nExcludes: Duties and taxes\n\nOption B · Sea freight, 26 days\nRouting: via Jeddah\nTransit time: 26 days\nPrice: AED 17,496 all-in\nIncludes: O/F, BAF, DG, Export customs and trucking to Jebel Ali, Destination delivery: DG trucking, Destination delivery: Transit documents (T1, goods not cleared)\nExcludes: Duties and taxes\n\nValidity: Rates are valid until Tue 3 Nov.\n\nAssumptions:\n- Rates subject to space and final dimensions\n- Ready date not given: priced for Wed 28 Oct\n- Destination charges for consignee account.\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\n\nPlease confirm which option you would like to proceed with.\n\nSincerely,\nArwa Logistics",
       "language": "en",
-      "usedOptionLabels": [
-        "Option A · Meridian Container Line, 24 days",
-        "Option B · Sea freight, 26 days"
-      ],
+      "usedOptionLabels": ["Option A · Meridian Container Line, 24 days", "Option B · Sea freight, 26 days"],
       "notes": "Customer's original inquiry noted ready date Sun 1 Nov, but quote was generated based on Wed 28 Oct."
     },
     "rawText": "{\n  \"subject\": \"Re: RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam\",\n  \"body\": \"Dear Ms. Haddad,\\n\\nThank you for reaching out to us. Please find our quotation below for your shipment from Jebel Ali to Rotterdam, ready Wed 28 Oct.\\n\\nOption A · Meridian Container Line, 24 days\\nRouting: via Salalah\\nTransit time: 24 days\\nPrice: AED 20,688 all-in\\nIncludes: Ocean freight, BAF, DG surcharge, THC Jebel Ali, B/L fee, Export customs and trucking to Jebel Ali, Destination delivery: DG trucking, Destination delivery: Transit documents (T1, goods not cleared)\\nExcludes: Duties and taxes\\n\\nOption B · Sea freight, 26 days\\nRouting: via Jeddah\\nTransit time: 26 days\\nPrice: AED 17,496 all-in\\nIncludes: O/F, BAF, DG, Export customs and trucking to Jebel Ali, Destination delivery: DG trucking, Destination delivery: Transit documents (T1, goods not cleared)\\nExcludes: Duties and taxes\\n\\nValidity: Rates are valid until Tue 3 Nov.\\n\\nAssumptions:\\n- Rates subject to space and final dimensions\\n- Ready date not given: priced for Wed 28 Oct\\n- Destination charges for consignee account.\\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\\n\\nPlease confirm which option you would like to proceed with.\\n\\nSincerely,\\nArwa Logistics\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Meridian Container Line, 24 days\",\n    \"Option B · Sea freight, 26 days\"\n  ],\n  \"notes\": \"Customer's original inquiry noted ready date Sun 1 Nov, but quote was generated based on Wed 28 Oct.\"\n}"
@@ -40,9 +37,7 @@
     "missingInfo": [],
     "options": [
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "Ocean freight",
           "BAF",
@@ -59,9 +54,7 @@
         "transitDays": "24 days"
       },
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "O/F",
           "BAF",
@@ -80,9 +73,7 @@
     "originalSubject": "RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam",
     "request": "Jebel Ali → Rotterdam, ready Wed 28 Oct",
     "signature": "Arwa Logistics",
-    "styleRules": [
-      "Write \"all-in\" next to every price"
-    ],
+    "styleRules": ["Write \"all-in\" next to every price"],
     "tone": "formal",
     "validUntil": "Tue 3 Nov"
   }

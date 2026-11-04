@@ -249,9 +249,7 @@
           "page": null
         }
       },
-      "conditions": [
-        "Subject to DG acceptance and space at booking."
-      ],
+      "conditions": ["Subject to DG acceptance and space at booking."],
       "exclusions": [],
       "isOutOfOffice": false,
       "confidence": 1

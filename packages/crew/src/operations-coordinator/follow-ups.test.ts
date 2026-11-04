@@ -20,4 +20,9 @@ describe('followUps', () => {
     expect(followUps('m1', 'quote_request', [], true).map((d) => d.job)).toEqual(['quotes.reply_received']);
     expect(followUps('m1', 'customer_query', [], true).map((d) => d.job)).toEqual(['quotes.reply_received']);
   });
+  it('a supplier’s reply to our rate request: its rate sheet is read with the reply, not identified', () => {
+    expect(followUps('m1', 'rate_reply', files)).toEqual([
+      { job: 'rates.parse_reply', payload: { messageId: 'm1' } },
+    ]);
+  });
 });

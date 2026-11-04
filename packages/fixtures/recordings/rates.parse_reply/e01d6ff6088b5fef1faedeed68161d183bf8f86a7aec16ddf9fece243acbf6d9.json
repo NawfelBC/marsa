@@ -109,11 +109,7 @@
           "page": null
         }
       },
-      "conditions": [
-        "incl DG truck",
-        "2h free waiting",
-        "T1 docs included"
-      ],
+      "conditions": ["incl DG truck", "2h free waiting", "T1 docs included"],
       "exclusions": [],
       "isOutOfOffice": false,
       "confidence": 0.95

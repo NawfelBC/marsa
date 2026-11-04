@@ -7,10 +7,7 @@
     "data": {
       "quoted": false,
       "declinedReason": null,
-      "questions": [
-        "what is the commodity",
-        "is the cargo stackable"
-      ],
+      "questions": ["what is the commodity", "is the cargo stackable"],
       "lines": [],
       "total": {
         "value": null,

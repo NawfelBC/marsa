@@ -250,9 +250,7 @@
         }
       },
       "conditions": [],
-      "exclusions": [
-        "Destination charges for consignee account."
-      ],
+      "exclusions": ["Destination charges for consignee account."],
       "isOutOfOffice": false,
       "confidence": 1
     },

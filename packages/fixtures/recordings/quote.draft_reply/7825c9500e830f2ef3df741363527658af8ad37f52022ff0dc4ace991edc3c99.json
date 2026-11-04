@@ -8,10 +8,7 @@
       "subject": "Re: RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam",
       "body": "Dear Ms. Haddad,\n\nThank you for your request for shipment from Jebel Ali to Rotterdam, ready Sun 1 Nov. Our offer is below:\n\nOption A · Meridian Container Line, 24 days (via Salalah)\nTransit time: 24 days\nRate: AED 20,206 all-in\nInclusions: Ocean freight, BAF, DG surcharge, THC Jebel Ali, B/L fee, Export customs and trucking to Jebel Ali, Destination delivery: Delivery RTM terminal to your buyer, 2x20 DG paint\nExclusions: Duties and taxes\n\nOption B · Sea freight, 26 days (via Jeddah)\nTransit time: 26 days\nRate: AED 21,141 all-in\nInclusions: O/F, BAF, DG, Export customs and trucking to Jebel Ali, Destination delivery: Delivery RTM terminal to your buyer, 2x20 DG paint, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\nExclusions: Duties and taxes\n\nRates are valid until Mon 2 Nov.\n\nAssumptions:\n- Rates subject to space and final dimensions\n- Destination charges for consignee account.\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\n\nPlease confirm the option you prefer. We look forward to your confirmation.\n\nSara Thomas\nKanzara Cargo Services",
       "language": "en",
-      "usedOptionLabels": [
-        "Option A · Meridian Container Line, 24 days",
-        "Option B · Sea freight, 26 days"
-      ],
+      "usedOptionLabels": ["Option A · Meridian Container Line, 24 days", "Option B · Sea freight, 26 days"],
       "notes": null
     },
     "rawText": "{\n  \"subject\": \"Re: RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam\",\n  \"body\": \"Dear Ms. Haddad,\\n\\nThank you for your request for shipment from Jebel Ali to Rotterdam, ready Sun 1 Nov. Our offer is below:\\n\\nOption A · Meridian Container Line, 24 days (via Salalah)\\nTransit time: 24 days\\nRate: AED 20,206 all-in\\nInclusions: Ocean freight, BAF, DG surcharge, THC Jebel Ali, B/L fee, Export customs and trucking to Jebel Ali, Destination delivery: Delivery RTM terminal to your buyer, 2x20 DG paint\\nExclusions: Duties and taxes\\n\\nOption B · Sea freight, 26 days (via Jeddah)\\nTransit time: 26 days\\nRate: AED 21,141 all-in\\nInclusions: O/F, BAF, DG, Export customs and trucking to Jebel Ali, Destination delivery: Delivery RTM terminal to your buyer, 2x20 DG paint, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\\nExclusions: Duties and taxes\\n\\nRates are valid until Mon 2 Nov.\\n\\nAssumptions:\\n- Rates subject to space and final dimensions\\n- Destination charges for consignee account.\\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\\n\\nPlease confirm the option you prefer. We look forward to your confirmation.\\n\\nSara Thomas\\nKanzara Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Meridian Container Line, 24 days\",\n    \"Option B · Sea freight, 26 days\"\n  ],\n  \"notes\": null\n}"
@@ -39,9 +36,7 @@
     "missingInfo": [],
     "options": [
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "Ocean freight",
           "BAF",
@@ -57,9 +52,7 @@
         "transitDays": "24 days"
       },
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "O/F",
           "BAF",
@@ -85,9 +78,7 @@
     "originalSubject": "RFQ: 2 x 20ft DG paint Jebel Ali to Rotterdam",
     "request": "Jebel Ali → Rotterdam, ready {{day+5}}",
     "signature": "Sara Thomas\nKanzara Cargo Services",
-    "styleRules": [
-      "Write \"all-in\" next to every price"
-    ],
+    "styleRules": ["Write \"all-in\" next to every price"],
     "tone": "formal",
     "validUntil": "{{day+6}}"
   },

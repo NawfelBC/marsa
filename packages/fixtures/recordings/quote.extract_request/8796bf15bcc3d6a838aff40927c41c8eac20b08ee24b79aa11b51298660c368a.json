@@ -148,9 +148,7 @@
           "page": null
         }
       },
-      "missingInfo": [
-        "What is the UN number for the flammable paint?"
-      ],
+      "missingInfo": ["What is the UN number for the flammable paint?"],
       "language": "en",
       "notes": null
     },

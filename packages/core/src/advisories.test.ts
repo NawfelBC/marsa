@@ -357,3 +357,81 @@ describe('a surcharge for another size', () => {
     expect(r[0]!.items).toEqual([0]);
   });
 });
+
+describe('advisory edge branches (B264)', () => {
+  const undated = (items: AdvisoryItem[]): Advisory => ({
+    carrierName: 'Meridian Container Line',
+    advisoryDate: null,
+    effectiveDate: null,
+    items,
+  });
+
+  it('counts TEU only when the job has containers; no basis, no date and general cargo read plainly', () => {
+    expect(unitsFor('per_teu', [])).toBeNull();
+    expect(
+      unitsFor('per_teu', [
+        { type: '40HC', count: 1 },
+        { type: '20GP', count: 1 },
+      ]),
+    ).toBe(3);
+    const r = matchAdvisory(
+      undated([item({ basis: 'unknown', effectiveDate: null, cargo: ['general'] })]),
+      { quotes: [quote({})], shipments: [shipment({ departed: false, etd: null })], offers: [] },
+      ctx,
+    );
+    // An amount with no basis: named, not priced; no date anywhere: no "from".
+    expect(r.map((x) => [x.label, x.reasons, x.impactMinor])).toEqual([
+      ['Q-1180', ['Emergency Operations Surcharge USD 150'], null],
+      ['KCS-10400', ['Emergency Operations Surcharge USD 150'], null],
+    ]);
+  });
+
+  it('another carrier’s shipments and offers, and subjects no item applies to, are left out', () => {
+    const r = matchAdvisory(
+      advisory([item({ ports: ['NLRTM'] })]),
+      {
+        quotes: [],
+        shipments: [
+          shipment({ carrier: 'Saltmarsh Shipping' }),
+          shipment({
+            id: 's3',
+            ref: 'KCS-10402',
+            departed: false,
+            etd: '2026-11-04',
+            containers: [{ type: '20GP', count: 1 }],
+          }),
+        ],
+        offers: [
+          offer({ supplierName: 'Saltmarsh Shipping' }),
+          offer({ id: 'o2', destinationCode: 'INNSA' }),
+        ],
+      },
+      ctx,
+    );
+    expect(r).toEqual([]);
+  });
+
+  it('surcharge lines skip what cannot be counted or converted, and an undated one has no "from"', () => {
+    const a = undated([item({ effectiveDate: null }), item({ basis: 'per_40' }), item({ currency: 'EUR' })]);
+    const lines = surchargeLines(a, [0, 1, 2], [{ type: '20GP', count: 1 }], {
+      fx: ctx.fx,
+      currency: 'AED',
+      vatCategory: 'zero',
+    });
+    expect(lines.map((l) => [l.label, l.costMinor])).toEqual([['Emergency Operations Surcharge', 55_088]]);
+  });
+
+  it('an official name without a port in brackets is the country; an email with no subject reads its body', () => {
+    expect(advisoryPlaces(['State of Kuwait (all terminals)'])).toEqual({ ports: ['KW'], unplaced: [] });
+    expect(
+      isAdvisoryEmail({
+        subject: null,
+        body: 'Customer advisory: emergency surcharge',
+        senderKind: 'carrier',
+      }),
+    ).toBe(true);
+    expect(
+      isAdvisoryEmail({ subject: 'Customer advisory: emergency surcharge', body: null, senderKind: null }),
+    ).toBe(true);
+  });
+});

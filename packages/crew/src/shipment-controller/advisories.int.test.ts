@@ -355,20 +355,8 @@ describe('Disruption Watch (M16)', () => {
     });
     const read = await readAdvisory({ ...deps(), storage }, { advisoryId: created.id });
     const row = await advisoriesRepo.getAdvisory(scope, created.id);
-    console.log(
-      JSON.stringify(
-        {
-          read,
-          carrier: row!.carrierName,
-          title: row!.title,
-          effective: row!.effectiveDate,
-          items: row!.items,
-        },
-        null,
-        2,
-      ),
-    );
     expect(read.kind).toBe('read');
+    expect(row!.carrierName).not.toBeNull();
     const items = row!.items as unknown as Array<{
       change: string;
       amountMinor: number | null;

@@ -109,10 +109,7 @@
           "page": null
         }
       },
-      "conditions": [
-        "including pick-up and export customs",
-        "direct service PVG-DXB"
-      ],
+      "conditions": ["including pick-up and export customs", "direct service PVG-DXB"],
       "exclusions": [],
       "isOutOfOffice": false,
       "confidence": 1

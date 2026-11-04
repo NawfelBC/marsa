@@ -249,10 +249,7 @@
           "page": null
         }
       },
-      "conditions": [
-        "Subject to DG acceptance",
-        "space at booking"
-      ],
+      "conditions": ["Subject to DG acceptance", "space at booking"],
       "exclusions": [],
       "isOutOfOffice": false,
       "confidence": 1

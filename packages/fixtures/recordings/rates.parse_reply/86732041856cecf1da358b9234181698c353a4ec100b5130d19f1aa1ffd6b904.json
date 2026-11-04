@@ -179,12 +179,8 @@
           "page": null
         }
       },
-      "conditions": [
-        "Subject to equipment and space availability at the time of booking."
-      ],
-      "exclusions": [
-        "Duties, taxes and inspection fees excluded."
-      ],
+      "conditions": ["Subject to equipment and space availability at the time of booking."],
+      "exclusions": ["Duties, taxes and inspection fees excluded."],
       "isOutOfOffice": false,
       "confidence": 1
     },

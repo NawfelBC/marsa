@@ -8,10 +8,7 @@
       "subject": "Re: Rate request: Sea Jebel Ali to Nairobi",
       "body": "Dear Mr. Costa,\n\nThank you for your request regarding Jebel Ali → Nairobi, ready Tue 27 Oct. Please find our offer below:\n\nOption A · Sea freight, 23 days\nRouting: Jebel Ali → Nairobi\nTransit time: 23 days\nPrice: AED 14,292 all-in\nIncludes: Ocean freight Jebel Ali → Mombasa, Mombasa port charges and customs clearance, Trucking Mombasa → Nairobi door, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\nExcludes: Duties and taxes\n\nOption B · Sea freight, 22 days\nRouting: Jebel Ali → Nairobi\nTransit time: 22 days\nPrice: AED 12,099 all-in\nIncludes: All-in price\nExcludes: Duties and taxes\n\nRates are valid until Tue 3 Nov.\n\nAssumptions:\n- Rates subject to space and final dimensions\n- Routed via Mombasa → Nairobi, with a trucking leg.\n- Duties, taxes and inspection fees excluded.\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\n\nPlease let us know which option you prefer to proceed with.\n\nSara Thomas\nKanzara Cargo Services",
       "language": "en",
-      "usedOptionLabels": [
-        "Option A · Sea freight, 23 days",
-        "Option B · Sea freight, 22 days"
-      ],
+      "usedOptionLabels": ["Option A · Sea freight, 23 days", "Option B · Sea freight, 22 days"],
       "notes": null
     },
     "rawText": "{\n  \"subject\": \"Re: Rate request: Sea Jebel Ali to Nairobi\",\n  \"body\": \"Dear Mr. Costa,\\n\\nThank you for your request regarding Jebel Ali → Nairobi, ready Tue 27 Oct. Please find our offer below:\\n\\nOption A · Sea freight, 23 days\\nRouting: Jebel Ali → Nairobi\\nTransit time: 23 days\\nPrice: AED 14,292 all-in\\nIncludes: Ocean freight Jebel Ali → Mombasa, Mombasa port charges and customs clearance, Trucking Mombasa → Nairobi door, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\\nExcludes: Duties and taxes\\n\\nOption B · Sea freight, 22 days\\nRouting: Jebel Ali → Nairobi\\nTransit time: 22 days\\nPrice: AED 12,099 all-in\\nIncludes: All-in price\\nExcludes: Duties and taxes\\n\\nRates are valid until Tue 3 Nov.\\n\\nAssumptions:\\n- Rates subject to space and final dimensions\\n- Routed via Mombasa → Nairobi, with a trucking leg.\\n- Duties, taxes and inspection fees excluded.\\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\\n\\nPlease let us know which option you prefer to proceed with.\\n\\nSara Thomas\\nKanzara Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Sea freight, 23 days\",\n    \"Option B · Sea freight, 22 days\"\n  ],\n  \"notes\": null\n}"
@@ -40,9 +37,7 @@
     "missingInfo": [],
     "options": [
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "Ocean freight Jebel Ali → Mombasa",
           "Mombasa port charges and customs clearance",
@@ -62,12 +57,8 @@
         "transitDays": "23 days"
       },
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
-        "keyInclusions": [
-          "All-in price"
-        ],
+        "keyExclusions": ["Duties and taxes"],
+        "keyInclusions": ["All-in price"],
         "label": "Option B · Sea freight, 22 days",
         "routing": "Jebel Ali → Nairobi",
         "sellTotal": "AED 12,099",
@@ -78,9 +69,7 @@
     "originalSubject": "Rate request: Sea Jebel Ali to Nairobi",
     "request": "Jebel Ali → Nairobi, ready {{day+0}}",
     "signature": "Sara Thomas\nKanzara Cargo Services",
-    "styleRules": [
-      "Write \"all-in\" next to every price"
-    ],
+    "styleRules": ["Write \"all-in\" next to every price"],
     "tone": "formal",
     "validUntil": "{{day+7}}"
   },

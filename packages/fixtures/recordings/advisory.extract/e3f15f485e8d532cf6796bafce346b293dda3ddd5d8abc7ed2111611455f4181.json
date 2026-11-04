@@ -73,9 +73,7 @@
               "page": null
             }
           },
-          "ports": [
-            "UAE ports"
-          ],
+          "ports": ["UAE ports"],
           "cargoTypes": [],
           "effectiveDate": {
             "value": "2026-11-01",
@@ -120,9 +118,7 @@
               "page": null
             }
           },
-          "ports": [
-            "UAE ports"
-          ],
+          "ports": ["UAE ports"],
           "cargoTypes": [],
           "effectiveDate": {
             "value": "2026-11-01",
