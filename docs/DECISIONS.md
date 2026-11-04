@@ -1835,3 +1835,83 @@ with B-numbers added on main meanwhile.
   keys). The phone already has both in its action bar. Kit: `Textarea` takes a ref. `m4.spec` checks the
   focus and uses the editor's Done editing.
   - To reverse: remove the effect and `.ap-edit-bar` in workbench.tsx.
+
+## Rate procurement, Disruption Watch, landing, demo prep (M15–M18, 2026-11-04)
+
+Nawfel's brief of 2026-11-04 (Peeraj and Royal Cargo demos on Tue 10 Nov). The M9 Procurement Officer is
+extended, not duplicated. Decisions B251+.
+
+- **B251 (supplier directory and ranking).** The suppliers asked are the partner list (Settings ›
+  Partners, now with a type: shipping line, airline, NVOCC, overseas agent, trucker, stored as a tag)
+  plus any carrier or supplier organisation that has sent the company a price (a bought observation in
+  rate memory) and has an email. `rankSuppliers` (core) scores each for the request: lane quoted before
+  (rate replies and rate memory, exact lane ×3, same country ×1), coverage of the work country, the
+  preferred flag, reply rate, median reply hours and how often they were cheapest; agents and truckers must
+  cover the country, shipping lines, NVOCCs and airlines may be asked on a lane they never quoted (scored
+  low). Each pick carries a one-line reason ("Quoted Jebel Ali → Rotterdam sea 4 times, usually replies in
+  3 h"), stored on the recipient. Default count stays `procurement.partnersPerRequest` (4). A person can
+  untick a supplier (as before) or add one: the job `rates.add_supplier` drafts their request and
+  `addToPendingBatch` appends it to the approval's payload and original payload, so the edit check still
+  holds. Not done: reusing an old thread with the supplier. A new request is a new email with `[RR-n]` in
+  the subject (D28), because a reply buried in an old thread would not be found; the tone of the last email
+  to that supplier is passed to the prompt instead (`styleSample`).
+  - To reverse: `requestRates` back to `selectPartners` and `partnerCandidates`.
+- **B252 (the offer, its evidence and the comparison).** `rates.parse_reply` v4 reads each priced line
+  with a kind (freight, surcharge, origin or destination charge), its basis and its exact words, plus
+  "local charges included", validity, transit, transshipment port, trucking leg, free days, conditions and
+  exclusions. `checkRateReply` drops a line whose amount is not in the reply (as before), and now also
+  clears a transit time or free days the reply does not show ("not stated", never a guess); a screenshot
+  skips the text search like a scan. Code (`offerFromParse`, `compareOffers`) turns it into an offer,
+  totals it all-in in the company currency with the FX table (its date shown), and flags: no base freight
+  (crit), no local charges, a charge without a basis (counted once), validity missing, before the ready
+  date (crit) or shorter than our quote validity, transit or free days not stated, routing via
+  Fujairah/Khor Fakkan or with a trucking leg, emergency/war-risk/disruption surcharges by name, outliers
+  (30% from the median of three or more offers, or from the lane's last bought price in rate memory), and
+  a currency without a rate (crit). The recommendation is the cheapest complete offer usable on the ready
+  date (faster on a tie), with a plain reason naming any cheaper incomplete one. The comparison is stored
+  on the request and each reply (`all_in_minor`, `flags`, `recommendation`). A person can pick another
+  offer (`rates.use_offer`): the waiting draft is withdrawn and the quote priced again; a quote already
+  sent is not changed there. Replies from before B252 (and the seed's) have only price lines: each is read
+  as freight, local charges included, as the agents were asked for all-in door prices. The parse input
+  no longer carries the `RR-n` number (a counter), so recordings replay whatever number a reset gives.
+  - To reverse: prompt v3 active, `priceFromPartnerRates` back to `compareReplies`.
+- **B253 (follow-up and the second no-reply).** A silent supplier gets one follow-up (an approval, fixed
+  words, no AI) `procurement.followUpAfterBusinessHours` (4) working hours after the request, on the
+  company's working days and hours (`general.workingDays`, holidays). Still silent that long after the
+  follow-up, they become "no reply" and the sales team is told once. Nobody is chased once the quote went to
+  the customer or ended. A request closed at its deadline still follows up its silent suppliers while its
+  quote is open (their late price is welcome, B256). `chaseNonRespondersAtPercent` stays in the schema so
+  stored settings validate, and is no longer read.
+  - To reverse: `chaseSlowPartners` back to the percentage of the deadline.
+- **B254 (supervision mode).** `procurement.supervision` accepts only `copilot`: every batch is approved
+  by a person. Settings shows supervised and autonomous as not available yet.
+- **B255 (the pass-through clause).** `procurement.surchargeClause` (default "Carrier surcharges announced
+  after the date of this quote are passed on at cost.") is added to the assumptions of every quote priced
+  from a supplier offer, with the offer's exclusions and its east-coast routing, so the reply says them.
+  The quote validity is never past the supplier's (`quoteValidUntil` with the offer's validity, as before).
+- **B256 (late replies and "Better rate arrived").** Every supplier offer, on time or late, is written to
+  rate memory as a bought observation (`partner_reply`, confidence 1 as code checked every amount against
+  the reply) when it has one freight line in one unit code can name; local charges stay with the offer. A
+  reply is late when its request closed or the quote already went to the customer; a reply while the draft
+  waits re-prices it (as before). A late offer cheaper all-in than the one the quote used, with no blocking
+  flag, while the quote is waiting or sent and still valid, sets `quotes.better_rate_response_id` and tells
+  the sales team.
+- **B257 (special cargo and the customer's answer).** Dangerous goods, out-of-gauge pieces and special
+  equipment, reefers and project cargo ("project cargo", "breakbulk", "heavy lift", "OOG") used to go
+  straight to a person. With the Procurement Officer in normal mode they now go to suppliers for a fresh
+  price (the quote shows why); otherwise to a person as before. A destination or customer priced by hand
+  stays with a person. DG class and packing group are read by code from the customer's words ("Class 3",
+  "IMO 3", "PG II"), never by the AI, so the extraction prompt and its recordings are unchanged. For special
+  cargo only, what suppliers need and the customer did not give (UN number and class for DG, ready date,
+  incoterm, FCL weight, sizes for out of gauge) is asked once with the existing question approval. For
+  ordinary lanes nothing extra is asked: a missing incoterm or date goes to suppliers as "to be confirmed"
+  (asking every customer for an incoterm would slow the common case and change the existing flows). **The
+  customer's answer now resumes the quote**: the coordinator finds a draft quote whose question went out in
+  the same thread (or, on WhatsApp, the sender's one such quote in 3 days) and queues `quote.price` for the
+  original request with the answer appended. Before this, the answer was ignored or priced as a new request
+  without the original email. Still missing after the answer, the quote goes to a person instead of a
+  second question.
+- **B258 (our local charges next to the supplier's).** When the chosen offer states local charges (or says
+  they are included), the company's own local charges are not added, so THC is not charged twice. Each
+  offer line becomes a cost line (zero-rated, as international transport). Known limit: a forwarder that
+  adds its own handling fee on top of the carrier's THC adds it by editing the draft.

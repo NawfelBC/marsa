@@ -11,25 +11,32 @@ every feature connected so a live company runs end to end unattended. Milestones
 11-milestones.md; decisions B251+. No push or deploy without asking; deployed run in M18 after a yes.
 
 Plan M15 (tasks → files → tests):
-1. [ ] Core: supplier ranking with reasons, offer normalisation, comparison flags, recommendation,
+1. [x] Core: supplier ranking with reasons, offer normalisation, comparison flags, recommendation,
    follow-up timing (`core/freight/procurement.ts`, `core/freight/offers.ts`) → table tests.
-2. [ ] Rules: `procurement.followUpAfterBusinessHours`, `supervision`, `passThroughClause`; partner
+2. [x] Rules: `procurement.followUpAfterBusinessHours`, `supervision`, `passThroughClause`; partner
    `supplierType` tag (`core/rules.ts`, `core/partners.ts`) → rules tests.
-3. [ ] Schema: `rate_responses.offer/source/all_in_minor/flags/late`, `rate_requests.chosen_response_id`,
+3. [x] Schema: `rate_responses.offer/source/all_in_minor/flags/late`, `rate_requests.chosen_response_id`,
    migration → db int tests (tenancy cases).
-4. [ ] Trigger: special cargo to procurement, the supplier-needs question, the customer's answer resumes
+4. [~] Trigger: special cargo to procurement, the supplier-needs question, the customer's answer resumes
    the quote, "Get fresh rates" on any open quote → crew int tests.
-5. [ ] Requests v2 (prompt, input, fallback template, add/remove supplier) → crew int tests.
-6. [ ] Follow-up + second no-reply flag (`deadlines.ts`) → `deadlines.int.test.ts`.
-7. [ ] Parse v4 (prompt, schema, attachments incl. Excel, "Add reply" paste/screenshot) → fixtures + int.
-8. [ ] Compare/pick/hand-over (partner-rates.ts), pass-through clause, validity → int tests.
-9. [ ] Late replies → rate memory; "Better rate arrived"; scorecard `/app/suppliers` → int + e2e.
+5. [x] Requests v2 (prompt, input, fallback template, add/remove supplier) → crew int tests.
+6. [x] Follow-up + second no-reply flag (`deadlines.ts`) → `deadlines.int.test.ts`.
+7. [~] Parse v4 (prompt, schema, attachments incl. Excel, "Add reply" paste/screenshot) → fixtures + int.
+8. [x] Compare/pick/hand-over (partner-rates.ts), pass-through clause, validity → int tests.
+9. [~] Late replies → rate memory; "Better rate arrived"; scorecard `/app/suppliers` → int + e2e.
 10. [ ] UI: quote page procurement panel (requests, offers table with evidence, flags, pick), approval
     batch view, tooltips for freight terms → e2e 1440/390.
 11. [ ] Demo: 12 suppliers, scenarios 11 and 12 with timed replies, "Try your own RFQ", demo speed,
     recordings → demo:check, e2e.
 12. [ ] Live-path integration test (non-demo company, whole loop) → worker int test.
 13. [ ] Review ritual.
+
+State (2026-11-04 23:30): backend of 1–9 committed (`0cff1a8c`), B251–B258 written. core/ai/db/crew unit
+and the db + crew procurement/pricing/tender integration tests green on `marsa_test_rp`. Not yet: the
+"Get fresh rates" and "Add reply" web actions, int tests for the special-cargo path, the resume path and
+the fixtures (PDF/Excel/WhatsApp/not stated), the scorecard page, every screen, the demo. **The offline
+demo recordings of scenarios 6 and 8 are stale** (parse v4, draft v2, the surcharge clause): re-record
+before `demo:check`. Not pushed.
 
 ## UI polish pass (2026-11-03 → 2026-11-04, merged)
 
