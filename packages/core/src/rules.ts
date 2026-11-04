@@ -216,7 +216,10 @@ export const RulesSchema = z.strictObject({
         .string()
         .trim()
         .max(300)
-        .default('Carrier surcharges announced after the date of this quote are passed on at cost.'),
+        // Never "cost" or "margin": the customer's reply may not say them (the draft guard).
+        .default(
+          'Surcharges a carrier announces after the date of this quote are added as the carrier charges them.',
+        ),
     })
     .prefault({}),
   sales: z

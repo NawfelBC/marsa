@@ -1,4 +1,5 @@
 import { draftLanguage } from '@marsa/core/drafts';
+import { locodeName } from '@marsa/core/locodes';
 import { callAi, type AiRuntime } from '@marsa/ai';
 import type { Mode } from '@marsa/core/enums';
 import {
@@ -114,7 +115,15 @@ export async function requestRates(
     },
     input.plan ?? {},
   );
-  const laneName = `${quote.originName ?? quote.originCode ?? ''} → ${quote.destinationName ?? quote.destinationCode}`;
+  // Ports by name ("Jebel Ali → Rotterdam"), not the customer's words ("our warehouse in Jebel Ali").
+  // The port's name only where the customer's words name it: "Nairobi" for a door there stays Nairobi.
+  const placeName = (code: string | null, said: string | null) => {
+    const port = locodeName(code);
+    return port && (!said || said.toLowerCase().includes(port.toLowerCase())) ? port : (said ?? code ?? '');
+  };
+  const originName = placeName(quote.originCode, quote.originName);
+  const destinationName = placeName(quote.destinationCode, quote.destinationName);
+  const laneName = `${originName} → ${destinationName}`;
   const candidates = (await rateRequestsRepo.supplierCandidates(scope)).filter((c) => c.emails.length > 0);
   const picked = pickForLegs(plan, candidates.map(toCandidate), {
     mode: quote.mode,
@@ -154,8 +163,8 @@ export async function requestRates(
     mode: quote.mode,
     originCode: quote.originCode,
     destinationCode: quote.destinationCode,
-    origin: quote.originName ?? quote.originCode ?? '',
-    destination: quote.destinationName ?? quote.destinationCode,
+    origin: originName,
+    destination: destinationName,
     ...(input.why ? { why: input.why } : {}),
   };
   const request = await rateRequestsRepo.createRateRequest(scope, {

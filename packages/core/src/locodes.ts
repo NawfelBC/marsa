@@ -381,3 +381,10 @@ export function exactLocode(text: string, mode: 'air' | 'sea' | 'road'): string 
   );
   return hits.size === 1 ? [...hits][0]! : null;
 }
+
+/** "Jebel Ali" for AEJEA, null for a code the table does not have (M15: lanes said in port names). */
+export function locodeName(code: string | null | undefined): string | null {
+  if (!code) return null;
+  const hit = LOCODES.find((l) => l.code === code.toUpperCase());
+  return hit ? hit.name.replace(/\b\w/g, (c) => c.toUpperCase()) : null;
+}

@@ -292,7 +292,7 @@ export const SUPPLIER_REPLY_SCRIPTS: SupplierReplyScript[] = [
       'THC Khor Fakkan: AED 790 per 20ft',
       'B/L fee: AED 250 per B/L',
       '',
-      'Transit 21 days from Khor Fakkan, plus 1 day trucking. 10 days free time at Rotterdam.',
+      'Transit 22 days including the trucking day. 10 days free time at Rotterdam.',
       'Rates valid until {{date+14}}.',
       '',
       'Regards,',

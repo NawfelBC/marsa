@@ -193,7 +193,9 @@ export function SupplierRates(p: SupplierRatesProps) {
             <span className="meta">{p.request.recommendation.reason}</span>
           ) : null}
           <span className="meta">
-            Totals in {p.currency} at the company’s exchange rates ({fxLine}
+            Freight, surcharges and local charges are shown as each supplier quoted them (per container or
+            shipment); the all-in is the whole shipment. Totals in {p.currency} at the company’s exchange
+            rates ({fxLine}
             {p.fx.updatedAt ? `, set ${day(p.fx.updatedAt)}` : ''}).
           </span>
         </div>

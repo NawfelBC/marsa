@@ -1,0 +1,75 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "d7f7714ecdd3b9ce224264fd48b77a99dc746242d238c05ae9fb22e7a2ff7079",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\",\"Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Daniel Costa\",\"name\":\"Horizon Foods\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExcl",
+  "response": {
+    "data": {
+      "subject": "Re: Sea freight Jebel Ali to Nairobi, door delivery",
+      "body": "Dear Mr. Costa,\n\nThank you for reaching out. Please find our quotation for your request (Jebel Ali → Nairobi, ready Mon 2 Nov):\n\nOption A · Sea freight, 3 days\nRouting: Jebel Ali → Mombasa\nTransit time: 3 days\nRate: AED 11,890 all-in\nInclusions: clearance and delivery to Nairobi\nExclusions: Duties and taxes\n\nOption B · Sea freight, 5 days\nRouting: Jebel Ali → Mombasa\nTransit time: 5 days\nRate: AED 12,769 all-in\nInclusions: All-in per 40HC to Nairobi\nExclusions: Duties and taxes\n\nRates are valid until Tue 3 Nov.\n\nAssumptions:\n- Rates subject to space and final dimensions\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\n\nPlease confirm which option you would prefer so we can proceed accordingly.\n\nBest regards,\nBahar Freight Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A · Sea freight, 3 days",
+        "Option B · Sea freight, 5 days"
+      ],
+      "notes": null
+    },
+    "rawText": "{\"subject\":\"Re: Sea freight Jebel Ali to Nairobi, door delivery\",\"body\":\"Dear Mr. Costa,\\n\\nThank you for reaching out. Please find our quotation for your request (Jebel Ali → Nairobi, ready Mon 2 Nov):\\n\\nOption A · Sea freight, 3 days\\nRouting: Jebel Ali → Mombasa\\nTransit time: 3 days\\nRate: AED 11,890 all-in\\nInclusions: clearance and delivery to Nairobi\\nExclusions: Duties and taxes\\n\\nOption B · Sea freight, 5 days\\nRouting: Jebel Ali → Mombasa\\nTransit time: 5 days\\nRate: AED 12,769 all-in\\nInclusions: All-in per 40HC to Nairobi\\nExclusions: Duties and taxes\\n\\nRates are valid until Tue 3 Nov.\\n\\nAssumptions:\\n- Rates subject to space and final dimensions\\n- Surcharges a carrier announces after the date of this quote are added as the carrier charges them.\\n\\nPlease confirm which option you would prefer so we can proceed accordingly.\\n\\nBest regards,\\nBahar Freight Services\",\"language\":\"en\",\"usedOptionLabels\":[\"Option A · Sea freight, 3 days\",\"Option B · Sea freight, 5 days\"],\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1074,
+    "outputTokens": 293,
+    "thinkingTokens": 1138
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-11-04T20:22:33.703Z",
+  "latencyMs": 12173,
+  "input": {
+    "assumptions": [
+      "Rates subject to space and final dimensions",
+      "Surcharges a carrier announces after the date of this quote are added as the carrier charges them."
+    ],
+    "channel": "email",
+    "customer": {
+      "contactName": "Daniel Costa",
+      "name": "Horizon Foods"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "clearance and delivery to Nairobi"
+        ],
+        "label": "Option A · Sea freight, 3 days",
+        "routing": "Jebel Ali → Mombasa",
+        "sellTotal": "AED 11,890",
+        "transitDays": "3 days"
+      },
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "All-in per 40HC to Nairobi"
+        ],
+        "label": "Option B · Sea freight, 5 days",
+        "routing": "Jebel Ali → Mombasa",
+        "sellTotal": "AED 12,769",
+        "transitDays": "5 days"
+      }
+    ],
+    "originalMessageExcerpt": "Dear team, please quote 1 x 40HC from Jebel Ali to our warehouse in Nairobi (door delivery), foodstuff, 18,000 kg, ready 2 November. Regards, Daniel",
+    "originalSubject": "Sea freight Jebel Ali to Nairobi, door delivery",
+    "request": "Jebel Ali → Nairobi, ready Mon 2 Nov",
+    "signature": "Bahar Freight Services",
+    "styleRules": [
+      "Write \"all-in\" next to every price"
+    ],
+    "tone": "formal",
+    "validUntil": "Tue 3 Nov"
+  }
+}

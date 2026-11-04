@@ -23,6 +23,7 @@ import {
   type QuoteOption,
 } from '@marsa/core/freight';
 import { currencyExponent, formatMoney } from '@marsa/core/format';
+import { locodeName } from '@marsa/core/locodes';
 import { localDateString } from '@marsa/core/time';
 import {
   approvalsRepo,
@@ -249,7 +250,11 @@ export async function priceFromPartnerRates(
       return {
         id,
         label: `Option ${id} · ${what}${transit ? `, ${transit} days` : ''}`,
-        routing: via ? `via ${via}` : named ? r.supplierName : 'direct or as available',
+        routing: via
+          ? `via ${via}`
+          : named
+            ? r.supplierName
+            : `${locodeName(quote.originCode) ?? quote.originName ?? quote.originCode} → ${locodeName(quote.destinationCode) ?? quote.destinationName ?? quote.destinationCode}`,
         transitDays: transit,
         carrier: r.supplierName,
         currency: tenant.currency,

@@ -199,8 +199,10 @@ export function offerFlags(o: Offer, ctx: CompareContext): OfferFlag[] {
   const freightLeg = ctx.leg === undefined || ctx.leg === 'main' || ctx.leg === 'bundle';
   if (freightLeg && !o.lines.some((l) => l.kind === 'freight'))
     flags.push({ code: 'missing_freight', level: 'crit', text: 'No base freight stated' });
+  // An all-in from an agent was asked for every charge: no "local charges" gap to flag.
   if (
     freightLeg &&
+    ctx.leg !== 'bundle' &&
     !o.localChargesIncluded &&
     !o.lines.some((l) => l.kind === 'origin_charge' || l.kind === 'destination_charge')
   )
