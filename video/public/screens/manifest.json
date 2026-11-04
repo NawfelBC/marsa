@@ -1,6 +1,7 @@
 {
   "commit": "34728b4",
   "anchor": "2026-10-27T05:46:00.000Z",
+  "launchCommit": "b84d0729",
   "desktop": {
     "mission": {
       "file": "mission-desktop.png",
@@ -437,6 +438,405 @@
       "height": 2159,
       "dpr": 2,
       "boxes": {}
+    },
+    "launch-check": {
+      "file": "launch-check-desktop.png",
+      "width": 1440,
+      "height": 1123,
+      "dpr": 2,
+      "boxes": {
+        "title": {
+          "x": 269,
+          "y": 63,
+          "w": 335,
+          "h": 32,
+          "text": "1 mismatch before the B/L is final"
+        },
+        "weight": {
+          "x": 270,
+          "y": 237,
+          "w": 1128,
+          "h": 52,
+          "text": "Gross weight18,400 kg18,040 kg18,040 kgDigits swapped on B/L"
+        },
+        "flag": {
+          "x": 1209,
+          "y": 253,
+          "w": 151,
+          "h": 18,
+          "text": "Digits swapped on B/L"
+        }
+      }
+    },
+    "launch-invoice": {
+      "file": "launch-invoice-desktop.png",
+      "width": 1440,
+      "height": 1003,
+      "dpr": 2,
+      "boxes": {
+        "gap": {
+          "x": 269,
+          "y": 63,
+          "w": 327,
+          "h": 32,
+          "text": "Total is AED 2,150 above its lines"
+        },
+        "waiting": {
+          "x": 270,
+          "y": 305,
+          "w": 796,
+          "h": 44,
+          "text": "Waiting time at port4 h150.00600.00Not in quote · bill to customer?"
+        }
+      }
+    },
+    "launch-brief": {
+      "file": "launch-brief-desktop.png",
+      "width": 1440,
+      "height": 826,
+      "dpr": 2,
+      "boxes": {
+        "phone": {
+          "x": 525,
+          "y": 127,
+          "w": 390,
+          "h": 666,
+          "text": "Marsa · Kanzara Cargo ServicesBusiness account · Chief of StaffMonday 28 SeptGood morning, Mr. KhalidSince Friday· 3 shipments moved, 2 delivered· 7 quote requests, median reply 12 min· 0 quotes won, AED 0 of business· 34 documents and invo"
+        },
+        "brief": {
+          "x": 538,
+          "y": 337,
+          "w": 313,
+          "h": 320,
+          "text": "Good morning, Mr. KhalidYesterday· 12 shipments moved, 2 delivered· 9 quote requests, median reply 7 min· 9 quotes won, AED 7,633 of business· 155 documents and invoices checked· AED 3,416 flagged on 1 supplier invoicesNeeds a decision toda"
+        }
+      }
+    },
+    "launch-quote": {
+      "file": "launch-quote-desktop.png",
+      "width": 1440,
+      "height": 810,
+      "dpr": 2,
+      "boxes": {
+        "breakdown": {
+          "x": 609,
+          "y": 1597,
+          "w": 790,
+          "h": 317,
+          "text": "Price breakdown, Option B · via Doha, 2 daysLineBasisAEDAir freight480 kg3,648Fuel surchargeAED 1.85/kg888Security surchargeAED 0.45/kg216Origin handling and documentsper shipment350Cost5,102Marginmargin rule 14%714Price to customer5,816"
+        },
+        "total": {
+          "x": 610,
+          "y": 1872,
+          "w": 788,
+          "h": 40,
+          "text": "Price to customer5,816"
+        },
+        "approve": {
+          "x": 1027,
+          "y": 235,
+          "w": 152,
+          "h": 32,
+          "text": "Approve & sendA"
+        },
+        "draftKg": {
+          "x": 641,
+          "y": 302,
+          "w": 542,
+          "h": 20,
+          "text": "420 kg←Gross weight from Hassan Al Majid's email · Original request · Hassan Al Majid"
+        },
+        "options": {
+          "x": 630,
+          "y": 528,
+          "w": 303,
+          "h": 44,
+          "text": "all-in Option B, via Doha,"
+        }
+      }
+    },
+    "launch-sent": {
+      "file": "launch-sent-desktop.png",
+      "width": 1440,
+      "height": 810,
+      "dpr": 2,
+      "boxes": {
+        "sent": {
+          "x": 1329,
+          "y": 134,
+          "w": 70,
+          "h": 20,
+          "text": "Sent 09:46"
+        }
+      }
+    },
+    "launch-cost": {
+      "file": "launch-cost-desktop.png",
+      "width": 1440,
+      "height": 810,
+      "dpr": 2,
+      "boxes": {
+        "header": {
+          "x": 609,
+          "y": 134,
+          "w": 790,
+          "h": 132,
+          "text": "BillingDrafted by Cost Controller · just nowBill AED 600 of waiting time at port to Al Noor TradingAED 600 of waiting time at port is a real cost on KCS-10305. Add it to Al Noor Trading's invoice? · shipment KCS-10305RejectReplay · 0 sAppro"
+        },
+        "approve": {
+          "x": 808,
+          "y": 234,
+          "w": 140,
+          "h": 32,
+          "text": "Approve & billA"
+        }
+      }
+    },
+    "launch-margin": {
+      "file": "launch-margin-desktop.png",
+      "width": 1440,
+      "height": 810,
+      "dpr": 2,
+      "boxes": {
+        "breakdown": {
+          "x": 609,
+          "y": 415,
+          "w": 790,
+          "h": 317,
+          "text": "Price breakdown, Option B · via Doha, 2 daysLineBasisAEDAir freight480 kg3,648Fuel surchargeAED 1.85/kg888Security surchargeAED 0.45/kg216Origin handling and documentsper shipment350Cost5,102Marginmargin rule 14%714Price to customer5,816"
+        },
+        "total": {
+          "x": 610,
+          "y": 690,
+          "w": 788,
+          "h": 40,
+          "text": "Price to customer5,816"
+        }
+      }
+    },
+    "launch-batch": {
+      "file": "launch-batch-desktop.png",
+      "width": 1440,
+      "height": 810,
+      "dpr": 2,
+      "boxes": {
+        "title": {
+          "x": 272,
+          "y": 122,
+          "w": 232,
+          "h": 39,
+          "text": "Ask 8 suppliers for rates: Jebel Ali → Rotterdam"
+        },
+        "approve": {
+          "x": 808,
+          "y": 234,
+          "w": 152,
+          "h": 32,
+          "text": "Approve & sendA"
+        },
+        "plan": {
+          "x": 609,
+          "y": 290,
+          "w": 790,
+          "h": 207,
+          "text": "You need: sea freight, delivery at destination. UAE pickup and export customs from your own tariff.Origin pickup and export customsYour own tariff: AED 650 per containerMain freight6 asked: Meridian Container Line, Blue Harbour Lines, Coral"
+        },
+        "requests": {
+          "x": 609,
+          "y": 521,
+          "w": 107,
+          "h": 22,
+          "text": "8 rate requests"
+        },
+        "why": {
+          "x": 610,
+          "y": 556,
+          "w": 788,
+          "h": 101,
+          "text": "Hanse Forwarding · rates@hanseforwardinggmbh.example · Destination deliveryEdit emailWhy: Covers NL, answered 67% of requests[RR-1002] Rate request: Jebel Ali to Rotterdam, sea freight, FCLDear Hanse Forwarding GmbH team, Please provide a r"
+        }
+      }
+    },
+    "launch-rfq": {
+      "file": "launch-rfq-desktop.png",
+      "width": 1440,
+      "height": 1945,
+      "dpr": 2,
+      "boxes": {
+        "dg": {
+          "x": 286,
+          "y": 1416,
+          "w": 784,
+          "h": 302,
+          "text": "Dear Kanzara team, Please quote 2 x 20ft containers of paint (dangerous goods) from our warehouse in Jebel Ali to our buyer in Rotterdam. Cargo: 160 drums of water-based paint, Class 3, UN 1263, PG III Gross weight: 34,800 kg in total (17,4"
+        },
+        "weight": {
+          "x": 286,
+          "y": 1416,
+          "w": 784,
+          "h": 302,
+          "text": "Dear Kanzara team, Please quote 2 x 20ft containers of paint (dangerous goods) from our warehouse in Jebel Ali to our buyer in Rotterdam. Cargo: 160 drums of water-based paint, Class 3, UN 1263, PG III Gross weight: 34,800 kg in total (17,4"
+        },
+        "route": {
+          "x": 269,
+          "y": 63,
+          "w": 344,
+          "h": 32,
+          "text": "Sea freight, Jebel Ali → Rotterdam"
+        }
+      }
+    },
+    "launch-compare": {
+      "file": "launch-compare-desktop.png",
+      "width": 1440,
+      "height": 4281,
+      "dpr": 2,
+      "boxes": {
+        "rates": {
+          "x": 269,
+          "y": 1850,
+          "w": 818,
+          "h": 1720,
+          "text": "Supplier ratesRR-1002 · 6 of 8 in · reply by 27 OctYou need: sea freight, delivery at destination. UAE pickup and export customs from your own tariff.Origin pickup and export customsYour own tariff: AED 650 per containerMain freight6 asked:"
+        },
+        "recommended": {
+          "x": 286,
+          "y": 2120,
+          "w": 406,
+          "h": 18,
+          "text": "Recommended: Meridian Container Line · AED 13,596.83 all-inEvery charge in one price: freight, surcharges and the local charges."
+        },
+        "recommendedCard": {
+          "x": 269,
+          "y": 2103,
+          "w": 818,
+          "h": 120,
+          "text": "Recommended: Meridian Container Line · AED 13,596.83 all-inEvery charge in one price: freight, surcharges and the local charges.Cheapest complete offer at AED 13,596.83 all-in, valid to 17 Nov, 24 days transit. Coral Bay Logistics is AED 2,"
+        },
+        "noLocal": {
+          "x": 284,
+          "y": 2435,
+          "w": 276,
+          "h": 20,
+          "text": "No local charges stated (THC, documents)"
+        },
+        "trucking": {
+          "x": 284,
+          "y": 2993,
+          "w": 384,
+          "h": 20,
+          "text": "Routed via the east coast with a trucking leg (Khor Fakkan)"
+        },
+        "coral": {
+          "x": 270,
+          "y": 2365,
+          "w": 1060,
+          "h": 466,
+          "text": "Coral Bay LogisticsNVOCC · Quoted Jebel Ali → Rotterdam sea 2 times, no reply history yetSimulated replyNo local charges stated (THC, documents)The supplier’s wordsFreightThe base price for carrying the cargo by sea, air or road, before sur"
+        },
+        "meridian": {
+          "x": 270,
+          "y": 2831,
+          "w": 1060,
+          "h": 93,
+          "text": "Meridian Container LineShipping line · Quoted Jebel Ali → Rotterdam sea 4 times, no reply history yetSimulated replyThe supplier’s wordsFreightThe base price for carrying the cargo by sea, air or road, before surcharges. USD 1,180 · surchar"
+        },
+        "words": {
+          "x": 284,
+          "y": 2456,
+          "w": 541,
+          "h": 368,
+          "text": "The supplier’s wordsFreightThe base price for carrying the cargo by sea, air or road, before surcharges. USD 1,090 · surchargesA charge added to the freight: fuel (BAF), dangerous goods, war risk and others. USD 380 · local chargesCharges a"
+        }
+      }
+    },
+    "launch-draft": {
+      "file": "launch-draft-desktop.png",
+      "width": 1440,
+      "height": 810,
+      "dpr": 2,
+      "boxes": {
+        "title": {
+          "x": 609,
+          "y": 162,
+          "w": 348,
+          "h": 32,
+          "text": "Sea freight, Jebel Ali → Rotterdam"
+        },
+        "approve": {
+          "x": 898,
+          "y": 235,
+          "w": 152,
+          "h": 32,
+          "text": "Approve & sendA"
+        }
+      }
+    },
+    "launch-draft-margin": {
+      "file": "launch-draft-margin-desktop.png",
+      "width": 1680,
+      "height": 810,
+      "dpr": 2,
+      "boxes": {
+        "breakdown": {
+          "x": 609,
+          "y": 198,
+          "w": 1030,
+          "h": 437,
+          "text": "Price breakdown, Option A · Meridian Container Line, 24 daysLineBasisAEDOcean freight2 × USD 1,180 · Meridian Container Line8,667.10BAF2 × USD 165 · Meridian Container Line1,211.93DG surcharge2 × USD 240 · Meridian Container Line1,762.80THC"
+        },
+        "cost": {
+          "x": 610,
+          "y": 513,
+          "w": 1028,
+          "h": 40,
+          "text": "Cost17,724.66"
+        },
+        "margin": {
+          "x": 610,
+          "y": 553,
+          "w": 1028,
+          "h": 40,
+          "text": "Margin14% of cost2,481.34"
+        },
+        "total": {
+          "x": 610,
+          "y": 593,
+          "w": 1028,
+          "h": 40,
+          "text": "Price to customer20,206"
+        }
+      }
+    },
+    "launch-draft-sent": {
+      "file": "launch-draft-sent-desktop.png",
+      "width": 1440,
+      "height": 810,
+      "dpr": 2,
+      "boxes": {
+        "sent": {
+          "x": 1329,
+          "y": 134,
+          "w": 70,
+          "h": 20,
+          "text": "Sent 09:46"
+        }
+      }
+    },
+    "launch-followup": {
+      "file": "launch-followup-desktop.png",
+      "width": 1440,
+      "height": 810,
+      "dpr": 2,
+      "boxes": {
+        "draft": {
+          "x": 272,
+          "y": 337,
+          "w": 232,
+          "h": 39,
+          "text": "Follow up Dhow Point Shipping on RR-1002"
+        }
+      }
     }
   },
   "phone": {
@@ -815,6 +1215,363 @@
       "height": 2683,
       "dpr": 3,
       "boxes": {}
+    },
+    "launch-check": {
+      "file": "launch-check-phone.png",
+      "width": 390,
+      "height": 1087,
+      "dpr": 3,
+      "boxes": {
+        "title": {
+          "x": 16,
+          "y": 100,
+          "w": 358,
+          "h": 26,
+          "text": "1 mismatch before the B/L is final"
+        },
+        "flag": {
+          "x": 242,
+          "y": 176,
+          "w": 132,
+          "h": 18,
+          "text": "Digits swapped on B/L"
+        }
+      }
+    },
+    "launch-invoice": {
+      "file": "launch-invoice-phone.png",
+      "width": 390,
+      "height": 1036,
+      "dpr": 3,
+      "boxes": {
+        "gap": {
+          "x": 16,
+          "y": 98,
+          "w": 358,
+          "h": 26,
+          "text": "Total is AED 2,150 above its lines"
+        }
+      }
+    },
+    "launch-brief": {
+      "file": "launch-brief-phone.png",
+      "width": 390,
+      "height": 1480,
+      "dpr": 3,
+      "boxes": {
+        "phone": {
+          "x": 33,
+          "y": 747,
+          "w": 324,
+          "h": 844,
+          "text": "Marsa · Kanzara Cargo ServicesBusiness account · Chief of StaffMonday 28 SeptGood morning, Mr. KhalidSince Friday· 3 shipments moved, 2 delivered· 7 quote requests, median reply 12 min· 0 quotes won, AED 0 of business· 34 documents and invo"
+        },
+        "brief": {
+          "x": 46,
+          "y": 1026,
+          "w": 256,
+          "h": 428,
+          "text": "Good morning, Mr. KhalidYesterday· 12 shipments moved, 2 delivered· 9 quote requests, median reply 7 min· 9 quotes won, AED 7,633 of business· 155 documents and invoices checked· AED 3,416 flagged on 1 supplier invoicesNeeds a decision toda"
+        }
+      }
+    },
+    "launch-quote": {
+      "file": "launch-quote-phone.png",
+      "width": 390,
+      "height": 1685,
+      "dpr": 3,
+      "boxes": {
+        "breakdown": {
+          "x": 31,
+          "y": 1106,
+          "w": 328,
+          "h": 317,
+          "text": "Price breakdown, Option B · via Doha, 2 daysLineBasisAEDAir freight480 kg3,648Fuel surchargeAED 1.85/kg888Security surchargeAED 0.45/kg216Origin handling and documentsper shipment350Cost5,102Marginmargin rule 14%714Price to customer5,816"
+        },
+        "total": {
+          "x": 32,
+          "y": 1382,
+          "w": 417,
+          "h": 40,
+          "text": "Price to customer5,816"
+        },
+        "approve": {
+          "x": 122,
+          "y": 1629,
+          "w": 252,
+          "h": 44,
+          "text": "Approve & send"
+        },
+        "options": {
+          "x": 37,
+          "y": 491,
+          "w": 303,
+          "h": 44,
+          "text": "all-in Option B, via Doha,"
+        }
+      }
+    },
+    "launch-sent": {
+      "file": "launch-sent-phone.png",
+      "width": 390,
+      "height": 1851,
+      "dpr": 3,
+      "boxes": {
+        "sent": {
+          "x": 28,
+          "y": 161,
+          "w": 70,
+          "h": 20,
+          "text": "Sent 09:46"
+        }
+      }
+    },
+    "launch-cost": {
+      "file": "launch-cost-phone.png",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "boxes": {
+        "header": {
+          "x": 16,
+          "y": 72,
+          "w": 358,
+          "h": 139,
+          "text": "Drafted by Cost Controller · just nowBill AED 600 of waiting time at port to Al Noor TradingAED 600 of waiting time at port is a real cost on KCS-10305. Add it to Al Noor Trading's invoice? · shipment KCS-10305"
+        },
+        "approve": {
+          "x": 16,
+          "y": 788,
+          "w": 358,
+          "h": 44,
+          "text": "Approve & bill"
+        }
+      }
+    },
+    "launch-margin": {
+      "file": "launch-margin-phone.png",
+      "width": 390,
+      "height": 1685,
+      "dpr": 3,
+      "boxes": {
+        "breakdown": {
+          "x": 31,
+          "y": 1106,
+          "w": 328,
+          "h": 317,
+          "text": "Price breakdown, Option B · via Doha, 2 daysLineBasisAEDAir freight480 kg3,648Fuel surchargeAED 1.85/kg888Security surchargeAED 0.45/kg216Origin handling and documentsper shipment350Cost5,102Marginmargin rule 14%714Price to customer5,816"
+        },
+        "total": {
+          "x": 32,
+          "y": 1382,
+          "w": 417,
+          "h": 40,
+          "text": "Price to customer5,816"
+        },
+        "margin": {
+          "x": 16,
+          "y": 895,
+          "w": 268,
+          "h": 26,
+          "text": "Margin above this customer’s 10% floor"
+        }
+      }
+    },
+    "launch-batch": {
+      "file": "launch-batch-phone.png",
+      "width": 390,
+      "height": 2563,
+      "dpr": 3,
+      "boxes": {
+        "title": {
+          "x": 16,
+          "y": 96,
+          "w": 358,
+          "h": 53,
+          "text": "Ask 8 suppliers for rates: Jebel Ali → Rotterdam"
+        },
+        "approve": {
+          "x": 16,
+          "y": 2507,
+          "w": 358,
+          "h": 44,
+          "text": "Approve & send"
+        },
+        "plan": {
+          "x": 16,
+          "y": 188,
+          "w": 358,
+          "h": 284,
+          "text": "You need: sea freight, delivery at destination. UAE pickup and export customs from your own tariff.Origin pickup and export customsYour own tariff: AED 650 per containerMain freight6 asked: Meridian Container Line, Blue Harbour Lines, Coral"
+        },
+        "requests": {
+          "x": 16,
+          "y": 488,
+          "w": 107,
+          "h": 22,
+          "text": "8 rate requests"
+        },
+        "why": {
+          "x": 17,
+          "y": 572,
+          "w": 356,
+          "h": 198,
+          "text": "Hanse Forwarding · rates@hanseforwardinggmbh.example · Destination deliveryEdit emailWhy: Covers NL, answered 67% of requests[RR-1002] Rate request: Jebel Ali to Rotterdam, sea freight, FCLDear Hanse Forwarding GmbH team, Please provide a r"
+        }
+      }
+    },
+    "launch-rfq": {
+      "file": "launch-rfq-phone.png",
+      "width": 390,
+      "height": 3399,
+      "dpr": 3,
+      "boxes": {
+        "dg": {
+          "x": 33,
+          "y": 2175,
+          "w": 324,
+          "h": 432,
+          "text": "Dear Kanzara team, Please quote 2 x 20ft containers of paint (dangerous goods) from our warehouse in Jebel Ali to our buyer in Rotterdam. Cargo: 160 drums of water-based paint, Class 3, UN 1263, PG III Gross weight: 34,800 kg in total (17,4"
+        },
+        "weight": {
+          "x": 33,
+          "y": 2175,
+          "w": 324,
+          "h": 432,
+          "text": "Dear Kanzara team, Please quote 2 x 20ft containers of paint (dangerous goods) from our warehouse in Jebel Ali to our buyer in Rotterdam. Cargo: 160 drums of water-based paint, Class 3, UN 1263, PG III Gross weight: 34,800 kg in total (17,4"
+        },
+        "route": {
+          "x": 16,
+          "y": 76,
+          "w": 344,
+          "h": 32,
+          "text": "Sea freight, Jebel Ali → Rotterdam"
+        }
+      }
+    },
+    "launch-compare": {
+      "file": "launch-compare-phone.png",
+      "width": 390,
+      "height": 6270,
+      "dpr": 3,
+      "boxes": {
+        "rates": {
+          "x": 16,
+          "y": 2906,
+          "w": 358,
+          "h": 1937,
+          "text": "Supplier ratesRR-1002 · 6 of 8 in · reply by 27 OctYou need: sea freight, delivery at destination. UAE pickup and export customs from your own tariff.Origin pickup and export customsYour own tariff: AED 650 per containerMain freight6 asked:"
+        },
+        "recommended": {
+          "x": 33,
+          "y": 3250,
+          "w": 299,
+          "h": 41,
+          "text": "Recommended: Meridian Container Line · AED 13,596.83 all-inEvery charge in one price: freight, surcharges and the local charges."
+        },
+        "recommendedCard": {
+          "x": 16,
+          "y": 3232,
+          "w": 358,
+          "h": 187,
+          "text": "Recommended: Meridian Container Line · AED 13,596.83 all-inEvery charge in one price: freight, surcharges and the local charges.Cheapest complete offer at AED 13,596.83 all-in, valid to 17 Nov, 24 days transit. Coral Bay Logistics is AED 2,"
+        },
+        "noLocal": {
+          "x": 31,
+          "y": 3678,
+          "w": 276,
+          "h": 20,
+          "text": "No local charges stated (THC, documents)"
+        },
+        "trucking": {
+          "x": 31,
+          "y": 4005,
+          "w": 384,
+          "h": 20,
+          "text": "Routed via the east coast with a trucking leg (Khor Fakkan)"
+        }
+      }
+    },
+    "launch-draft": {
+      "file": "launch-draft-phone.png",
+      "width": 390,
+      "height": 2799,
+      "dpr": 3,
+      "boxes": {
+        "title": {
+          "x": 16,
+          "y": 96,
+          "w": 358,
+          "h": 26,
+          "text": "Sea freight, Jebel Ali → Rotterdam"
+        },
+        "approve": {
+          "x": 122,
+          "y": 2743,
+          "w": 252,
+          "h": 44,
+          "text": "Approve & send"
+        }
+      }
+    },
+    "launch-draft-margin": {
+      "file": "launch-draft-margin-phone.png",
+      "width": 390,
+      "height": 2799,
+      "dpr": 3,
+      "boxes": {
+        "breakdown": {
+          "x": 31,
+          "y": 1737,
+          "w": 328,
+          "h": 437,
+          "text": "Price breakdown, Option A · Meridian Container Line, 24 daysLineBasisAEDOcean freight2 × USD 1,180 · Meridian Container Line8,667.10BAF2 × USD 165 · Meridian Container Line1,211.93DG surcharge2 × USD 240 · Meridian Container Line1,762.80THC"
+        },
+        "margin": {
+          "x": 32,
+          "y": 2092,
+          "w": 845,
+          "h": 40,
+          "text": "Margin14% of cost2,481.34"
+        },
+        "total": {
+          "x": 32,
+          "y": 2132,
+          "w": 845,
+          "h": 40,
+          "text": "Price to customer20,206"
+        }
+      }
+    },
+    "launch-draft-sent": {
+      "file": "launch-draft-sent-phone.png",
+      "width": 390,
+      "height": 2901,
+      "dpr": 3,
+      "boxes": {
+        "sent": {
+          "x": 28,
+          "y": 161,
+          "w": 70,
+          "h": 20,
+          "text": "Sent 09:46"
+        }
+      }
+    },
+    "launch-followup": {
+      "file": "launch-followup-phone.png",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "boxes": {
+        "draft": {
+          "x": 16,
+          "y": 96,
+          "w": 358,
+          "h": 53,
+          "text": "Follow up Dhow Point Shipping on RR-1002"
+        }
+      }
     }
   }
 }

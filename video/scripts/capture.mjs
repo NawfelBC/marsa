@@ -30,8 +30,11 @@ const PASSWORD = 'video-demo-password-2026';
 const ANCHOR = '2026-10-27';
 const APP_NOW = '2026-10-27T05:46:00.000Z'; // 09:46 Asia/Dubai, the canonical anchor (09 §1.3)
 
-const USERS = { faisal: 'faisal@kanzaracargo.ae', operator: 'nawfel@marsa.local' };
+const USERS = { faisal: 'faisal@kanzaracargo.ae', sara: 'sara@kanzaracargo.ae', operator: 'nawfel@marsa.local' };
 
+// VIDEO_APP_NOW='' leaves the clock unpinned, as demo:check runs it: the demo clock then ticks on from the
+// reset, and scenario 11's recorded AI answers (made a minute or two after it) match.
+const appNow = process.env.VIDEO_APP_NOW ?? APP_NOW;
 const appEnv = {
   ...process.env,
   APP_ENV: 'test',
@@ -39,7 +42,7 @@ const appEnv = {
   AUTH_SECRET: 'video-capture-local-secret-000000000000000',
   APP_URL: BASE,
   DEMO_PASSWORD: PASSWORD,
-  APP_NOW,
+  ...(appNow ? { APP_NOW: appNow } : {}),
   AI_PROVIDER: 'fake',
   AI_FAKE_MODE: 'replay',
   AI_OFFLINE_MODE: 'true',
@@ -155,7 +158,7 @@ async function findBox(page, spec) {
     if (span && !wide) return null;
     const x = wide ? wide.x : r.x;
     const w = wide ? wide.width : r.width;
-    return { x: x + scrollX, y: r.y + scrollY, w, h: r.height };
+    return { x: x + scrollX, y: r.y + scrollY, w, h: r.height, text: el.textContent?.replace(/\s+/g, ' ').trim().slice(0, 240) };
   }, spec);
 }
 
@@ -193,8 +196,12 @@ async function settle(page) {
  * Shoots the current page in one context; `boxes` maps names to finder specs (a "?" suffix = optional).
  * `scrollTo`: text of an element to scroll into view first (inside a pane that scrolls on its own).
  */
-async function shoot(page, kind, name, boxes, { scrollTo } = {}) {
+async function shoot(page, kind, name, boxes, { scrollTo, before, wide } = {}) {
+  // `wide`: a wider desktop window for a screen whose table overflows at 1440 (still the real app).
+  const normal = page.viewportSize();
+  if (wide && kind === 'desktop') await page.setViewportSize({ width: wide, height: normal.height });
   await settle(page);
+  if (before) await before(page);
   await page.evaluate(() => window.scrollTo(0, 0));
   if (scrollTo) {
     await page.evaluate((text) => {
@@ -218,12 +225,13 @@ async function shoot(page, kind, name, boxes, { scrollTo } = {}) {
     const optional = key.endsWith('?');
     const id = optional ? key.slice(0, -1) : key;
     const b = await findBox(page, spec);
-    if (b) found[id] = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) };
+    // The text lets a scene quote a figure exactly as the screen shows it (launch video).
+    if (b) found[id] = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h), ...(name.startsWith('launch-') ? { text: b.text } : {}) };
     else if (!optional && !args.has('--lenient'))
       throw new Error(`${file}: no element for box "${id}" (${JSON.stringify(spec)})`);
     else console.warn(`  ${file}: optional box "${id}" not found`);
   }
-  await page.setViewportSize(viewport);
+  await page.setViewportSize(normal);
   manifest[kind][name] = {
     file,
     width: size.w,
@@ -276,16 +284,9 @@ async function captureLaunch(app, ops) {
     'weight?': row('Gross weight'),
     'flag?': { text: 'Digits swapped' },
   });
-  await both(app, 'launch-shipment', '/app/shipments/KCS-10342', { 'docs?': { text: 'Document cross-check' } });
-  // The shipment Q-1194 became (the won job, scene 11).
-  await both(app, 'launch-won', '/app/shipments/KCS-10377', { 'title?': { text: 'KCS-10377' } });
   await both(app, 'launch-invoice', (page) => linkFrom(page, '/app/invoices', 'INV-20931'), {
     'gap?': { text: 'Total is AED 2,150 above' },
     'waiting?': row('Waiting time'),
-  });
-  await both(app, 'launch-connections', '/app/settings/connections', {
-    'zoho?': card('Zoho Books'),
-    'm365?': card('Microsoft 365'),
   });
   await both(ops, 'launch-brief', '/ops/demo/whatsapp', {
     'phone?': { text: 'Business account · Chief of Staff', closest: '.wa-phone' },
@@ -357,14 +358,16 @@ async function captureProcurement(app, ops) {
   // The batch of rate requests waiting for approval, and the quote it belongs to.
   const batchHref = await linkFrom(desk, '/app/approvals', 'Rotterdam');
   await both(app, 'launch-batch', batchHref, {
-    'approve?': btn('Approve'),
-    'reasons?': { text: 'Meridian Container Line' },
+    'title?': { text: 'Ask 8 suppliers for rates' },
+    'approve?': btn('Approve & send'),
+    'plan?': card('You need:'),
+    'requests?': { text: '8 rate requests' },
+    'why?': { text: 'Why: Covers NL', closest: 'li, .item, .row, div' },
   });
-  const quoteHref = await desk.evaluate(() => {
-    const a = [...document.querySelectorAll('main a[href*="/app/quotes/"]')].find((l) => l.getBoundingClientRect().width > 0);
-    return a?.getAttribute('href') ?? null;
-  });
-  if (!quoteHref) throw new Error('The batch approval does not link to its quote');
+  // The batch names its quote (Q-…) without linking it: find it through the quotes search.
+  const number = (await desk.locator('main:visible').getByText(/Q-\d{4} · reply by/).first().textContent())?.match(/Q-\d{4}/)?.[0];
+  if (!number) throw new Error('The batch approval does not name its quote');
+  const quoteHref = await linkFrom(desk, `/app/quotes?view=all&q=${number}`, number);
   await both(app, 'launch-rfq', quoteHref, {
     'request?': card('Original request'),
     'dg?': { text: 'Class 3' },
@@ -372,11 +375,13 @@ async function captureProcurement(app, ops) {
     'route?': { text: 'Rotterdam' },
   });
 
+  console.log('  approving the batch');
   await desk.goto(`${BASE}${batchHref}`);
   await settle(desk);
-  await desk.locator('#approval-approve').click();
+  await desk.locator('main:visible').getByRole('button', { name: 'Approve & send' }).first().click();
   await desk.getByRole('dialog').getByRole('button', { name: /^Approve/ }).click();
   await desk.getByRole('dialog').waitFor({ state: 'detached', timeout: 30_000 });
+  console.log('  waiting for the supplier replies');
 
   const rates = desk.locator('main:visible').getByRole('region', { name: 'Supplier rates' });
   const until = async (text, minutes) => {
@@ -390,28 +395,85 @@ async function captureProcurement(app, ops) {
     }
   };
   await until('Recommended', 8);
+  console.log("  pasting Maas Cargo's WhatsApp reply");
   await op.reload();
   const text = await op.getByRole('region', { name: 'Rate procurement' }).locator('pre').textContent();
-  await rates.getByText('Add a reply that came by WhatsApp').click();
-  await rates.getByLabel('Supplier').selectOption({ label: 'Maas Cargo Partners' });
-  await rates.getByLabel('Their message').fill(text ?? '');
-  await rates.getByRole('button', { name: 'Add reply' }).click();
-  await rates.getByText('Added. The Procurement Officer is reading it.').waitFor({ timeout: 60_000 });
-  await until('Maas Cargo', 3);
-  await both(app, 'launch-compare', quoteHref, {
-    'rates?': { text: 'Supplier rates', closest: 'section, .panel, [role="region"]' },
-    'recommended?': { text: 'Recommended' },
-    'noLocal?': { text: 'No local charges stated' },
-    'trucking?': { text: 'trucking leg' },
-  });
-  const draftHref = await linkFrom(desk, '/app/approvals', 'Arabian Building Supplies');
+  // Recording a reply is for the pricing team (Sara), as in demo:check; Faisal only sees the offers.
+  const saraCtx = await desk.context().browser().newContext({ ...VIEWPORTS.desktop, reducedMotion: 'reduce', colorScheme: 'dark' });
+  const sara = await saraCtx.newPage();
+  await signIn(sara, USERS.sara);
+  await sara.goto(`${BASE}${quoteHref}`);
+  await settle(sara);
+  const saraRates = sara.locator('main:visible').getByRole('region', { name: 'Supplier rates' });
+  await saraRates.getByText('Add a reply that came by WhatsApp').click();
+  await saraRates.getByLabel('Supplier').selectOption({ label: 'Maas Cargo Partners' });
+  await saraRates.getByLabel('Their message').fill(text ?? '');
+  await saraRates.getByRole('button', { name: 'Add reply' }).click();
+  await saraRates.getByText('Added. The Procurement Officer is reading it.').waitFor({ timeout: 60_000 });
+  await saraCtx.close();
+  // Replies land over a few minutes; Dhow Point never answers. Wait until the count stops moving.
+  const inCount = async () => {
+    await desk.goto(`${BASE}${quoteHref}`);
+    await settle(desk);
+    const t = await rates.getByText(/\d+ of 8 in/).first().textContent().catch(() => '');
+    return Number(t?.match(/(\d+) of 8 in/)?.[1] ?? 0);
+  };
+  let last = -1;
+  let stableSince = Date.now();
+  const giveUp = Date.now() + 8 * 60_000;
+  for (;;) {
+    const n = await inCount();
+    if (n !== last) [last, stableSince] = [n, Date.now()];
+    if (n >= 7 || Date.now() - stableSince > 100_000 || Date.now() > giveUp) break;
+    await desk.waitForTimeout(10_000);
+  }
+  console.log(`  comparison (${last} of 8 in)`);
+  // The flagged offer with its source open: the supplier's own words beside the flag.
+  const openWords = async (page) => {
+    const words = page.locator('main:visible').getByRole('region', { name: 'Supplier rates' }).locator('details summary', { hasText: 'words' }).first();
+    // The phone layout folds the offers differently: there the evidence stays closed.
+    if (await words.isVisible().catch(() => false)) await words.click({ timeout: 5_000 }).catch(() => {});
+    await page.waitForTimeout(300);
+  };
+  await both(
+    app,
+    'launch-compare',
+    quoteHref,
+    {
+      'rates?': { text: 'Supplier rates', closest: 'section, .panel, [role="region"]' },
+      'recommended?': { text: 'Recommended:' },
+      'recommendedCard?': { text: 'cheaper but leaves', closest: '.panel, section, div' },
+      'noLocal?': { text: 'No local charges stated' },
+      'trucking?': { text: 'trucking leg' },
+      'coral?': { text: 'sea 2 times', closest: 'tr, li' },
+      'meridian?': { text: 'sea 4 times', closest: 'tr, li' },
+      'words?': { text: 'words', closest: 'details[open]' },
+    },
+    { before: openWords },
+  );
+  // The drafted quote (the approvals list names lanes by port code), its price, then approved and sent.
+  const draftHref = await linkFrom(desk, '/app/approvals', 'RTM');
   await both(app, 'launch-draft', draftHref, {
+    'title?': { text: 'Rotterdam' },
     'approve?': btn('Approve & send'),
-    'breakdown?': card('Price breakdown'),
-    'total?': row('Price to customer'),
   });
+  await both(
+    app,
+    'launch-draft-margin',
+    draftHref,
+    {
+      'breakdown?': card('Price breakdown'),
+      'cost?': { text: 'Cost', closest: 'tr', last: true },
+      'margin?': { text: '% of cost', closest: 'tr, .row' },
+      'total?': row('Price to customer'),
+    },
+    // At 1440 a long line pushes the AED column past the panel's edge: 1680 shows it whole.
+    { scrollTo: 'Price breakdown', wide: 1680 },
+  );
 
-  // Dhow Point never answered: 4 working hours on, the Procurement Officer drafts its follow-up.
+  // Dhow Point never answered: 4 working hours on, the Procurement Officer drafts its follow-up. Before
+  // the quote is sent (a sent quote stops chasing its suppliers), as in demo:check.
+  console.log('  +2 days for the follow-up');
   await op.goto(`${BASE}/ops/demo`);
   await settle(op);
   await op.getByRole('region', { name: 'Controls' }).getByRole('button', { name: '+2 days' }).click();
@@ -427,6 +489,17 @@ async function captureProcurement(app, ops) {
     }
   }
   await both(app, 'launch-followup', followHref, { 'draft?': { text: 'Dhow Point' } });
+
+  console.log('  approving the quote');
+  await desk.goto(`${BASE}${draftHref}`);
+  await settle(desk);
+  await desk.locator('main:visible').getByRole('button', { name: 'Approve & send' }).first().click();
+  await desk.getByRole('dialog', { name: 'Approve & send?' }).getByRole('button', { name: 'Approve & send' }).click();
+  await desk.waitForURL((u) => !u.pathname.endsWith(draftHref.split('/').pop() ?? ''), { timeout: 15_000 });
+  await desk.goto(`${BASE}${draftHref}`);
+  await desk.locator('main:visible').getByText(/^Sent \d\d:\d\d$/).first().waitFor({ timeout: 60_000 });
+  await both(app, 'launch-draft-sent', draftHref, { 'sent?': { text: 'Sent ' } });
+  // launch-followup is the evidence behind scene 8's "Follow-up drafted"; it isn't shown.
 }
 
 async function main() {

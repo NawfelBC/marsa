@@ -34,6 +34,16 @@ const Q = {
   options: { x: 620, y: 520, w: 420, h: 60 },
 };
 
+// Q-1195 (scenario 11's quote, launch-rfq): Arabian Building Supplies, DG paint, Jebel Ali → Rotterdam.
+const R = {
+  head: { x: 260, y: 30, w: 1150, h: 200 },
+  headNarrow: { x: 262, y: 30, w: 560, h: 190 },
+  headAndPanel: { x: 260, y: 30, w: 1150, h: 400 },
+  panel: { x: 900, y: 220, w: 510, h: 200 },
+  route: { x: 270, y: 145, w: 225, h: 60 },
+  weight: { x: 1119, y: 260, w: 280, h: 24 },
+};
+
 // ---- 7. The request is read ----------------------------------------------------------------------
 
 function Rfq({ scene, portrait }: SceneProps) {
@@ -45,8 +55,8 @@ function Rfq({ scene, portrait }: SceneProps) {
     : ['Dubai → Frankfurt', '3 pallets, 120×80×100 cm', '420 kg'];
   const chipAt = [wordFrame(scene, 4), wordFrame(scene, 6), wordFrame(scene, 8)];
   // 9:16 frames a column of the desktop page about half as wide, so its text reads on a phone.
-  const wide = dg ? bx(name, 'request', Q.head) : portrait ? { x: 600, y: 120, w: 480, h: 230 } : Q.head;
-  const detail = dg ? bx(name, 'request', Q.evidence) : portrait ? { x: 840, y: 400, w: 560, h: 180 } : { x: 609, y: 280, w: 790, h: 300 };
+  const wide = dg ? (portrait ? R.headNarrow : R.head) : portrait ? { x: 600, y: 120, w: 480, h: 230 } : Q.head;
+  const detail = dg ? (portrait ? R.panel : R.headAndPanel) : portrait ? { x: 840, y: 400, w: 560, h: 180 } : { x: 609, y: 280, w: 790, h: 300 };
   return (
     <AbsoluteFill>
       <Screen
@@ -55,7 +65,12 @@ function Rfq({ scene, portrait }: SceneProps) {
         from={18}
         keys={[key(0, wide, 30, 0.42), key(46, detail, 20, 0.5)]}
         overlay={(project) =>
-          dg ? null : (
+          dg ? (
+            <>
+              <Ring project={project} b={R.route} from={chipAt[0]! + 4} />
+              <Ring project={project} b={R.weight} from={chipAt[2]! + 4} pad={6} />
+            </>
+          ) : (
             <>
               <Ring project={project} b={Q.kg} from={chipAt[2]! + 4} />
               <Ring project={project} b={Q.kgSource} from={chipAt[2]! + 8} />
@@ -64,10 +79,11 @@ function Rfq({ scene, portrait }: SceneProps) {
         }
       />
       <Intake role="pricing" portrait={portrait} cards={[{ at: 2, node: <JobCard kind="mail" sub={dg ? 'Arabian Building Supplies' : 'Al Majid Trading'} title={dg ? 'RFQ: 2 x 20ft DG paint, Jebel Ali to Rotterdam' : 'Air freight quote, Dubai to Frankfurt'} /> }]} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: portrait ? 1190 : 800, display: 'flex', justifyContent: 'center', gap: 18, flexWrap: 'wrap', padding: '0 40px' }}>
+      {/* 9:16: the chips stack over the screen's lower edge, clear of the caption. */}
+      <div style={{ position: 'absolute', left: 0, right: 0, top: portrait ? 1000 : L.chipTop, display: 'flex', flexDirection: portrait ? 'column' : 'row', alignItems: 'center', justifyContent: 'center', gap: portrait ? 14 : 18, flexWrap: 'wrap', padding: '0 40px' }}>
         {chips.map((c, i) => (
           <Pop key={c} at={chipAt[i]!} style={{ position: 'relative' }}>
-            <Flag tone="accent" text={c} size={portrait ? 1.3 : 1.25} />
+            <Flag tone="accent" text={c} size={portrait ? 1.2 : 1.25} />
           </Pop>
         ))}
       </div>
@@ -84,68 +100,89 @@ const rfqCues = (scene: SceneProps['scene']): Cue[] => [
 // ---- 8. Rate requests ----------------------------------------------------------------------------
 
 /** Scenario 11's fictional suppliers and how each answers (packages/fixtures › SUPPLIER_REPLY_SCRIPTS). */
-const ASKED = ['Meridian Container Line', 'Coral Bay Logistics', 'Saltmarsh Shipping', 'Eastgate Feeder Lines', 'Blue Harbour Lines', 'Maas Cargo Partners', 'Dhow Point Shipping'];
-const ANSWERS: Array<'mail' | 'pdf' | 'xlsx' | 'whatsapp' | null> = ['mail', 'mail', 'pdf', 'mail', 'xlsx', 'whatsapp', null];
+const ASKED = ['Meridian Container Line', 'Coral Bay Logistics', 'Saltmarsh Shipping', 'Eastgate Feeder Lines', 'Blue Harbour Lines', 'Hanse Forwarding', 'Maas Cargo Partners', 'Dhow Point Shipping'];
+const ANSWERS: Array<'mail' | 'pdf' | 'xlsx' | 'whatsapp' | null> = ['mail', 'mail', 'pdf', 'mail', 'xlsx', 'mail', 'whatsapp', null];
+
+// The batch approval (launch-batch), measured on its desktop capture.
+const B = {
+  head: { x: 600, y: 120, w: 810, h: 170 },
+  plan: { x: 610, y: 292, w: 788, h: 204 },
+  approve: { x: 808, y: 234, w: 150, h: 31 },
+};
 
 function Rates({ scene, portrait }: SceneProps) {
   const frame = useCurrentFrame();
   const L = crewLayout(portrait);
   const batch = captured('launch-batch');
-  const out = 22;
-  const back = wordFrame(scene, 7);
+  // "asks your own suppliers" → the batch, approved; "and chases the quiet ones" → the answers come back.
+  const click = wordFrame(scene, 6);
+  const out = click + 10;
+  const back = wordFrame(scene, 8);
   const quiet = wordFrame(scene, 10);
   const centre = L.intake;
-  // The suppliers sit on an ellipse around the badge; requests go out along the lines, answers come back.
-  const [rx, ry] = portrait ? [330, 400] : [650, 270];
+  // On an ellipse around the badge in 16:9; in two columns of four either side of it in 9:16.
   const spots = ASKED.map((_, i) => {
+    if (portrait) return [i < 4 ? 270 : 810, [450, 610, 930, 1090][i % 4]!] as [number, number];
     const a = -Math.PI / 2 + Math.PI / ASKED.length + (2 * Math.PI * i) / ASKED.length;
-    return [centre[0] + Math.cos(a) * rx, centre[1] + Math.sin(a) * ry] as [number, number];
+    return [centre[0] + Math.cos(a) * 650, centre[1] + Math.sin(a) * 270] as [number, number];
   });
-  const fade = interpolate(frame, [back + 30, back + 40], [1, 0], clamp);
+  const approve = bx('launch-batch', 'approve', B.approve);
+  const showScreen = frame < out;
   return (
     <AbsoluteFill>
-      {batch ? (
-        <Screen name="launch-batch" box={L.screen} from={back + 30} keys={[key(0, bx('launch-batch', 'reasons', Q.head), 30, 0.45)]} />
+      {showScreen ? (
+        batch ? (
+          <Screen
+            name="launch-batch"
+            box={L.screen}
+            from={20}
+            keys={
+              portrait
+                ? [key(0, { x: 600, y: 120, w: 520, h: 160 }, 16, 0.45), key(click - 22, { x: 610, y: 292, w: 560, h: 210 }, 12, 0.5)]
+                : [key(0, B.head, 24, 0.45), key(click - 22, { x: 600, y: 160, w: 810, h: 340 }, 16, 0.5)]
+            }
+            overlay={(project) => <Cursor project={project} b={approve} from={click - 18} clickAt={click} />}
+          />
+        ) : (
+          <ScreenPlaceholder label="batch approval of rate requests (scenario 11)" box={L.screen} from={20} />
+        )
       ) : (
-        <ScreenPlaceholder label="batch approval of rate requests (scenario 11)" box={L.screen} from={back + 30} />
-      )}
-      <AbsoluteFill style={{ opacity: fade }}>
-        <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
+        <AbsoluteFill>
+          <svg width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
+            {spots.map(([x, y], i) => {
+              const t = interpolate(frame, [out + i, out + i + 8], [0, 1], { ...clamp, easing: easeOut });
+              return <line key={i} x1={centre[0]} y1={centre[1]} x2={centre[0] + (x - centre[0]) * t} y2={centre[1] + (y - centre[1]) * t} style={{ stroke: T.line2 }} strokeWidth={2} strokeDasharray="6 8" />;
+            })}
+          </svg>
           {spots.map(([x, y], i) => {
-            const t = interpolate(frame, [out + i * 2, out + i * 2 + 10], [0, 1], { ...clamp, easing: easeOut });
-            return <line key={i} x1={centre[0]} y1={centre[1]} x2={centre[0] + (x - centre[0]) * t} y2={centre[1] + (y - centre[1]) * t} style={{ stroke: T.line2 }} strokeWidth={2} strokeDasharray="6 8" />;
+            const answered = ANSWERS[i];
+            const arrive = back + i * 2;
+            return (
+              <Pop key={ASKED[i]} at={out + i + 4} style={{ left: x, top: y, translate: '-50% -50%' }}>
+                <div style={{ display: 'grid', justifyItems: 'center', gap: 8, fontFamily: 'Geist' }}>
+                  <span style={{ padding: '10px 18px', borderRadius: 12, background: T.surface, border: `1px solid ${T.line2}`, color: T.text, fontWeight: 600, fontSize: portrait ? 26 : 23, whiteSpace: 'nowrap' }}>
+                    {ASKED[i]}
+                  </span>
+                  {frame >= arrive ? (
+                    answered ? (
+                      <Flag tone="ok" text={{ mail: 'Email', pdf: 'PDF', xlsx: 'Excel', whatsapp: 'WhatsApp' }[answered]} size={0.85} />
+                    ) : frame >= quiet ? (
+                      <Flag tone="accent" text="Follow-up drafted" size={0.85} />
+                    ) : (
+                      <Flag tone="muted" text="No reply" size={0.85} />
+                    )
+                  ) : null}
+                </div>
+              </Pop>
+            );
           })}
-        </svg>
-        {spots.map(([x, y], i) => {
-          const answered = ANSWERS[i];
-          const arrive = back + i * 3;
-          return (
-            <Pop key={ASKED[i]} at={out + i * 2 + 6} style={{ left: x, top: y, translate: '-50% -50%' }}>
-              <div style={{ display: 'grid', justifyItems: 'center', gap: 8, fontFamily: 'Geist' }}>
-                <span style={{ padding: portrait ? '10px 16px' : '10px 18px', borderRadius: 12, background: T.surface, border: `1px solid ${T.line2}`, color: T.text, fontWeight: 600, fontSize: portrait ? 24 : 22, whiteSpace: 'nowrap' }}>
-                  {ASKED[i]}
-                </span>
-                {frame >= arrive ? (
-                  answered ? (
-                    <Flag tone="ok" text={{ mail: 'Email', pdf: 'PDF', xlsx: 'Excel', whatsapp: 'WhatsApp' }[answered]} size={0.8} />
-                  ) : frame >= quiet ? (
-                    <Flag tone="accent" text="Follow-up drafted" size={0.8} />
-                  ) : (
-                    <Flag tone="muted" text="No reply" size={0.8} />
-                  )
-                ) : null}
-              </div>
-            </Pop>
-          );
-        })}
-      </AbsoluteFill>
-      <div style={{ opacity: fade }}>
-        <Intake role="procurement" portrait={portrait} settle={999} cards={[{ at: 2, node: <JobCard kind="mail" sub="Rates needed" title="Jebel Ali to Rotterdam, 2 x 20ft DG" /> }]} />
-      </div>
-      {frame >= back + 30 ? (
-        <div style={{ position: 'absolute', left: L.settled[0], top: L.settled[1], translate: '-50% -50%' }}>
-          <RoleBadge role="procurement" size={L.badge} from={back + 30} />
-        </div>
+          <div style={{ position: 'absolute', left: centre[0], top: centre[1], translate: '-50% -50%' }}>
+            <RoleBadge role="procurement" size={L.badge * 1.4} pulses={[back + 6, quiet]} />
+          </div>
+        </AbsoluteFill>
+      )}
+      {showScreen ? (
+        <Intake role="procurement" portrait={portrait} settle={22} cards={[{ at: 2, node: <JobCard kind="mail" sub="Rates needed" title="Jebel Ali to Rotterdam, 2 x 20ft DG" /> }]} />
       ) : null}
     </AbsoluteFill>
   );
@@ -154,14 +191,25 @@ function Rates({ scene, portrait }: SceneProps) {
 const ratesCues = (scene: SceneProps['scene']): Cue[] => [
   { at: 0, sound: 'click', volume: 0.35 },
   { at: 4, sound: 'whoosh', volume: 0.35 },
-  { at: 24, sound: 'whoosh', volume: 0.25 },
-  ...[0, 1, 2, 3, 4, 5].map((i) => ({ at: wordFrame(scene, 7) + i * 3, sound: 'ping' as const, volume: 0.16 })),
+  { at: wordFrame(scene, 6), sound: 'click', volume: 0.5 },
+  { at: wordFrame(scene, 6) + 10, sound: 'whoosh', volume: 0.3 },
+  ...[0, 1, 2, 3, 4, 5, 6].map((i) => ({ at: wordFrame(scene, 8) + i * 2, sound: 'ping' as const, volume: 0.14 })),
   { at: wordFrame(scene, 10), sound: 'tick', volume: 0.45 },
 ];
 
 // ---- 9. Compare ------------------------------------------------------------------------------------
 
+// The comparison on Q-1195 (launch-compare). Positions come from the capture's boxes.
+const FALLBACK = { x: 269, y: 1344, w: 818, h: 120 };
+
+/** "AED 13,596.83" → 13596.83, from the text the capture recorded for a box. */
+function aed(text: string | undefined): number | null {
+  const m = text?.match(/AED ([\d,]+(?:\.\d+)?)/);
+  return m ? Number(m[1]!.replace(/,/g, '')) : null;
+}
+
 function Compare({ scene, portrait }: SceneProps) {
+  const frame = useCurrentFrame();
   const L = crewLayout(portrait);
   if (!captured('launch-compare')) {
     return (
@@ -173,77 +221,160 @@ function Compare({ scene, portrait }: SceneProps) {
       </AbsoluteFill>
     );
   }
-  const rates = bx('launch-compare', 'rates', Q.head);
-  const flags = [bx('launch-compare', 'noLocal', Q.head), bx('launch-compare', 'trucking', Q.head)];
-  const at = [wordFrame(scene, 9), wordFrame(scene, 10)];
+  const s = shot('landscape', 'launch-compare');
+  const rec = s.boxes.recommended;
+  const card = s.boxes.recommendedCard ?? FALLBACK;
+  const total = aed(rec?.text);
+  const supplier = rec?.text?.match(/Recommended: (.+?) ·/)?.[1];
+  const coral = s.boxes.coral ?? FALLBACK;
+  const meridian = s.boxes.meridian ?? FALLBACK;
+  const flag = s.boxes.noLocal ?? FALLBACK;
+  const words = s.boxes.words;
+  const allIn = wordFrame(scene, 5);
+  const missing = wordFrame(scene, 9);
+  const flagged = wordFrame(scene, 11);
+  const focus = { x: 270, y: coral.y, w: 818, h: words ? Math.min(words.y + words.h - coral.y, 360) : 120 };
   return (
     <AbsoluteFill>
       <Screen
         name="launch-compare"
         box={L.screen}
         swing={{ x: 18, y: 26 }}
-        keys={[key(0, rates, 20, 0.45)]}
+        keys={
+          portrait
+            ? [key(0, { x: 269, y: card.y, w: 560, h: card.h }, 14, 0.45), key(allIn - 6, { x: 520, y: coral.y, w: 560, h: 130 }, 12, 0.5), key(missing - 6, { x: 270, y: focus.y, w: 560, h: focus.h }, 12, 0.5)]
+            : [key(0, { x: 269, y: card.y, w: 818, h: coral.y + 120 - card.y }, 20, 0.45), key(missing - 6, focus, 16, 0.5)]
+        }
         overlay={(project) => (
           <>
-            {flags.map((f, i) => (
-              <Ring key={i} project={project} b={f} from={at[i]!} tone="crit" />
-            ))}
-            <Ring project={project} b={bx('launch-compare', 'recommended', Q.head)} from={wordFrame(scene, 3)} tone="ok" />
+            {rec ? <Ring project={project} b={rec} from={wordFrame(scene, 3)} until={missing - 6} tone="ok" pad={6} /> : null}
+            <Ring project={project} b={flag} from={flagged - 4} tone="crit" pad={6} />
           </>
         )}
       />
       <div style={{ position: 'absolute', left: L.settled[0], top: L.settled[1], translate: '-50% -50%' }}>
         <RoleBadge role="procurement" size={L.badge} />
       </div>
+      {total !== null && supplier ? (
+        <Pop at={wordFrame(scene, 3)} until={missing - 4} style={{ left: 0, right: 0, top: L.chipTop, display: 'flex', justifyContent: 'center' }}>
+          <Flag
+            tone="ok"
+            size={portrait ? 1.15 : 1.15}
+            text={`Recommended: ${supplier} · AED ${(total * interpolate(frame, [wordFrame(scene, 3), allIn + 6], [0, 1], { ...clamp, easing: easeOut })).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} all-in`}
+          />
+        </Pop>
+      ) : null}
+      <Pop at={flagged} style={{ left: 0, right: 0, top: L.chipTop, display: 'flex', justifyContent: 'center' }}>
+        <Flag tone="crit" text="No local charges stated (THC, documents)" size={portrait ? 1.05 : 1.1} />
+      </Pop>
     </AbsoluteFill>
   );
 }
 
 const compareCues = (scene: SceneProps['scene']): Cue[] => [
   { at: 0, sound: 'whoosh', volume: 0.3 },
-  { at: wordFrame(scene, 9), sound: 'tick', volume: 0.45 },
-  { at: wordFrame(scene, 10), sound: 'tick', volume: 0.45 },
+  { at: wordFrame(scene, 3), sound: 'tick', volume: 0.4 },
+  { at: wordFrame(scene, 11), sound: 'tick', volume: 0.5 },
 ];
 
 // ---- 10. The quote, approved ------------------------------------------------------------------------
 
+// Q-1194's price, scrolled into view (launch-margin): measured on its desktop capture.
+const M = {
+  optionB: { x: 1223, y: 344, w: 176, h: 28 },
+  margin: { x: 610, y: 650, w: 788, h: 40 },
+  price: { x: 610, y: 690, w: 788, h: 40 },
+  table: { x: 609, y: 340, w: 790, h: 400 },
+};
+
+/** Scene 10's job: scenario 11's DG quote when captured, else Q-1194 (seeded). */
+function quoteJob() {
+  if (captured('launch-draft-sent')) {
+    const d = shot('landscape', 'launch-draft-margin').boxes;
+    return {
+      top: 'launch-draft',
+      margin: 'launch-draft-margin',
+      sent: 'launch-draft-sent',
+      customer: 'Arabian Building Supplies',
+      table: d.breakdown ?? M.table,
+      marginRow: d.margin ?? M.margin,
+      option: null,
+      approve: bx('launch-draft', 'approve', { x: 1027, y: 235, w: 152, h: 32 }),
+      sentBox: bx('launch-draft-sent', 'sent', { x: 1329, y: 134, w: 70, h: 20 }),
+    };
+  }
+  return {
+    top: 'launch-quote',
+    margin: 'launch-margin',
+    sent: 'launch-sent',
+    customer: 'Al Majid Trading',
+    table: M.table,
+    marginRow: M.margin,
+    option: M.optionB,
+    approve: bx('launch-quote', 'approve', { x: 1027, y: 235, w: 152, h: 32 }),
+    sentBox: bx('launch-sent', 'sent', { x: 1329, y: 134, w: 70, h: 20 }),
+  };
+}
+
 function Quote({ scene, portrait }: SceneProps) {
   const frame = useCurrentFrame();
+  const job = quoteJob();
+  // "You pick one." → the option; "Marsa drafts the quote." → its margin; "You approve." → the click.
+  const drafts = wordFrame(scene, 3);
+  const approveIn = wordFrame(scene, 6) - 10;
   const click = wordFrame(scene, 8) + 2;
-  const sent = frame >= click + 4;
-  const box: Box = portrait ? { x: 40, y: 830, w: 1000, h: 520 } : { x: 640, y: 196, w: 1130, h: 690 };
+  const box: Box = portrait ? { x: 40, y: 830, w: 1000, h: 410 } : { x: 640, y: 196, w: 1130, h: 640 };
   const stage: Box = portrait ? { x: -40, y: 250, w: 1160, h: 580 } : { x: -40, y: 360, w: 760, h: 380 };
-  const approve = bx('launch-quote', 'approve', { x: 1027, y: 235, w: 152, h: 32 });
-  const sentBox = bx('launch-sent', 'sent', { x: 1329, y: 134, w: 70, h: 20 });
+  const phase = frame < approveIn ? 'price' : frame < click + 4 ? 'approve' : 'sent';
+  const lower = { x: job.marginRow.x, y: job.marginRow.y - 60, w: job.marginRow.w, h: 140 };
   return (
     <AbsoluteFill>
       <div style={{ position: 'absolute', left: stage.x, top: stage.y, width: stage.w, height: stage.h }}>
         <Character keys={[{ at: -30, pose: 'approve' }]} clickAt={click} />
       </div>
-      {sent ? (
+      {phase === 'price' ? (
         <Screen
-          name="launch-sent"
-          box={box}
-          from={click + 2}
-          swing={{ x: 0, y: 0 }}
-          keys={[key(0, portrait ? { x: 960, y: 110, w: 450, h: 120 } : { x: 600, y: 120, w: 810, h: 230 }, 24, 0.45)]}
-          overlay={(project) => <Ring project={project} b={sentBox} from={click + 8} tone="ok" />}
-        />
-      ) : (
-        <Screen
-          name="launch-quote"
+          name={job.margin}
           box={box}
           keys={
             portrait
-              ? [key(0, { x: 609, y: 420, w: 440, h: 180 }, 16, 0.5), key(wordFrame(scene, 6), { x: 760, y: 150, w: 460, h: 140 }, 16, 0.5)]
-              : [key(0, Q.draft, 20, 0.5), key(wordFrame(scene, 6), { x: 600, y: 120, w: 810, h: 230 }, 24, 0.45)]
+              ? [key(0, { x: job.table.x, y: job.table.y, w: 520, h: 160 }, 16, 0.5), key(drafts, { x: lower.x, y: lower.y, w: 560, h: lower.h }, 12, 0.5)]
+              : [key(0, job.table, 20, 0.5), key(drafts, lower, 16, 0.5)]
           }
-          overlay={(project) => <Cursor project={project} b={approve} from={click - 26} clickAt={click} />}
+          overlay={(project) => (
+            <>
+              {job.option ? <Ring project={project} b={job.option} from={wordFrame(scene, 1)} /> : null}
+              <Ring project={project} b={job.marginRow} from={drafts + 8} />
+            </>
+          )}
+        />
+      ) : phase === 'approve' ? (
+        <Screen
+          name={job.top}
+          box={box}
+          from={approveIn}
+          swing={{ x: 0, y: 8 }}
+          keys={[key(0, { x: job.approve.x - (portrait ? 260 : 420), y: job.approve.y - 110, w: portrait ? 460 : 810, h: 230 }, 24, 0.45)]}
+          overlay={(project) => <Cursor project={project} b={job.approve} from={approveIn + 2} clickAt={click} />}
+        />
+      ) : (
+        <Screen
+          name={job.sent}
+          box={box}
+          from={click + 2}
+          swing={{ x: 0, y: 0 }}
+          keys={[key(0, { x: job.sentBox.x - (portrait ? 370 : 730), y: job.sentBox.y - 30, w: portrait ? 450 : 810, h: portrait ? 120 : 230 }, 24, 0.45)]}
+          overlay={(project) => <Ring project={project} b={job.sentBox} from={click + 8} tone="ok" />}
         />
       )}
-      {sent ? (
-        <Pop at={click + 6} style={{ left: portrait ? 540 : 1205, top: portrait ? 1250 : 790, translate: '-50% 0' }}>
-          <Flag tone="ok" text="Sent to Al Majid Trading" size={portrait ? 1.3 : 1.1} />
+      {phase === 'price' ? (
+        <Pop at={drafts + 10} style={{ left: portrait ? 540 : 1205, top: portrait ? 1262 : 852, translate: '-50% 0' }}>
+          <Flag tone="accent" text="Margin computed by Marsa, not by the AI" size={portrait ? 1.05 : 1} />
+        </Pop>
+      ) : null}
+      {phase === 'sent' ? (
+        <Pop at={click + 6} style={{ left: portrait ? 540 : 1205, top: portrait ? 1262 : 852, translate: '-50% 0' }}>
+          <Flag tone="ok" text={`Sent to ${job.customer}`} size={portrait ? 1.3 : 1.1} />
         </Pop>
       ) : null}
     </AbsoluteFill>
@@ -258,37 +389,33 @@ const quoteCues = (scene: SceneProps['scene']): Cue[] => [
 // ---- 11. Won -----------------------------------------------------------------------------------------
 
 function Won({ portrait }: SceneProps) {
-  const frame = useCurrentFrame();
-  const L = crewLayout(portrait);
-  const ship = captured('launch-won') ? 'launch-won' : 'launch-shipment';
-  const t = interpolate(frame, [26, 36], [1, 0], clamp);
+  const dg = captured('launch-draft-sent');
+  const who = dg ? 'Lina Haddad · Arabian Building Supplies' : 'Hassan Al Majid · Al Majid Trading';
   return (
     <AbsoluteFill>
-      <Screen name={ship} box={L.screen} from={30} keys={[key(0, portrait ? { x: 260, y: 40, w: 560, h: 300 } : { x: 260, y: 40, w: 1150, h: 380 }, 24, 0.45)]} />
-      <AbsoluteFill style={{ opacity: t }}>
-        <Pop at={0} style={{ left: portrait ? 120 : 560, top: portrait ? 640 : 330 }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: portrait ? 620 : 300, display: 'grid', justifyItems: 'center', gap: portrait ? 44 : 36 }}>
+        <Pop at={0} style={{ position: 'relative' }}>
           <div style={{ fontFamily: 'Geist' }}>
-            <div style={{ fontSize: portrait ? 30 : 26, color: T.text2, fontWeight: 600, marginBottom: 10 }}>Al Majid Trading</div>
-            <div style={{ background: T.surface, border: `1px solid ${T.line2}`, borderRadius: 26, borderTopLeftRadius: 6, padding: portrait ? '26px 34px' : '22px 30px', fontSize: portrait ? 56 : 50, fontWeight: 650, color: T.text }}>
+            <div style={{ fontSize: portrait ? 32 : 28, color: T.text2, fontWeight: 600, marginBottom: 12 }}>{who}</div>
+            <div style={{ background: T.surface, border: `1px solid ${T.line2}`, borderRadius: 28, borderTopLeftRadius: 6, padding: portrait ? '28px 38px' : '24px 34px', fontSize: portrait ? 64 : 58, fontWeight: 650, color: T.text }}>
               OK, go ahead.
             </div>
           </div>
         </Pop>
-        <Pop at={10} style={{ left: portrait ? 640 : 1120, top: portrait ? 860 : 440 }}>
-          <Flag tone="ok" text="Won" size={portrait ? 1.8 : 1.6} />
+        <Pop at={12} style={{ position: 'relative' }}>
+          <Flag tone="ok" text="Won" size={portrait ? 2 : 1.8} />
         </Pop>
-      </AbsoluteFill>
-      <Pop at={40} style={{ left: 0, right: 0, top: portrait ? 1200 : 790, display: 'flex', justifyContent: 'center' }}>
-        <Flag tone="muted" text="Booking with the carrier: your team" size={portrait ? 1.2 : 1} />
-      </Pop>
+        <Pop at={30} style={{ position: 'relative' }}>
+          <Flag tone="muted" text="Booking with the carrier: your team" size={portrait ? 1.25 : 1.1} />
+        </Pop>
+      </div>
     </AbsoluteFill>
   );
 }
 
 const wonCues = (): Cue[] => [
   { at: 0, sound: 'ping', volume: 0.3 },
-  { at: 10, sound: 'chime', volume: 0.3 },
-  { at: 28, sound: 'whoosh', volume: 0.25 },
+  { at: 12, sound: 'chime', volume: 0.3 },
 ];
 
 // ---- 12. Documents -----------------------------------------------------------------------------------
@@ -328,7 +455,7 @@ function Docs({ scene, portrait }: SceneProps) {
         settle={30}
         cards={docs.map((d, i) => ({ at: 2 + i * 6, node: <JobCard kind="pdf" sub={d.sub} title={d.title} width={420} />, from: [-200 - i * 80, (portrait ? 700 : 300) + i * 120] as [number, number] }))}
       />
-      <Pop at={caught + 4} style={{ left: 0, right: 0, top: portrait ? 1210 : 790, display: 'flex', justifyContent: 'center' }}>
+      <Pop at={caught + 4} style={{ left: 0, right: 0, top: L.chipTop, display: 'flex', justifyContent: 'center' }}>
         <Flag tone="crit" text="Gross weight: 18,400 kg on the B/L, 18,040 kg on the packing list" size={portrait ? 0.95 : 1} />
       </Pop>
     </AbsoluteFill>
@@ -387,7 +514,7 @@ function Bills({ scene, portrait }: SceneProps) {
           overlay={(project) => <Ring project={project} b={waiting} from={wordFrame(scene, 6)} tone="crit" />}
         />
         <Intake role="payables" portrait={portrait} cards={[{ at: 2, node: <JobCard kind="pdf" sub="Gulf Line Haulage" title="Invoice INV-20931" width={460} /> }]} />
-        <Pop at={wordFrame(scene, 6) + 4} style={{ left: 0, right: 0, top: portrait ? 1210 : 790, display: 'flex', justifyContent: 'center' }}>
+        <Pop at={wordFrame(scene, 6) + 4} style={{ left: 0, right: 0, top: L.chipTop, display: 'flex', justifyContent: 'center' }}>
           <Flag tone="crit" text="Waiting time AED 600: not in the quote" size={portrait ? 1.1 : 1} />
         </Pop>
       </AbsoluteFill>
@@ -397,7 +524,7 @@ function Bills({ scene, portrait }: SceneProps) {
           <div style={{ position: 'absolute', left: L.settled[0], top: L.settled[1], translate: '-50% -50%' }}>
             <RoleBadge role="cost" size={L.badge} from={second + 4} />
           </div>
-          <Pop at={wordFrame(scene, 10)} style={{ left: 0, right: 0, top: portrait ? 1210 : 790, display: 'flex', justifyContent: 'center' }}>
+          <Pop at={wordFrame(scene, 10)} style={{ left: 0, right: 0, top: L.chipTop, display: 'flex', justifyContent: 'center' }}>
             <Flag tone="accent" text="Not billed to Al Noor Trading yet" size={portrait ? 1.1 : 1} />
           </Pop>
         </AbsoluteFill>

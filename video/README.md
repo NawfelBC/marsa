@@ -57,32 +57,75 @@ To use another track (for example from Pixabay), put an instrumental MP3 of at l
 
 `public/sfx/{click,whoosh,chime}.wav` are synthesised by `scripts/sfx.mjs`. Replace them with Pixabay effects of the same names, credit them in `CREDITS.md`, and render again.
 
-# Launch video (in progress)
+# Launch video
 
-A ~70-second launch-style video for owners and pricing managers of Dubai forwarders, made for WhatsApp and LinkedIn with the sound off: a pricing desk drowning in quote requests, Marsa arrives, and one job goes through every stage. Compositions `Launch16x9` and `Launch9x16` (folder "Launch" in Studio). The demo video above is unchanged.
+An ~83-second launch-style video for owners and pricing managers of Dubai forwarders, made for WhatsApp and LinkedIn with the sound off. A pricing desk drowns in quote requests, Marsa arrives, and one job goes through every stage. The compositions are `Launch16x9` and `Launch9x16` (folder "Launch" in Studio). The demo video above is unchanged and keeps its own screens.
+
+```
+pnpm launch:voice     # regenerate changed voice lines (ElevenLabs), then the timeline follows
+pnpm launch:music     # rewrite public/music-launch.mp3 for the current timeline
+pnpm launch:stills    # one still per scene, both formats, contact sheets in .capture/launch/
+pnpm launch:render    # out/marsa-launch-16x9.mp4 and -9x16.mp4 (−14 LUFS, each under 20 MB)
+VIDEO_SMTP_PORT=1026 node scripts/capture.mjs --launch-only [--skip-build]   # the launch-* screens
+```
 
 | File | What |
 |---|---|
-| `src/launch/script.ts` | The voice-over, one line per scene, and the ElevenLabs voice settings |
-| `scripts/voice.mjs` | `pnpm launch:voice`: one ElevenLabs request per line (`/with-timestamps`), saved as `public/vo/<id>.mp3` + `.json` (word timings) |
-| `src/launch/timing.ts` | Scene lengths from the voice: line + breath, rounded up to whole beats; estimated until a line is generated |
-| `src/launch/Character.tsx` | "Your pricing desk": the flat-vector character, poses blended with springs (`LaunchCharacterPoses`, `LaunchCharacterFlow`) |
+| `src/launch/script.ts` | The voice-over, one line per scene, and the ElevenLabs voice and settings |
+| `src/launch/timing.ts` | Scene lengths from the voice: the line plus a breath, rounded up to whole beats |
+| `src/launch/scenes/` | `chaos.tsx` (scenes 1–4), `brand.tsx` (5, 6, 16, 17), `crew.tsx` (7–15) |
+| `src/launch/Character.tsx` | "Your pricing desk": a flat-vector character whose poses are blended with springs (`LaunchCharacterPoses`, `LaunchCharacterFlow`) |
 | `src/launch/Rail.tsx` | The 9-step journey rail and HUD |
-| `src/launch/Captions.tsx` | Karaoke captions from the word timings |
-| `scripts/launch-stills.mjs` | `pnpm launch:stills`: one still per scene in both formats + contact sheets, in `.capture/launch/` |
+| `src/launch/Captions.tsx` | Karaoke captions from the word timings (hidden where a scene has its own big text) |
+| `src/launch/motion.tsx` | Scene shell (whip, zoom-through), 3D screens over `camera.tsx`, flying cards with motion blur |
+| `scripts/voice.mjs` | ElevenLabs `/with-timestamps`, one file per line, cached by text + voice + settings |
+| `scripts/sfx.mjs`, `scripts/music.mjs --launch` | The effects and the music, synthesised (CREDITS.md) |
 
 ## Voice
 
-- The key lives in `video/.env` as `ELEVENLABS_API_KEY` (git-ignored). It needs text-to-speech and voices permissions.
-- A line is regenerated only when its text, voice, model or settings change. The cache key is stored in its `.json`, so the free plan's credits go only on changed lines.
-- `node scripts/voice.mjs --samples --models eleven_multilingual_v2,eleven_v4` writes the scene 5 line in each candidate voice to `.capture/voice-samples/`.
-- **Before publishing:** regenerate the voice on a paid ElevenLabs plan. Free-plan audio may not be used commercially.
+- **Voice and model:** Brian (premade) on `eleven_v4`, speed 0.95. The key is `ELEVENLABS_API_KEY` in `video/.env`, which is git-ignored.
+- **Cache:** a line is regenerated only when its text, voice, model or settings change.
+- **After regenerating:** run `pnpm launch:music` (the render also does it when the timeline changed), then check the stills.
+- **Before publishing:** regenerate the voice on a paid ElevenLabs plan, because free-plan audio may not be used commercially. To do it, delete `public/vo/*.json` and run `pnpm launch:voice`.
+
+## What is real and what is a placeholder
+
+**Real (captured from the app, `public/screens/launch-*`, seeded demo tenant):**
+
+- Q-1194: the evidence links each number to the customer's words, and it goes from "Approve & send" to "Sent".
+- The shipment it became: KCS-10377.
+- The document check on KCS-10342: the B/L says 18,400 kg, the packing list 18,040 kg.
+- The supplier invoice INV-20931: AED 600 of waiting time not in the quote.
+- The Cost Controller's "Bill AED 600 of waiting time".
+- The owner's WhatsApp brief.
+
+**Real, from demo scenario 11** (DG Class 3 paint, Jebel Ali → Rotterdam; `launch-rfq`, `launch-batch`, `launch-compare`, `launch-draft`, `launch-followup`):
+
+- These are captured only when the scenario's AI recordings are committed.
+- Until then, scenes 8 and 9 show labelled placeholders, and scene 7 shows Q-1194.
+- The scenes switch over automatically once the shots exist (`captured()` in `scenes/kit.tsx`).
+
+**Diagrams (allowed, and not imitations of a screen):**
+
+- the whole chaos section, a dramatisation
+- the suppliers being asked and answering, with each channel as scripted in the demo (email, PDF, Excel, WhatsApp, and Dhow Point silent)
+- the "OK, go ahead." bubble
+- the big Approve press, made with the kit's own button
+
+**Placeholders:**
+
+- **Scene 13, Disruption Watch:** M16 isn't built yet.
+- **Scenes 8 and 9:** until scenario 11 is captured.
+
+## Re-capture when
+
+- **The scenario 11 recordings are committed:** run `capture.mjs --launch-only`. Scenes 7–9 then use the DG job.
+- **M16 lands:** add `/app/advisories` to `captureLaunch` in `capture.mjs`, then swap the placeholder in `Watch` (`scenes/crew.tsx`) for a `Screen`.
+- **The app's design changes:** run `--launch-only` again. The boxes the scenes zoom to come from the manifest; the Q-1194 boxes are measured (`Q` in `crew.tsx`), so check those stills.
 
 ## Honesty notes
 
-- **Scene 13 (Disruption Watch) is cut.** M16 isn't built. Its line is `enabled: false` in `script.ts`. When M16 lands, set it to `true`, add the scene back in `timing.ts`, and capture the advisory impact card.
-- **Scene 14 says "waiting time never billed"**, not "storage never billed". The seed's unbilled cost is AED 600 of waiting time (Cost Controller); there is no seeded storage charge.
-- **The DG Class 3 RFQ (Jebel Ali → Rotterdam, 2 × 20ft paint) is demo scenario 11**, injected from `/ops/demo`. Its rate requests, supplier replies and comparison are the same job. The documents and invoice scenes use other seeded shipments (KCS-10342, INV-20931).
-- **Placeholders:** grey, dashed and labelled "SCREEN: …". They stand in for screens that aren't captured yet; they never imitate one.
-
-Install with `pnpm install --ignore-workspace` (pnpm 10 no longer reads `ignore-workspace` from `.npmrc`). Without the flag, pnpm adds `video` to the root workspace lockfile.
+- **Scene 14** says "waiting time not in the quote" and "not billed yet", as the screens do. The seed has no storage charge.
+- **Booking, customs and delivery** stay grey on the rail and are labelled "your team".
+- **Tools:** Marsa works alongside email, Zoho Books and a TMS. The TMS link is export or deep link, and no direct carrier integration is claimed.
+- **No invented data:** no stats, logos, testimonials or real people. All names are the demo tenant's fictional ones.

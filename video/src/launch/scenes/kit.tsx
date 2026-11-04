@@ -17,12 +17,14 @@ export interface CrewLayout {
   intake: [number, number];
   settled: [number, number];
   badge: number;
+  /** The lane for finding chips, between the screen and the caption. */
+  chipTop: number;
 }
 
 export function crewLayout(portrait: boolean): CrewLayout {
   return portrait
-    ? { screen: { x: 40, y: 330, w: 1000, h: 1000 }, intake: [540, 760], settled: [540, 286], badge: 52 }
-    : { screen: { x: 150, y: 196, w: 1620, h: 690 }, intake: [960, 470], settled: [960, 150], badge: 44 };
+    ? { screen: { x: 40, y: 330, w: 1000, h: 910 }, intake: [540, 760], settled: [540, 286], badge: 52, chipTop: 1262 }
+    : { screen: { x: 150, y: 196, w: 1620, h: 640 }, intake: [960, 450], settled: [960, 150], badge: 44, chipTop: 852 };
 }
 
 /** Whether a capture exists (scenario 11's need its AI recordings; README › Launch video). */

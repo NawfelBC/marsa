@@ -7,6 +7,8 @@ export interface Box {
   y: number;
   w: number;
   h: number;
+  /** The element's text, for the launch video's shots (a figure quoted exactly as the screen shows it). */
+  text?: string;
 }
 
 export interface Shot {
