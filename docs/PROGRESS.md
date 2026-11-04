@@ -44,13 +44,17 @@ M17 landing (B265): copy rewritten (rates → quotes → Disruption Watch → ch
 landing and landing-globe updated.
 M18: `docs/demo-script-rate-procurement.md` written, labels checked against the code.
 
-State (2026-11-05 ~02:30): commits on main locally, not pushed. Scenario 13 recordings and the advisory
-demo check being made (`SCENARIO_RECORD=1 SCENARIO_RECORD_MISSING=1 TZ=UTC pnpm demo:check`). **Rebuild
-(`pnpm build`) before e2e or demo:check: both run the built web and worker.**
+State (2026-11-05, pushed as c7c2ecd8): M15–M17 done, M18 script written. Verified locally:
+format (except the other session's video/), lint, typecheck, unit tests (core coverage 95.3% branches),
+integration (db 750, crew 177, worker 124), `TZ=UTC pnpm demo:check` offline 9/9 incl. scenarios 11–13
+and the Disruption Watch check, e2e advisories 9/9, rate-procurement, m2, m9, m10, m12, landing-globe,
+screens, home, m12-phone. Both independent reviews done (M15: B263, M16: B266).
+Known local-only failure: e2e m12 "Outlook add-in … escalate" needs Mailpit on 127.0.0.1:1025 (not
+running in this session); unrelated to this work.
 
-Next concrete step: demo:check offline 9/9 incl. the Disruption Watch check; full checks (`pnpm lint
-typecheck test test:integration build`, e2e of the touched specs); commit; push after local checks; then
-ask Nawfel before deploying (M18's deployed run of scenarios 11, 12, 13).
+Next concrete step (needs Nawfel): say yes to deploy, then `pnpm verify` + `gh workflow run deploy.yml -f
+environment=demo`, run scenarios 11, 12 and 13 on the deployed demo with the script, and do a last visual
+pass of the new landing section (`#work`) against design/reference/Landing at 1440 and 390.
 
 ## UI polish pass (2026-11-03 → 2026-11-04, merged)
 
