@@ -1915,3 +1915,52 @@ extended, not duplicated. Decisions B251+.
   they are included), the company's own local charges are not added, so THC is not charged twice. Each
   offer line becomes a cost line (zero-rated, as international transport). Known limit: a forwarder that
   adds its own handling fee on top of the carrier's THC adds it by editing the draft.
+- **B259 (the demo's suppliers answer by themselves).** A demo company sends nothing: its rate requests
+  land in the demo outbox. Once a batch is approved and "sent", the executor's `onExecuted` hook queues
+  `demo.supplier_replies` (demo companies only), which plans each supplier's answer: the scripted replies of
+  scenarios 11 and 12 (`packages/fixtures/src/demo/procurement.ts`: an email, a PDF sheet and an Excel
+  sheet rendered with dates relative to the demo's today, one without local charges, one via Khor Fakkan,
+  a WhatsApp text the presenter pastes, one silent) or, for any other lane ("Try your own RFQ"), an offer
+  code writes from the great-circle distance, 10% below to 15% above per supplier, one leaving out local
+  charges and the last one silent. `demo.deliver_reply` drops each into the demo inbox at its time
+  (`startAfter`), so the Operations Coordinator and the Procurement Officer read it like real mail; every
+  one carries `x-marsa-simulated` and is badged "Simulated reply". Pace on /ops/demo: 1–3 minutes, fast
+  (a quarter) or off (`tenants.ai_config.demoReplies`). Only partner-type organisations are simulated,
+  never a carrier (the seed's real carrier names have no email, so they are never asked anyway).
+  "Advance time" also runs `rates.deadline_check`, so 4 working hours later the silent supplier's
+  follow-up appears. Twelve fictional suppliers are seeded with their lane history (bought prices 61–75
+  days old: they rank suppliers, never price a quote), excluded from the seeded supplier invoices so the
+  canonical numbers stay. The demo company asks 7 per request and drafts the quote at 6 offers with every
+  leg priced. `{{date+N}}` / `{{day+N}}` in scenario texts are filled at injection time.
+  - To reverse: drop the hook, the two jobs and the scripts.
+- **B260 (a job priced leg by leg).** Nawfel's addition of 2026-11-04. `neededLegs` (core) reads the legs
+  our customer pays from the incoterm (the seller's for an export, the buyer's for an import) and the door
+  words: origin pickup and export customs, main freight, destination clearance, destination delivery (a
+  delivery only to a door). Without an incoterm: the main freight plus what the door words ask. `planLegs`
+  assigns each leg: a leg in the home country uses the company's own tariff when Settings has a price for
+  it (`procurement.ownTariff`, empty by default: Marsa never invents those prices), else UAE truckers or
+  agents; an overseas leg goes to agents there; the main freight to shipping lines, NVOCCs or airlines and
+  agents. "All-in from agent" folds the main freight and the overseas legs into one request to agents, by
+  default for air and for door work abroad without an incoterm (which keeps the M9 Nairobi flow as it was);
+  a person can switch it. The plan is shown on the quote and the batch approval before anything goes out,
+  in words ("You need: sea freight, delivery at destination. UAE pickup and export customs from your own
+  tariff."), and "Change the plan" (legs, own tariff or suppliers, all-in) withdraws the waiting batch and
+  drafts it again (`rates.replan`). One rate request carries every leg (one `[RR-n]`, one approval); each
+  recipient and reply has its leg. Suppliers are picked per leg, specialists first (at most 3 per side
+  leg), never one supplier for two legs. Offers are compared per leg (a pickup or delivery leg is not asked
+  for freight, local charges, transit or free days, and its trucking is not an east-coast detour), the best
+  of each leg plus the own-tariff legs make the job total, and a leg with no price yet is flagged. The
+  quote waits until every leg has a usable offer (or the deadline, when a missing leg hands it to a person:
+  "No price yet for destination delivery"). Options A and B differ on the freight leg; the other legs take
+  their best (or a person's pick, kept per leg).
+  - Known limits: a supplier asked for two legs is asked for one; legs are not split by container size.
+  - To reverse: `planLegs` returning one main leg; drop the replan job and the panel.
+- **B261 (the customer never sees who our suppliers are).** The first full run drafted "Ocean freight
+  (Meridian Container Line)… (Hanse Forwarding GmbH)" into the customer's reply: line labels, option labels
+  and routing go into the draft. Now the supplier's name is in each cost line's basis (shown only to the
+  people approving), and an option is named after a shipping line or airline only (as the trade does), else
+  "Sea freight" / "Air freight" with its routing.
+- **B262 (a reply without a total is not doubtful).** `checkRateReply` capped a reply's confidence at 0.5
+  when the supplier wrote no total, so every such reply was read again by the smart tier (4 s became 20–90
+  s in the first run). Code totals the lines, so with every kept line grounded in the reply the confidence
+  is the lines' own; only a reply with neither lines nor a total stays at 0.5.
