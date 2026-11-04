@@ -283,7 +283,8 @@ describe('internalNotify on WhatsApp (the owner brief, D25)', () => {
       { ...message, channels: [...message.channels] },
     );
     expect(held.heldDemo).toEqual([t.owner.id]);
-    expect(held.emailed).toEqual(['alerts@marsa.example']);
+    expect(held.heldOperatorAlert).toBe(true);
+    expect(held.emailed).toEqual([]);
     expect(held.notified).toEqual([t.owner.id]);
     expect(mailer.lastTo(t.owner.email)).toBeUndefined();
 
@@ -293,5 +294,33 @@ describe('internalNotify on WhatsApp (the owner brief, D25)', () => {
     );
     expect(local.heldDemo).toBeUndefined();
     expect(mailer.lastTo(t.owner.email)?.mail.subject).toBe('Your invitation');
+  });
+
+  it('holds the operator alert email about a tenant scheduled for deletion, not about a live one', async () => {
+    const mailer = new FakeMailer();
+    const alert = (tenantId: string | null) =>
+      internalNotify(
+        { db, mailer, operatorAlertEmail: 'alerts@marsa.example' },
+        {
+          tenantId,
+          recipients: [{ operatorAlert: true }],
+          channels: ['email'],
+          kind: 'system',
+          title: 'Mail sync stalled',
+          traceId: newTraceId(),
+        },
+      );
+    const live = await createTestTenant(db);
+    expect((await alert(live.id)).emailed).toEqual(['alerts@marsa.example']);
+    expect((await alert(null)).emailed).toEqual(['alerts@marsa.example']);
+
+    const leaving = await createTestTenant(db);
+    await rawDb(db)
+      .update(schema.tenants)
+      .set({ deletionScheduledAt: new Date() })
+      .where(eq(schema.tenants.id, leaving.id));
+    const held = await alert(leaving.id);
+    expect(held.emailed).toEqual([]);
+    expect(held.heldOperatorAlert).toBe(true);
   });
 });

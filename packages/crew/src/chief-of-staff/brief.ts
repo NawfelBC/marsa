@@ -131,7 +131,7 @@ export async function composeAndSendBrief(
       quietAlerted = true;
       await deps.notifier
         .notify({
-          tenantId: null,
+          tenantId: scope.tenantId,
           recipients: [{ operatorAlert: true }],
           channels: ['email'],
           kind: 'system',

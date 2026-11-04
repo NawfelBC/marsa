@@ -24,10 +24,16 @@ export interface AlertsDeps {
 }
 
 export function alertsCheckJob(deps: AlertsDeps) {
-  const send = async (title: string, paragraphs: string[], link: string): Promise<boolean> => {
+  const send = async (
+    title: string,
+    paragraphs: string[],
+    link: string,
+    tenantId: string | null,
+  ): Promise<boolean> => {
     try {
+      // The tenant lets internalNotify hold the email for a demo company or one being deleted.
       await deps.notifier.notify({
-        tenantId: null,
+        tenantId,
         recipients: [{ operatorAlert: true }],
         channels: ['email'],
         kind: 'system',
@@ -65,7 +71,7 @@ export function alertsCheckJob(deps: AlertsDeps) {
       // a retry of this job, and a failed send stays "not sent" for the next run.
       await opsAlertsRepo.saveFiring(system, c, now, null);
       const label = c.severity === 'critical' ? 'Alert' : 'Warning';
-      const sent = await send(`${label}: ${c.message}`, describe(c), c.link);
+      const sent = await send(`${label}: ${c.message}`, describe(c), c.link, c.tenantId);
       if (sent) await opsAlertsRepo.markNotified(system, c.key, now);
       deps.log.warn({ event: 'ops.alert.fired', alert: c.key, severity: c.severity, sent });
     }
@@ -76,7 +82,7 @@ export function alertsCheckJob(deps: AlertsDeps) {
       // Only an alert the operator received gets a "Resolved" message. A failed "Resolved" send is logged
       // and not retried: the alert has cleared and the console shows it resolved.
       if (row?.lastNotifiedAt)
-        await send(`Resolved: ${row.message}`, ['This alert has cleared.'], row.link ?? '/ops');
+        await send(`Resolved: ${row.message}`, ['This alert has cleared.'], row.link ?? '/ops', row.tenantId);
       deps.log.info({ event: 'ops.alert.resolved', alert: stored.key });
     }
   };

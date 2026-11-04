@@ -211,7 +211,8 @@ describe('forwarding.sync (B102)', () => {
     expect((await rejectionsOf(account)).map((r) => r.reason)).toEqual([reason]);
     expect(notified).toHaveLength(1);
     expect(notified[0]!.recipients).toEqual([{ operatorAlert: true }]);
-    expect(notified[0]!.tenantId).toBeNull();
+    // The alias's tenant once routed, so internalNotify can hold the email for a demo or leaving tenant.
+    expect(notified[0]!.tenantId).toBe(reason === 'no_alias' ? null : a.tenantId);
   });
 
   it('two tenants’ aliases on one message → Rejected, never guessed', async () => {

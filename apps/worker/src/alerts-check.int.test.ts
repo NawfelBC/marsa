@@ -74,7 +74,7 @@ describe('ops.alerts_check', () => {
       `Warning: ${tenant!.name}: 85% of this month's AI budget spent`,
     ]);
     expect(mine()[0]).toMatchObject({
-      tenantId: null,
+      tenantId: tenant!.id,
       recipients: [{ operatorAlert: true }],
       channels: ['email'],
     });

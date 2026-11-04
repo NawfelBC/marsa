@@ -123,6 +123,8 @@ export interface NotifyResult {
   fallbacks?: Array<{ userId: string; reason: string }>;
   /** Demo tenant users whose email was held back (see `deliverDemoEmail`). */
   heldDemo?: string[];
+  /** True when the operator alert email was held: the message is about a demo tenant or one being deleted. */
+  heldOperatorAlert?: boolean;
 }
 
 /** Sends an internal message. Every recipient is validated before anything is sent. */
@@ -136,13 +138,15 @@ export async function internalNotify(deps: NotifyDeps, message: InternalMessage)
   for (const recipient of message.recipients) resolved.push(await resolveRecipient(deps, message, recipient));
 
   const result: NotifyResult = { emailed: [], notified: [] };
-  const demoTenants = new Map<string, boolean>();
-  const isDemo = async (tenantId: string) => {
-    if (!demoTenants.has(tenantId)) {
-      const scope = forTenant(deps.db, systemContext(tenantId, message.traceId));
-      demoTenants.set(tenantId, (await tenantsRepo.getTenant(scope)).isDemo);
+  const tenantFlags = new Map<string, { isDemo: boolean; deleting: boolean }>();
+  const flagsOf = async (tenantId: string) => {
+    if (!tenantFlags.has(tenantId)) {
+      const tenant = await tenantsRepo.getTenant(
+        forTenant(deps.db, systemContext(tenantId, message.traceId)),
+      );
+      tenantFlags.set(tenantId, { isDemo: tenant.isDemo, deleting: tenant.deletionScheduledAt !== null });
     }
-    return demoTenants.get(tenantId)!;
+    return tenantFlags.get(tenantId)!;
   };
   const content = message.email ?? {
     subject: message.title,
@@ -185,10 +189,24 @@ export async function internalNotify(deps: NotifyDeps, message: InternalMessage)
       }
     }
     if (message.channels.includes('email') || emailInstead) {
-      if (!deps.deliverDemoEmail && r.kind === 'user' && r.tenantId && (await isDemo(r.tenantId))) {
+      if (!deps.deliverDemoEmail && r.kind === 'user' && r.tenantId && (await flagsOf(r.tenantId)).isDemo) {
         (result.heldDemo ??= []).push(r.userId!);
         deps.log?.info({ event: 'notify.demo_email_held', userId: r.userId, kind: message.kind });
         continue;
+      }
+      // The operator's inbox is real: a demo company, or one scheduled for deletion, is not worth an email
+      // there. The operator console still shows the alert.
+      if (r.kind === 'operator_alert' && message.tenantId) {
+        const flags = await flagsOf(message.tenantId);
+        if (flags.isDemo || flags.deleting) {
+          result.heldOperatorAlert = true;
+          deps.log?.info({
+            event: 'notify.operator_alert_held',
+            tenantId: message.tenantId,
+            kind: message.kind,
+          });
+          continue;
+        }
       }
       await deps.mailer.send({ email: r.email, name: r.name }, mail);
       result.emailed.push(r.email);

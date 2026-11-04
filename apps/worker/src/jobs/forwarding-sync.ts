@@ -219,6 +219,7 @@ async function handleOne(
       subject?: string | null;
       alias?: string | null;
       detail?: string | null;
+      tenantId?: string | null;
     } = {},
   ) =>
     rejected(deps, {
@@ -258,7 +259,7 @@ async function handleOne(
     return reject('several_tenants', { ...meta, detail: names.join(', ') });
   }
   const conn = input.conns.find((c) => c.address === route.alias)!;
-  const withAlias = { ...meta, alias: conn.address };
+  const withAlias = { ...meta, alias: conn.address, tenantId: conn.tenantId };
 
   if (!senderAllowed(envelope.forwarder.address, conn)) return reject('sender_not_allowed', withAlias);
   const verdict = authVerdict(envelope.authenticationResults, emailDomain(envelope.forwarder.address));
@@ -319,6 +320,8 @@ async function rejected(
     subject?: string | null;
     alias?: string | null;
     detail?: string | null;
+    /** The alias's tenant, once known: no operator email for a demo company or one being deleted. */
+    tenantId?: string | null;
   },
 ): Promise<'Rejected'> {
   const first = await forwardingRepo.recordRejection(deps.system(), {
@@ -344,7 +347,7 @@ async function rejected(
   if (alert) {
     try {
       await deps.notifier.notify({
-        tenantId: null,
+        tenantId: r.tenantId ?? null,
         recipients: [{ operatorAlert: true }],
         channels: ['in_app', 'email'],
         kind: 'system',
