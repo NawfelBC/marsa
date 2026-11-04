@@ -102,7 +102,9 @@ describe('ranking suppliers for one request (02 §3.7 step 1, B251)', () => {
       2,
     );
     expect(r.suppliers[0]!.name).toBe('Cheap');
-    expect(r.suppliers[0]!.reason).toBe('Preferred, covers NL, answered 100% of requests, cheapest 4 of 5 times');
+    expect(r.suppliers[0]!.reason).toBe(
+      'Preferred, covers NL, answered 100% of requests, cheapest 4 of 5 times',
+    );
   });
 
   it('at most the count; fewer than two hands it to a person', () => {
@@ -168,8 +170,112 @@ describe('what a rate request says (B252)', () => {
       temperatureControlled: false,
       readyDay: null,
     });
-    expect(r.facts.map((f) => f.label)).toEqual(['Mode', 'Packages', 'Gross weight', 'Dimensions', 'Service']);
+    expect(r.facts.map((f) => f.label)).toEqual([
+      'Mode',
+      'Packages',
+      'Gross weight',
+      'Dimensions',
+      'Service',
+    ]);
     expect(r.ask[0]).toBe('Air freight per kg, with the weight break');
     expect(r.ask.some((a) => a.startsWith('Free days'))).toBe(false);
+  });
+});
+
+describe('near lanes are about the work country (B251)', () => {
+  it('an agent whose lanes all start at home is not "near" a Rotterdam delivery', () => {
+    const r = rankSuppliers(
+      [
+        s('Riyadh', {
+          country: 'SA',
+          tags: ['ksa'],
+          lanes: [{ mode: 'road', originCode: 'AEJEA', destinationCode: 'SARUH', count: 4 }],
+        }),
+        s('Maas', { lanes: [{ mode: 'road', originCode: 'NLRTM', destinationCode: 'NLAMS', count: 1 }] }),
+        s('Hanse', { country: 'DE' }),
+      ],
+      { mode: 'road', originCode: 'AEJEA', destinationCode: 'NLRTM', workCountry: 'NL', services: [] },
+      3,
+    );
+    expect(r.suppliers.map((x) => x.name)).toEqual(['Maas', 'Hanse']);
+    expect(r.suppliers[0]!.reason).toBe('Quoted road to or from NL once, no reply history yet');
+  });
+});
+
+describe('rate request facts for every mode and leg (B252, B260)', () => {
+  const base = {
+    mode: 'sea_lcl',
+    scope: 'port to door' as const,
+    incoterm: null,
+    commodity: null,
+    pieces: null,
+    packageType: null,
+    grossWeightKg: null,
+    volumeCbm: 4.5,
+    dimensions: [{ l: 120, w: 80, h: 100, qty: 2, unit: 'cm' }],
+    containers: [],
+    dg: { unNumber: null, dgClass: null, packingGroup: null },
+    temperatureControlled: true,
+    readyDay: null,
+  };
+  it('LCL: per W/M, volume, sizes, DG to be confirmed, temperature, door', () => {
+    const r = rateRequestFacts(base);
+    expect(r.facts.map((f) => f.value)).toEqual([
+      'Sea freight, LCL',
+      '4.5 cbm',
+      '2 × 120×80×100 cm',
+      'class to be confirmed, UN number to be confirmed',
+      'Temperature-controlled',
+      'Port to door',
+    ]);
+    expect(r.ask[0]).toBe('Base ocean freight per cbm / W/M');
+  });
+  it('road: per truck, no free days', () => {
+    const r = rateRequestFacts({ ...base, mode: 'road', dg: null, temperatureControlled: false });
+    expect(r.ask[0]).toBe('Trucking per truck');
+    expect(r.ask[1]).toBe('Every surcharge by name');
+  });
+  it.each([
+    ['origin', 'Pickup and export customs, per container or per shipment'],
+    [
+      'destination_clearance',
+      'Customs clearance charges (duties and taxes are paid at cost, not part of this)',
+    ],
+    ['destination_delivery', 'Delivery from the port to the door, per shipment'],
+  ] as const)('the %s leg asks only for its own price', (leg, first) => {
+    expect(rateRequestFacts(base, leg).ask[0]).toBe(first);
+  });
+  it('an all-in bundle asks which legs are included', () => {
+    expect(rateRequestFacts(base, 'bundle').ask.at(-1)).toBe(
+      'Which legs your price includes (pickup, customs, freight, delivery)',
+    );
+  });
+  it('an air delivery leg is from the airport', () => {
+    expect(rateRequestFacts({ ...base, mode: 'air' }, 'destination_delivery').ask[0]).toBe(
+      'Delivery from the airport to the door, per shipment',
+    );
+  });
+});
+
+describe('ranking reasons (B251)', () => {
+  it('replies in minutes, and a supplier asked once', () => {
+    const r = rankSuppliers(
+      [
+        s('Quick', {
+          medianReplyHours: 0.25,
+          lanes: [{ mode: 'sea_fcl', originCode: 'AEJEA', destinationCode: 'NLRTM', count: 1 }],
+        }),
+        s('b'),
+      ],
+      seaToRotterdam,
+      2,
+      lane,
+    );
+    expect(r.suppliers[0]!.reason).toBe('Quoted Jebel Ali → Rotterdam sea once, usually replies in 15 min');
+  });
+  it('an agent that only does trucking is not asked for door delivery and customs', () => {
+    const need = { ...seaToRotterdam, services: ['customs', 'door_delivery'] as const };
+    const r = rankSuppliers([s('Truck only', { tags: ['europe', 'trucking'] }), s('a'), s('b')], need, 5);
+    expect(r.suppliers.map((x) => x.name)).toEqual(['a', 'b']);
   });
 });

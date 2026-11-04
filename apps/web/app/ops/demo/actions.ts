@@ -235,7 +235,13 @@ export const clearOutboxAction = tracedAction(
 );
 
 /** The scheduled scans "Advance time" runs at once (09 §3.4): follow-ups, chases and reminders appear. */
-const ADVANCE_JOBS = ['quotes.followup_scan', 'requirements.scan', 'ar.overdue_scan'] as const;
+// The supplier follow-ups too (M15): advancing 4 working hours shows a silent supplier followed up.
+const ADVANCE_JOBS = [
+  'quotes.followup_scan',
+  'requirements.scan',
+  'ar.overdue_scan',
+  'rates.deadline_check',
+] as const;
 
 /**
  * "Advance time" (09 §3.4): the demo clock jumps forward and the scans that would run in those hours
@@ -263,7 +269,30 @@ export const advanceTimeAction = tracedAction(
     revalidatePath('/ops/demo');
     return {
       error: null,
-      done: `Now ${moved.anchor.date} ${moved.anchor.time}: follow-ups, chases and reminders are being checked.`,
+      done: `Now ${moved.anchor.date} ${moved.anchor.time}: follow-ups, chases, reminders and supplier follow-ups are being checked.`,
+    };
+  },
+);
+
+/** Supplier replies in the demo (M15, B259): normal (1–3 minutes), fast (a quarter of that) or off. */
+export const setReplyPaceAction = tracedAction(
+  async (_prev: DemoState, formData: FormData): Promise<DemoState> => {
+    const operator = await requireOperator();
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    const tenantId = z.uuid().safeParse(formData.get('tenantId'));
+    const pace = z.enum(['normal', 'fast', 'off']).safeParse(formData.get('pace'));
+    if (!tenantId.success || !pace.success) return { error: 'Choose a pace.' };
+    if (!(await demoAdminRepo.setDemoReplyPace(op, tenantId.data, pace.data)))
+      return { error: 'Only a demo tenant has simulated supplier replies.' };
+    revalidatePath('/ops/demo');
+    return {
+      error: null,
+      done:
+        pace.data === 'off'
+          ? 'Off: suppliers do not answer; add replies by hand.'
+          : pace.data === 'fast'
+            ? 'Fast: suppliers answer within about 40 seconds.'
+            : 'Normal: suppliers answer over 1 to 3 minutes.',
     };
   },
 );

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AE } from './country/ae';
 import { REQUIREMENT_CONDITIONS } from './country/types';
-import { type APPROVAL_KINDS, DOC_TYPES, SHIPMENT_STAGES, VAT_CATEGORIES, WEEKDAYS } from './enums';
+import { type APPROVAL_KINDS, DOC_TYPES, MODES, SHIPMENT_STAGES, VAT_CATEGORIES, WEEKDAYS } from './enums';
 
 // Tenant rules (02-features §2.2): everything that differs between clients. Stored in tenants.settings,
 // validated on every save, read fresh at the start of every job. Defaults come from the AE country pack.
@@ -189,6 +189,28 @@ export const RulesSchema = z.strictObject({
        * approved by a person. Supervised and autonomous are shown in Settings as not available yet.
        */
       supervision: z.enum(['copilot']).default('copilot'),
+      /**
+       * Legs the company does itself, at a fixed price (B260): its own pickup and export customs, import
+       * clearance, local trucking. Empty: those legs go to suppliers. Never filled in by Marsa.
+       */
+      ownTariff: z
+        .array(
+          z.strictObject({
+            leg: z.enum(['origin', 'destination_clearance', 'destination_delivery']),
+            modes: z.array(z.enum(MODES)).max(4).default([]),
+            label: z.string().trim().min(1).max(120),
+            amountMinor: minor,
+            currency: z
+              .string()
+              .regex(/^[A-Z]{3}$/)
+              .default('AED'),
+            basis: z.enum(['per_shipment', 'per_container', 'per_kg']).default('per_shipment'),
+            /** As the company's accountant set it for this service. */
+            vatCategory: z.enum(VAT_CATEGORIES).default('zero'),
+          }),
+        )
+        .max(20)
+        .default([]),
       /** Said in every quote priced from a supplier's offer (B255); empty says nothing. */
       surchargeClause: z
         .string()

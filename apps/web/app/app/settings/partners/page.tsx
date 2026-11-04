@@ -1,4 +1,4 @@
-import { coverLabel, partnerFromTags, SERVICE_LABELS } from '@marsa/core/partners';
+import { coverLabel, partnerFromTags, SERVICE_LABELS, SUPPLIER_TYPE_LABEL } from '@marsa/core/partners';
 import { canEditSettings } from '@marsa/core/roles';
 import { rateRequestsRepo, tenantsRepo } from '@marsa/db';
 import { Badge, Button, DataTable, MobileList, MobileListItem, Notice } from '@marsa/ui';
@@ -7,7 +7,7 @@ import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
 import { SettingsSection } from '../_components/rows';
-import { PartnerForm, PartnerImport } from './forms';
+import { PartnerForm, PartnerImport, ProcurementSettingsForm } from './forms';
 
 export const metadata: Metadata = { title: 'Partners' };
 
@@ -44,7 +44,10 @@ export default async function PartnersPage({
           .map(coverLabel)
           .filter((c) => c !== (p.country ? coverLabel(p.country) : null))
           .join(', ') || null,
-      servicesText: own.services.map((s) => SERVICE_LABELS[s]).join(', ') || 'General agent',
+      servicesText:
+        own.type === 'agent'
+          ? own.services.map((s) => SERVICE_LABELS[s]).join(', ') || 'General agent'
+          : SUPPLIER_TYPE_LABEL[own.type ?? 'agent'],
       replied: p.responseRate === null ? 'Not asked yet' : `${Math.round(p.responseRate * 100)}% replied`,
     };
   });
@@ -55,8 +58,8 @@ export default async function PartnersPage({
     <SettingsFrame section="partners">
       <SettingsSection
         id="partner-form"
-        title="Your partners"
-        meta={`The agents the Procurement Officer asks for rates when no rate sheet or remembered price covers a lane. Each request goes to up to ${perRequest} partners that cover the destination and do the work asked.`}
+        title="Your suppliers"
+        meta={`The shipping lines, NVOCCs, agents and truckers the Procurement Officer asks for rates when no rate sheet or remembered price fits, or the cargo is special. Each request goes to up to ${perRequest}, ranked by the lanes they quoted before, their prices and how fast they answer. Carriers that sent you prices by email are asked too.`}
         action={
           canEdit && !adding && !editing ? (
             <Button href="/app/settings/partners?partner=new#partner-form" size="sm">
@@ -90,6 +93,7 @@ export default async function PartnersPage({
                     emails: editing.emails.join(', '),
                     preferred: editing.preferred,
                     language: editing.preferredLanguage,
+                    type: editing.type ?? 'agent',
                   }
                 : {
                     id: null,
@@ -100,6 +104,7 @@ export default async function PartnersPage({
                     emails: '',
                     preferred: false,
                     language: 'en',
+                    type: 'agent',
                   }
             }
           />
@@ -148,7 +153,7 @@ export default async function PartnersPage({
                       </span>
                     ),
                   },
-                  { key: 'services', header: 'Services', wrap: true, render: (p) => p.servicesText },
+                  { key: 'services', header: 'Type and services', wrap: true, render: (p) => p.servicesText },
                   { key: 'replied', header: 'Replies', muted: true, render: (p) => p.replied },
                   ...(canEdit
                     ? [
@@ -186,6 +191,22 @@ export default async function PartnersPage({
           </div>
         </SettingsSection>
       ) : null}
+      <SettingsSection
+        title="How suppliers are asked"
+        meta="One email per supplier, approved by a person in Approvals, followed up on your working days and hours."
+      >
+        <ProcurementSettingsForm
+          canEdit={canEdit}
+          actingAs={actingAs}
+          values={{
+            partnersPerRequest: rules.procurement.partnersPerRequest,
+            responseDeadlineBusinessHours: rules.procurement.responseDeadlineBusinessHours,
+            followUpAfterBusinessHours: rules.procurement.followUpAfterBusinessHours,
+            minResponsesToProceed: rules.procurement.minResponsesToProceed,
+            surchargeClause: rules.procurement.surchargeClause,
+          }}
+        />
+      </SettingsSection>
       {canEdit ? (
         <SettingsSection
           title="Import a list"

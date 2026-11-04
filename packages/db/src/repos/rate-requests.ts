@@ -32,6 +32,9 @@ export async function createRateRequest(
     partnerIds: string[];
     /** Why each was picked (B251), shown on the approval and the quote. */
     reasons?: Record<string, string>;
+    /** The leg plan (B260) and the leg each supplier is asked for. */
+    legs?: Record<string, unknown>;
+    legOf?: Record<string, string>;
     now: Date;
   },
 ): Promise<{ id: string; ref: string }> {
@@ -45,6 +48,7 @@ export async function createRateRequest(
       lane: input.lane,
       cargo: input.cargo,
       deadlineAt: input.deadlineAt,
+      legs: input.legs ?? null,
       status: 'drafted',
       createdAt: input.now,
       updatedAt: input.now,
@@ -59,6 +63,7 @@ export async function createRateRequest(
           rateRequestId: row!.id,
           partnerId,
           reason: input.reasons?.[partnerId] ?? null,
+          leg: input.legOf?.[partnerId] ?? 'main',
         })),
       );
   }
@@ -90,6 +95,7 @@ export async function requestByRef(scope: TenantDb, ref: string) {
       status: rateRequestRecipients.status,
       chasedAt: rateRequestRecipients.chasedAt,
       reason: rateRequestRecipients.reason,
+      leg: rateRequestRecipients.leg,
       repliedAt: rateRequestRecipients.repliedAt,
       flaggedAt: rateRequestRecipients.flaggedAt,
       name: organizations.name,
@@ -134,6 +140,7 @@ export async function recordResponse(
     offer?: Record<string, unknown> | null;
     source?: RateResponseSource;
     late?: boolean;
+    leg?: string;
     now: Date;
   },
 ): Promise<{ responseId: string | null; replied: number; recipients: number; already: boolean }> {
@@ -165,6 +172,7 @@ export async function recordResponse(
         offer: input.offer ?? null,
         source: input.source ?? 'email',
         late: input.late ?? false,
+        leg: input.leg ?? 'main',
         createdAt: input.now,
       })
       .returning({ id: rateResponses.id });
@@ -235,6 +243,7 @@ export async function responsesOf(scope: TenantDb, rateRequestId: string) {
       allInMinor: rateResponses.allInMinor,
       flags: rateResponses.flags,
       late: rateResponses.late,
+      leg: rateResponses.leg,
       messageId: rateResponses.messageId,
       conditions: rateResponses.conditions,
       createdAt: rateResponses.createdAt,
@@ -445,7 +454,7 @@ export async function saveComparison(
   scope: TenantDb,
   rateRequestId: string,
   input: {
-    recommendation: { responseId: string | null; reason: string | null };
+    recommendation: NonNullable<(typeof rateRequests.$inferSelect)['recommendation']>;
     rows: Array<{ responseId: string; allInMinor: number | null; flags: Array<Record<string, unknown>> }>;
   },
 ): Promise<void> {
@@ -468,16 +477,20 @@ export async function saveComparison(
     .where(tenantWhere(scope, rateRequests.tenantId, eq(rateRequests.id, rateRequestId)));
 }
 
-/** A person picks an offer to quote from (B252); null goes back to the recommendation. */
+/**
+ * A person picks an offer to quote from (B252): the freight leg's pick is `chosen_response_id`, another
+ * leg's is kept in the plan's `chosen` (B260). Null goes back to the recommendation of the freight leg.
+ */
 export async function chooseResponse(
   scope: TenantDb,
   rateRequestId: string,
   responseId: string | null,
   now: Date,
 ): Promise<boolean> {
+  let leg = 'main';
   if (responseId) {
     const [own] = await unwrap(scope)
-      .select({ id: rateResponses.id })
+      .select({ id: rateResponses.id, leg: rateResponses.leg })
       .from(rateResponses)
       .where(
         tenantWhere(
@@ -489,10 +502,20 @@ export async function chooseResponse(
       )
       .limit(1);
     if (!own) return false;
+    leg = own.leg;
   }
+  const freight = leg === 'main' || leg === 'bundle';
   const done = await unwrap(scope)
     .update(rateRequests)
-    .set({ chosenResponseId: responseId, updatedAt: now })
+    .set(
+      freight
+        ? { chosenResponseId: responseId, updatedAt: now }
+        : {
+            legs: sql`coalesce(${rateRequests.legs}, '{}'::jsonb) || jsonb_build_object('chosen',
+              coalesce(${rateRequests.legs}->'chosen', '{}'::jsonb) || jsonb_build_object(${leg}::text, ${responseId}::text))`,
+            updatedAt: now,
+          },
+    )
     .where(tenantWhere(scope, rateRequests.tenantId, eq(rateRequests.id, rateRequestId)))
     .returning({ id: rateRequests.id });
   return done.length > 0;
@@ -619,7 +642,8 @@ export async function supplierCandidates(scope: TenantDb) {
         .map((l) => ({ mode: l.mode, originCode: l.origin, destinationCode: l.destination, count: l.n })),
       asked: st?.asked ?? 0,
       answered: st?.answered ?? 0,
-      medianReplyHours: st?.median_hours === null || st?.median_hours === undefined ? null : Number(st.median_hours),
+      medianReplyHours:
+        st?.median_hours === null || st?.median_hours === undefined ? null : Number(st.median_hours),
       compared: ch?.compared ?? 0,
       cheapest: ch?.cheapest ?? 0,
       chosen: ch?.chosen ?? 0,
@@ -639,6 +663,7 @@ export async function addToPendingBatch(
     rateRequestId: string;
     partnerId: string;
     reason: string | null;
+    leg?: string;
     request: Record<string, unknown>;
     now: Date;
   },
@@ -678,6 +703,7 @@ export async function addToPendingBatch(
         rateRequestId: input.rateRequestId,
         partnerId: input.partnerId,
         reason: input.reason,
+        leg: input.leg ?? 'main',
       })
       .onConflictDoNothing();
     return true;
@@ -777,7 +803,12 @@ export async function createManualReply(
         .select({ id: messages.id })
         .from(messages)
         .where(
-          tenantWhere(tx, messages.tenantId, eq(messages.connectionId, connectionId), eq(messages.externalId, externalId)),
+          tenantWhere(
+            tx,
+            messages.tenantId,
+            eq(messages.connectionId, connectionId),
+            eq(messages.externalId, externalId),
+          ),
         );
       return first ? { messageId: first.id, created: false } : null;
     }

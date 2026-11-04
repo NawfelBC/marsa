@@ -97,7 +97,8 @@ describe('slow partners', () => {
       .update(schema.rateRequests)
       .set({ lane: { origin: 'Jebel Ali', destination: 'Nairobi', sentAt: base.toISOString() } })
       .where(eq(schema.rateRequests.id, request.id));
-    const own = (rows: Array<{ subjectId: string | null }>) => rows.filter((r) => r.subjectId === request.id);
+    const own = <T extends { subjectId: string | null }>(rows: T[]) =>
+      rows.filter((r) => r.subjectId === request.id);
     const followUps = async () =>
       own(
         await rawDb(db)
@@ -127,7 +128,9 @@ describe('slow partners', () => {
     // 4 working hours after the follow-up (16:55): a person is told, once.
     await chaseSlowPartners(at(8));
     expect(notified).toContain(`Kilima Logistics, Nairobi Freight have not answered ${request.ref}`);
-    const statuses = (await rateRequestsRepo.requestByRef(scope, request.ref))!.recipients.map((r) => r.status);
+    const statuses = (await rateRequestsRepo.requestByRef(scope, request.ref))!.recipients.map(
+      (r) => r.status,
+    );
     expect(statuses).toEqual(['no_reply', 'no_reply']);
     const before = notified.length;
     await chaseSlowPartners(at(9));
@@ -162,7 +165,10 @@ describe('slow partners', () => {
 
   it('a quote already sent to the customer is not chased', async () => {
     const request = await sentRequest(0, 6);
-    await rawDb(db).update(schema.quotes).set({ status: 'sent' }).where(eq(schema.quotes.id, request.quoteId));
+    await rawDb(db)
+      .update(schema.quotes)
+      .set({ status: 'sent' })
+      .where(eq(schema.quotes.id, request.quoteId));
     await chaseSlowPartners(deps(new Date(now.getTime() + 30 * 3_600_000)));
     const rows = await rawDb(db)
       .select({ subjectId: schema.approvals.subjectId })

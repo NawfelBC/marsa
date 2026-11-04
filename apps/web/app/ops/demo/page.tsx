@@ -6,10 +6,11 @@ import {
   messagesRepo,
   opsConsoleRepo,
   opsRepo,
+  organizationsRepo,
   systemContext,
   tenantsRepo,
 } from '@marsa/db';
-import { DEMO_USERS } from '@marsa/fixtures';
+import { ALL_DEMO_ORGANIZATIONS, DEMO_USERS, renderDemoText, SUPPLIER_REPLY_SCRIPTS } from '@marsa/fixtures';
 import { currentTraceId } from '@marsa/observability';
 import { Button, EmptyState, Panel, Section, StatusDot } from '@marsa/ui';
 import { Mail, MessageCircle } from 'lucide-react';
@@ -27,8 +28,10 @@ import {
   MakeItTodayRow,
   PackageRow,
   PauseCrewRow,
+  ReplyPaceRow,
   SendBriefRow,
 } from './controls';
+import { TryOwnRfq, WhatsAppToPaste } from './procurement-demo';
 import { ClearOutbox, ResetDemo } from './forms';
 import { ScenariosSection } from './scenarios-section';
 
@@ -65,6 +68,17 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
   const isCanonical = canonical?.id === listed.id;
   const now = await tenantsRepo.businessNow(scope, realNow, env().APP_NOW);
   const offline = isOfflineDemo(tenant);
+  const replyPace = demoReplyPaceOf(tenant.aiConfig as Record<string, unknown>);
+  const customers = (await organizationsRepo.listOrganizations(scope, { kind: 'customer' }))
+    .filter((c) => c.kind === 'customer' && c.emails.length > 0)
+    .map((c) => ({ id: c.id, name: c.name }));
+  const maas = SUPPLIER_REPLY_SCRIPTS.find((r) => r.channel === 'whatsapp' && r.scenario === 'dg_sea_export');
+  const whatsappScript = maas
+    ? {
+        supplier: ALL_DEMO_ORGANIZATIONS.find((o) => o.key === maas.supplier)?.name ?? 'The agent',
+        body: maas.body,
+      }
+    : null;
   const presenter = demoPresenter(users);
   const owner = users.find((u) => u.role === 'owner' && u.isActive);
   const ownerName = owner
@@ -127,6 +141,27 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
           />
 
           <Section
+            title="Rate procurement"
+            action={<span className="meta">Scenarios 11 and 12, and a prospect’s own request</span>}
+          >
+            <Panel padded className="stack" style={{ gap: 16 }}>
+              {whatsappScript ? (
+                <WhatsAppToPaste
+                  supplier={whatsappScript.supplier}
+                  text={renderDemoText(whatsappScript.body, localDateString(now, tenant.timezone))}
+                />
+              ) : null}
+              <div className="stack" style={{ gap: 6 }}>
+                <strong>Try your own RFQ</strong>
+                <span className="meta">
+                  Paste the prospect’s request. It needs live AI; supplier replies are simulated and badged.
+                </span>
+                <TryOwnRfq tenantId={tenant.id} customers={customers} />
+              </div>
+            </Panel>
+          </Section>
+
+          <Section
             title="Demo outbox"
             action={
               <div className="ops-btns">
@@ -174,6 +209,7 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
           <Section title="Controls">
             <Panel>
               <AiModeRow tenantId={tenant.id} offline={offline} locked={env().AI_OFFLINE_MODE} />
+              <ReplyPaceRow tenantId={tenant.id} pace={replyPace} />
               <PackageRow tenantId={tenant.id} full={tenant.package === 'full'} />
               <MakeItTodayRow tenantId={tenant.id} />
               <AdvanceTimeRow tenantId={tenant.id} clock={clockLabel(now, tenant.timezone)} />
@@ -238,4 +274,10 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
 function clockLabel(at: Date, timeZone: string): string {
   const p = localParts(at, timeZone);
   return `${localDateString(at, timeZone)} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
+}
+
+/** The demo's supplier reply pace (`tenants.ai_config.demoReplies`), normal unless set. */
+function demoReplyPaceOf(aiConfig: Record<string, unknown>): 'normal' | 'fast' | 'off' {
+  const v = aiConfig.demoReplies;
+  return v === 'fast' || v === 'off' ? v : 'normal';
 }

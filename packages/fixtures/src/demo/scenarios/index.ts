@@ -1,3 +1,4 @@
+import { AIR_IMPORT_RFQ, DG_EXPORT_RFQ } from '../procurement';
 import { AL_FAJR_TENDER } from '../tender';
 
 // The demo scenarios (09 §3.3). Each one enters through the door real data uses: an email into the demo
@@ -15,7 +16,9 @@ export type ScenarioKey =
   | 'arabic_quote'
   | 'tender'
   | 'staff_question'
-  | 'rate_memory_quote';
+  | 'rate_memory_quote'
+  | 'dg_sea_export'
+  | 'air_import';
 
 export interface ScenarioAttachment {
   /** Path under packages/fixtures/committed/. */
@@ -230,6 +233,29 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     },
     sees: 'Pricing Officer drafted Q-1197 from rate memory: the approval says "Price from rate memory: Pearl River Pacific Logistics", and Approve waits for "I confirm this rate".',
     doneWhen: QUOTE_DONE,
+  },
+  {
+    number: 11,
+    key: 'dg_sea_export',
+    title: 'DG sea export: suppliers asked for fresh rates',
+    full: false,
+    // 2 × 20′ paint, Class 3 UN1263, Jebel Ali → a door in Rotterdam, DAP (B259, B260): three legs, our
+    // own export customs and trucking, sea freight from six lines and NVOCCs (email, PDF, Excel, one
+    // without local charges, one via Khor Fakkan, one silent for the follow-up) and the delivery from two
+    // agents in Rotterdam (Hanse by email, Maas on WhatsApp: paste it).
+    email: DG_EXPORT_RFQ,
+    sees: 'Dangerous goods: suppliers are asked instead of a person, leg by leg (own tariff, sea freight, delivery in Rotterdam). Approve the batch of 8; replies arrive over 1–3 minutes and line up all-in per leg with flags; the quote is drafted from the best of each leg.',
+    doneWhen: ['rate_request.drafted', 'quote.handed_to_person'],
+  },
+  {
+    number: 12,
+    key: 'air_import',
+    title: 'Air import Shanghai → Dubai: three suppliers',
+    full: false,
+    // Ready after the air sheet's validity: no valid rate, so three agents in China are asked.
+    email: AIR_IMPORT_RFQ,
+    sees: 'The air sheet ends before the cargo is ready: all-in from an agent in China (pickup, export customs, air freight) from three agents, clearance and delivery in Dubai from the company’s own tariff.',
+    doneWhen: ['rate_request.drafted', 'quote.drafted', 'quote.handed_to_person'],
   },
 ];
 

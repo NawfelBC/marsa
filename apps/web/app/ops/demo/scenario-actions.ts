@@ -14,7 +14,8 @@ import {
   tenantsRepo,
   type TenantDb,
 } from '@marsa/db';
-import { DEMO_MAILBOXES, scenarioByKey, type DemoScenario } from '@marsa/fixtures';
+import { localDateString } from '@marsa/core/time';
+import { DEMO_MAILBOXES, renderDemoText, scenarioByKey, type DemoScenario } from '@marsa/fixtures';
 import { deliverDemoEmail, type InboundEmail } from '@marsa/integrations';
 import { currentTraceId, runWithContext } from '@marsa/observability';
 import { revalidatePath } from 'next/cache';
@@ -50,6 +51,7 @@ type Ctx = {
   scope: TenantDb;
   tenantId: string;
   now: Date;
+  timeZone: string;
 };
 
 export const runScenarioAction = tracedAction(
@@ -78,6 +80,7 @@ export const runScenarioAction = tracedAction(
       scope,
       tenantId: listed.id,
       now: await tenantsRepo.businessNow(scope, clock.now(), env().APP_NOW),
+      timeZone: tenant.timezone,
     };
     const step = Number(parsed.data.step);
     const runId = step === 1 ? randomUUID() : parsed.data.runId;
@@ -140,8 +143,9 @@ async function firstStep(ctx: Ctx, def: DemoScenario, runId: string): Promise<St
       from: { address: e.fromAddress, name: e.fromName },
       to: [to],
       cc: [],
-      subject: e.subject,
-      bodyText: e.bodyText,
+      // `{{day+5}}` in a scenario's text is a date after the demo's today (B259): it moves with a reset.
+      subject: renderDemoText(e.subject, localDateString(ctx.now, ctx.timeZone)),
+      bodyText: renderDemoText(e.bodyText, localDateString(ctx.now, ctx.timeZone)),
       bodyHtml: null,
       receivedAt: ctx.now,
       headers: {},
@@ -224,3 +228,82 @@ async function followUp(ctx: Ctx, def: DemoScenario, runId: string): Promise<Ste
     messageId: first.messageId,
   };
 }
+
+const OwnRfq = z.object({
+  tenantId: z.uuid(),
+  customerId: z.uuid({ message: 'Choose who it comes from' }),
+  subject: z.string().trim().max(200),
+  text: z
+    .string()
+    .trim()
+    .min(20, 'Paste the request: at least a line with the lane and the cargo')
+    .max(8_000),
+});
+
+/**
+ * "Try your own RFQ" (M15, B259): a prospect's real request pasted during a meeting comes in as an email
+ * from a demo customer, through the demo mailbox like every scenario, so the whole pipeline runs on it
+ * (live AI). Suppliers' replies to it are written by code and badged "Simulated reply"; nothing is sent.
+ */
+export const tryOwnRfqAction = tracedAction(
+  async (_prev: ScenarioState, formData: FormData): Promise<ScenarioState> => {
+    const operator = await requireOperator();
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    const parsed = OwnRfq.safeParse({
+      tenantId: formData.get('tenantId'),
+      customerId: formData.get('customerId'),
+      subject: formData.get('subject') ?? '',
+      text: formData.get('text') ?? '',
+    });
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the request.' };
+    const listed = (await opsRepo.listTenantsForOps(op)).find(
+      (t) => t.id === parsed.data.tenantId && t.isDemo,
+    );
+    if (!listed) return { error: 'Your own RFQ runs on demo tenants only.' };
+    const scope = forTenant(db(), systemContext(listed.id, currentTraceId()));
+    const customer = await organizationsRepo.getOrganization(scope, parsed.data.customerId);
+    if (!customer || customer.kind !== 'customer' || !customer.emails[0])
+      return { error: 'Choose a demo customer with an email address.' };
+    const now = await tenantsRepo.businessNow(scope, clock.now(), env().APP_NOW);
+    const runId = randomUUID();
+    const to = DEMO_MAILBOXES.find((m) => m.purpose === 'quotes')?.address ?? DEMO_MAILBOXES[0].address;
+    const stored = await deliverDemoEmail(
+      { scope, storage: storage() },
+      {
+        externalId: `demo-own-rfq:${runId}`,
+        internetMessageId: `<own-rfq-${runId}@demo.marsa.local>`,
+        threadExternalId: null,
+        from: { address: customer.emails[0], name: customer.name },
+        to: [to],
+        cc: [],
+        subject: parsed.data.subject || 'Request for quotation',
+        bodyText: parsed.data.text,
+        bodyHtml: null,
+        receivedAt: now,
+        headers: {},
+        attachments: [],
+        raw: null,
+      },
+    );
+    if (!stored) return { error: 'The demo mailbox is not connected for this tenant.' };
+    if (stored.status === 'new')
+      await runWithContext({ tenantId: listed.id }, () =>
+        queue().send(
+          'message.received',
+          { messageId: stored.id },
+          { singletonKey: `message:${stored.id}`, singletonSeconds: 300 },
+        ),
+      );
+    await opsRepo.writeOperatorAudit(op, {
+      tenantId: listed.id,
+      action: 'demo.own_rfq',
+      summary: `${operator.name} pasted an RFQ into the demo (from ${customer.name})`,
+      details: { messageId: stored.id, runId },
+    });
+    revalidatePath('/ops/demo');
+    return {
+      error: null,
+      done: `In the quotes inbox as from ${customer.name}. Open Quotes: if a rate exists it is priced, else suppliers are asked (or use “Get fresh rates”).`,
+    };
+  },
+);

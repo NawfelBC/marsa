@@ -8,6 +8,9 @@ import {
   type FxTable,
   type Offer,
   type OfferLineKind,
+  LEG_LABEL,
+  supplierTypeOf,
+  type Leg,
   containerSizeKey,
   localChargeLines,
   floorFor,
@@ -87,13 +90,20 @@ export async function priceFromPartnerRates(
   // recommendation, and the next usable offer from another supplier becomes option B.
   const compared = await compareRequest(deps, request.id);
   const fresh = await rateRequestsRepo.requestByIdWithQuote(scope, request.id);
-  const usable = (compared?.rows ?? []).filter(
-    (r) => r.allInMinor !== null && !r.flags.some((f) => f.level === 'crit'),
-  );
+  // Leg by leg (B260): the freight leg (main, or all-in from an agent) gives the options; every other leg
+  // adds its best offer, or the company's own tariff, to each.
+  const freightLeg = compared?.perLeg.find((x) => x.leg.key === 'main' || x.leg.key === 'bundle') ?? null;
+  const usableOf = (rows: Array<{ allInMinor: number | null; flags: Array<{ level: string }> }>) =>
+    rows.filter((r) => r.allInMinor !== null && !r.flags.some((f) => f.level === 'crit'));
+  const usable = usableOf(freightLeg?.result?.rows ?? compared?.rows ?? []) as NonNullable<
+    typeof compared
+  >['rows'];
   const chosenId = fresh?.chosenResponseId ?? compared?.recommendedId ?? null;
   const first = usable.find((r) => r.id === chosenId) ?? usable[0] ?? null;
   if (!compared || !first) {
-    const missingFx = (compared?.rows ?? []).flatMap((r) => r.flags).find((f) => f.code === 'no_exchange_rate');
+    const missingFx = (compared?.rows ?? [])
+      .flatMap((r) => r.flags)
+      .find((f) => f.code === 'no_exchange_rate');
     const reason = missingFx ? missingFx.text : 'No usable supplier rate';
     await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'draft', handedToPersonReason: reason, now });
     return { kind: 'handed_to_person', quoteId: quote.id, reason };
@@ -106,6 +116,54 @@ export async function priceFromPartnerRates(
     fx: rules.invoices.fx,
   };
   const second = usable.find((r) => r !== first && r.supplierName !== first.supplierName) ?? null;
+  const chosenByLeg = (compared.plan.chosen ?? {}) as Record<string, string>;
+  const typeOf = new Map(
+    (await rateRequestsRepo.supplierCandidates(scope)).map((c) => [c.name, supplierTypeOf(c.tags, c.kind)]),
+  );
+  const extraLines: CostLine[] = [];
+  const extraValid: string[] = [];
+  for (const x of compared.perLeg) {
+    if (x === freightLeg) continue;
+    const label = LEG_LABEL[x.leg.key as Leg] ?? 'Leg';
+    if (x.leg.source === 'own_tariff' && x.leg.own) {
+      if (x.ownMinor === null) {
+        const reason = `No exchange rate for ${x.leg.own.currency}: add it in Settings › Invoices`;
+        await quotesRepo.setQuoteStatus(scope, quote.id, {
+          status: 'draft',
+          handedToPersonReason: reason,
+          now,
+        });
+        return { kind: 'handed_to_person', quoteId: quote.id, reason };
+      }
+      extraLines.push({
+        code: `OWN_${x.leg.key.toUpperCase()}`,
+        label: x.leg.own.label,
+        basis:
+          x.leg.own.basis === 'per_container'
+            ? `${Math.max(1, compareQty.containers)} × ${formatMoney(x.leg.own.amountMinor, x.leg.own.currency)}`
+            : formatMoney(x.leg.own.amountMinor, x.leg.own.currency),
+        costMinor: x.ownMinor,
+        vatCategory: x.leg.own.vatCategory ?? 'zero',
+      });
+      continue;
+    }
+    const rows = usableOf(x.result?.rows ?? []) as NonNullable<typeof compared>['rows'];
+    const pick = rows.find((r) => r.id === (chosenByLeg[x.leg.key] ?? x.result?.recommendedId)) ?? rows[0];
+    if (!pick) {
+      const reason = `No price yet for ${label.toLowerCase()}: price that leg by hand`;
+      await quotesRepo.setQuoteStatus(scope, quote.id, {
+        status: 'draft',
+        handedToPersonReason: reason,
+        now,
+      });
+      return { kind: 'handed_to_person', quoteId: quote.id, reason };
+    }
+    extraLines.push(
+      ...offerCostLines(pick, compareQty).map((l) => ({ ...l, label: `${label}: ${l.label}` })),
+    );
+    if (pick.offer.validUntil.value) extraValid.push(pick.offer.validUntil.value);
+  }
+  const legsValidTo = extraValid.sort()[0] ?? '9999-12-31';
   const picked = [first, ...(second ? [second] : [])];
   await rateRequestsRepo.markBest(scope, request.id, first.id);
 
@@ -144,33 +202,39 @@ export async function priceFromPartnerRates(
         : null;
   let options: QuoteOption[];
   try {
-    const local = localChargeLines(quote.mode, {
-      mode: quote.mode,
-      direction: quote.direction ?? 'export',
-      originCode: quote.originCode,
-      destinationCode: quote.destinationCode,
-      incoterm: cargo.incoterm ?? null,
-      customerId: customer?.id ?? null,
-      chargeableQty: Number(quote.chargeableWeightKg ?? cargo.grossWeightKg ?? 1),
-      chargeableKg: kg,
-      containers: (cargo.containers ?? []).reduce((s, c) => s + c.count, 0),
-      containerSizes: (cargo.containers ?? []).flatMap((c) => {
-        const size = c.unit ? containerSizeKey(c.unit) : null;
-        return size ? [{ size, count: c.count }] : [];
-      }),
-      volumeCbm: cargo.volumeCbm ?? 0,
-      currency: tenant.currency,
-      fx: rules.invoices.fx,
-      localCharges: charges,
-    });
-    // Our own local charges only where the supplier stated none (B258): their THC and documents
-    // otherwise, so nothing is charged twice.
+    const lane = { mode: quote.mode, originCode: quote.originCode, destinationCode: quote.destinationCode };
+    const localFor = (localCharges: typeof charges) =>
+      localChargeLines(lane.mode, {
+        mode: lane.mode,
+        direction: quote.direction ?? 'export',
+        originCode: lane.originCode,
+        destinationCode: lane.destinationCode,
+        incoterm: cargo.incoterm ?? null,
+        customerId: customer?.id ?? null,
+        chargeableQty: Number(quote.chargeableWeightKg ?? cargo.grossWeightKg ?? 1),
+        chargeableKg: kg,
+        containers: (cargo.containers ?? []).reduce((s, c) => s + c.count, 0),
+        containerSizes: (cargo.containers ?? []).flatMap((c) => {
+          const size = c.unit ? containerSizeKey(c.unit) : null;
+          return size ? [{ size, count: c.count }] : [];
+        }),
+        volumeCbm: cargo.volumeCbm ?? 0,
+        currency: tenant.currency,
+        fx: rules.invoices.fx,
+        localCharges,
+      });
+    // Our own local charges only at the end the supplier did not price (B258): their THC and documents
+    // there otherwise, so nothing is charged twice; "local charges included" covers both ends.
     options = picked.map((r, i) => {
-      const supplierLocal =
-        r.offer.localChargesIncluded ||
-        r.offer.lines.some((l) => l.kind === 'origin_charge' || l.kind === 'destination_charge');
+      const covers = (kind: 'origin_charge' | 'destination_charge') =>
+        r.offer.localChargesIncluded || r.offer.lines.some((l) => l.kind === kind);
+      const ours = charges.filter(
+        (c) =>
+          !(c.locationCode === quote.originCode && covers('origin_charge')) &&
+          !(c.locationCode === quote.destinationCode && covers('destination_charge')),
+      );
       const priced = applyMargin(
-        [...offerCostLines(r, compareQty), ...(supplierLocal ? [] : local)],
+        [...offerCostLines(r, compareQty), ...extraLines, ...localFor(ours)],
         rule,
         rules.pricing.roundSellTo,
         10 ** currencyExponent(tenant.currency),
@@ -179,10 +243,13 @@ export async function priceFromPartnerRates(
       const id = String.fromCharCode(65 + i);
       const transit = r.offer.transitDays.value;
       const via = r.offer.via.value;
+      // A shipping line or airline is named to the customer, as is usual; an NVOCC or agent never (B261).
+      const named = ['carrier', 'airline'].includes(typeOf.get(r.supplierName) ?? 'agent');
+      const what = named ? r.supplierName : quote.mode === 'air' ? 'Air freight' : 'Sea freight';
       return {
         id,
-        label: `Option ${id} · ${r.supplierName}${transit ? `, ${transit} days` : ''}`,
-        routing: via ? `via ${via}` : r.supplierName,
+        label: `Option ${id} · ${what}${transit ? `, ${transit} days` : ''}`,
+        routing: via ? `via ${via}` : named ? r.supplierName : 'direct or as available',
         transitDays: transit,
         carrier: r.supplierName,
         currency: tenant.currency,
@@ -192,7 +259,7 @@ export async function priceFromPartnerRates(
         markupPercent: markupPercent(priced.marginMinor, priced.costMinor),
         lines: priced.lines,
         rateRefs: [],
-        rateValidTo: r.offer.validUntil.value ?? '9999-12-31',
+        rateValidTo: [r.offer.validUntil.value ?? '9999-12-31', legsValidTo].sort()[0]!,
         pivot: false,
         recommended: i === 0,
       };
@@ -212,7 +279,11 @@ export async function priceFromPartnerRates(
   const ratesIn = request.recipients.filter((r) => r.status === 'replied').length;
   const ratesLine = `Supplier rates: ${ratesIn} of ${request.recipients.length} in · ${
     first.id === chosenId && fresh?.chosenResponseId ? 'picked' : 'recommended'
-  } ${first.supplierName} at ${formatMoney(first.allInMinor!, tenant.currency)} all-in`;
+  } ${first.supplierName} at ${formatMoney(first.allInMinor!, tenant.currency)} all-in${
+    compared.plan.legs.length > 1 && compared.totalMinor !== null
+      ? ` · job ${formatMoney(compared.totalMinor, tenant.currency)} over ${compared.plan.legs.length} legs`
+      : ''
+  }`;
   // What the price rests on, in plain words for the reply (B255): the supplier's routing, their
   // exclusions, and the company's pass-through clause.
   const east = eastCoastRouting(first.offer);
@@ -290,8 +361,10 @@ function offerCostLines(
     return [
       {
         code: LINE_CODE[l.kind],
-        label: l.kind === 'freight' ? `${l.name} (${r.supplierName})` : l.name,
-        basis: qty === 1 ? each : `${qty} × ${each}`,
+        // The customer's reply shows the labels, never who the supplier is: their name is in the basis,
+        // which only the people approving see (B261).
+        label: l.name,
+        basis: `${qty === 1 ? each : `${qty} × ${each}`} · ${r.supplierName}`,
         costMinor: cost,
         // International transport and its related services are zero-rated (03 §VAT).
         vatCategory: 'zero' as const,

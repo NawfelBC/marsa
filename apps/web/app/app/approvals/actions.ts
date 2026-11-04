@@ -314,3 +314,43 @@ export const askCustomerAction = tracedAction(
     redirect(`/app/approvals/${asked.approvalId}`);
   },
 );
+
+export interface AddSupplierState {
+  error: string | null;
+  done?: string;
+}
+
+const AddSupplier = z.object({ approvalId: z.uuid(), partnerId: z.uuid({ message: 'Choose a supplier' }) });
+
+/**
+ * "Add a supplier" to a batch of rate requests still waiting (M15, B251): the Procurement Officer drafts
+ * their request and it joins this approval. Only someone who may decide the batch adds to it.
+ */
+export const addSupplierAction = tracedAction(
+  async (_prev: AddSupplierState, formData: FormData): Promise<AddSupplierState> => {
+    const parsed = AddSupplier.safeParse({
+      approvalId: formData.get('approvalId'),
+      partnerId: formData.get('partnerId'),
+    });
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Choose a supplier.' };
+    const d = await decider();
+    if (d.user.operator && formData.get('operatorConfirmed') !== 'true')
+      return { error: `Confirm that you are deciding as ${d.user.name}.` };
+    const approval = await approvalsRepo.getApproval(d.scope, parsed.data.approvalId);
+    if (!approval || approval.kind !== 'send_rate_requests' || approval.status !== 'pending')
+      return { error: 'This batch is no longer waiting for approval.' };
+    const check = canDecide(
+      d.approving,
+      { kind: approval.kind, amountMinor: approval.amountMinor, belowMarginFloor: false },
+      d.rules,
+    );
+    if (!check.allowed) return { error: check.reason ?? 'You cannot decide this batch.' };
+    await queue().send(
+      'rates.add_supplier',
+      { approvalId: approval.id, partnerId: parsed.data.partnerId },
+      { singletonKey: `add-supplier:${approval.id}:${parsed.data.partnerId}`, singletonSeconds: 60 },
+    );
+    revalidatePath(`/app/approvals/${approval.id}`);
+    return { error: null, done: 'Adding. Their email appears in this batch in a moment.' };
+  },
+);

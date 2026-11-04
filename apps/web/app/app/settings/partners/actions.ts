@@ -2,7 +2,7 @@
 
 import { parsePartnersCsv, validatePartner } from '@marsa/core/partners';
 import { canEditSettings } from '@marsa/core/roles';
-import { organizationsRepo, writeAudit } from '@marsa/db';
+import { organizationsRepo, tenantsRepo, writeAudit } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { tracedAction } from '@/lib/request-context';
@@ -25,6 +25,7 @@ export interface PartnerState {
     emails: string;
     preferred: boolean;
     language: string;
+    type: string;
   };
 }
 
@@ -64,6 +65,7 @@ export const savePartnerAction = tracedAction(
       emails: String(formData.get('emails') ?? ''),
       preferred: formData.get('preferred') === 'on',
       language: String(formData.get('language') ?? 'en'),
+      type: String(formData.get('type') ?? 'agent'),
     };
     const checked = validatePartner(submitted);
     if (!checked.ok) return { error: 'Some values need a look.', fieldErrors: checked.errors, submitted };
@@ -134,6 +136,55 @@ export const importPartnersAction = tracedAction(
       error: null,
       done: `${result.added} added, ${result.updated} updated${refused.length ? `, ${refused.length} not imported` : ''}.`,
       refused,
+    };
+  },
+);
+
+export interface ProcurementSettingsState {
+  error: string | null;
+  done?: string;
+  fieldErrors?: Record<string, string>;
+}
+
+const NUMBERS = [
+  'partnersPerRequest',
+  'responseDeadlineBusinessHours',
+  'followUpAfterBusinessHours',
+  'minResponsesToProceed',
+] as const;
+
+/** How suppliers are asked (M15): how many, how long to wait, when to follow up, the clause in quotes. */
+export const saveProcurementAction = tracedAction(
+  async (_prev: ProcurementSettingsState, formData: FormData): Promise<ProcurementSettingsState> => {
+    const e = await editor(formData);
+    if (e.denied) return { error: e.denied };
+    const numbers: Record<string, number> = {};
+    const bad: Record<string, string> = {};
+    for (const k of NUMBERS) {
+      const n = Number(String(formData.get(k) ?? '').trim());
+      if (Number.isInteger(n)) numbers[k] = n;
+      else bad[k] = 'Enter a whole number';
+    }
+    if (Object.keys(bad).length) return { error: 'Some values need a look.', fieldErrors: bad };
+    const result = await tenantsRepo.updateSettings(e.scope, {
+      procurement: {
+        ...numbers,
+        // Only co-pilot exists (B254): every batch is approved by a person.
+        supervision: 'copilot',
+        surchargeClause: String(formData.get('surchargeClause') ?? ''),
+      },
+    });
+    if (!result.ok)
+      return {
+        error: 'Some values need a look.',
+        fieldErrors: Object.fromEntries(
+          result.errors.map((x) => [x.path.replace('procurement.', ''), x.message]),
+        ),
+      };
+    revalidatePath('/app/settings/partners');
+    return {
+      error: null,
+      done: result.changes.length ? 'Saved. The next request uses it.' : 'Nothing changed.',
     };
   },
 );

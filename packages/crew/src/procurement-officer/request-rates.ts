@@ -1,13 +1,23 @@
 import { draftLanguage } from '@marsa/core/drafts';
 import { callAi, type AiRuntime } from '@marsa/ai';
+import type { Mode } from '@marsa/core/enums';
 import {
   addBusinessHours,
+  LEG_LABEL,
+  legPlanText,
+  planLegs,
   rankSuppliers,
   rateRequestFacts,
   servicesFor,
   SUPPLIER_TYPE_LABEL,
   supplierTypeOf,
+  type Leg,
+  type LegKey,
+  type LegPlan,
+  type LegPlanChoice,
+  type RankedSupplier,
   type RequestCargo,
+  type ServiceTag,
   type SupplierCandidate,
 } from '@marsa/core/freight';
 import type { Rules } from '@marsa/core/rules';
@@ -74,7 +84,7 @@ export function deadlineText(deadline: Date, now: Date, timeZone: string, city =
 
 export async function requestRates(
   deps: ProcurementDeps,
-  input: { quoteId: string; why?: string | null },
+  input: { quoteId: string; why?: string | null; plan?: LegPlanChoice | null },
 ): Promise<RequestRatesOutcome> {
   const { scope, rules, now } = deps;
   const quote = await quotesRepo.getQuoteDetail(scope, input.quoteId);
@@ -87,25 +97,33 @@ export async function requestRates(
     await rateRequestsRepo.updateRequest(scope, open.id, { status: 'closed', now });
   }
 
-  // The suppliers (B251): the partner list and every carrier or supplier that has sent a price, ranked
-  // for this lane. An agent's work is at the destination for an export, at the origin for an import.
-  const country = (
-    quote.direction === 'import' && quote.originCode ? quote.originCode : quote.destinationCode
-  ).slice(0, 2);
-  const laneName = `${quote.originName ?? quote.originCode ?? ''} → ${quote.destinationName ?? quote.destinationCode}`;
-  const candidates = (await rateRequestsRepo.supplierCandidates(scope)).filter((c) => c.emails.length > 0);
-  const picked = rankSuppliers(
-    candidates.map((c) => toCandidate(c)),
+  // The legs to price and who prices each (B260), then the suppliers for each leg (B251): the partner list
+  // and every carrier or supplier that has sent a price, ranked for that leg.
+  const tenantRow = await tenantsRepo.getTenant(scope);
+  const cargoIn = (quote.cargo ?? {}) as Record<string, unknown>;
+  const plan = planLegs(
     {
       mode: quote.mode,
-      originCode: quote.originCode,
-      destinationCode: quote.destinationCode,
-      workCountry: country,
-      services: servicesFor((quote.cargo ?? {}) as { serviceScope?: unknown }, quote.mode),
+      direction: quote.direction ?? 'export',
+      incoterm: typeof cargoIn.incoterm === 'string' ? cargoIn.incoterm : null,
+      serviceScope: typeof cargoIn.serviceScope === 'string' ? cargoIn.serviceScope : null,
+      originCountry: (quote.originCode ?? '').slice(0, 2),
+      destinationCountry: quote.destinationCode.slice(0, 2),
+      homeCountry: tenantRow.country,
+      ownTariff: rules.procurement.ownTariff,
     },
-    rules.procurement.partnersPerRequest,
-    { lane: laneName },
+    input.plan ?? {},
   );
+  const laneName = `${quote.originName ?? quote.originCode ?? ''} → ${quote.destinationName ?? quote.destinationCode}`;
+  const candidates = (await rateRequestsRepo.supplierCandidates(scope)).filter((c) => c.emails.length > 0);
+  const picked = pickForLegs(plan, candidates.map(toCandidate), {
+    mode: quote.mode,
+    originCode: quote.originCode,
+    destinationCode: quote.destinationCode,
+    cargo: cargoIn,
+    perRequest: rules.procurement.partnersPerRequest,
+    laneName,
+  });
   if (picked.handToPerson) {
     await quotesRepo.setQuoteStatus(scope, quote.id, {
       status: 'draft',
@@ -121,6 +139,7 @@ export async function requestRates(
     });
     return { kind: 'handed_to_person', reason: picked.handToPerson };
   }
+  const planText = legPlanText(plan, quote.mode, tenantRow.country);
 
   const g = rules.general;
   const deadline = addBusinessHours(now, rules.procurement.responseDeadlineBusinessHours, {
@@ -146,29 +165,44 @@ export async function requestRates(
     deadlineAt: deadline,
     partnerIds: picked.suppliers.map((p) => p.id),
     reasons: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.reason])),
+    legs: plan as unknown as Record<string, unknown>,
+    legOf: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.leg])),
     now,
   });
-  const ctx = await draftContext(deps, { quote, lane, cargo, ref: request.ref, deadline });
   const requests = [];
   let firstAiCall: string | null = null;
+  let ctx: DraftContext | null = null;
   for (const supplier of picked.suppliers) {
     const info = candidates.find((c) => c.id === supplier.id)!;
+    ctx = await draftContext(deps, {
+      quote,
+      lane,
+      cargo,
+      ref: request.ref,
+      deadline,
+      leg: supplier.leg,
+      multiLeg: plan.legs.length > 1,
+    });
     const drafted = await draftOne(deps, ctx, info, quote.id);
     firstAiCall ??= drafted.aiCallId;
     requests.push(drafted.request);
   }
+  const deadlineWords = deadlineText(deadline, deps.now, deps.timeZone);
   const result = await proposeApproval(
     { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
     {
       crewRoleKey: 'procurement_officer',
       kind: 'send_rate_requests',
       title: `Ask ${requests.length} suppliers for rates: ${lane.origin} → ${lane.destination}`,
-      summary: `${quote.number} · reply by ${ctx.deadlineWords}`,
+      summary: `${quote.number} · reply by ${deadlineWords}`,
       payload: { rateRequestId: request.id, requests },
       evidence: {
         ref: request.ref,
         partners: picked.suppliers.map((p) => p.name),
         reasons: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.reason])),
+        legOf: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.leg])),
+        plan,
+        planText,
         why: input.why ?? null,
         deadline: deadline.toISOString(),
       },
@@ -195,7 +229,8 @@ export async function requestRates(
           label: `${requests.length} suppliers picked · ${picked.suppliers.map((p) => p.name).join(', ')}`,
           stage: 'rule',
         },
-        { label: `${requests.length} rate requests drafted · reply by ${ctx.deadlineWords}`, stage: 'draft' },
+        { label: planText, stage: 'rule' },
+        { label: `${requests.length} rate requests drafted · reply by ${deadlineWords}`, stage: 'draft' },
       ],
       summary: 'Waiting for your approval to send',
       approvalId: result.id,
@@ -256,17 +291,23 @@ async function draftContext(
     cargo: Record<string, unknown>;
     ref: string;
     deadline: Date;
+    leg?: LegKey;
+    /** Other legs are priced apart (B260): the freight is then port to port. */
+    multiLeg?: boolean;
   },
 ): Promise<DraftContext> {
   const tenant = await tenantsRepo.getTenant(deps.scope);
   const { cargo } = input;
   const mode = input.quote.mode ?? 'sea_fcl';
-  const { facts, ask } = rateRequestFacts(requestCargoOf(cargo, mode));
+  const leg = input.leg ?? 'main';
+  const portToPort = leg === 'main' && input.multiLeg === true;
+  const facts0 = requestCargoOf(cargo, mode);
+  const { facts, ask } = rateRequestFacts(portToPort ? { ...facts0, scope: 'port to port' } : facts0, leg);
   return {
-    lane: { ...input.lane, mode },
+    lane: { ...input.lane, mode: MODE_WORDS[mode] ?? mode },
     cargoText: cargoSummary(cargo),
-    scope: scopeText(cargo),
-    service: serviceText(cargo),
+    scope: portToPort ? 'port to port' : scopeText(cargo),
+    service: legService(leg, cargo, input.lane, mode, portToPort),
     facts,
     ask,
     deadlineWords: deadlineText(input.deadline, deps.now, deps.timeZone),
@@ -279,7 +320,11 @@ async function draftContext(
 export function requestCargoOf(cargo: Record<string, unknown>, mode: string): RequestCargo {
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
   const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
-  const dg = (cargo.dg ?? null) as { unNumber?: string | null; dgClass?: string | null; packingGroup?: string | null } | null;
+  const dg = (cargo.dg ?? null) as {
+    unNumber?: string | null;
+    dgClass?: string | null;
+    packingGroup?: string | null;
+  } | null;
   const hazardous = cargo.isHazardous === true || Boolean(str(cargo.unNumber)) || Boolean(dg?.unNumber);
   return {
     mode,
@@ -293,7 +338,9 @@ export function requestCargoOf(cargo: Record<string, unknown>, mode: string): Re
     dimensions: Array.isArray(cargo.dimensions)
       ? (cargo.dimensions as Array<{ l: number; w: number; h: number; unit?: string; qty: number }>)
       : [],
-    containers: Array.isArray(cargo.containers) ? (cargo.containers as Array<{ type: string; count: number }>) : [],
+    containers: Array.isArray(cargo.containers)
+      ? (cargo.containers as Array<{ type: string; count: number }>)
+      : [],
     dg: hazardous
       ? {
           unNumber: dg?.unNumber ?? str(cargo.unNumber),
@@ -303,7 +350,9 @@ export function requestCargoOf(cargo: Record<string, unknown>, mode: string): Re
       : null,
     temperatureControlled: cargo.temperatureControlled === true,
     readyDay:
-      cargo.readyDateStated === false || typeof cargo.readyDate !== 'string' ? null : readyDayText(cargo.readyDate),
+      cargo.readyDateStated === false || typeof cargo.readyDate !== 'string'
+        ? null
+        : readyDayText(cargo.readyDate),
   };
 }
 
@@ -340,7 +389,12 @@ async function draftOne(
         language,
         type: SUPPLIER_TYPE_LABEL[supplierTypeOf(info.tags, info.kind)],
       },
-      lane: { origin: ctx.lane.origin, destination: ctx.lane.destination, scope: ctx.scope, mode: ctx.lane.mode },
+      lane: {
+        origin: ctx.lane.origin,
+        destination: ctx.lane.destination,
+        scope: ctx.scope,
+        mode: ctx.lane.mode,
+      },
       cargo: ctx.cargoText,
       service: ctx.service,
       facts: ctx.facts,
@@ -378,7 +432,10 @@ async function draftOne(
 }
 
 /** The request in code's words when the AI is not available (offline, or its draft failed the checks). */
-export function writtenRequest(name: string, ctx: Pick<DraftContext, 'lane' | 'facts' | 'ask' | 'deadlineWords' | 'signature'>): string {
+export function writtenRequest(
+  name: string,
+  ctx: Pick<DraftContext, 'lane' | 'facts' | 'ask' | 'deadlineWords' | 'signature'>,
+): string {
   return [
     `Dear ${name} team,`,
     '',
@@ -404,7 +461,12 @@ export async function addSupplierToBatch(
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
   const { scope, now } = deps;
   const approval = await approvalsRepo.getApproval(scope, input.approvalId);
-  if (!approval || approval.kind !== 'send_rate_requests' || approval.status !== 'pending' || !approval.subjectId)
+  if (
+    !approval ||
+    approval.kind !== 'send_rate_requests' ||
+    approval.status !== 'pending' ||
+    !approval.subjectId
+  )
     return { ok: false, reason: 'This batch is no longer waiting for approval' };
   const request = await rateRequestsRepo.requestByIdWithQuote(scope, approval.subjectId);
   if (!request?.quoteId) return { ok: false, reason: 'The rate request was not found' };
@@ -416,12 +478,17 @@ export async function addSupplierToBatch(
     origin: String(request.lane.origin ?? ''),
     destination: String(request.lane.destination ?? ''),
   };
+  // A supplier added by hand prices the freight: the main leg, or the all-in bundle (B260).
+  const plan = request.legs as unknown as LegPlan | null;
+  const leg: LegKey = plan?.legs.find((l) => l.key === 'bundle' || l.key === 'main')?.key ?? 'main';
   const ctx = await draftContext(deps, {
     quote,
     lane,
     cargo: request.cargo,
     ref: request.ref,
     deadline: request.deadlineAt ?? now,
+    leg,
+    multiLeg: (plan?.legs.length ?? 1) > 1,
   });
   const drafted = await draftOne(deps, ctx, info, quote.id);
   const added = await rateRequestsRepo.addToPendingBatch(scope, {
@@ -429,6 +496,7 @@ export async function addSupplierToBatch(
     rateRequestId: request.id,
     partnerId: info.id,
     reason: 'Added by a person',
+    leg,
     request: drafted.request,
     now,
   });
@@ -457,6 +525,13 @@ function cargoSummary(cargo: Record<string, unknown>): string {
   return parts.filter(Boolean).join(', ');
 }
 
+const MODE_WORDS: Record<string, string> = {
+  air: 'air freight',
+  sea_fcl: 'sea freight, FCL',
+  sea_lcl: 'sea freight, LCL',
+  road: 'road freight',
+};
+
 const scopeText = (cargo: Record<string, unknown>) =>
   cargo.serviceScope === 'door_to_door' || cargo.serviceScope === 'port_to_door'
     ? 'port to door'
@@ -470,4 +545,126 @@ export async function procurementSignature(scope: TenantDb, rules: Rules, compan
   const id = rules.escalation.salesUserId ?? rules.escalation.operationsUserId;
   const user = id ? (await usersRepo.listUsers(scope)).find((u) => u.id === id) : null;
   return user ? `${user.name}\n${company}` : company;
+}
+
+/**
+ * The suppliers for each leg of the plan (B251, B260): specialists first (a pickup, clearance or delivery
+ * leg, at most 3 each), then the main freight or the all-in bundle (up to `perRequest`), never the same
+ * supplier for two legs. The main freight or bundle needs two suppliers, another leg one.
+ */
+export function pickForLegs(
+  plan: LegPlan,
+  candidates: SupplierCandidate[],
+  input: {
+    mode: Mode;
+    originCode: string | null;
+    destinationCode: string;
+    cargo: Record<string, unknown>;
+    perRequest: number;
+    laneName: string;
+  },
+): { suppliers: Array<RankedSupplier & { leg: LegKey }>; handToPerson: string | null } {
+  const order = [...plan.legs].sort(
+    (a, b) => Number(a.key === 'main' || a.key === 'bundle') - Number(b.key === 'main' || b.key === 'bundle'),
+  );
+  const chosen: Array<RankedSupplier & { leg: LegKey }> = [];
+  for (const leg of order) {
+    if (leg.source !== 'suppliers') continue;
+    const freight = leg.key === 'main' || leg.key === 'bundle';
+    const ground = leg.key === 'destination_delivery' || leg.key === 'origin';
+    const services: ServiceTag[] =
+      leg.key === 'bundle'
+        ? servicesFor(input.cargo as { serviceScope?: unknown }, input.mode)
+        : leg.key === 'destination_clearance'
+          ? ['customs']
+          : leg.key === 'destination_delivery'
+            ? ['door_delivery']
+            : [];
+    const pool = candidates.filter(
+      (c) => leg.supplierTypes.includes(c.type) && !chosen.some((x) => x.id === c.id),
+    );
+    const ranked = rankSuppliers(
+      pool,
+      {
+        // A pickup or delivery is trucking whatever the main mode: truckers fit it.
+        mode: ground ? 'road' : input.mode,
+        originCode: input.originCode,
+        destinationCode: input.destinationCode,
+        workCountry: leg.country,
+        services,
+      },
+      freight ? input.perRequest : Math.min(3, input.perRequest),
+      { lane: input.laneName },
+    );
+    if (freight && ranked.handToPerson) return { suppliers: [], handToPerson: ranked.handToPerson };
+    if (!freight && ranked.suppliers.length === 0)
+      return {
+        suppliers: [],
+        handToPerson: `No supplier set up for ${LEG_LABEL[leg.key as Leg].toLowerCase()} in ${leg.country}`,
+      };
+    chosen.push(...ranked.suppliers.map((s) => ({ ...s, leg: leg.key })));
+  }
+  if (chosen.length === 0) return { suppliers: [], handToPerson: 'Every leg is priced from your own tariff' };
+  return { suppliers: chosen, handToPerson: null };
+}
+
+/** What the supplier is asked to do on their leg, in plain words for the email. */
+function legService(
+  leg: LegKey,
+  cargo: Record<string, unknown>,
+  lane: { origin: string; destination: string },
+  mode: string,
+  portToPort: boolean,
+): string {
+  const at =
+    typeof cargo.deliveryAddress === 'string' && cargo.deliveryAddress ? ` at ${cargo.deliveryAddress}` : '';
+  const hub = mode === 'air' ? 'airport' : 'port';
+  if (portToPort)
+    return `${mode === 'air' ? 'Air' : 'Sea'} freight ${lane.origin} to ${lane.destination}, ${hub} to ${hub} (the rest is arranged separately)`;
+  switch (leg) {
+    case 'origin':
+      return `Pickup from the shipper in ${lane.origin} and export customs, to the ${hub}`;
+    case 'destination_clearance':
+      return `Import customs clearance in ${lane.destination}`;
+    case 'destination_delivery':
+      return `Delivery from the ${hub} of ${lane.destination} to the consignee's door${at}, after ${mode === 'air' ? 'arrival' : 'discharge'}`;
+    case 'bundle':
+      return `All-in: ${serviceText(cargo)}`;
+    default:
+      return serviceText(cargo);
+  }
+}
+
+/**
+ * A person changes the leg plan before the requests go out (B260): which legs, own tariff or suppliers,
+ * all-in from an agent or not. The waiting batch is withdrawn and drafted again from the new plan; a batch
+ * already approved or sent is not changed.
+ */
+export async function replanRates(
+  deps: ProcurementDeps,
+  input: { quoteId: string; choice: LegPlanChoice; by: string },
+): Promise<RequestRatesOutcome | { kind: 'refused'; reason: string }> {
+  const { scope, now } = deps;
+  const open = await rateRequestsRepo.requestForQuote(scope, input.quoteId);
+  if (!open || open.status !== 'drafted') return { kind: 'refused', reason: 'The requests already went out' };
+  const pending = await approvalsRepo.pendingForSubject(scope, {
+    subjectType: 'rate_request',
+    subjectId: open.id,
+    kind: 'send_rate_requests',
+  });
+  if (
+    pending &&
+    !(await approvalsRepo.cancelApproval(scope, pending.id, `${input.by} changed the leg plan`, now))
+  )
+    return { kind: 'refused', reason: 'The batch was decided meanwhile' };
+  await rateRequestsRepo.updateRequest(scope, open.id, { status: 'closed', now });
+  await writeAudit(scope, {
+    action: 'rate_request.replanned',
+    summary: `${input.by} changed the leg plan of ${open.ref}`,
+    subjectType: 'quote',
+    subjectId: input.quoteId,
+    details: { choice: input.choice, previous: open.ref },
+  });
+  const why = typeof open.lane.why === 'string' ? open.lane.why : null;
+  return requestRates(deps, { quoteId: input.quoteId, why, plan: input.choice });
 }

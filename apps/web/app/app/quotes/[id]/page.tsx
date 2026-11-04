@@ -42,6 +42,12 @@ import { suggestionView } from '../_lib/outcome';
 import { quoteTimeline } from '../_lib/view';
 import { OutcomeButtons, SuggestionNote } from '../forms';
 import { RepriceButton } from '../reprice';
+import { GetFreshRatesButton } from './supplier-forms';
+import { SupplierRates } from './supplier-rates';
+import { legRows, ownTariffWords } from '../_lib/legs';
+import { planOf } from '@marsa/crew';
+import { legPlanText } from '@marsa/core/freight';
+import type { Mode } from '@marsa/core/enums';
 
 export const metadata: Metadata = { title: 'Quote' };
 
@@ -410,87 +416,72 @@ export default async function QuotePage({
     </Section>
   );
 
-  // Drafted, not yet approved: nobody has been asked, so no partner is "waiting" and no deadline runs.
-  const ratesNotSent = rateRequest?.status === 'drafted';
-  const partnerRows = recipients.map((r) => {
-    const reply = responses.find((x) => x.partnerId === r.partnerId);
-    const priced = reply?.totalMinor !== null && reply?.totalMinor !== undefined;
-    const status: { tone: Tone; label: string } = ratesNotSent
-      ? { tone: 'muted', label: 'Not sent yet' }
-      : reply?.isBest
-        ? { tone: 'ok', label: 'Best' }
-        : r.status === 'replied'
-          ? { tone: 'muted', label: 'Replied' }
-          : r.status === 'declined'
-            ? { tone: 'muted', label: 'Declined' }
-            : { tone: 'warn', label: 'Waiting' };
-    return {
-      partnerId: r.partnerId,
-      name: displayOrganizationName(r.name),
-      rate: priced && reply?.currency ? formatMoney(reply.totalMinor!, reply.currency) : '—',
-      transit: reply?.transitDays ? `${reply.transitDays} days` : '—',
-      status,
-      priced,
-    };
-  });
-  const ratesSection = rateRequest ? (
-    <Section
-      title="Partner rates"
-      action={
-        <span className="meta">
-          <span className="mono">{rateRequest.ref}</span> ·{' '}
-          {ratesNotSent
-            ? 'not sent yet'
-            : `${recipients.filter((r) => r.status === 'replied').length} of ${recipients.length} in${rateRequest.deadlineAt ? ` · deadline ${when(rateRequest.deadlineAt)}` : ''}`}
-        </span>
-      }
-    >
-      {ratesNotSent ? (
+  // Supplier rates (M15): the request, every supplier's offer compared, and "Get fresh rates".
+  const procurementOn = (await tenantsRepo.crewMode(scope, 'procurement_officer')) === 'normal';
+  const canAskFresh =
+    procurementOn &&
+    canRecordQuoteOutcome(user) &&
+    ['draft', 'needs_rates', 'pending_approval', 'sent'].includes(quote.status) &&
+    Boolean(quote.mode && quote.destinationCode) &&
+    (!rateRequest || rateRequest.status === 'closed');
+  const [rules, suppliers] = rateRequest
+    ? await Promise.all([tenantsRepo.getRules(scope), rateRequestsRepo.supplierCandidates(scope)])
+    : [null, []];
+  const plan = rateRequest ? planOf(rateRequest.legs) : null;
+  const planMode = (quote.mode ?? 'sea_fcl') as Mode;
+  const ratesSection =
+    rateRequest && plan ? (
+      <SupplierRates
+        plan={plan}
+        planText={legPlanText(plan, planMode, tenant.country)}
+        legRows={legRows(
+          plan,
+          planMode,
+          tenant.country,
+          recipients.map((r) => ({ leg: r.leg, name: displayOrganizationName(r.name) })),
+        )}
+        legEdit={
+          rateRequest.status === 'drafted' && canRecordQuoteOutcome(user)
+            ? {
+                quoteId: quote.id,
+                plan,
+                ownTariff: ownTariffWords(rules!.procurement.ownTariff, planMode),
+                actingAs,
+              }
+            : null
+        }
+        quote={{
+          id: quote.id,
+          number: quote.number,
+          status: quote.status,
+          betterRateResponseId: quote.betterRateResponseId,
+        }}
+        request={{
+          id: rateRequest.id,
+          ref: rateRequest.ref,
+          status: rateRequest.status,
+          deadlineAt: rateRequest.deadlineAt,
+          chosenResponseId: rateRequest.chosenResponseId,
+          recommendation: rateRequest.recommendation,
+        }}
+        recipients={recipients}
+        responses={responses}
+        supplierTags={Object.fromEntries(suppliers.map((c) => [c.id, { tags: c.tags, kind: c.kind }]))}
+        currency={tenant.currency}
+        fx={{ rates: rules!.invoices.fx.rates, updatedAt: rules!.invoices.fx.updatedAt }}
+        timeZone={tz}
+        canAct={canRecordQuoteOutcome(user)}
+        actingAs={actingAs}
+        canAskFresh={canAskFresh}
+      />
+    ) : canAskFresh ? (
+      <Section title="Supplier rates">
         <p className="meta" style={{ margin: 0 }}>
-          The Procurement Officer drafted this request to {recipients.length} partner
-          {recipients.length === 1 ? '' : 's'}. It goes out when someone approves it in{' '}
-          <a href="/app/approvals" className="lnk">
-            Approvals
-          </a>
-          ; the reply deadline starts then.
+          Ask your carriers and agents for a fresh price on this lane. The requests come to Approvals first.
         </p>
-      ) : null}
-      <DesktopOnly>
-        <div className="panel tbl-wrap">
-          <DataTable
-            caption="Partner rates"
-            density="compact"
-            rows={partnerRows}
-            rowKey={(r) => r.partnerId}
-            columns={[
-              { key: 'partner', header: 'Partner', strong: true, render: (r) => r.name },
-              { key: 'rate', header: 'Rate', align: 'right', render: (r) => r.rate },
-              { key: 'transit', header: 'Transit', render: (r) => r.transit },
-              {
-                key: 'status',
-                header: 'Status',
-                render: (r) => <Badge tone={r.status.tone}>{r.status.label}</Badge>,
-              },
-            ]}
-          />
-        </div>
-      </DesktopOnly>
-      {/* Four columns don't fit a phone: one row per partner, the status opposite its name. */}
-      <MobileOnly>
-        <ul className="group plain-list" aria-label="Partner rates">
-          {partnerRows.map((r) => (
-            <li key={r.partnerId} className="item">
-              <span className="row-main">
-                <span className="item-title">{r.name}</span>
-                <span className="meta num">{r.priced ? `${r.rate} · ${r.transit}` : 'No rate'}</span>
-              </span>
-              <Badge tone={r.status.tone}>{r.status.label}</Badge>
-            </li>
-          ))}
-        </ul>
-      </MobileOnly>
-    </Section>
-  ) : null;
+        <GetFreshRatesButton quoteId={quote.id} actingAs={actingAs} />
+      </Section>
+    ) : null;
 
   const conversation = (
     <Section title="Conversation">

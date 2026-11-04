@@ -6,3 +6,5 @@ export * from './procurement';
 export * from './rate-import';
 export * from './suppliers';
 export * from './offers';
+export * from './terms';
+export * from './legs';

@@ -57,6 +57,8 @@ export { priceFromPartnerRates } from './pricing-officer/partner-rates';
 export { redraftForRule, type RedraftOutcome } from './pricing-officer/redraft';
 export {
   requestRates,
+  replanRates,
+  pickForLegs,
   addSupplierToBatch,
   requestCargoOf,
   writtenRequest,
@@ -65,7 +67,7 @@ export {
   type RequestRatesOutcome,
 } from './procurement-officer/request-rates';
 export { useOffer, type UseOfferOutcome } from './procurement-officer/choose';
-export { compareRequest } from './procurement-officer/compare';
+export { compareRequest, ownTariffCost, planOf } from './procurement-officer/compare';
 export { offerFromParse, offerOfResponse, observationOfOffer } from './procurement-officer/offer';
 export { parseRateReply, rateRequestRefOf, type ParseReplyOutcome } from './procurement-officer/parse-reply';
 export { chaseSlowPartners, noRepliesClosed, noRepliesYet } from './procurement-officer/deadlines';
@@ -140,3 +142,13 @@ export {
 } from './rate-memory/history';
 export { observeRates, type ObserveDeps, type ObserveOutcome } from './rate-memory/observe';
 export { shadowReportPdf, type ShadowReportInput } from './rate-memory/shadow-pdf';
+export {
+  deliverSupplierReply,
+  planSupplierReplies,
+  renderAttachment,
+  simulatedReplyText,
+  type AttachmentSpec,
+  type PlannedReply,
+  type ReplyPace,
+  type ReplyScript,
+} from './demo/supplier-replies';

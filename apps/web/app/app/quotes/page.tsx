@@ -272,12 +272,17 @@ export default async function QuotesPage({
           <h1 className="h1 sm">Quotes</h1>
           <Summary f={figures} />
         </div>
-        {canAct ? (
-          <Button href="/app/quotes/new" variant="primary">
-            <Plus size={15} strokeWidth={1.8} aria-hidden />
-            New quote
+        <div className="cluster" style={{ gap: 8 }}>
+          <Button href="/app/suppliers" variant="secondary">
+            Supplier scorecard
           </Button>
-        ) : null}
+          {canAct ? (
+            <Button href="/app/quotes/new" variant="primary">
+              <Plus size={15} strokeWidth={1.8} aria-hidden />
+              New quote
+            </Button>
+          ) : null}
+        </div>
       </header>
       {nothingYet ? null : (
         <>

@@ -587,7 +587,9 @@ async function isPartnerRateReply(
 ): Promise<boolean> {
   const ref = rateRequestRefOf(m.subject);
   const request = ref ? await rateRequestsRepo.requestByRef(scope, ref) : null;
-  if (!request || request.status === 'drafted' || request.status === 'closed') return false;
+  // A late reply to a request closed at its deadline is still a rate reply (B256); one never sent is not.
+  if (!request || request.status === 'drafted') return false;
+  if (request.status === 'closed' && typeof request.lane.sentAt !== 'string') return false;
   const from = (m.fromAddress ?? '').toLowerCase();
   const domain = from.split('@')[1] ?? '';
   return request.recipients.some(

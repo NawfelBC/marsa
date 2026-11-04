@@ -98,6 +98,22 @@ export interface WorkbenchProps {
   rateMemory?: { banner: string; quoteId: string } | null;
   /** Phone: secondary actions under the draft (the sticky bar keeps Edit and Approve only). */
   mobileExtraActions?: ReactNode;
+  /**
+   * A batch of rate requests (M15, B251): one email per supplier with why they were picked. Each can be
+   * left out or edited; approving sends the ones kept.
+   */
+  rateBatch?: Array<{
+    partnerId: string;
+    name: string;
+    /** The leg they are asked for, when the job has several (B260). */
+    legLabel?: string | null;
+    reason: string | null;
+    to: string;
+    subject: string;
+    body: string;
+  }>;
+  /** Next to the batch: "Add a supplier" (its own form, queued; the page refreshes). */
+  rateBatchAdd?: ReactNode;
   /** Open failed checks the user confirms with "Approve anyway?" (02 §2.5.2). */
   failedChecks: string[];
   /** A link approval: the shipments to choose from (02 §3.1 step 7, "pick one"). */
@@ -148,6 +164,11 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
   const [checking, setChecking] = useState(false);
   const [sending, setSending] = useState(false);
   const [kept, setKept] = useState<string[]>(props.batch?.map((i) => i.id) ?? []);
+  const [suppliersKept, setSuppliersKept] = useState<string[]>(
+    props.rateBatch?.map((r) => r.partnerId) ?? [],
+  );
+  const [supplierEdits, setSupplierEdits] = useState<Record<string, { subject: string; body: string }>>({});
+  const [editingSupplier, setEditingSupplier] = useState<string | null>(null);
   const [rateOk, setRateOk] = useState(false);
   const [askState, askPartners, asking] = useActionState<AskPartnersState, FormData>(askPartnersAction, {
     error: null,
@@ -210,24 +231,49 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     (body !== message.body || (message.channel === 'email' && subject !== message.subject));
   const linkChanged = props.linkChoices !== undefined && chosen !== (props.payload?.chosenShipmentId ?? null);
   const batchChanged = props.batch !== undefined && kept.length !== props.batch.length;
+  const rateBatchChanged =
+    props.rateBatch !== undefined &&
+    (suppliersKept.length !== props.rateBatch.length ||
+      props.rateBatch.some(
+        (r) =>
+          supplierEdits[r.partnerId] !== undefined &&
+          (supplierEdits[r.partnerId]!.subject !== r.subject || supplierEdits[r.partnerId]!.body !== r.body),
+      ));
   const editedPayload =
-    (changed || linkChanged || batchChanged) && props.payload
+    rateBatchChanged && props.payload
       ? JSON.stringify({
-          ...(changed && message
-            ? editMessage(
-                props.payload,
-                message.channel === 'email' ? { ...message, subject, body } : { ...message, body },
-              )
-            : props.payload),
-          ...(props.linkChoices ? { chosenShipmentId: chosen } : {}),
-          // In the batch's own order, whatever order the boxes were ticked in.
-          ...(batchChanged
-            ? { invoiceIds: props.batch!.map((i) => i.id).filter((id) => kept.includes(id)) }
-            : {}),
+          ...props.payload,
+          requests: (
+            props.payload.requests as Array<{
+              partnerOrganizationId: string;
+              message: Record<string, unknown>;
+            }>
+          )
+            .filter((r) => suppliersKept.includes(r.partnerOrganizationId))
+            .map((r) => {
+              const e = supplierEdits[r.partnerOrganizationId];
+              return e ? { ...r, message: { ...r.message, subject: e.subject, body: e.body } } : r;
+            }),
         })
-      : '';
+      : (changed || linkChanged || batchChanged) && props.payload
+        ? JSON.stringify({
+            ...(changed && message
+              ? editMessage(
+                  props.payload,
+                  message.channel === 'email' ? { ...message, subject, body } : { ...message, body },
+                )
+              : props.payload),
+            ...(props.linkChoices ? { chosenShipmentId: chosen } : {}),
+            // In the batch's own order, whatever order the boxes were ticked in.
+            ...(batchChanged
+              ? { invoiceIds: props.batch!.map((i) => i.id).filter((id) => kept.includes(id)) }
+              : {}),
+          })
+        : '';
   const needsChoice = props.linkChoices !== undefined && chosen === null;
-  const emptyBatch = props.batch !== undefined && kept.length === 0;
+  const emptyBatch =
+    (props.batch !== undefined && kept.length === 0) ||
+    (props.rateBatch !== undefined && suppliersKept.length === 0);
   const pending = props.status === 'pending';
   const copyMode = props.crewMode === 'draft_only';
   const label = copyMode
@@ -236,7 +282,9 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       ? props.primaryLabel.replace(/^Approve/, 'Approve edited')
       : batchChanged
         ? `${props.primaryLabel} ${kept.length} of ${props.batch!.length}`
-        : props.primaryLabel;
+        : props.rateBatch && suppliersKept.length !== props.rateBatch.length
+          ? `${props.primaryLabel} ${suppliersKept.length} of ${props.rateBatch.length}`
+          : props.primaryLabel;
 
   const onPrimary = async () => {
     if (copyMode && message) {
@@ -533,6 +581,94 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       </section>
     ) : null;
 
+  const rateBatchSection = props.rateBatch ? (
+    <section className="sec" aria-label="Rate requests">
+      <div className="sec-head">
+        <h3 className="h2">
+          {props.rateBatch.length} rate request{props.rateBatch.length === 1 ? '' : 's'}
+        </h3>
+        <span className="meta">One email per supplier. Untick one to leave it out, or edit its email.</span>
+      </div>
+      <ul className="group plain-list" aria-label="Suppliers asked">
+        {props.rateBatch.map((r) => {
+          const e = supplierEdits[r.partnerId] ?? { subject: r.subject, body: r.body };
+          const isEditing = editingSupplier === r.partnerId;
+          const keptHere = suppliersKept.includes(r.partnerId);
+          return (
+            <li key={r.partnerId} className="item stack" style={{ alignItems: 'stretch', gap: 8 }}>
+              <div className="cluster" style={{ justifyContent: 'space-between', gap: 8 }}>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={keptHere}
+                    disabled={!pending || !props.decidable}
+                    onChange={(ev) =>
+                      setSuppliersKept((k) =>
+                        ev.target.checked ? [...k, r.partnerId] : k.filter((id) => id !== r.partnerId),
+                      )
+                    }
+                  />
+                  <span>
+                    <strong>{r.name}</strong>
+                    <span className="meta"> · {r.to}</span>
+                    {r.legLabel ? <span className="meta"> · {r.legLabel}</span> : null}
+                  </span>
+                </label>
+                {pending && props.decidable && keptHere ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setSupplierEdits((m) => ({ ...m, [r.partnerId]: e }));
+                      setEditingSupplier(isEditing ? null : r.partnerId);
+                    }}
+                  >
+                    {isEditing ? 'Done editing' : 'Edit email'}
+                  </Button>
+                ) : null}
+              </div>
+              {r.reason ? <span className="meta">Why: {r.reason}</span> : null}
+              {isEditing ? (
+                <>
+                  <Label label="Subject">
+                    <Input
+                      value={e.subject}
+                      onChange={(ev) =>
+                        setSupplierEdits((m) => ({ ...m, [r.partnerId]: { ...e, subject: ev.target.value } }))
+                      }
+                    />
+                  </Label>
+                  <Label label="Message">
+                    <Textarea
+                      value={e.body}
+                      rows={12}
+                      onChange={(ev) =>
+                        setSupplierEdits((m) => ({ ...m, [r.partnerId]: { ...e, body: ev.target.value } }))
+                      }
+                    />
+                  </Label>
+                </>
+              ) : (
+                <details>
+                  <summary className="meta">{e.subject}</summary>
+                  <p className="next-letter" dir="auto">
+                    {e.body}
+                  </p>
+                </details>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {approveState.fieldErrors?.map((f) => (
+        <p key={f.path} className="ap-err" role="alert">
+          {f.message}
+        </p>
+      ))}
+      {pending ? props.rateBatchAdd : null}
+    </section>
+  ) : null;
+
   const draft = message ? (
     <section
       ref={draftSection}
@@ -670,7 +806,11 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         open={sending}
         onClose={() => setSending(false)}
         title={`${label}?`}
-        description={sendSummary(message)}
+        description={
+          props.rateBatch
+            ? `${suppliersKept.length} email${suppliersKept.length === 1 ? '' : 's'}, one to each supplier ticked, go out as soon as you confirm.`
+            : sendSummary(message)
+        }
         actions={
           <>
             <Button variant="ghost" onClick={() => setSending(false)}>
@@ -770,6 +910,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         {props.mobileBefore}
         {picker}
         {batchPicker}
+        {rateBatchSection}
         {props.mobileChecks || (draft && message) ? (
           <div className="group folds">
             {props.mobileChecks}
@@ -831,6 +972,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
           {props.main}
           {picker}
           {batchPicker}
+          {rateBatchSection}
           {!props.draftInMain || editing || changed ? draft : null}
           {props.afterDraft}
         </div>

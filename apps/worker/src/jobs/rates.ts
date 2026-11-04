@@ -9,6 +9,7 @@ import {
   priceFromPartnerRates,
   requestRates,
   addSupplierToBatch,
+  replanRates,
   useOffer,
 } from '@marsa/crew';
 import {
@@ -37,6 +38,7 @@ export const RATES_REPLY_JOB = 'rates.parse_reply' satisfies JobName;
 export const RATES_DEADLINE_JOB = 'rates.deadline_check' satisfies JobName;
 export const RATES_USE_OFFER_JOB = 'rates.use_offer' satisfies JobName;
 export const RATES_ADD_SUPPLIER_JOB = 'rates.add_supplier' satisfies JobName;
+export const RATES_REPLAN_JOB = 'rates.replan' satisfies JobName;
 
 export interface RatesJobDeps {
   db: Db;
@@ -262,5 +264,49 @@ export function ratesAddSupplierJob(deps: RatesJobDeps) {
       { approvalId: data.approvalId, partnerId: data.partnerId },
     );
     deps.log.info({ event: 'rates.supplier_added', approvalId: data.approvalId, ...outcome });
+  };
+}
+
+const Leg = z.enum(['origin', 'main', 'destination_clearance', 'destination_delivery']);
+const ReplanPayload = z.object({
+  tenantId: z.uuid(),
+  traceId: z.string(),
+  quoteId: z.uuid(),
+  choice: z.object({
+    legs: z.array(Leg).max(4).optional(),
+    ownTariff: z.array(Leg).max(4).optional(),
+    bundled: z.boolean().optional(),
+  }),
+  by: z.string().max(120),
+});
+
+/** A changed leg plan (B260): the waiting batch drafted again from it. */
+export function ratesReplanJob(deps: RatesJobDeps) {
+  return async (job: Job<unknown>): Promise<void> => {
+    const data = ReplanPayload.parse(job.data);
+    const s = await setup(deps, data.tenantId, data.traceId, 'procurement_officer');
+    if (s.off) return;
+    const outcome = await replanRates(
+      {
+        scope: s.scope,
+        ai: deps.ai,
+        notifier: deps.notifier,
+        rules: s.rules,
+        now: s.now,
+        timeZone: s.timeZone,
+        jobId: job.id,
+        log: deps.log,
+      },
+      {
+        quoteId: data.quoteId,
+        by: data.by,
+        choice: {
+          ...(data.choice.legs ? { legs: data.choice.legs } : {}),
+          ...(data.choice.ownTariff ? { ownTariff: data.choice.ownTariff } : {}),
+          ...(data.choice.bundled !== undefined ? { bundled: data.choice.bundled } : {}),
+        },
+      },
+    );
+    deps.log.info({ event: 'rates.replanned', quoteId: data.quoteId, kind: outcome.kind });
   };
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  basisQuantity,
   compareOffers,
   eastCoastRouting,
   followUpStep,
@@ -60,10 +61,26 @@ describe('offer flags (B252)', () => {
     ['no local charges', { lines: [line({})] }, ['missing_local_charges']],
     ['local charges said to be included', { lines: [line({})], localChargesIncluded: true }, []],
     ['no validity', { validUntil: notStated }, ['missing_validity']],
-    ['valid shorter than our quote', { validUntil: { value: '2026-11-15', source: 'x' } }, ['short_validity']],
-    ['expires before the cargo is ready', { validUntil: { value: '2026-11-09', source: 'x' } }, ['expires_before_ready']],
-    ['no transit, no free days', { transitDays: notStated, freeDays: notStated }, ['missing_transit', 'missing_free_days']],
-    ['a charge per what?', { lines: [line({}), line({ kind: 'origin_charge', basis: 'unknown' })] }, ['unclear_basis']],
+    [
+      'valid shorter than our quote',
+      { validUntil: { value: '2026-11-15', source: 'x' } },
+      ['short_validity'],
+    ],
+    [
+      'expires before the cargo is ready',
+      { validUntil: { value: '2026-11-09', source: 'x' } },
+      ['expires_before_ready'],
+    ],
+    [
+      'no transit, no free days',
+      { transitDays: notStated, freeDays: notStated },
+      ['missing_transit', 'missing_free_days'],
+    ],
+    [
+      'a charge per what?',
+      { lines: [line({}), line({ kind: 'origin_charge', basis: 'unknown' })] },
+      ['unclear_basis'],
+    ],
     ['no freight', { lines: [line({ kind: 'origin_charge' })] }, ['missing_freight']],
     [
       'via Khor Fakkan by truck',
@@ -72,7 +89,12 @@ describe('offer flags (B252)', () => {
     ],
     [
       'a war-risk surcharge',
-      { lines: [...offer().lines, line({ kind: 'surcharge', name: 'War Risk Surcharge', amountMinor: 5_000 })] },
+      {
+        lines: [
+          ...offer().lines,
+          line({ kind: 'surcharge', name: 'War Risk Surcharge', amountMinor: 5_000 }),
+        ],
+      },
       ['disruption_surcharge'],
     ],
     [
@@ -90,9 +112,17 @@ describe('offer flags (B252)', () => {
   });
 
   it.each<[string, Partial<Offer>, string | null]>([
-    ['a trucking leg stated', { truckingLeg: { value: 'Khor Fakkan → Jebel Ali by truck', source: 'x' } }, 'Khor Fakkan → Jebel Ali by truck'],
+    [
+      'a trucking leg stated',
+      { truckingLeg: { value: 'Khor Fakkan → Jebel Ali by truck', source: 'x' } },
+      'Khor Fakkan → Jebel Ali by truck',
+    ],
     ['Fujairah in words only', { via: { value: 'Fujairah', source: 'x', code: null } }, 'Fujairah'],
-    ['a land-bridge charge', { lines: [line({}), line({ kind: 'surcharge', name: 'Land bridge trucking' })] }, 'Land bridge trucking'],
+    [
+      'a land-bridge charge',
+      { lines: [line({}), line({ kind: 'surcharge', name: 'Land bridge trucking' })] },
+      'Land bridge trucking',
+    ],
     ['direct', {}, null],
   ])('east coast: %s', (_l, over, expected) => {
     expect(eastCoastRouting(offer(over))).toBe(expected);
@@ -128,7 +158,10 @@ describe('comparing offers all-in (02 §3.7 step 6, B252)', () => {
   });
 
   it('a currency without a rate is flagged and never recommended', () => {
-    const r = compareOffers([o('Yuan', offer({ lines: [line({ currency: 'CNY' })] })), o('Usd', offer())], ctx);
+    const r = compareOffers(
+      [o('Yuan', offer({ lines: [line({ currency: 'CNY' })] })), o('Usd', offer())],
+      ctx,
+    );
     expect(r.rows.find((x) => x.id === 'Yuan')!.flags.map((f) => f.code)).toContain('no_exchange_rate');
     expect(r.recommendedId).toBe('Usd');
   });
@@ -136,7 +169,13 @@ describe('comparing offers all-in (02 §3.7 step 6, B252)', () => {
   it('expired before the ready date is never recommended, however cheap', () => {
     const r = compareOffers(
       [
-        o('Old', offer({ lines: [line({ amountMinor: 10_000 }), ...offer().lines.slice(1)], validUntil: { value: '2026-11-01', source: 'x' } })),
+        o(
+          'Old',
+          offer({
+            lines: [line({ amountMinor: 10_000 }), ...offer().lines.slice(1)],
+            validUntil: { value: '2026-11-01', source: 'x' },
+          }),
+        ),
         o('Ok', offer()),
       ],
       ctx,
@@ -151,15 +190,19 @@ describe('comparing offers all-in (02 §3.7 step 6, B252)', () => {
         o('B', offer()),
         o('Low', offer({ lines: [line({ amountMinor: 20_000 }), ...offer().lines.slice(1)] })),
       ],
-      { ...ctx, memoryMinor: 500_000 },
+      { ...ctx, memoryMinor: 600_000 },
     );
     const low = r.rows.find((x) => x.id === 'Low')!;
     expect(low.flags.map((f) => f.code)).toEqual(['cheap_outlier', 'far_from_memory']);
-    expect(r.rows.find((x) => x.id === 'A')!.flags.map((f) => f.code)).toEqual(['far_from_memory']);
+    // Freight against freight: A's USD 2,000 (AED 7,345) is within 30% of memory's AED 6,000.
+    expect(r.rows.find((x) => x.id === 'A')!.flags.map((f) => f.code)).toEqual([]);
   });
 
   it('a tie goes to the faster', () => {
-    const r = compareOffers([o('Slow', offer({ transitDays: { value: 30, source: 'x' } })), o('Fast', offer())], ctx);
+    const r = compareOffers(
+      [o('Slow', offer({ transitDays: { value: 30, source: 'x' } })), o('Fast', offer())],
+      ctx,
+    );
     expect(r.recommendedId).toBe('Fast');
   });
 
@@ -170,14 +213,18 @@ describe('comparing offers all-in (02 §3.7 step 6, B252)', () => {
   });
 
   it('nothing usable: no recommendation', () => {
-    expect(compareOffers([o('X', offer({ lines: [line({ kind: 'origin_charge' })] }))], ctx).recommendedId).toBeNull();
+    expect(
+      compareOffers([o('X', offer({ lines: [line({ kind: 'origin_charge' })] }))], ctx).recommendedId,
+    ).toBeNull();
   });
 });
 
 describe('follow-up timing in working hours (02 §3.7 step 4, B253)', () => {
   const clock = {
     timeZone: 'Asia/Dubai',
-    workingDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as Array<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat'>,
+    workingDays: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as Array<
+      'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat'
+    >,
     publicHolidays: [],
     workdayStart: '08:00',
     workdayEnd: '18:00',
@@ -186,10 +233,28 @@ describe('follow-up timing in working hours (02 §3.7 step 4, B253)', () => {
     ['2 working hours after sending: wait', '2026-11-04T06:00:00Z', null, '2026-11-04T08:00:00Z', 'wait'],
     ['4 working hours after: follow up', '2026-11-04T06:00:00Z', null, '2026-11-04T10:00:00Z', 'follow_up'],
     // Sent Saturday 17:00 Dubai: 1 h Saturday, the rest on Monday (Sunday off), due Monday 11:00.
-    ['over the weekend: not yet on Monday 10:00', '2026-11-07T13:00:00Z', null, '2026-11-09T06:00:00Z', 'wait'],
+    [
+      'over the weekend: not yet on Monday 10:00',
+      '2026-11-07T13:00:00Z',
+      null,
+      '2026-11-09T06:00:00Z',
+      'wait',
+    ],
     ['over the weekend: Monday 11:00', '2026-11-07T13:00:00Z', null, '2026-11-09T07:00:00Z', 'follow_up'],
-    ['followed up, still silent 4 h later: a person', '2026-11-04T04:00:00Z', '2026-11-04T08:00:00Z', '2026-11-04T12:00:00Z', 'flag'],
-    ['followed up 1 h ago: wait', '2026-11-04T04:00:00Z', '2026-11-04T08:00:00Z', '2026-11-04T09:00:00Z', 'wait'],
+    [
+      'followed up, still silent 4 h later: a person',
+      '2026-11-04T04:00:00Z',
+      '2026-11-04T08:00:00Z',
+      '2026-11-04T12:00:00Z',
+      'flag',
+    ],
+    [
+      'followed up 1 h ago: wait',
+      '2026-11-04T04:00:00Z',
+      '2026-11-04T08:00:00Z',
+      '2026-11-04T09:00:00Z',
+      'wait',
+    ],
   ])('%s', (_l, sent, chased, now, expected) => {
     expect(
       followUpStep({
@@ -200,5 +265,74 @@ describe('follow-up timing in working hours (02 §3.7 step 4, B253)', () => {
         clock,
       }),
     ).toBe(expected);
+  });
+});
+
+describe('a pickup or delivery leg (B260)', () => {
+  it('a trucking line is the leg itself: no east-coast flag, no freight or local-charge gaps', () => {
+    const delivery = offer({
+      lines: [line({ kind: 'surcharge', name: 'DG trucking', amountMinor: 42_000 })],
+      freeDays: notStated,
+      transitDays: notStated,
+    });
+    expect(offerFlags(delivery, { ...ctx, leg: 'destination_delivery' }).map((f) => f.code)).toEqual([]);
+    expect(codes(delivery)).toContain('missing_freight');
+  });
+});
+
+describe('offer arithmetic, every basis and edge (B252)', () => {
+  it.each([
+    ['per_kg', { chargeableKg: 480, volumeCbm: 0, containers: 0 }, 480],
+    ['per_kg', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, null],
+    ['per_cbm', { chargeableKg: 0, volumeCbm: 3.2, containers: 0 }, 3.2],
+    ['per_wm', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, null],
+    ['per_container', { chargeableKg: 0, volumeCbm: 0, containers: 2 }, 2],
+    ['per_container', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, null],
+    ['per_bl', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, 1],
+    ['per_shipment', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, 1],
+    ['unknown', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, 1],
+  ] as const)('%s with %j is %s', (basis, q, n) => {
+    expect(basisQuantity(basis, q)).toBe(n);
+  });
+
+  it('a cheaper offer with a charge per what? is named in the reason; a dearer outlier is flagged', () => {
+    const r = compareOffers(
+      [
+        o(
+          'Vague',
+          offer({
+            lines: [
+              line({ amountMinor: 60_000 }),
+              line({ kind: 'origin_charge', amountMinor: 10_000, basis: 'unknown', currency: 'AED' }),
+            ],
+          }),
+        ),
+        o('Good', offer()),
+        o('Good2', offer()),
+        o('Dear', offer({ lines: [line({ amountMinor: 300_000 }), ...offer().lines.slice(1)] })),
+      ],
+      ctx,
+    );
+    expect(r.recommendedId).toBe('Good');
+    expect(r.reason).toContain('Vague is');
+    expect(r.reason).toContain('does not say what a charge is per');
+    expect(r.rows.find((x) => x.id === 'Dear')!.flags.map((f) => f.code)).toContain('expensive_outlier');
+  });
+
+  it('the recommended offer via Khor Fakkan says to allow for the extra days', () => {
+    const r = compareOffers(
+      [o('East', offer({ via: { value: 'Khor Fakkan', source: 'x', code: 'AEKLF' } }))],
+      ctx,
+    );
+    expect(r.reason).toContain('east coast');
+  });
+
+  it('a line in a currency without a rate, and none at all, are left out of the total', () => {
+    const r = compareOffers(
+      [o('Mixed', offer({ lines: [line({}), line({ kind: 'surcharge', currency: 'GBP' })] }))],
+      ctx,
+    );
+    expect(r.rows[0]!.allInMinor).toBeNull();
+    expect(compareOffers([], ctx)).toEqual({ rows: [], recommendedId: null, reason: null });
   });
 });

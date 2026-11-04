@@ -1,0 +1,76 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "3886b88a899e221f0afefad32bf8f91141a82d1590c2fe5924d25af62e4d8b03",
+  "inputPreview": "{\"ask\":[\"Base ocean freight per container\",\"Every surcharge by name (BAF, emergency or war-risk, DG, others)\",\"Local charges at both ends (THC, documents)\",\"Currency and validity date\",\"Transit time and routing, with any transshipment port\",\"Free days at destination (before demurrage and detention)\"",
+  "response": {
+    "data": {
+      "subject": "[RR-1001] Rate request: Jebel Ali to Nairobi, sea freight, FCL",
+      "body": "Dear Rift Valley Forwarders team,\n\nPlease provide your best rates for the following shipment:\n- Mode: Sea freight, FCL\n- Equipment: 1 × 40HC\n- Commodity: foodstuff\n- Gross weight: 18,000 kg\n- Cargo ready: Mon 2 Nov\n- Service: Port to door\n\nService needed: All-in: customs clearance and door delivery\nDeadline: 12:55 Dubai time today\n\nPlease include:\n- Base ocean freight per container\n- Every surcharge by name (BAF, emergency or war-risk, DG, others)\n- Local charges at both ends (THC, documents)\n- Currency and validity date\n- Transit time and routing, with any transshipment port\n- Free days at destination (before demurrage and detention)\n- Which legs your price includes (pickup, customs, freight, delivery)\n\nBahar Freight Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1001] Rate request: Jebel Ali to Nairobi, sea freight, FCL\",\n  \"body\": \"Dear Rift Valley Forwarders team,\\n\\nPlease provide your best rates for the following shipment:\\n- Mode: Sea freight, FCL\\n- Equipment: 1 × 40HC\\n- Commodity: foodstuff\\n- Gross weight: 18,000 kg\\n- Cargo ready: Mon 2 Nov\\n- Service: Port to door\\n\\nService needed: All-in: customs clearance and door delivery\\nDeadline: 12:55 Dubai time today\\n\\nPlease include:\\n- Base ocean freight per container\\n- Every surcharge by name (BAF, emergency or war-risk, DG, others)\\n- Local charges at both ends (THC, documents)\\n- Currency and validity date\\n- Transit time and routing, with any transshipment port\\n- Free days at destination (before demurrage and detention)\\n- Which legs your price includes (pickup, customs, freight, delivery)\\n\\nBahar Freight Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1046,
+    "outputTokens": 256
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:12:02.564Z",
+  "latencyMs": 1287,
+  "input": {
+    "ask": [
+      "Base ocean freight per container",
+      "Every surcharge by name (BAF, emergency or war-risk, DG, others)",
+      "Local charges at both ends (THC, documents)",
+      "Currency and validity date",
+      "Transit time and routing, with any transshipment port",
+      "Free days at destination (before demurrage and detention)",
+      "Which legs your price includes (pickup, customs, freight, delivery)"
+    ],
+    "cargo": "1 × 40HC, 18000 kg, foodstuff, ready 2026-11-02",
+    "deadline": "12:55 Dubai time today",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Sea freight, FCL"
+      },
+      {
+        "label": "Equipment",
+        "value": "1 × 40HC"
+      },
+      {
+        "label": "Commodity",
+        "value": "foodstuff"
+      },
+      {
+        "label": "Gross weight",
+        "value": "18,000 kg"
+      },
+      {
+        "label": "Cargo ready",
+        "value": "Mon 2 Nov"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Nairobi",
+      "mode": "sea freight, FCL",
+      "origin": "Jebel Ali",
+      "scope": "port to door"
+    },
+    "partner": {
+      "contactName": null,
+      "language": "en",
+      "name": "Rift Valley Forwarders",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "All-in: customs clearance and door delivery",
+    "signature": "Bahar Freight Services",
+    "styleSample": null
+  }
+}

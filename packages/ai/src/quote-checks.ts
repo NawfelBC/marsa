@@ -269,8 +269,18 @@ export function checkRateReply(
     copy.quoted = false;
     copy.lines = [];
   }
+  // Code totals the lines (B252): with every kept line grounded in the reply, a missing total is no doubt.
+  // Without lines or a total there is nothing priced, and the fast tier's answer is checked again.
+  const groundedLines = copy.lines.filter((l) => l.amount.value !== null);
   const confidence = copy.quoted
-    ? Math.min(copy.confidence, copy.total.value === null ? 0.5 : copy.total.confidence)
+    ? Math.min(
+        copy.confidence,
+        copy.total.value !== null
+          ? copy.total.confidence
+          : groundedLines.length
+            ? Math.min(...groundedLines.map((l) => l.amount.confidence))
+            : 0.5,
+      )
     : copy.confidence;
   return { data: copy, confidence: Math.round(confidence * 1000) / 1000 };
 }

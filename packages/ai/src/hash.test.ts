@@ -125,3 +125,12 @@ describe('the embedding recording key', () => {
       );
   });
 });
+
+describe('a rate request reference is a counter (B252)', () => {
+  it('"[RR-1002]" and "[RR-1004]" give the same key', () => {
+    const a = normalizeForFixture({ subject: 'RE: [RR-1002] Rate request' });
+    const b = normalizeForFixture({ subject: 'RE: [RR-1004] Rate request' });
+    expect(a).toEqual(b);
+    expect(a).toEqual({ subject: 'RE: [RR-n] Rate request' });
+  });
+});

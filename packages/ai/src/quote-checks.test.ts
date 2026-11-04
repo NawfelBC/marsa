@@ -205,9 +205,14 @@ describe('drafts: the number guard and the rules', () => {
     };
     // A UN number from the facts is grounded; a number copied from the style sample is not.
     expect(
-      checkRateRequest({ subject: '[RR-1042] x', body: 'UN1263, class 3. Reply by 14:00 Dubai time today.', notes: null }, r),
+      checkRateRequest(
+        { subject: '[RR-1042] x', body: 'UN1263, class 3. Reply by 14:00 Dubai time today.', notes: null },
+        r,
+      ),
     ).toEqual({ ok: true });
-    expect(checkRateRequest({ subject: '[RR-1042] x', body: 'Like ref 7781.', notes: null }, r)).toMatchObject({
+    expect(
+      checkRateRequest({ subject: '[RR-1042] x', body: 'Like ref 7781.', notes: null }, r),
+    ).toMatchObject({
       ok: false,
     });
     expect(
@@ -276,10 +281,12 @@ describe('rate reply post-check', () => {
     ...over,
   });
 
-  it('drops a line whose amount is not in the reply; no total halves the confidence', () => {
+  it('drops a line whose amount is not in the reply; without a total the kept lines carry the confidence', () => {
     const r = checkRateReply(parse(), replyIn, now);
     expect(r.data.lines.map((l) => l.amount.value)).toEqual([450]);
-    expect(r.confidence).toBe(0.5);
+    expect(r.confidence).toBe(0.9);
+    // Nothing priced at all: doubt, so the smart tier reads it again.
+    expect(checkRateReply(parse({ lines: [] }), replyIn, now).confidence).toBe(0.5);
   });
 
   it('without a total, the currency is the lines’ own', () => {
@@ -288,13 +295,22 @@ describe('rate reply post-check', () => {
   });
 
   it('free days or a transit time not in the reply are "not stated" (B252)', () => {
-    const r = checkRateReply(parse({ freeDays: f(14, '14 days free'), transitDays: f(9, 'Transit 9 days') }), replyIn, now);
+    const r = checkRateReply(
+      parse({ freeDays: f(14, '14 days free'), transitDays: f(9, 'Transit 9 days') }),
+      replyIn,
+      now,
+    );
     expect(r.data.freeDays.value).toBeNull();
     expect(r.data.transitDays.value).toBeNull();
   });
 
   it('a screenshot keeps amounts the model read from the image', () => {
-    const shot = { ...replyIn, channel: 'whatsapp' as const, reply: { from: null, subject: null, bodyText: '' }, hasImage: true };
+    const shot = {
+      ...replyIn,
+      channel: 'whatsapp' as const,
+      reply: { from: null, subject: null, bodyText: '' },
+      hasImage: true,
+    };
     const r = checkRateReply(parse(), shot, now);
     expect(r.data.lines.map((l) => l.amount.value)).toEqual([450, 99]);
   });

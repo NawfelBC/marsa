@@ -291,8 +291,19 @@ export const rateRequests = pgTable(
     deadlineAt: ts(),
     /** The offer a person picked to quote from (B252); null while the recommendation stands. */
     chosenResponseId: uuid(),
-    /** Code's recommendation over the offers so far: `{ responseId, reason }` (B252). */
-    recommendation: jsonb().$type<{ responseId: string | null; reason: string | null }>(),
+    /**
+     * Code's recommendation over the offers so far (B252): the main (or all-in) leg's `responseId` and
+     * `reason`, and per leg with the combined total (B260).
+     */
+    recommendation: jsonb().$type<{
+      responseId: string | null;
+      reason: string | null;
+      legs?: Record<string, { responseId: string | null; reason: string | null; allInMinor: number | null }>;
+      totalMinor?: number | null;
+      missing?: string[];
+    }>(),
+    /** The leg plan (B260, `LegPlan`): which legs, each priced by suppliers or the company's own tariff. */
+    legs: jsonb().$type<Record<string, unknown>>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -320,6 +331,8 @@ export const rateRequestRecipients = pgTable(
     chasedAt: ts(),
     /** Why the Procurement Officer picked them ("Quoted Jebel Ali → Rotterdam sea 4 times …", B251). */
     reason: text(),
+    /** The leg they are asked to price (B260): main, origin, destination_clearance, destination_delivery, bundle. */
+    leg: text().notNull().default('main'),
     repliedAt: ts(),
     /** Still silent after the follow-up: a person was told (B253). */
     flaggedAt: ts(),
@@ -361,6 +374,8 @@ export const rateResponses = pgTable(
     flags: jsonb().$type<Array<Record<string, unknown>>>().notNull().default([]),
     /** Arrived after the quote was priced (B256): kept in rate memory, compared with the quote. */
     late: boolean().notNull().default(false),
+    /** The leg it prices, as its supplier was asked (B260). */
+    leg: text().notNull().default('main'),
     createdAt: createdAt(),
   },
   (t) => [

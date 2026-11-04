@@ -486,8 +486,7 @@ async function priceRequest(
   const procurementOn =
     Boolean(deps.send) && (await tenantsRepo.crewMode(scope, 'procurement_officer')) === 'normal';
   const toSuppliers = prepared.special !== null && procurementOn;
-  if (prepared.handToPerson && !toSuppliers)
-    return handToPerson(deps, quote, message, prepared.handToPerson);
+  if (prepared.handToPerson && !toSuppliers) return handToPerson(deps, quote, message, prepared.handToPerson);
   // What suppliers will need for special cargo (B257), asked once with what pricing needs; after the
   // customer's answer whatever is still missing goes to suppliers as "to be confirmed". An ordinary lane
   // without a rate is asked of suppliers as it is: a missing incoterm or date never holds up its prices.
@@ -514,13 +513,13 @@ async function priceRequest(
           `Still missing after the customer's answer: ${missing.map((m) => m.field).join(', ')}`,
         )
       : askCustomer(deps, {
-      quote,
-      message,
-      missing,
-      summary: [e.mode.value, e.origin.value, e.destination.value].filter(Boolean).join(' '),
-      language,
-      customerName: customer?.name ?? message.fromName ?? 'the customer',
-    });
+          quote,
+          message,
+          missing,
+          summary: [e.mode.value, e.origin.value, e.destination.value].filter(Boolean).join(' '),
+          language,
+          customerName: customer?.name ?? message.fromName ?? 'the customer',
+        });
   if (!prepared.request) return ask([...prepared.missing, ...needs(toSuppliers)]);
   if (toSuppliers) {
     const missing = needs(true);
@@ -1055,7 +1054,12 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
       auditSummary: `Pricing Officer drafted ${quote.number} (${MODE_TEXT[p.mode]} ${p.originCode.slice(2)} → ${p.destinationCode.slice(2)})`,
     },
   );
-  await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'pending_approval', now });
+  // Priced: no longer waiting on suppliers or a person (the reason they were asked stays in the trace).
+  await quotesRepo.setQuoteStatus(scope, quote.id, {
+    status: 'pending_approval',
+    handedToPersonReason: null,
+    now,
+  });
   await deps.trace?.task?.waiting(result.id, quoteReadyLabel(recommended.totalMinor, recommended.currency), {
     title: `${quote.number} · ${customer?.name ?? message.fromName ?? 'Customer'} · ${MODE_SHORT[p.mode]} ${p.originCode.slice(2)} → ${p.destinationCode.slice(2)}`,
   });
@@ -1347,7 +1351,11 @@ async function askSuppliers(
   why: string | null,
 ): Promise<PricingOutcome> {
   const { scope, now } = deps;
-  await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'needs_rates', handedToPersonReason: reason, now });
+  await quotesRepo.setQuoteStatus(scope, quote.id, {
+    status: 'needs_rates',
+    handedToPersonReason: reason,
+    now,
+  });
   await deps.send!('rates.request', { quoteId: quote.id, why: reason });
   await writeAudit(scope, {
     action: 'quote.needs_rates',

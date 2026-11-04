@@ -1,3 +1,4 @@
+import { PROCUREMENT_HISTORY } from './procurement';
 // The demo company's rate memory (M14, 09 §1.6): prices read from its past emails, about 40, as a
 // "Past emails (90 days)" import finished three days before the anchor would have left them. Days are
 // relative to the anchor so a shifted demo keeps them fresh. One of them is the Q-1197 scenario's: Pearl
@@ -565,6 +566,8 @@ export const DEMO_RATE_MEMORY: DemoObservation[] = [
     quote: 'Q-1154',
     confidence: 0.7,
   },
+  // The rate procurement suppliers' past prices (M15): their lane history, too old to price from.
+  ...PROCUREMENT_HISTORY,
 ];
 
 /** The import the demo's rate memory came from (Settings › Connections, /ops). */

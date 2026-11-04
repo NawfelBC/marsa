@@ -83,14 +83,22 @@ import {
   RATES_REPLY_JOB,
   RATES_USE_OFFER_JOB,
   RATES_ADD_SUPPLIER_JOB,
+  RATES_REPLAN_JOB,
   ratesUseOfferJob,
   ratesAddSupplierJob,
+  ratesReplanJob,
   RATES_REQUEST_JOB,
   ratesDeadlineJob,
   ratesReplyJob,
   ratesRequestJob,
 } from './jobs/rates';
 import { CONCIERGE_JOB, conciergeReplyJob } from './jobs/concierge';
+import {
+  DEMO_DELIVER_REPLY_JOB,
+  DEMO_REPLIES_JOB,
+  demoDeliverReplyJob,
+  demoSupplierRepliesJob,
+} from './jobs/demo-replies';
 import { MARGIN_SCAN_JOB, marginScanJob } from './jobs/cost';
 import { AR_REPLY_JOB, AR_SCAN_JOB, arReplyJob, arScanJob } from './jobs/credit';
 import { KNOWLEDGE_INGEST_JOB, knowledgeIngestJob } from './jobs/knowledge';
@@ -489,11 +497,37 @@ export function createWorker(options: WorkerOptions): Worker {
           { retryLimit: JOBS[RATES_USE_OFFER_JOB].retryLimit },
           ratesUseOfferJob(invoices),
         );
+        handlers[RATES_REPLAN_JOB] = wrapHandler(
+          RATES_REPLAN_JOB,
+          runner,
+          { retryLimit: JOBS[RATES_REPLAN_JOB].retryLimit },
+          ratesReplanJob(invoices),
+        );
         handlers[RATES_ADD_SUPPLIER_JOB] = wrapHandler(
           RATES_ADD_SUPPLIER_JOB,
           runner,
           { retryLimit: JOBS[RATES_ADD_SUPPLIER_JOB].retryLimit },
           ratesAddSupplierJob(invoices),
+        );
+        const demoReplies = {
+          db,
+          clock,
+          log,
+          storage: createStorage(env),
+          appNow: env.APP_NOW,
+          send: mail.send,
+        };
+        handlers[DEMO_REPLIES_JOB] = wrapHandler(
+          DEMO_REPLIES_JOB,
+          runner,
+          { retryLimit: JOBS[DEMO_REPLIES_JOB].retryLimit },
+          demoSupplierRepliesJob(demoReplies),
+        );
+        handlers[DEMO_DELIVER_REPLY_JOB] = wrapHandler(
+          DEMO_DELIVER_REPLY_JOB,
+          runner,
+          { retryLimit: JOBS[DEMO_DELIVER_REPLY_JOB].retryLimit },
+          demoDeliverReplyJob(demoReplies),
         );
         handlers[RATES_DEADLINE_JOB] = wrapHandler(
           RATES_DEADLINE_JOB,
@@ -610,6 +644,14 @@ export function createWorker(options: WorkerOptions): Worker {
             clock,
             log,
             retryLimit: JOBS[EXECUTE_JOB].retryLimit,
+            onExecuted: async (done) => {
+              if (done.isDemo && done.kind === 'send_rate_requests' && done.subjectId)
+                await boss.send(
+                  DEMO_REPLIES_JOB,
+                  { tenantId: done.tenantId, traceId: done.traceId, rateRequestId: done.subjectId },
+                  { ...queuePolicy(DEMO_REPLIES_JOB), singletonKey: `demo-replies:${done.subjectId}` },
+                );
+            },
             requeue: async (approvalId, tenantId, startAfterSeconds) => {
               await boss.send(
                 EXECUTE_JOB,

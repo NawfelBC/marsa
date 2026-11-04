@@ -69,6 +69,14 @@ export interface ExecuteDeps {
   retryLimit: number;
   /** Queues the approval's execution again later (an outbound limit held it, 02 §4.7). */
   requeue?: (approvalId: string, tenantId: string, startAfterSeconds: number) => Promise<void>;
+  /** After a successful execution: a demo company's sent rate requests get their simulated replies (B259). */
+  onExecuted?: (input: {
+    tenantId: string;
+    traceId: string;
+    kind: string;
+    subjectId: string | null;
+    isDemo: boolean;
+  }) => Promise<void>;
 }
 
 /** 02 §4.7: the tenant's send rate (emails an hour) and WhatsApp's hours for messages nobody asked for. */
@@ -481,6 +489,16 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         return;
       }
       await approvalsRepo.markExecuted(scope, approval.id, result, await businessNow(), summary);
+      if (deps.onExecuted) {
+        const tenant = await tenantsRepo.getTenant(scope);
+        await deps.onExecuted({
+          tenantId: data.tenantId,
+          traceId: data.traceId,
+          kind: approval.kind,
+          subjectId: approval.subjectId,
+          isDemo: tenant.isDemo,
+        });
+      }
       if (approval.decisionNote === 'via WhatsApp' && approval.decidedBy) {
         await tellOwner(
           deps,

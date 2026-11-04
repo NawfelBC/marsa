@@ -229,10 +229,30 @@ export const JOBS = {
     expireInSeconds: 600,
     crewRoleKey: 'pricing_officer',
   },
+  // B260: a person's change to the leg plan before the requests go out.
+  'rates.replan': {
+    retryLimit: 2,
+    retryDelay: 30,
+    expireInSeconds: 600,
+    crewRoleKey: 'procurement_officer',
+  },
   'rates.add_supplier': {
     retryLimit: 2,
     retryDelay: 30,
     expireInSeconds: 600,
+    crewRoleKey: 'procurement_officer',
+  },
+  // B259: supplier replies in a demo company, planned once its batch is "sent", each delivered at its time.
+  'demo.supplier_replies': {
+    retryLimit: 2,
+    retryDelay: 10,
+    expireInSeconds: 300,
+    crewRoleKey: 'procurement_officer',
+  },
+  'demo.deliver_reply': {
+    retryLimit: 3,
+    retryDelay: 10,
+    expireInSeconds: 300,
     crewRoleKey: 'procurement_officer',
   },
   'rates.deadline_check': {

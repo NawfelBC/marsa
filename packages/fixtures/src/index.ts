@@ -23,3 +23,13 @@ export {
   type ExportEntry,
 } from './rate-memory/export';
 export { DEMO_IMPORT, DEMO_RATE_MEMORY, Q1197_OBSERVATION, type DemoObservation } from './demo/rate-memory';
+export {
+  AIR_IMPORT_RFQ,
+  DG_EXPORT_RFQ,
+  PROCUREMENT_SUPPLIERS,
+  renderDemoText,
+  replyScenarioOf,
+  SUPPLIER_REPLY_SCRIPTS,
+  type ReplyAttachmentSpec,
+  type SupplierReplyScript,
+} from './demo/procurement';

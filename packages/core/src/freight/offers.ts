@@ -9,7 +9,13 @@ import { convertMinor, type FxTable } from './quote';
 // price far from the others) and one recommendation with its reason. Nothing here guesses a number: an
 // item a supplier did not state is "not stated", and an offer that cannot be totalled is not ranked.
 
-export const OFFER_LINE_KINDS = ['freight', 'surcharge', 'origin_charge', 'destination_charge', 'other'] as const;
+export const OFFER_LINE_KINDS = [
+  'freight',
+  'surcharge',
+  'origin_charge',
+  'destination_charge',
+  'other',
+] as const;
 export type OfferLineKind = (typeof OFFER_LINE_KINDS)[number];
 export const OFFER_BASES = [
   'per_shipment',
@@ -97,8 +103,16 @@ export interface CompareContext {
   /** YYYY-MM-DD: the cargo's ready date, and the date our quote must stay valid to. */
   readyDate: string;
   quoteValidUntil: string;
-  /** The rate memory's all-in price for the lane in the company currency, when there is one. */
+  /**
+   * The lane's last freight price in rate memory before this request, in the company currency (base
+   * freight for the shipment, no surcharges or local charges), when there is one.
+   */
   memoryMinor?: number | null;
+  /**
+   * The leg the offers price (B260). The main freight (or an all-in bundle) is checked for freight, local
+   * charges, transit and free days; a pickup, clearance or delivery leg only for its own amounts.
+   */
+  leg?: 'main' | 'bundle' | 'origin' | 'destination_clearance' | 'destination_delivery';
 }
 
 export interface ComparedOffer extends OfferToCompare {
@@ -182,9 +196,11 @@ const dayMonth = (iso: string) =>
 export function offerFlags(o: Offer, ctx: CompareContext): OfferFlag[] {
   const flags: OfferFlag[] = [];
   const sea = ctx.mode === 'sea_fcl' || ctx.mode === 'sea_lcl';
-  if (!o.lines.some((l) => l.kind === 'freight'))
+  const freightLeg = ctx.leg === undefined || ctx.leg === 'main' || ctx.leg === 'bundle';
+  if (freightLeg && !o.lines.some((l) => l.kind === 'freight'))
     flags.push({ code: 'missing_freight', level: 'crit', text: 'No base freight stated' });
   if (
+    freightLeg &&
     !o.localChargesIncluded &&
     !o.lines.some((l) => l.kind === 'origin_charge' || l.kind === 'destination_charge')
   )
@@ -213,11 +229,12 @@ export function offerFlags(o: Offer, ctx: CompareContext): OfferFlag[] {
       level: 'warn',
       text: `Valid only to ${dayMonth(o.validUntil.value)}: our quote can't be valid longer`,
     });
-  if (o.transitDays.value === null)
+  if (freightLeg && o.transitDays.value === null)
     flags.push({ code: 'missing_transit', level: 'info', text: 'Transit time not stated' });
-  if (sea && o.freeDays.value === null)
+  if (freightLeg && sea && o.freeDays.value === null)
     flags.push({ code: 'missing_free_days', level: 'info', text: 'Free days not stated' });
-  const east = eastCoastRouting(o);
+  // A trucking line on a pickup or delivery leg is the leg itself, not a detour.
+  const east = freightLeg ? eastCoastRouting(o) : null;
   if (east)
     flags.push({
       code: 'east_coast_routing',
@@ -287,11 +304,16 @@ export function compareOffers(
           text: `Much dearer than the others (median ${formatMoney(Math.round(m), ctx.currency)})`,
         });
     }
-    if (ctx.memoryMinor && Math.abs(r.allInMinor! - ctx.memoryMinor) > ctx.memoryMinor * 0.3)
+    // Freight against freight: rate memory keeps the base price, not the surcharges or local charges.
+    if (
+      ctx.memoryMinor &&
+      r.freightMinor > 0 &&
+      Math.abs(r.freightMinor - ctx.memoryMinor) > ctx.memoryMinor * 0.3
+    )
       r.flags.push({
         code: 'far_from_memory',
         level: 'info',
-        text: `${r.allInMinor! < ctx.memoryMinor ? 'Below' : 'Above'} the last price on this lane in rate memory (${formatMoney(ctx.memoryMinor, ctx.currency)})`,
+        text: `Freight ${r.freightMinor < ctx.memoryMinor ? 'below' : 'above'} the last price on this lane in rate memory (${formatMoney(ctx.memoryMinor, ctx.currency)})`,
       });
   }
   rows.sort(
@@ -307,7 +329,9 @@ export function compareOffers(
   const pick = complete[0] ?? usable[0] ?? null;
   if (!pick) return { rows, recommendedId: null, reason: null };
   const money = (v: number) => formatMoney(v, ctx.currency);
-  const parts = [`Cheapest ${complete[0] === pick ? 'complete ' : ''}offer at ${money(pick.allInMinor!)} all-in`];
+  const parts = [
+    `Cheapest ${complete[0] === pick ? 'complete ' : ''}offer at ${money(pick.allInMinor!)} all-in`,
+  ];
   if (pick.offer.validUntil.value) parts.push(`valid to ${dayMonth(pick.offer.validUntil.value)}`);
   if (pick.offer.transitDays.value !== null) parts.push(`${pick.offer.transitDays.value} days transit`);
   let reason = parts.join(', ') + '.';

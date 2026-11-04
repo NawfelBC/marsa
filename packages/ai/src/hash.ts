@@ -49,6 +49,9 @@ function calendarOffset(date: Date, anchor: Date): string {
  * weekday counts as the date alone, so a demo reset on another weekday finds the same recording (D21);
  * `legacy` hashes it as before, to find recordings made before that rule.
  */
+const RR_REF = /\bRR-\d{3,}\b/;
+const RR_REF_ALL = /\bRR-\d{3,}\b/g;
+
 export function normalizeForFixture(
   value: unknown,
   anchor: Date | null = null,
@@ -58,6 +61,10 @@ export function normalizeForFixture(
   if (value instanceof Date) return anchor ? anchorOffset(value, anchor, true) : value.toISOString();
   if (Array.isArray(value)) return value.map((v) => normalizeForFixture(v, anchor, legacy, key));
   if (typeof value === 'string') {
+    // A rate request's reference is a counter (B252): "[RR-1002]" after one reset is "[RR-1004]" after
+    // another, so a recorded answer must not depend on it.
+    if (!legacy && RR_REF.test(value))
+      return normalizeForFixture(value.replace(RR_REF_ALL, 'RR-n'), anchor, legacy, key);
     if (anchor && ISO_DATETIME.test(value))
       // By calendar day: the minutes depend on the time of day the demo was reset at.
       return legacy ? anchorOffset(new Date(value), anchor, true) : calendarOffset(new Date(value), anchor);

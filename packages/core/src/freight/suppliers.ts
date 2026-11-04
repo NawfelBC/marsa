@@ -92,12 +92,13 @@ function fit(c: SupplierCandidate, need: SupplierNeed) {
         (need.originCode === null || l.originCode === need.originCode),
     )
     .reduce((s, l) => s + l.count, 0);
+  // Near: the same mode to or from the country where this leg's work is (not any lane from home, which
+  // every supplier of the company has).
   const near = c.lanes
     .filter(
       (l) =>
         sameMode(l.mode, need.mode) &&
-        (country(l.destinationCode) === country(need.destinationCode) ||
-          country(l.originCode) === country(need.originCode)),
+        (country(l.destinationCode) === need.workCountry || country(l.originCode) === need.workCountry),
     )
     .reduce((s, l) => s + l.count, 0);
   const regions = REGIONS_OF_COUNTRY[need.workCountry] ?? [];
@@ -212,7 +213,10 @@ const kg = (v: number) => `${new Intl.NumberFormat('en-US', { maximumFractionDig
  * Every cargo fact the supplier needs, in code's words, and the items the offer must show (the all-in
  * ask). The AI words the email around them; the number guard keeps it to these facts.
  */
-export function rateRequestFacts(c: RequestCargo): {
+export function rateRequestFacts(
+  c: RequestCargo,
+  leg: 'main' | 'bundle' | 'origin' | 'destination_clearance' | 'destination_delivery' = 'main',
+): {
   facts: Array<{ label: string; value: string }>;
   ask: string[];
 } {
@@ -247,6 +251,24 @@ export function rateRequestFacts(c: RequestCargo): {
   facts.push({ label: 'Service', value: c.scope === 'port to door' ? 'Port to door' : 'Port to port' });
 
   const sea = c.mode === 'sea_fcl' || c.mode === 'sea_lcl';
+  // A leg other than the freight (B260): what that leg costs, nothing else.
+  const legAsk: Record<string, string[]> = {
+    origin: [
+      'Pickup and export customs, per container or per shipment',
+      'Any DG or waiting charges',
+      'Currency and validity date',
+    ],
+    destination_clearance: [
+      'Customs clearance charges (duties and taxes are paid at cost, not part of this)',
+      'Currency and validity date',
+    ],
+    destination_delivery: [
+      `Delivery from the ${c.mode === 'air' ? 'airport' : 'port'} to the door, per ${c.containers.length ? 'container' : 'shipment'}`,
+      'Any DG, waiting or tail-lift charges',
+      'Currency and validity date',
+    ],
+  };
+  if (legAsk[leg]) return { facts, ask: legAsk[leg]! };
   const ask = [
     c.mode === 'sea_fcl'
       ? 'Base ocean freight per container'
@@ -261,6 +283,7 @@ export function rateRequestFacts(c: RequestCargo): {
     'Transit time and routing, with any transshipment port',
     ...(sea ? ['Free days at destination (before demurrage and detention)'] : []),
     ...(c.dg ? ['Whether you accept this DG class on this routing'] : []),
+    ...(leg === 'bundle' ? ['Which legs your price includes (pickup, customs, freight, delivery)'] : []),
   ];
   return { facts, ask };
 }

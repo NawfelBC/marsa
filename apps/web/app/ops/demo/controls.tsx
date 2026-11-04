@@ -8,6 +8,7 @@ import {
   backToGrowthAction,
   resetDemoAction,
   setAiModeAction,
+  setReplyPaceAction,
   setCrewPausedAction,
   shiftDemoAction,
   showFullPackageAction,
@@ -199,6 +200,34 @@ export function AiModeRow({
             ]}
           />
         )}
+      </Row>
+    </form>
+  );
+}
+
+/** How fast the simulated suppliers answer a demo batch of rate requests (M15, B259). */
+export function ReplyPaceRow({ tenantId, pace }: { tenantId: string; pace: 'normal' | 'fast' | 'off' }) {
+  const [state, action, pending] = useControl(setReplyPaceAction);
+  return (
+    <form action={action}>
+      <input type="hidden" name="tenantId" value={tenantId} />
+      <Row
+        title="Supplier replies"
+        description="After a batch of rate requests is approved, simulated suppliers answer (badged “Simulated reply”)"
+        state={state}
+        pending={pending}
+      >
+        <Choice
+          label="Supplier replies"
+          name="pace"
+          value={pace}
+          pending={pending}
+          options={[
+            { value: 'normal', label: '1–3 min' },
+            { value: 'fast', label: 'Fast' },
+            { value: 'off', label: 'Off' },
+          ]}
+        />
       </Row>
     </form>
   );

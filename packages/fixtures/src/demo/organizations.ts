@@ -1,4 +1,5 @@
 import { DEMO_ORGANIZATIONS, type DemoOrganization } from './identity';
+import { PROCUREMENT_SUPPLIER_KEYS, PROCUREMENT_SUPPLIERS } from './procurement';
 
 // Background organizations (09 §1.6): fixed lists, so names never change between seeds. Every name is
 // fictional; real carrier names appear only as carriers, as is normal in the industry (no logos).
@@ -274,11 +275,15 @@ export const ALL_DEMO_ORGANIZATIONS: DemoOrganization[] = [
   ...GENERATED_CARRIERS,
   ...GENERATED_PARTNERS,
   ...GENERATED_SUPPLIERS,
+  ...PROCUREMENT_SUPPLIERS,
 ];
 
 /** Organisations that send supplier invoices: local suppliers and the overseas partner agents (63). */
 export const INVOICING_SUPPLIER_KEYS = ALL_DEMO_ORGANIZATIONS.filter(
-  (o) => o.kind === 'supplier' || o.kind === 'partner_agent' || o.roles?.includes('supplier'),
+  // The rate procurement suppliers (M15) only quote: the seeded invoices and their numbers stay as they were.
+  (o) =>
+    (o.kind === 'supplier' || o.kind === 'partner_agent' || o.roles?.includes('supplier')) &&
+    !PROCUREMENT_SUPPLIER_KEYS.includes(o.key),
 ).map((o) => o.key);
 
 export const BACKGROUND_CUSTOMER_KEYS = [

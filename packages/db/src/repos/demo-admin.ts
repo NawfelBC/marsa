@@ -250,6 +250,33 @@ export async function setAiOffline(op: OperatorDb, tenantId: string, offline: bo
   return true;
 }
 
+/**
+ * How fast the demo's simulated suppliers answer (M15, B259): `tenants.ai_config.demoReplies`, audited.
+ * Demo tenants only.
+ */
+export async function setDemoReplyPace(
+  op: OperatorDb,
+  tenantId: string,
+  pace: 'normal' | 'fast' | 'off',
+): Promise<boolean> {
+  // cross-tenant: the operator sets one demo tenant's reply pace.
+  const rows = await unwrap(op)
+    .update(tenants)
+    .set({
+      aiConfig: sql`coalesce(${tenants.aiConfig}, '{}'::jsonb) || ${JSON.stringify({ demoReplies: pace })}::jsonb`,
+    })
+    .where(and(eq(tenants.id, tenantId), eq(tenants.isDemo, true)))
+    .returning({ id: tenants.id });
+  if (!rows[0]) return false;
+  await writeOperatorAudit(op, {
+    tenantId,
+    action: 'demo.reply_pace',
+    summary: `Demo supplier replies set to ${pace}`,
+    details: { pace },
+  });
+  return true;
+}
+
 /** The demo tenants whose AI is offline, for the operator's "Offline demo mode" badge. */
 export async function offlineDemoTenants(op: OperatorDb): Promise<string[]> {
   // cross-tenant: the operator's header badge looks at every demo tenant.

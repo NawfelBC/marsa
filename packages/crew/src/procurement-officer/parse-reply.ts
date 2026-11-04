@@ -168,6 +168,7 @@ export async function parseRateReply(
     offer: offer as unknown as Record<string, unknown> | null,
     source,
     late,
+    leg: partner.leg,
     now,
   });
   await writeAudit(scope, {
@@ -179,7 +180,8 @@ export async function parseRateReply(
     feed: true,
   });
   const comparison = await compareRequest(deps, request.id);
-  if (offer && !recorded.already) await rememberOffer(deps, { request, partnerId: partner.partnerId, offer, message });
+  if (offer && !recorded.already)
+    await rememberOffer(deps, { request, partnerId: partner.partnerId, offer, message });
   // A tender's gap lane asked of partners (02 §3.12 step 5): a price fills it.
   if (!declined && request.lane.tenderId)
     await fillGapFromReply(deps, {
@@ -195,8 +197,20 @@ export async function parseRateReply(
       transitDays: offer?.transitDays.value ?? null,
     });
   if (late) {
-    if (!declined && recorded.responseId && quote) await checkBetterRate(deps, { quote, request, responseId: recorded.responseId, partnerName: partner.name });
-    return { kind: 'recorded', declined, replied: recorded.replied, recipients: recorded.recipients, priced: null };
+    if (!declined && recorded.responseId && quote)
+      await checkBetterRate(deps, {
+        quote,
+        request,
+        responseId: recorded.responseId,
+        partnerName: partner.name,
+      });
+    return {
+      kind: 'recorded',
+      declined,
+      replied: recorded.replied,
+      recipients: recorded.recipients,
+      priced: null,
+    };
   }
   let priced: PricingOutcome | null = null;
   const state = procurementState({
@@ -205,7 +219,10 @@ export async function parseRateReply(
     deadlinePassed: request.deadlineAt !== null && request.deadlineAt <= now,
     extended: false,
   });
-  if (state === 'proceed' && request.quoteId) {
+  // Leg by leg (B260): the quote waits until every leg has a price, unless the deadline passed.
+  const legsPriced = (comparison?.missing.length ?? 0) === 0;
+  const deadlinePassed = request.deadlineAt !== null && request.deadlineAt <= now;
+  if (state === 'proceed' && (legsPriced || deadlinePassed) && request.quoteId) {
     // A rate that comes after the draft was made (the "Wait" on the approval): the waiting draft is
     // withdrawn and the quote priced again with every reply (09 scenario 6, 4 of 4 in).
     if (!declined) await redoWaitingDraft(deps, request.quoteId);

@@ -1,9 +1,14 @@
 import 'server-only';
+import { displayOrganizationName } from '@marsa/core/names';
+import { legPlanText } from '@marsa/core/freight';
+import { canRecordQuoteOutcome } from '@marsa/core/roles';
+import { planOf } from '@marsa/crew';
+import { legRows, ownTariffWords } from '../../quotes/_lib/legs';
 import { outboundMessages, parsePayload, type MessageDraft } from '@marsa/core/approval-kinds';
 import { canDecide } from '@marsa/core/approvals';
 import { signAs } from '@marsa/core/drafts';
 import { CREW } from '@marsa/core/crew';
-import type { ClientRole, Department, RateUnit } from '@marsa/core/enums';
+import type { ClientRole, Department, Mode, RateUnit } from '@marsa/core/enums';
 import {
   approvalContextRepo,
   approvalsRepo,
@@ -12,6 +17,7 @@ import {
   messagesRepo,
   pricingRepo,
   quotesRepo,
+  rateRequestsRepo,
   tenantsRepo,
   usersRepo,
   type approvalsRepo as ApprovalsRepo,
@@ -204,8 +210,14 @@ export async function loadDetail(queue: Queue, id: string) {
     approval.status === 'pending' || approval.status === 'failed'
       ? await approvalsRepo.failedChecksOf(scope, approval)
       : [];
+  // A batch of rate requests (M15): each supplier with why it was picked, and who else could be added.
+  const rateBatch =
+    approval.kind === 'send_rate_requests' && payload && Array.isArray(payload.requests)
+      ? await rateBatchOf(scope, approval, payload, { rules, tenant, user })
+      : null;
   const position = queue.visible.findIndex((a) => a.id === id);
   return {
+    rateBatch,
     failedChecks,
     approval,
     payload,
@@ -318,4 +330,65 @@ export async function quoteTrace(
           }
         : null,
   });
+}
+
+async function rateBatchOf(
+  scope: Queue['scope'],
+  approval: { evidence: Record<string, unknown>; subjectId: string | null; status: string },
+  payload: Record<string, unknown>,
+  ctx: { rules: Queue['rules']; tenant: Queue['tenant']; user: Queue['user'] },
+) {
+  const reasons = (approval.evidence.reasons ?? {}) as Record<string, string>;
+  const legOf = (approval.evidence.legOf ?? {}) as Record<string, string>;
+  const request = approval.subjectId
+    ? await rateRequestsRepo.requestByIdWithQuote(scope, approval.subjectId)
+    : null;
+  const plan = planOf(request?.legs ?? null);
+  const mode = String(request?.lane.mode ?? 'sea_fcl') as Mode;
+  const requests = payload.requests as Array<{
+    partnerOrganizationId: string;
+    message: { to?: Array<{ email: string; name: string | null }>; subject?: string; body?: string };
+  }>;
+  const candidates = await rateRequestsRepo.supplierCandidates(scope);
+  const nameOf = (id: string) => candidates.find((c) => c.id === id)?.name ?? 'Supplier';
+  return {
+    plan: {
+      planText: legPlanText(plan, mode, ctx.tenant.country),
+      rows: legRows(
+        plan,
+        mode,
+        ctx.tenant.country,
+        requests.map((r) => ({
+          leg: legOf[r.partnerOrganizationId] ?? 'main',
+          name: displayOrganizationName(nameOf(r.partnerOrganizationId)),
+        })),
+      ),
+      edit:
+        approval.status === 'pending' && request?.quoteId && canRecordQuoteOutcome(ctx.user)
+          ? {
+              quoteId: request.quoteId,
+              plan,
+              ownTariff: ownTariffWords(ctx.rules.procurement.ownTariff, mode),
+              actingAs: ctx.user.operator ? ctx.user.name : null,
+            }
+          : null,
+    },
+    suppliers: requests.map((r) => ({
+      partnerId: r.partnerOrganizationId,
+      name: displayOrganizationName(nameOf(r.partnerOrganizationId)),
+      legLabel:
+        plan.legs.length > 1
+          ? (legRows(plan, mode, ctx.tenant.country, []).find(
+              (x) => x.key === (legOf[r.partnerOrganizationId] ?? 'main'),
+            )?.label ?? null)
+          : null,
+      reason: reasons[r.partnerOrganizationId] ?? null,
+      to: r.message.to?.[0]?.email ?? '',
+      subject: r.message.subject ?? '',
+      body: r.message.body ?? '',
+    })),
+    addable: candidates
+      .filter((c) => c.emails.length > 0 && !requests.some((r) => r.partnerOrganizationId === c.id))
+      .map((c) => ({ id: c.id, name: displayOrganizationName(c.name) })),
+  };
 }

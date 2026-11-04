@@ -4,6 +4,8 @@ import { agoLabel, clockTime } from '@marsa/core/metrics';
 import { Button, Panel, Section } from '@marsa/ui';
 import { Play } from 'lucide-react';
 import { EvidenceBoard } from './evidence-board';
+import { AddSupplier } from './add-supplier';
+import { LegPlanPanel } from '../../_components/leg-plan';
 import { AskCustomer } from './ask-customer';
 import { formatMoney } from '@marsa/core/format';
 import { AutoRefresh } from '../../../_components/auto-refresh';
@@ -40,6 +42,7 @@ const KIND_WORD: Record<string, string> = {
 };
 
 const PRIMARY: Partial<Record<string, string>> = {
+  send_rate_requests: 'Approve & send',
   post_supplier_invoice: 'Approve & post',
   bill_unbilled_cost: 'Approve & bill',
   link_message: 'Link email',
@@ -252,7 +255,18 @@ export function ApprovalDetail({
           detail.payloadValid ? detail.blockedReason : 'This draft cannot be approved: it is incomplete.'
         }
         crewMode={detail.crewMode}
-        message={detail.message}
+        // A batch shows each supplier's email in its own list (M15), not one draft.
+        message={detail.rateBatch ? null : detail.message}
+        rateBatch={detail.rateBatch?.suppliers}
+        rateBatchAdd={
+          detail.rateBatch && detail.decidable ? (
+            <AddSupplier
+              approvalId={approval.id}
+              choices={detail.rateBatch.addable}
+              actingAs={queue.user.operator ? queue.user.name : null}
+            />
+          ) : null
+        }
         fromAddress={detail.fromAddress}
         payload={detail.payload}
         nextHref={next ? queueHref(queue.dept, next.id) : queueHref(queue.dept)}
@@ -317,7 +331,16 @@ export function ApprovalDetail({
               <MemoryContext lines={approval.evidence.memoryContext} />
             </>
           ) : (
-            <KindFacts detail={detail} timeZone={tz} />
+            <>
+              {detail.rateBatch ? (
+                <LegPlanPanel
+                  planText={detail.rateBatch.plan.planText}
+                  rows={detail.rateBatch.plan.rows}
+                  edit={detail.rateBatch.plan.edit}
+                />
+              ) : null}
+              <KindFacts detail={detail} timeZone={tz} />
+            </>
           )
         }
         aside={
