@@ -1,8 +1,11 @@
 import { formatMoney } from './format';
-import { convertMinor, type FxTable } from './freight/quote';
+import { convertMinor, markupPercent, type FxTable, type QuoteOption } from './freight/quote';
+import type { VatCategory } from './enums';
+import { resolveLocation } from './locations';
 import { normalizeOrganizationName } from './names';
+import { countryCode } from './partners';
 
-// Disruption Watch (M16, B263): a carrier's advisory (a new emergency surcharge, a port switch, a booking
+// Disruption Watch (M16, B264): a carrier's advisory (a new emergency surcharge, a port switch, a booking
 // suspension, shorter free time) read into items by the AI with their source lines, then matched by code
 // against the company's open quotes, active shipments and open supplier offers. Pure: who is affected,
 // why, and the AED impact only where an amount and its basis allow it; nothing is guessed.
@@ -38,8 +41,10 @@ export interface AdvisoryItem {
   amountMinor: number | null;
   currency: string | null;
   basis: AdvisoryBasis;
-  /** UN/LOCODEs the item applies to; empty for every port the carrier serves. */
+  /** UN/LOCODEs (or two-letter countries) the item applies to; empty for every port the carrier serves. */
   ports: string[];
+  /** Places the advisory names that code could not place ("Upper Gulf"): the item then matches nothing. */
+  unplaced?: string[];
   /** Empty for all cargo. */
   cargo: CargoKind[];
   /** YYYY-MM-DD, else the advisory's own. */
@@ -109,6 +114,8 @@ export interface Impact {
   customerName: string | null;
   /** One line per item that applies ("Emergency Operations Surcharge USD 150 per 20ft from 2 Nov"). */
   reasons: string[];
+  /** The advisory's items that apply, by index (the revised quote adds their surcharges). */
+  items: number[];
   /** In the company currency, when every applying item has an amount and a basis code can count. */
   impactMinor: number | null;
 }
@@ -175,7 +182,9 @@ const BASIS_WORDS: Record<AdvisoryBasis, string> = {
 
 /** Whether an item applies to a subject on its ports and cargo. */
 function applies(item: AdvisoryItem, codes: Array<string | null>, cargo: CargoKind[]): boolean {
-  const ports = item.ports.length === 0 || codes.some((c) => c !== null && item.ports.includes(c));
+  if (item.ports.length === 0 && (item.unplaced?.length ?? 0) > 0) return false;
+  const hit = (c: string) => item.ports.some((p) => (p.length === 2 ? c.startsWith(p) : c === p));
+  const ports = item.ports.length === 0 || codes.some((c) => c !== null && hit(c));
   const kinds =
     item.cargo.length === 0 ||
     item.cargo.some((k) => (k === 'general' ? cargo.length === 0 : cargo.includes(k)));
@@ -183,7 +192,7 @@ function applies(item: AdvisoryItem, codes: Array<string | null>, cargo: CargoKi
 }
 
 /**
- * Who the advisory affects, and why (B263). Open quotes: sent, not accepted, still valid on the item's
+ * Who the advisory affects, and why (B264). Open quotes: sent, not accepted, still valid on the item's
  * effective date. Active shipments: not departed before it (a surcharge) or not arrived before it (a port
  * or schedule change). Open supplier offers: from that carrier, still valid then. The AED impact is the
  * sum of the applying items with an amount and a countable basis; with any one without, it is unknown.
@@ -225,6 +234,7 @@ export function matchAdvisory(
         customerId: q.customerId,
         customerName: q.customerName,
         reasons: items.map((i) => itemLine(i, effectiveOf(i))),
+        items: items.map((i) => advisory.items.indexOf(i)),
         impactMinor: cost(items, q.containers),
       });
   }
@@ -247,6 +257,7 @@ export function matchAdvisory(
         customerId: s.customerId,
         customerName: s.customerName,
         reasons: items.map((i) => itemLine(i, effectiveOf(i))),
+        items: items.map((i) => advisory.items.indexOf(i)),
         impactMinor: cost(items, s.containers),
       });
   }
@@ -262,6 +273,7 @@ export function matchAdvisory(
         customerId: null,
         customerName: null,
         reasons: items.map((i) => itemLine(i, effectiveOf(i))),
+        items: items.map((i) => advisory.items.indexOf(i)),
         impactMinor: cost(items, o.containers),
       });
   }
@@ -281,4 +293,84 @@ export function impactHeadline(carrier: string, impacts: Impact[]): string {
   return parts.length
     ? `${carrier} update: ${parts.join(', ')} affected`
     : `${carrier} update: nothing of yours affected`;
+}
+
+/**
+ * The carrier's new surcharges as cost lines for a revised quote (B264), in the quote's currency: one per
+ * item with an amount and a basis code can count; the rest are named in the notice, not priced.
+ */
+export function surchargeLines(
+  advisory: Advisory,
+  itemIndexes: number[],
+  containers: Array<{ type: string; count: number }>,
+  ctx: { fx: FxTable; currency: string; vatCategory: VatCategory },
+): Array<{ code: string; label: string; basis: string; costMinor: number; vatCategory: VatCategory }> {
+  return itemIndexes.flatMap((n) => {
+    const i = advisory.items[n];
+    if (!i || i.change !== 'surcharge' || i.amountMinor === null || !i.currency) return [];
+    const units = unitsFor(i.basis, containers);
+    if (!units) return [];
+    const cost = convertMinor(i.amountMinor * units, i.currency, ctx.currency, ctx.fx);
+    if (cost === null) return [];
+    const from = i.effectiveDate ?? advisory.effectiveDate;
+    return [
+      {
+        code: 'SUR',
+        label: `${i.title}${from ? ` from ${day(from)}` : ''}`,
+        basis: `${units} × ${formatMoney(i.amountMinor, i.currency)} ${BASIS_WORDS[i.basis]}, ${advisory.carrierName}, at cost`,
+        costMinor: cost,
+        vatCategory: ctx.vatCategory,
+      },
+    ];
+  });
+}
+
+/** An option with carrier surcharges passed on at cost (B264): sell equals cost, the margin is unchanged. */
+export function withPassThrough(
+  option: QuoteOption,
+  lines: Array<{ code: string; label: string; basis: string; costMinor: number; vatCategory: VatCategory }>,
+): QuoteOption {
+  if (lines.length === 0) return option;
+  const added = lines.reduce((s, l) => s + l.costMinor, 0);
+  const costMinor = option.costMinor + added;
+  return {
+    ...option,
+    lines: [...option.lines, ...lines.map((l) => ({ ...l, sellMinor: l.costMinor }))],
+    costMinor,
+    totalMinor: option.totalMinor + added,
+    markupPercent: markupPercent(option.marginMinor, costMinor),
+  };
+}
+
+// Sea regions carriers name in advisories, as the countries whose ports they cover.
+const REGIONS: Array<[RegExp, string[]]> = [
+  [
+    /\b(arabian|persian)\s+gulf\b|\bupper gulf\b|\bgulf ports\b|\bgcc\b/i,
+    ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'IQ', 'IR'],
+  ],
+  [/\bred sea\b/i, ['SA', 'EG', 'SD', 'DJ', 'ER', 'YE', 'JO']],
+  [/\bmiddle east\b/i, ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'IQ', 'JO', 'LB']],
+  [/\bindian subcontinent\b|\bisc\b/i, ['IN', 'PK', 'BD', 'LK']],
+  [/\bnorth(ern)? europe\b/i, ['NL', 'BE', 'DE', 'GB', 'FR', 'DK', 'SE', 'NO', 'PL']],
+];
+
+/**
+ * The ports an advisory names, as code knows them (B264): a port ("Jebel Ali" → AEJEA), a country ("UAE" →
+ * AE) or a sea region (the Arabian Gulf → its countries). What code cannot place is kept as written.
+ */
+export function advisoryPlaces(words: string[]): { ports: string[]; unplaced: string[] } {
+  const ports = new Set<string>();
+  const unplaced: string[] = [];
+  for (const w of words) {
+    const text = w.trim();
+    if (!text || /^all( ports)?$/i.test(text)) continue;
+    const port = resolveLocation(text, 'sea_fcl');
+    const country = port ? null : countryCode(text.replace(/^(all )?(ports in |ports of )?/i, ''));
+    const region = port || country ? null : REGIONS.find(([re]) => re.test(text))?.[1];
+    if (port) ports.add(port);
+    else if (country) ports.add(country);
+    else if (region) region.forEach((c) => ports.add(c));
+    else unplaced.push(text);
+  }
+  return { ports: [...ports], unplaced };
 }

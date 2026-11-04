@@ -94,7 +94,7 @@ export async function listAdvisories(scope: TenantDb, limit = 50) {
     .limit(limit);
 }
 
-/** Notices and revised quotes were drafted (once per advisory, B263). Returns false when already. */
+/** Notices and revised quotes were drafted (once per advisory, B264). Returns false when already. */
 export async function markDrafted(scope: TenantDb, id: string, now: Date): Promise<boolean> {
   const rows = await unwrap(scope)
     .update(advisories)
@@ -107,7 +107,7 @@ export async function markDrafted(scope: TenantDb, id: string, now: Date): Promi
 }
 
 /**
- * What an advisory may affect (B263): sent quotes valid on or after `today`, shipments not delivered,
+ * What an advisory may affect (B264): sent quotes valid on or after `today`, shipments not delivered,
  * closed or cancelled, and the latest supplier offers of requests not closed. Carrier and route are
  * matched by core.
  */
@@ -270,7 +270,7 @@ export async function matchSubjects(scope: TenantDb, input: { today: string }) {
   };
 }
 
-/** The carriers and suppliers an advisory's carrier name may be (core `sameCarrier` picks it, B263). */
+/** The carriers and suppliers an advisory's carrier name may be (core `sameCarrier` picks it, B264). */
 export async function carrierCandidates(scope: TenantDb) {
   const rows = await unwrap(scope)
     .select({ id: organizations.id, name: organizations.name, kind: organizations.kind })

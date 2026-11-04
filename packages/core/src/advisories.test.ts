@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  advisoryPlaces,
   impactHeadline,
   matchAdvisory,
   sameCarrier,
+  surchargeLines,
   unitsFor,
+  withPassThrough,
   type Advisory,
   type AdvisoryItem,
   type OfferForMatch,
@@ -73,7 +76,7 @@ const offer = (over: Partial<OfferForMatch>): OfferForMatch => ({
   ...over,
 });
 
-describe('carrier names (B263)', () => {
+describe('carrier names (B264)', () => {
   it.each([
     ['Meridian Container Line', 'meridian container line', true],
     ['Meridian Container Line LLC', 'Meridian Container Line', true],
@@ -84,7 +87,7 @@ describe('carrier names (B263)', () => {
   });
 });
 
-describe('units by basis (B263)', () => {
+describe('units by basis (B264)', () => {
   const mixed = [
     { type: '20GP', count: 2 },
     { type: '40HC', count: 1 },
@@ -104,7 +107,7 @@ describe('units by basis (B263)', () => {
   });
 });
 
-describe('who an advisory affects (B263)', () => {
+describe('who an advisory affects (B264)', () => {
   it('a sent quote, valid past the date, on an affected port: the surcharge in AED', () => {
     const r = matchAdvisory(advisory([item({})]), { quotes: [quote({})], shipments: [], offers: [] }, ctx);
     expect(r).toEqual([
@@ -115,6 +118,7 @@ describe('who an advisory affects (B263)', () => {
         customerId: 'c1',
         customerName: 'Al Noor Trading',
         reasons: ["Emergency Operations Surcharge USD 150 per 20' from 1 Nov"],
+        items: [0],
         // 2 × USD 150 = AED 1,101.75.
         impactMinor: 110_175,
       },
@@ -234,6 +238,90 @@ describe('who an advisory affects (B263)', () => {
     );
     expect(impactHeadline('Meridian Container Line', [])).toBe(
       'Meridian Container Line update: nothing of yours affected',
+    );
+  });
+});
+
+describe('a revised quote passes the surcharge on at cost (B264)', () => {
+  const a = advisory([
+    item({}),
+    item({
+      change: 'port_change',
+      title: 'Jebel Ali calls move to Khor Fakkan',
+      amountMinor: null,
+      currency: null,
+    }),
+    item({ title: 'Peak season surcharge', amountMinor: null, currency: null }),
+  ]);
+  it('one cost line per priced item, in the quote currency; the others are not priced', () => {
+    const lines = surchargeLines(a, [0, 1, 2], [{ type: '20GP', count: 2 }], {
+      fx: ctx.fx,
+      currency: 'AED',
+      vatCategory: 'zero',
+    });
+    expect(lines).toEqual([
+      {
+        code: 'SUR',
+        label: 'Emergency Operations Surcharge from 1 Nov',
+        basis: "2 × USD 150 per 20', Meridian Container Line, at cost",
+        costMinor: 110_175,
+        vatCategory: 'zero',
+      },
+    ]);
+  });
+
+  it('sell equals cost: the total grows by the surcharge, the margin stays', () => {
+    const option = {
+      id: 'A',
+      label: 'Option A',
+      routing: 'direct',
+      transitDays: 24,
+      carrier: 'Meridian Container Line',
+      currency: 'AED',
+      costMinor: 1_000_000,
+      totalMinor: 1_140_000,
+      marginMinor: 140_000,
+      markupPercent: 14,
+      lines: [],
+      rateRefs: [],
+      rateValidTo: '2026-11-30',
+      pivot: false,
+      recommended: true,
+    };
+    const lines = surchargeLines(a, [0], [{ type: '20GP', count: 2 }], {
+      fx: ctx.fx,
+      currency: 'AED',
+      vatCategory: 'zero',
+    });
+    const r = withPassThrough(option, lines);
+    expect(r).toMatchObject({
+      costMinor: 1_110_175,
+      totalMinor: 1_250_175,
+      marginMinor: 140_000,
+      markupPercent: 12.6,
+    });
+    expect(r.lines.at(-1)).toMatchObject({ code: 'SUR', costMinor: 110_175, sellMinor: 110_175 });
+    expect(withPassThrough(option, [])).toBe(option);
+  });
+});
+
+describe('the places an advisory names (B264)', () => {
+  it.each<[string[], string[], string[]]>([
+    [['Jebel Ali'], ['AEJEA'], []],
+    [['Jebel Ali', 'Rotterdam'], ['AEJEA', 'NLRTM'], []],
+    [['UAE'], ['AE'], []],
+    [['all Arabian Gulf ports'], ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'IQ', 'IR'], []],
+    [['all ports'], [], []],
+    [['Bandar Nowhere'], [], ['Bandar Nowhere']],
+  ])('%j → %j', (words, ports, unplaced) => {
+    expect(advisoryPlaces(words)).toEqual({ ports, unplaced });
+  });
+
+  it('a country matches its ports; an item placed nowhere code knows matches nothing', () => {
+    const subjects = { quotes: [quote({})], shipments: [], offers: [] };
+    expect(matchAdvisory(advisory([item({ ports: ['AE'] })]), subjects, ctx)).toHaveLength(1);
+    expect(matchAdvisory(advisory([item({ ports: [], unplaced: ['Upper Gulf'] })]), subjects, ctx)).toEqual(
+      [],
     );
   });
 });

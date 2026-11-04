@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { F } from './common';
 
-// advisory.extract (M16, B263): a carrier's customer advisory read into items, each with its source
+// advisory.extract (M16, B264): a carrier's customer advisory read into items, each with its source
 // line. Code resolves the ports, checks every amount against the text and matches the items.
 
 export const AdvisoryExtractInput = z.object({
