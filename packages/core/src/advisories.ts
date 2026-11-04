@@ -51,6 +51,11 @@ export interface AdvisoryItem {
   effectiveDate: string | null;
   /** The advisory's line this item was read from. */
   source: string | null;
+  /**
+   * A surcharge already charged that the advisory raises, lowers or withdraws ("EOS reduced to USD 150"):
+   * named, never added as a new charge (its difference is a person's to work out).
+   */
+  adjusts?: boolean;
 }
 
 export interface Advisory {
@@ -75,6 +80,8 @@ export interface QuoteForMatch {
   /** YYYY-MM-DD. */
   validUntil: string | null;
   status: string;
+  /** The labels of its options' lines: a surcharge already in the price does not touch it again. */
+  lineLabels?: string[];
 }
 
 export interface ShipmentForMatch {
@@ -141,10 +148,11 @@ export function unitsFor(
   switch (basis) {
     case 'per_container':
       return containers.length ? containers.reduce((s, c) => s + c.count, 0) : null;
+    // No container lines yet (a booking without its boxes): how many is not known, not none.
     case 'per_20':
-      return n(isTwenty);
+      return containers.length ? n(isTwenty) : null;
     case 'per_40':
-      return n(isForty);
+      return containers.length ? n(isForty) : null;
     case 'per_teu':
       return containers.length ? n(isTwenty) + 2 * n(isForty) : null;
     case 'per_bl':
@@ -155,10 +163,13 @@ export function unitsFor(
   }
 }
 
-const day = (iso: string) =>
-  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
-    new Date(`${iso}T00:00:00Z`),
-  );
+const day = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  // A date the advisory did not give as one is shown as written, never a crash.
+  return Number.isNaN(d.getTime())
+    ? iso
+    : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
+};
 
 function itemLine(item: AdvisoryItem, effective: string | null): string {
   const amount =
@@ -216,7 +227,7 @@ export function matchAdvisory(
     for (const i of items) {
       if (i.change !== 'surcharge') continue;
       const units = unitsFor(i.basis, containers);
-      if (i.amountMinor === null || !i.currency || units === null) return null;
+      if (i.adjusts || i.amountMinor === null || !i.currency || units === null) return null;
       const v = convertMinor(i.amountMinor * units, i.currency, ctx.currency, ctx.fx);
       if (v === null) return null;
       total += v;
@@ -226,8 +237,11 @@ export function matchAdvisory(
   for (const q of subjects.quotes) {
     if (q.status !== 'sent' || (q.validUntil !== null && q.validUntil < ctx.today)) continue;
     if (!q.carriers.some((c) => sameCarrier(c, advisory.carrierName))) continue;
+    const priced = (q.lineLabels ?? []).map((l) => l.toLowerCase());
     const items = advisory.items.filter((i) => {
       const from = effectiveOf(i);
+      // A revision that already carries this surcharge is the customer's price with it.
+      if (i.change === 'surcharge' && priced.some((l) => l.includes(i.title.toLowerCase()))) return false;
       return (
         applies(i, [q.originCode, q.destinationCode, ...q.viaCodes], q.cargo, q.containers) &&
         (from === null || q.validUntil === null || q.validUntil >= from)
@@ -316,7 +330,7 @@ export function surchargeLines(
 ): Array<{ code: string; label: string; basis: string; costMinor: number; vatCategory: VatCategory }> {
   return itemIndexes.flatMap((n) => {
     const i = advisory.items[n];
-    if (!i || i.change !== 'surcharge' || i.amountMinor === null || !i.currency) return [];
+    if (!i || i.change !== 'surcharge' || i.adjusts || i.amountMinor === null || !i.currency) return [];
     const units = unitsFor(i.basis, containers);
     if (!units) return [];
     const cost = convertMinor(i.amountMinor * units, i.currency, ctx.currency, ctx.fx);
@@ -353,11 +367,10 @@ export function withPassThrough(
 
 // Sea regions carriers name in advisories, as the countries whose ports they cover.
 const REGIONS: Array<[RegExp, string[]]> = [
-  [
-    /\b(arabian|persian)\s+gulf\b|\bupper gulf\b|\bgulf ports\b|\bgcc\b/i,
-    ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'IQ', 'IR'],
-  ],
-  [/\bred sea\b/i, ['SA', 'EG', 'SD', 'DJ', 'ER', 'YE', 'JO']],
+  // The Upper Gulf is Kuwait and Iraq; the Red Sea, its ports (Jeddah, not Dammam on the Gulf).
+  [/\bupper gulf\b/i, ['KW', 'IQ']],
+  [/\b(arabian|persian)\s+gulf\b|\bgulf ports\b|\bgcc\b/i, ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'IQ', 'IR']],
+  [/\bred sea\b/i, ['SAJED', 'JOAQJ', 'DJJIB', 'SDPZU', 'EGSOK']],
   [/\bmiddle east\b/i, ['AE', 'SA', 'QA', 'KW', 'BH', 'OM', 'IQ', 'JO', 'LB']],
   [/\bindian subcontinent\b|\bisc\b/i, ['IN', 'PK', 'BD', 'LK']],
   [/\bnorth(ern)? europe\b/i, ['NL', 'BE', 'DE', 'GB', 'FR', 'DK', 'SE', 'NO', 'PL']],

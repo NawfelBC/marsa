@@ -278,6 +278,24 @@ describe('Disruption Watch (M16)', () => {
     expect((await quotesRepo.getQuoteDetail(scope, quoteId))!.status).toBe('sent');
   });
 
+  it('the button and the automatic run at once: one drafts, the other finds it claimed', async () => {
+    const created = await advisoriesRepo.createAdvisory(scope, {
+      source: 'pasted',
+      pastedText: ADVISORY,
+      requestKey: newTraceId(),
+      now,
+    });
+    await readAdvisory(deps(), { advisoryId: created.id });
+    const both = await Promise.all([
+      draftAdvisoryActions(deps(), { advisoryId: created.id }),
+      draftAdvisoryActions(deps(), { advisoryId: created.id }),
+    ]);
+    expect(both.map((o) => o.kind).sort()).toEqual(['already', 'drafted']);
+    // Q-1185's revision from the first advisory is still open: no second one, and the notice says none.
+    const drafted = both.find((o) => o.kind === 'drafted')!;
+    expect(drafted).toMatchObject({ revisions: 0, notices: 1 });
+  });
+
   it('a sent quote without a validity date gets its revised quote too (valid the usual days from today)', async () => {
     // Sent without a validity, and no rate validity on its option either (as today's demo quotes).
     const [parent] = await rawDb(db).select().from(schema.quotes).where(eq(schema.quotes.id, quoteId));

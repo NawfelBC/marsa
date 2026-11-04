@@ -352,15 +352,39 @@ export function checkAdvisory(
   now: Date,
 ): { data: z.infer<typeof AdvisoryExtraction>; confidence: number } {
   const copy = structuredClone(data);
-  const sourceText = [input.subject ?? '', input.text, input.attachmentsText ?? ''].join('\n');
+  const nothing = { value: null, confidence: 0, source: { quote: null, page: null } };
+  // A scanned PDF has no text of its own (the model read the page): like a screenshot, only the
+  // value-in-quote check applies, never a search of the filename.
+  const written = [input.text, input.attachmentsText ?? ''].join('\n');
+  const sourceText = written.trim().length < 40 ? null : [input.subject ?? '', written].join('\n');
+  // A date is a real YYYY-MM-DD or nothing ("TBA", "immediately" are not dates to store).
+  const isDate = (v: string | null) =>
+    v !== null && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(new Date(`${v}T00:00:00Z`).getTime());
   for (const item of copy.items) {
     if (item.amount.value !== null && checkField(item.amount, { sourceText, now }).flags.length > 0) {
-      item.amount = { value: null, confidence: 0, source: { quote: null, page: null } };
-      item.currency = { value: null, confidence: 0, source: { quote: null, page: null } };
+      item.amount = { ...nothing };
+      item.currency = { ...nothing };
     }
-    if (item.effectiveDate.value !== null)
-      item.effectiveDate.confidence = checkField(item.effectiveDate, { sourceText, now }).confidence;
+    // The currency as the advisory writes it, next to the amount or anywhere in it.
+    const code = item.currency.value?.toUpperCase() ?? null;
+    if (code !== null && !/^[A-Z]{3}$/.test(code)) {
+      item.amount = { ...nothing };
+      item.currency = { ...nothing };
+    } else if (
+      code &&
+      sourceText !== null &&
+      !new RegExp(`\\b${code}\\b|${code === 'USD' ? '\\$|US\\$' : code === 'EUR' ? '€' : code}`, 'i').test(
+        `${item.amount.source.quote ?? ''}\n${sourceText}`,
+      )
+    ) {
+      item.amount = { ...nothing };
+      item.currency = { ...nothing };
+    }
+    if (!isDate(item.effectiveDate.value)) item.effectiveDate = { ...nothing };
+    else item.effectiveDate.confidence = checkField(item.effectiveDate, { sourceText, now }).confidence;
   }
+  for (const key of ['advisoryDate', 'effectiveDate'] as const)
+    if (!isDate(copy[key].value)) copy[key] = { ...nothing };
   for (const key of ['advisoryDate', 'effectiveDate', 'carrier'] as const) {
     const f = copy[key];
     if (f.value !== null) f.confidence = checkField(f, { sourceText, now }).confidence;

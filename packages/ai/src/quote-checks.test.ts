@@ -390,13 +390,13 @@ describe('advisory.extract checks (B264)', () => {
     basis: f('per_container' as const, 'per container'),
     ports: [],
     cargoTypes: [],
-    effectiveDate: f(null, null, 0),
+    effectiveDate: f<string>(null, null, 0),
   });
   const data = (items: ReturnType<typeof item>[]) => ({
     isAdvisory: true,
     carrier: f('Ocean carrier', null),
     title: f('Emergency Surcharge', 'Emergency Surcharge'),
-    advisoryDate: f(null, null, 0),
+    advisoryDate: f<string>(null, null, 0),
     effectiveDate: f('2026-03-04', 'Effective 4 March 2026'),
     items,
     confidence: 0.9,
@@ -418,5 +418,27 @@ describe('advisory.extract checks (B264)', () => {
       [1200, 'unknown'],
       [2200, 'unknown'],
     ]);
+  });
+
+  it('a date that is not one, or a currency the text does not show, is not kept', () => {
+    const x = data([
+      { ...item(1200, 'USD 1,200'), effectiveDate: f('TBA', 'TBA') },
+      { ...item(2200, 'USD 2,200'), currency: f('EUR', 'EUR') },
+    ]);
+    const r = checkAdvisory(
+      { ...x, advisoryDate: f('immediately', 'immediately') },
+      input,
+      new Date('2026-03-06T08:00:00Z'),
+    );
+    expect(r.data.advisoryDate.value).toBeNull();
+    expect(r.data.items[0]!.effectiveDate.value).toBeNull();
+    expect(r.data.items[0]!.amount.value).toBe(1200);
+    expect(r.data.items[1]!.amount.value).toBeNull();
+  });
+
+  it('a scanned PDF is not searched by its filename: the amounts read from the page stay', () => {
+    const scan = { ...input, subject: 'advisory.pdf', text: '', attachmentsText: null };
+    const r = checkAdvisory(data([item(1200, 'USD 1,200')]), scan, new Date('2026-03-06T08:00:00Z'));
+    expect(r.data.items[0]!.amount.value).toBe(1200);
   });
 });

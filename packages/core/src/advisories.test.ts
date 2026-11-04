@@ -435,3 +435,54 @@ describe('advisory edge branches (B264)', () => {
     ).toBe(true);
   });
 });
+
+describe('review fixes (B264)', () => {
+  it('a booking with no container lines yet is touched, its impact not known', () => {
+    const r = matchAdvisory(
+      advisory([item({})]),
+      {
+        quotes: [],
+        shipments: [shipment({ departed: false, etd: '2026-11-04', originCode: 'AEJEA', containers: [] })],
+        offers: [],
+      },
+      ctx,
+    );
+    expect(r.map((x) => [x.label, x.impactMinor])).toEqual([['KCS-10400', null]]);
+    expect(unitsFor('per_20', [])).toBeNull();
+  });
+
+  it('a surcharge raised or lowered is named, never added as a new charge', () => {
+    const a = advisory([item({ title: 'EOS reduced from USD 300 to USD 150', adjusts: true })]);
+    const r = matchAdvisory(a, { quotes: [quote({})], shipments: [], offers: [] }, ctx);
+    expect(r[0]!.impactMinor).toBeNull();
+    expect(
+      surchargeLines(a, [0], [{ type: '20GP', count: 2 }], {
+        fx: ctx.fx,
+        currency: 'AED',
+        vatCategory: 'zero',
+      }),
+    ).toEqual([]);
+  });
+
+  it('a revision already carrying the surcharge is not touched by it again', () => {
+    const revised = quote({ lineLabels: ['Ocean freight', 'Emergency Operations Surcharge from 1 Nov'] });
+    expect(
+      matchAdvisory(advisory([item({})]), { quotes: [revised], shipments: [], offers: [] }, ctx),
+    ).toEqual([]);
+  });
+
+  it('the Upper Gulf is Kuwait and Iraq; the Red Sea its ports, not the Gulf side of Saudi Arabia', () => {
+    expect(advisoryPlaces(['Upper Gulf'])).toEqual({ ports: ['KW', 'IQ'], unplaced: [] });
+    expect(advisoryPlaces(['Red Sea ports']).ports).toContain('SAJED');
+    expect(advisoryPlaces(['Red Sea ports']).ports).not.toContain('SA');
+  });
+
+  it('a date that is not one is shown as written', () => {
+    const r = matchAdvisory(
+      advisory([item({ effectiveDate: 'TBA' })]),
+      { quotes: [quote({ validUntil: null })], shipments: [], offers: [] },
+      ctx,
+    );
+    expect(r[0]!.reasons[0]).toBe("Emergency Operations Surcharge USD 150 per 20' from TBA");
+  });
+});

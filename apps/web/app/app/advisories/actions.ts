@@ -123,8 +123,10 @@ export const readAgainAction = tracedAction(
     const r = await member(formData, `/app/advisories/${id.data}`);
     if ('denied' in r) return { error: r.denied ?? null };
     const advisory = await advisoriesRepo.getAdvisory(r.scope, id.data);
-    if (!advisory || advisory.status !== 'failed')
-      return { error: 'Only an advisory that could not be read is read again.' };
+    if (!advisory || !['failed', 'not_advisory'].includes(advisory.status))
+      return {
+        error: 'Only an advisory that could not be read, or was taken for something else, is read again.',
+      };
     await advisoriesRepo.saveReading(r.scope, advisory.id, { status: 'reading', error: null, now: r.now });
     await queue().send(
       'advisory.read',

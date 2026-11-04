@@ -1,5 +1,6 @@
 import { advisoryImpact } from '@marsa/crew';
 import { longDate } from '@marsa/core/metrics';
+import { localDateString } from '@marsa/core/time';
 import { advisoriesRepo, tenantsRepo } from '@marsa/db';
 import { DataTable, EmptyState, MobileList, MobileListItem, StatusDot, type Tone } from '@marsa/ui';
 import type { Metadata } from 'next';
@@ -34,11 +35,18 @@ export default async function AdvisoriesPage() {
   const rules = await tenantsRepo.getRules(scope);
   const actingAs = user.operator ? user.name : null;
   const list = await advisoriesRepo.listAdvisories(scope);
+  // The quotes, shipments and offers loaded once for every row.
+  const subjects = list.some((a) => a.status === 'read')
+    ? await advisoriesRepo.matchSubjects(scope, {
+        today: localDateString(now, tenant.timezone),
+        timeZone: tenant.timezone,
+      })
+    : undefined;
   const rows = await Promise.all(
     list.map(async (a) => {
       const impact =
         a.status === 'read'
-          ? await advisoryImpact({ scope, rules, now, timeZone: tenant.timezone }, a.id)
+          ? await advisoryImpact({ scope, rules, now, timeZone: tenant.timezone }, a.id, subjects)
           : null;
       return {
         id: a.id,

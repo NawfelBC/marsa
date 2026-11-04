@@ -142,6 +142,13 @@ export function itemsOf(x: Extraction): AdvisoryItem[] {
       cargo,
       effectiveDate: nothingStated(i.effectiveDate) ? null : i.effectiveDate.value,
       source: i.amount.source.quote ?? i.description.source.quote,
+      // An existing surcharge raised, lowered or withdrawn: named, never added as a new charge.
+      ...(i.change === 'surcharge' &&
+      /\b(increas|reduc|decreas|revis|withdraw|cancel|remov|lower|adjust|amend|no longer)/i.test(
+        `${i.description.value ?? ''} ${i.description.source.quote ?? ''}`,
+      )
+        ? { adjusts: true }
+        : {}),
     };
   });
 }
@@ -233,6 +240,8 @@ export function advisoryOf(row: {
 export async function advisoryImpact(
   deps: Pick<AdvisoryDeps, 'scope' | 'rules' | 'now' | 'timeZone'>,
   advisoryId: string,
+  /** Loaded once for a list of advisories (the timeline). */
+  preloaded?: Awaited<ReturnType<typeof advisoriesRepo.matchSubjects>>,
 ): Promise<{ advisory: Advisory; impacts: Impact[]; headline: string; currency: string } | null> {
   const { scope, rules } = deps;
   const row = await advisoriesRepo.getAdvisory(scope, advisoryId);
@@ -240,7 +249,9 @@ export async function advisoryImpact(
   const advisory = advisoryOf(row);
   const today = localDateString(deps.now, deps.timeZone);
   const tenant = await tenantsRepo.getTenant(scope);
-  const impacts = matchAdvisory(advisory, await advisoriesRepo.matchSubjects(scope, { today }), {
+  const subjects =
+    preloaded ?? (await advisoriesRepo.matchSubjects(scope, { today, timeZone: deps.timeZone }));
+  const impacts = matchAdvisory(advisory, subjects, {
     fx: rules.invoices.fx,
     currency: tenant.currency,
     today,
@@ -264,15 +275,34 @@ export async function draftAdvisoryActions(
   deps: AdvisoryDeps,
   input: { advisoryId: string },
 ): Promise<DraftOutcome> {
-  const { scope, rules, now } = deps;
+  const { scope, now } = deps;
   const found = await advisoryImpact(deps, input.advisoryId);
   if (!found) return { kind: 'not_found' };
-  // Once per advisory: marked when the drafts exist, so a retried job finishes the work it started
-  // (each notice has its idempotency key, each revision is found by `openRevisionOf`).
-  if ((await advisoriesRepo.getAdvisory(scope, input.advisoryId))?.draftedAt) return { kind: 'already' };
+  // Once per advisory, one run at a time: the claim is taken first (the button and the automatic run
+  // never both draft) and released if drafting fails, so the retry finishes it. Each notice has its
+  // idempotency key; a revision already open is not drafted again.
+  if (!(await advisoriesRepo.markDrafted(scope, input.advisoryId, now))) return { kind: 'already' };
+  try {
+    return await draftClaimed(deps, input.advisoryId, found);
+  } catch (error) {
+    await advisoriesRepo.clearDrafted(scope, input.advisoryId);
+    throw error;
+  }
+}
+
+async function draftClaimed(
+  deps: AdvisoryDeps,
+  advisoryId: string,
+  found: NonNullable<Awaited<ReturnType<typeof advisoryImpact>>>,
+): Promise<DraftOutcome> {
+  const { scope, rules, now } = deps;
+  const input = { advisoryId };
   const { advisory, impacts, currency } = found;
   const tenant = await tenantsRepo.getTenant(scope);
-  const subjects = await advisoriesRepo.matchSubjects(scope, { today: localDateString(now, deps.timeZone) });
+  const subjects = await advisoriesRepo.matchSubjects(scope, {
+    today: localDateString(now, deps.timeZone),
+    timeZone: deps.timeZone,
+  });
 
   // Revised quotes first, so each notice can say one follows.
   const revised = new Map<string, string>();
@@ -301,11 +331,17 @@ export async function draftAdvisoryActions(
     if (!to) continue;
     const name = displayOrganizationName(customer.name);
     const lines = list.map((i) => {
-      const s = subjects.shipments.find((x) => x.id === i.subjectId);
-      const what =
-        i.subjectType === 'quote'
-          ? `Our quote ${i.label}`
-          : `Shipment ${i.label}${s?.etd ? ` (sailing ${s.etd})` : ''}`;
+      const sh = subjects.shipments.find((x) => x.id === i.subjectId);
+      const when = sh
+        ? sh.departed
+          ? sh.eta
+            ? ` (arriving ${longDay(sh.eta)})`
+            : ''
+          : sh.etd
+            ? ` (sailing ${longDay(sh.etd)})`
+            : ''
+        : '';
+      const what = i.subjectType === 'quote' ? `Our quote ${i.label}` : `Shipment ${i.label}${when}`;
       const cost = i.impactMinor ? `, about ${formatMoney(i.impactMinor, currency)}` : '';
       const next = revised.has(i.subjectId) ? ' A revised quote follows separately.' : '';
       return `- ${what}: ${i.reasons.join('; ')}${cost}.${next}`;
@@ -354,7 +390,6 @@ export async function draftAdvisoryActions(
     );
     notices += 1;
   }
-  await advisoriesRepo.markDrafted(scope, input.advisoryId, now);
   return { kind: 'drafted', notices, revisions: revised.size };
 }
 
@@ -416,9 +451,9 @@ async function reviseForAdvisory(
   const { scope, rules, now } = deps;
   const quote = await quotesRepo.getQuoteDetail(scope, input.impact.subjectId);
   if (!quote?.mode || !quote.originCode || !quote.destinationCode || !quote.requestMessageId) return null;
-  // A retried job finds the revision it drafted the first time.
-  const open = await quotesRepo.openRevisionOf(scope, quote.id);
-  if (open) return open.id;
+  // A revision already open (this advisory's from a failed run, or another one): no second one, and the
+  // notice does not promise one.
+  if (await quotesRepo.openRevisionOf(scope, quote.id)) return null;
   const message = await inboxRepo.getForProcessing(scope, quote.requestMessageId);
   if (!message) return null;
   const options = quote.options as unknown as QuoteOption[];
@@ -521,3 +556,9 @@ async function reviseForAdvisory(
   });
   return child.id;
 }
+
+/** "29 Oct": the notice's dates in plain words. */
+const longDay = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${iso}T00:00:00Z`),
+  );

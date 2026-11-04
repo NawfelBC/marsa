@@ -1,5 +1,6 @@
 import type { AdvisorySource, AdvisoryStatus } from '@marsa/core/enums';
 import { and, desc, eq, inArray, isNotNull, notInArray, sql } from 'drizzle-orm';
+import { localDateString } from '@marsa/core/time';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import { advisories, organizations, quotes, rateRequests, rateResponses, shipments } from '../schema';
 
@@ -109,7 +110,18 @@ export async function listAdvisories(scope: TenantDb, limit = 50) {
     .limit(limit);
 }
 
-/** Notices and revised quotes were drafted (once per advisory, B264). Returns false when already. */
+/** Drafting failed: the claim is released so the retried job (or the button) drafts it. */
+export async function clearDrafted(scope: TenantDb, id: string): Promise<void> {
+  await unwrap(scope)
+    .update(advisories)
+    .set({ draftedAt: null })
+    .where(tenantWhere(scope, advisories.tenantId, eq(advisories.id, id)));
+}
+
+/**
+ * Claims the drafting of notices and revised quotes (once per advisory, B264): one run at a time, so the
+ * button and the automatic run never both draft. Returns false when already claimed.
+ */
 export async function markDrafted(scope: TenantDb, id: string, now: Date): Promise<boolean> {
   const rows = await unwrap(scope)
     .update(advisories)
@@ -126,7 +138,7 @@ export async function markDrafted(scope: TenantDb, id: string, now: Date): Promi
  * closed or cancelled, and the latest supplier offers of requests not closed. Carrier and route are
  * matched by core.
  */
-export async function matchSubjects(scope: TenantDb, input: { today: string }) {
+export async function matchSubjects(scope: TenantDb, input: { today: string; timeZone: string }) {
   const db = unwrap(scope);
   const qs = await db
     .select({
@@ -224,10 +236,15 @@ export async function matchSubjects(scope: TenantDb, input: { today: string }) {
           ),
         )
     : [];
-  const iso = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : null);
+  // The company's own day: a 02:00 Dubai departure is that day, not the UTC one before.
+  const iso = (d: Date | null) => (d ? localDateString(d, input.timeZone) : null);
   return {
     quotes: qs.map((q) => {
-      const options = (q.options ?? []) as Array<{ carrier?: string; viaCode?: string | null }>;
+      const options = (q.options ?? []) as Array<{
+        carrier?: string;
+        viaCode?: string | null;
+        lines?: Array<{ label?: string }>;
+      }>;
       const cargo = (q.cargo ?? {}) as {
         containers?: Array<{ type: string; count: number }>;
         isHazardous?: boolean;
@@ -249,6 +266,7 @@ export async function matchSubjects(scope: TenantDb, input: { today: string }) {
           ...(cargo.temperatureControlled ? ['reefer' as const] : []),
         ],
         validUntil: q.validUntil,
+        lineLabels: options.flatMap((o) => (o.lines ?? []).flatMap((l) => (l.label ? [l.label] : []))),
       };
     }),
     shipments: sh.map((s) => ({
@@ -260,7 +278,10 @@ export async function matchSubjects(scope: TenantDb, input: { today: string }) {
       originCode: s.originCode,
       destinationCode: s.destinationCode,
       containers: (s.containers ?? []).map((c) => ({ type: String(c.type), count: 1 })),
-      cargo: s.isHazardous ? ['dg' as const] : [],
+      cargo: [
+        ...(s.isHazardous ? ['dg' as const] : []),
+        ...((s.containers ?? []).some((c) => /RF|RH|REEF/i.test(String(c.type))) ? ['reefer' as const] : []),
+      ],
       etd: iso(s.atd ?? s.etd),
       eta: iso(s.eta),
       departed: s.atd !== null,

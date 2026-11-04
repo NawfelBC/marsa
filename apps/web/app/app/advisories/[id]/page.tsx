@@ -123,10 +123,13 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
         <ReadAgainButton advisoryId={row.id} actingAs={actingAs} />
       </div>
     ) : row.status === 'not_advisory' ? (
-      <p className="meta" style={{ margin: 0 }}>
-        This does not announce a change to surcharges, ports, bookings, free time or schedules: nothing to
-        watch.
-      </p>
+      <div className="stack" style={{ gap: 8 }}>
+        <p className="meta" style={{ margin: 0 }}>
+          This does not announce a change to surcharges, ports, bookings, free time or schedules: nothing to
+          watch.
+        </p>
+        <ReadAgainButton advisoryId={row.id} actingAs={actingAs} />
+      </div>
     ) : null;
 
   const actions =

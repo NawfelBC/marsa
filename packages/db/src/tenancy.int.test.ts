@@ -2822,6 +2822,14 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.advisoriesRepo.listAdvisories(b.scope)).some((x) => x.id === a1.id)).toBe(false);
       expect((await repos.advisoriesRepo.listAdvisories(a.scope)).some((x) => x.id === a1.id)).toBe(true);
     },
+    clearDrafted: async () => {
+      const a1 = await repos.advisoriesRepo.createAdvisory(a.scope, { source: 'pasted', now: new Date() });
+      await repos.advisoriesRepo.markDrafted(a.scope, a1.id, new Date());
+      await repos.advisoriesRepo.clearDrafted(b.scope, a1.id);
+      expect((await repos.advisoriesRepo.getAdvisory(a.scope, a1.id))!.draftedAt).not.toBeNull();
+      await repos.advisoriesRepo.clearDrafted(a.scope, a1.id);
+      expect((await repos.advisoriesRepo.getAdvisory(a.scope, a1.id))!.draftedAt).toBeNull();
+    },
     markDrafted: async () => {
       const a1 = await repos.advisoriesRepo.createAdvisory(a.scope, { source: 'pasted', now: new Date() });
       expect(await repos.advisoriesRepo.markDrafted(b.scope, a1.id, new Date())).toBe(false);
@@ -2837,9 +2845,15 @@ const CASES: Record<string, Record<string, Case>> = {
           currency: 'AED',
         })
         .returning({ id: quotes.id });
-      const other = await repos.advisoriesRepo.matchSubjects(b.scope, { today: '2026-01-01' });
+      const other = await repos.advisoriesRepo.matchSubjects(b.scope, {
+        today: '2026-01-01',
+        timeZone: 'Asia/Dubai',
+      });
       expect(other.quotes.some((x) => x.id === q!.id)).toBe(false);
-      const own = await repos.advisoriesRepo.matchSubjects(a.scope, { today: '2026-01-01' });
+      const own = await repos.advisoriesRepo.matchSubjects(a.scope, {
+        today: '2026-01-01',
+        timeZone: 'Asia/Dubai',
+      });
       expect(own.quotes.some((x) => x.id === q!.id)).toBe(true);
     },
     carrierCandidates: async () => {

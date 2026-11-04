@@ -2059,3 +2059,25 @@ extended, not duplicated. Decisions B251+.
   - These claims are true of the deployed app only once M15 and M16 are deployed: the landing goes out
     with the same deploy.
   - To reverse: the previous copy is in git (`app/page.tsx` before this entry).
+- **B266 (2026-11-05, M16 review fixes).** The independent review of the Disruption Watch diff found 14
+  issues. Fixed and tested:
+  - Drafting is claimed first (`markDrafted`) and released if it fails (`clearDrafted`), so the button and
+    the automatic run never both draft and a retry finishes the work.
+  - An open revision of the quote (from this advisory's earlier run or anything else) is never doubled,
+    and the notice then promises no revised quote.
+  - Dates must be real YYYY-MM-DD (else null), so "TBA" can neither break the database nor a page. The
+    currency must appear in the advisory and be a 3-letter code. A scanned PDF (no text) keeps the amounts
+    read from the page instead of being checked against its filename. On the last failed attempt the
+    advisory says "could not be read"; "Read it again" also works for one taken for something else.
+  - A surcharge the advisory raises, lowers or withdraws ("reduced from USD 300 to 150") is named, never
+    priced as a new charge. A revision already carrying the surcharge is not touched by it again.
+  - Narrower regions: the Upper Gulf is Kuwait and Iraq; the Red Sea is its ports (Jeddah, Aqaba,
+    Djibouti, Port Sudan, Sokhna).
+  - A booking without container lines is touched, its impact not known (was dropped). Reefer is read from
+    the container types. Sailing and arrival days are the company's local days.
+  - The timeline loads the quotes, shipments and offers once. The notice's dates read "29 Oct", and
+    "arriving" replaces "sailing" for cargo already at sea.
+  - Not changed (written down): direction is not modelled (an import-only surcharge also touches exports
+    on that port); the revised quote's email is drafted like a first quote to the original request;
+    quotes still waiting for approval are not flagged; the notice is in English; scanned attachments of an
+    emailed advisory are not passed to the model (a person adds the PDF instead).

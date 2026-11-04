@@ -3,7 +3,7 @@ import type { Clock } from '@marsa/core/clock';
 import { draftAdvisoryActions, readAdvisory } from '@marsa/crew';
 import { advisoriesRepo, forTenant, systemContext, tenantsRepo, type Db, type SystemDb } from '@marsa/db';
 import type { FileStorage, Notifier } from '@marsa/integrations';
-import type { JobName } from '@marsa/jobs';
+import { JOBS, type JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
 import { z } from 'zod';
@@ -72,7 +72,19 @@ export function advisoryReadJob(deps: AdvisoryJobDeps) {
               now: s.now,
             })
           ).id;
-    const outcome = await readAdvisory(crewDeps(deps, s, job.id), { advisoryId });
+    let outcome: Awaited<ReturnType<typeof readAdvisory>>;
+    try {
+      outcome = await readAdvisory(crewDeps(deps, s, job.id), { advisoryId });
+    } catch (error) {
+      // The last attempt: the page says it could not be read (and offers to read it again).
+      if (((job as { retryCount?: number }).retryCount ?? 0) >= JOBS[ADVISORY_READ_JOB].retryLimit)
+        await advisoriesRepo.saveReading(s.scope, advisoryId, {
+          status: 'failed',
+          error: 'The AI could not be reached: read it again in a moment',
+          now: s.now,
+        });
+      throw error;
+    }
     deps.log.info({ event: 'advisory.read', advisoryId, kind: outcome.kind });
     if (outcome.kind === 'read' && outcome.impacts > 0)
       await deps.send?.(
