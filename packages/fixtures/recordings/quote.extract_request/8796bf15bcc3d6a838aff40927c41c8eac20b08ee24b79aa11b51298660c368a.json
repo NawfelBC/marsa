@@ -1,0 +1,181 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "8796bf15bcc3d6a838aff40927c41c8eac20b08ee24b79aa11b51298660c368a",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Please quote 1 x 20ft flammable paint, 16,000 kg, Jebel Ali to Rotterdam, CFR, ready next Monday.\",\"channel\":\"email\",\"customer\":{\"name\":\"Arabian Building Supplies\",\"preferredLanguage\":\"en\"},\"from\":{\"address\":\"logistics@arabianbuildingsuppl.example\",\"name\":\"Lina Ha",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.95,
+        "source": {
+          "quote": "1 x 20ft",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 1,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Rotterdam",
+        "confidence": 1,
+        "source": {
+          "quote": "Rotterdam",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "port_to_port",
+        "confidence": 0.8,
+        "source": {
+          "quote": "CFR",
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": "CFR",
+        "confidence": 1,
+        "source": {
+          "quote": "CFR",
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 16000,
+        "confidence": 1,
+        "source": {
+          "quote": "16,000 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "16,000 kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "20ft",
+            "confidence": 1,
+            "source": {
+              "quote": "20ft",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "quote": "1 x 20ft",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "paint",
+        "confidence": 1,
+        "source": {
+          "quote": "paint",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "yes",
+        "confidence": 1,
+        "source": {
+          "quote": "flammable",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0.5,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-11-02",
+        "confidence": 0.9,
+        "source": {
+          "quote": "next Monday",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the UN number for the flammable paint?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"1 x 20ft\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Rotterdam\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Rotterdam\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"port_to_port\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"CFR\",\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CFR\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"CFR\",\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 16000,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"16,000 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"16,000 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"20ft\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"20ft\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1 x 20ft\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"paint\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"paint\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"yes\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"flammable\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.5,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-11-02\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"next Monday\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the UN number for the flammable paint?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1210,
+    "outputTokens": 968
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:32:07.138Z",
+  "latencyMs": 2792,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Please quote 1 x 20ft flammable paint, 16,000 kg, Jebel Ali to Rotterdam, CFR, ready next Monday.",
+    "channel": "email",
+    "customer": {
+      "name": "Arabian Building Supplies",
+      "preferredLanguage": "en"
+    },
+    "from": {
+      "address": "logistics@arabianbuildingsuppl.example",
+      "name": "Lina Haddad"
+    },
+    "messageDate": "2026-10-27 (Tuesday)",
+    "subject": "RFQ paint to Rotterdam"
+  }
+}

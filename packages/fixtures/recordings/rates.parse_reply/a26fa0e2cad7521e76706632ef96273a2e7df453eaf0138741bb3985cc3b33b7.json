@@ -1,0 +1,283 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "a26fa0e2cad7521e76706632ef96273a2e7df453eaf0138741bb3985cc3b33b7",
+  "inputPreview": "{\"attachmentsText\":\"--- Saltmarsh rate offer Jebel Ali Rotterdam.pdf --- RATE OFFER - Jebel Ali to Rotterdam Saltmarsh Shipping, Dubai Cargo: paint, IMO class 3, UN1263, 2 x 20DV Ocean freight USD 1,320 per 20ft DG additional USD 220 per 20ft War Risk Surcharge USD 95 per 20ft THC Jebel Ali AED 840 ",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "Ocean freight",
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight USD 1,320 per 20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 1320,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 1,320",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "DG additional",
+            "confidence": 1,
+            "source": {
+              "quote": "DG additional USD 220 per 20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 220,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 220",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "War Risk Surcharge",
+            "confidence": 1,
+            "source": {
+              "quote": "War Risk Surcharge USD 95 per 20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 95,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 95",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "origin_charge",
+          "description": {
+            "value": "THC Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "THC Jebel Ali AED 840 per 20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 840,
+            "confidence": 1,
+            "source": {
+              "quote": "AED 840",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "AED",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "origin_charge",
+          "description": {
+            "value": "Documentation",
+            "confidence": 1,
+            "source": {
+              "quote": "Documentation AED 250 per B/L",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 250,
+            "confidence": 1,
+            "source": {
+              "quote": "AED 250",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "AED",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_bl",
+            "confidence": 1,
+            "source": {
+              "quote": "per B/L",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-26",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid until 26 November 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 22,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit time: 22 days",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": 10,
+        "confidence": 1,
+        "source": {
+          "quote": "Free days at destination: 10",
+          "page": null
+        }
+      },
+      "conditions": [
+        "Subject to DG acceptance and space at booking."
+      ],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"Ocean freight\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight USD 1,320 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 1320,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 1,320\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"DG additional\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG additional USD 220 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 220,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 220\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"War Risk Surcharge\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"War Risk Surcharge USD 95 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 95,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 95\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"origin_charge\",\n      \"description\": {\n        \"value\": \"THC Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"THC Jebel Ali AED 840 per 20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 840,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"AED 840\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"origin_charge\",\n      \"description\": {\n        \"value\": \"Documentation\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Documentation AED 250 per B/L\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 250,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"AED 250\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_bl\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per B/L\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-26\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Valid until 26 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 22,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit time: 22 days\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": 10,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Free days at destination: 10\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"Subject to DG acceptance and space at booking.\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1556,
+    "outputTokens": 1660
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:32:47.805Z",
+  "latencyMs": 3928,
+  "input": {
+    "attachmentsText": "--- Saltmarsh rate offer Jebel Ali Rotterdam.pdf --- RATE OFFER - Jebel Ali to Rotterdam Saltmarsh Shipping, Dubai Cargo: paint, IMO class 3, UN1263, 2 x 20DV Ocean freight USD 1,320 per 20ft DG additional USD 220 per 20ft War Risk Surcharge USD 95 per 20ft THC Jebel Ali AED 840 per 20ft Documentation AED 250 per B/L Transit time: 22 days, direct service Free days at destination: 10 Valid until 26 November 2026 Subject to DG acceptance and space at booking.",
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":{\"dgClass\":\"3\",\"unNumber\":\"UN1263\",\"packingGroup\":\"III\"},\"pieces\":160,\"special\":{\"kind\":\"dg\",\"label\":\"Hazardous cargo\"},\"incoterm\":\"DAP\",\"unNumber\":\"UN1263\",\"commodity\":\"paint\",\"readyDate\":\"2026-10-28\",\"volumeCbm\":null,\"containers\":[{\"type\":\"20ft\",\"unit\":\"per_20\",\"count\":2}],\"dimensions\":[],\"assumptions\":[\"Ready date not given: priced for Wed 28 Oct\"],\"isHazardous\":true,\"packageType\":\"drums\"",
+      "lane": "Jebel Ali → Rotterdam",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Dear Kanzara Cargo team, Please find our rate sheet attached for the DG shipment to Rotterdam. Kind regards, Saltmarsh Shipping pricing desk",
+      "from": "rates@saltmarshshipping.example",
+      "subject": "RE: [RR] Rate request: Jebel Ali to Rotterdam"
+    }
+  }
+}

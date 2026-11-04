@@ -1,0 +1,246 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "6f5435e9f534e015544e67325d849468a76528fa23ee8c429d63d2fc0b5631ad",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":{\\\"dgClass\\\":\\\"3\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"packingGroup\\\":\\\"III\\\"},\\\"pieces\\\":160,\\\"special\\\":{\\\"kind\\\":\\\"dg\\\",\\\"label\\\":\\\"Hazardous cargo\\\"},\\\"incoterm\\\":\\\"DAP\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"commodity\\\":\\\"",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "ocean freight",
+            "confidence": 1,
+            "source": {
+              "quote": "ocean freight",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 1050,
+            "confidence": 1,
+            "source": {
+              "quote": "1,050",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "DG",
+            "confidence": 1,
+            "source": {
+              "quote": "DG",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 200,
+            "confidence": 1,
+            "source": {
+              "quote": "200",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "origin_charge",
+          "description": {
+            "value": "THC Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "THC Jebel Ali",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 840,
+            "confidence": 1,
+            "source": {
+              "quote": "840",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "AED",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per 20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "origin_charge",
+          "description": {
+            "value": "B/L",
+            "confidence": 1,
+            "source": {
+              "quote": "B/L",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 250,
+            "confidence": 1,
+            "source": {
+              "quote": "250",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "AED",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_bl",
+            "confidence": 1,
+            "source": {
+              "quote": "per B/L",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-26",
+        "confidence": 1,
+        "source": {
+          "quote": "26 November 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 22,
+        "confidence": 1,
+        "source": {
+          "quote": "22 days",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": 10,
+        "confidence": 1,
+        "source": {
+          "quote": "10 days free",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"ocean freight\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"ocean freight\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 1050,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1,050\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"DG\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 200,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"200\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"origin_charge\",\n      \"description\": {\n        \"value\": \"THC Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"THC Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 840,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"840\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"origin_charge\",\n      \"description\": {\n        \"value\": \"B/L\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"B/L\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 250,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"250\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_bl\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per B/L\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-26\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"26 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 22,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"22 days\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": 10,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"10 days free\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1445,
+    "outputTokens": 1355
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:33:18.700Z",
+  "latencyMs": 3422,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":{\"dgClass\":\"3\",\"unNumber\":\"UN1263\",\"packingGroup\":\"III\"},\"pieces\":160,\"special\":{\"kind\":\"dg\",\"label\":\"Hazardous cargo\"},\"incoterm\":\"DAP\",\"unNumber\":\"UN1263\",\"commodity\":\"paint\",\"readyDate\":\"2026-10-28\",\"volumeCbm\":null,\"containers\":[{\"type\":\"20ft\",\"unit\":\"per_20\",\"count\":2}],\"dimensions\":[],\"assumptions\":[\"Ready date not given: priced for Wed 28 Oct\"],\"isHazardous\":true,\"packageType\":\"drums\"",
+      "lane": "Jebel Ali → Rotterdam",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Dear Reema, Revised offer: ocean freight USD 1,050 per 20ft, DG USD 200 per 20ft, THC Jebel Ali AED 840 per 20ft, B/L AED 250 per B/L. Transit 22 days, 10 days free. Valid until 26 November 2026. Saltmarsh Shipping",
+      "from": "rates@saltmarshshipping.example",
+      "subject": "RE: [RR] Rate request: Jebel Ali to Rotterdam"
+    }
+  }
+}

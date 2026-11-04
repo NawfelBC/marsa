@@ -1,0 +1,178 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "34509ea0a43b7bc39b24958238bcc0c09888799c90680c1b7650d9c805f23d82",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":{\\\"dgClass\\\":\\\"3\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"packingGroup\\\":\\\"III\\\"},\\\"pieces\\\":160,\\\"special\\\":{\\\"kind\\\":\\\"dg\\\",\\\"label\\\":\\\"Hazardous cargo\\\"},\\\"incoterm\\\":\\\"DAP\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"commodity\\\":\\\"",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "DG trucking",
+            "confidence": 1,
+            "source": {
+              "quote": "DG trucking",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 420,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 420 per container",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 420 per container",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per container",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "other",
+          "description": {
+            "value": "Transit documents (T1, goods not cleared)",
+            "confidence": 1,
+            "source": {
+              "quote": "Transit documents (T1, goods not cleared)",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 45,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 45 per shipment",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 45 per shipment",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_shipment",
+            "confidence": 1,
+            "source": {
+              "quote": "per shipment",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-16",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid until 16 November 2026.",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [
+        "2 hours free waiting time, then USD 60 per hour."
+      ],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"DG trucking\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG trucking\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 420,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 420 per container\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 420 per container\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per container\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"other\",\n      \"description\": {\n        \"value\": \"Transit documents (T1, goods not cleared)\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Transit documents (T1, goods not cleared)\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 45,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 45 per shipment\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 45 per shipment\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_shipment\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per shipment\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-16\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Valid until 16 November 2026.\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"2 hours free waiting time, then USD 60 per hour.\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1458,
+    "outputTokens": 944
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:32:55.396Z",
+  "latencyMs": 2648,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":{\"dgClass\":\"3\",\"unNumber\":\"UN1263\",\"packingGroup\":\"III\"},\"pieces\":160,\"special\":{\"kind\":\"dg\",\"label\":\"Hazardous cargo\"},\"incoterm\":\"DAP\",\"unNumber\":\"UN1263\",\"commodity\":\"paint\",\"readyDate\":\"2026-10-28\",\"volumeCbm\":null,\"containers\":[{\"type\":\"20ft\",\"unit\":\"per_20\",\"count\":2}],\"dimensions\":[],\"assumptions\":[\"Ready date not given: priced for Wed 28 Oct\"],\"isHazardous\":true,\"packageType\":\"drums\"",
+      "lane": "Jebel Ali → Rotterdam",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Dear Reema, For the delivery in Rotterdam of 2 x 20ft DG (class 3), terminal to the consignee in the port area: DG trucking: USD 420 per container Transit documents (T1, goods not cleared): USD 45 per shipment 2 hours free waiting time, then USD 60 per hour. Valid until 16 November 2026. Best regards, Hanse Forwarding GmbH",
+      "from": "rates@hanseforwardinggmbh.example",
+      "subject": "RE: [RR] Rate request: Jebel Ali to Rotterdam"
+    }
+  }
+}

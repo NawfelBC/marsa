@@ -524,7 +524,12 @@ async function priceRequest(
   if (toSuppliers) {
     const missing = needs(true);
     if (missing.length) return ask(missing);
-    return askSuppliers(deps, quote, prepared.special!.label, null);
+    // The reason in the customer's own facts where code read them ("Dangerous goods (Class 3, UN1263)").
+    const dgWords = dg
+      ? [dg.dgClass.value ? `Class ${dg.dgClass.value}` : null, dg.unNumber.value].filter(Boolean)
+      : [];
+    const reason = dgWords.length ? `Dangerous goods (${dgWords.join(', ')})` : prepared.special!.label;
+    return askSuppliers(deps, quote, reason, null);
   }
 
   const req = prepared.request;

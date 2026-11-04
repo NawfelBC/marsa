@@ -1,0 +1,145 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "c645c2f8bd3b411f0a851d214e5334d86023e89b3cb68ea9fef737576d905c06",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"whatsapp\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":{\\\"dgClass\\\":\\\"3\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"packingGroup\\\":\\\"III\\\"},\\\"pieces\\\":160,\\\"special\\\":{\\\"kind\\\":\\\"dg\\\",\\\"label\\\":\\\"Hazardous cargo\\\"},\\\"incoterm\\\":\\\"DAP\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"commodity\\\"",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "Delivery RTM terminal to your buyer, 2x20 DG paint",
+            "confidence": 0.9,
+            "source": {
+              "quote": "Delivery RTM terminal to your buyer, 2x20 DG paint",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 385,
+            "confidence": 1,
+            "source": {
+              "quote": "usd 385 per box incl DG truck, 2h free waiting",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "usd 385 per box incl DG truck, 2h free waiting",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 0.9,
+            "source": {
+              "quote": "per box",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "usd 385 per box incl DG truck, 2h free waiting",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-02",
+        "confidence": 0.9,
+        "source": {
+          "quote": "valid till Mon 2 Nov",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [
+        "incl DG truck",
+        "2h free waiting",
+        "T1 docs included"
+      ],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 0.95
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"Delivery RTM terminal to your buyer, 2x20 DG paint\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"Delivery RTM terminal to your buyer, 2x20 DG paint\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 385,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"usd 385 per box incl DG truck, 2h free waiting\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"usd 385 per box incl DG truck, 2h free waiting\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"per box\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"usd 385 per box incl DG truck, 2h free waiting\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-02\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"valid till Mon 2 Nov\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"incl DG truck\",\n    \"2h free waiting\",\n    \"T1 docs included\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.95\n}"
+  },
+  "usage": {
+    "inputTokens": 1402,
+    "outputTokens": 778
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:33:08.395Z",
+  "latencyMs": 2369,
+  "input": {
+    "attachmentsText": null,
+    "channel": "whatsapp",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":{\"dgClass\":\"3\",\"unNumber\":\"UN1263\",\"packingGroup\":\"III\"},\"pieces\":160,\"special\":{\"kind\":\"dg\",\"label\":\"Hazardous cargo\"},\"incoterm\":\"DAP\",\"unNumber\":\"UN1263\",\"commodity\":\"paint\",\"readyDate\":\"2026-10-28\",\"volumeCbm\":null,\"containers\":[{\"type\":\"20ft\",\"unit\":\"per_20\",\"count\":2}],\"dimensions\":[],\"assumptions\":[\"Ready date not given: priced for Wed 28 Oct\"],\"isHazardous\":true,\"packageType\":\"drums\"",
+      "lane": "Jebel Ali → Rotterdam",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Hi Reema, Pieter from Maas Cargo here. Delivery RTM terminal to your buyer, 2x20 DG paint usd 385 per box incl DG truck, 2h free waiting T1 docs included valid till Mon 2 Nov",
+      "from": "rates@maascargopartners.example",
+      "subject": "[RR] Reply added by hand"
+    }
+  }
+}

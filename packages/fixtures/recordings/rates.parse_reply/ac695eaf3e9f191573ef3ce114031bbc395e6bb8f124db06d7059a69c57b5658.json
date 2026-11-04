@@ -1,0 +1,211 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "ac695eaf3e9f191573ef3ce114031bbc395e6bb8f124db06d7059a69c57b5658",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":{\\\"dgClass\\\":\\\"3\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"packingGroup\\\":\\\"III\\\"},\\\"pieces\\\":160,\\\"special\\\":{\\\"kind\\\":\\\"dg\\\",\\\"label\\\":\\\"Hazardous cargo\\\"},\\\"incoterm\\\":\\\"DAP\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"commodity\\\":\\\"",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "O/F",
+            "confidence": 1,
+            "source": {
+              "quote": "O/F USD 1,090/20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 1090,
+            "confidence": 1,
+            "source": {
+              "quote": "O/F USD 1,090/20ft",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "O/F USD 1,090/20ft",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "O/F USD 1,090/20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "BAF",
+            "confidence": 1,
+            "source": {
+              "quote": "BAF USD 150/20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 150,
+            "confidence": 1,
+            "source": {
+              "quote": "BAF USD 150/20ft",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "BAF USD 150/20ft",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "BAF USD 150/20ft",
+              "page": null
+            }
+          }
+        },
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "DG",
+            "confidence": 1,
+            "source": {
+              "quote": "DG USD 230/20ft",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 230,
+            "confidence": 1,
+            "source": {
+              "quote": "DG USD 230/20ft",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "DG USD 230/20ft",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "DG USD 230/20ft",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "O/F USD 1,090/20ft",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-21",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid till 21 November 2026.",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 26,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit 26 days via Jeddah.",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": "Jeddah",
+        "confidence": 1,
+        "source": {
+          "quote": "Transit 26 days via Jeddah.",
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": 14,
+        "confidence": 1,
+        "source": {
+          "quote": "14 days free at destination.",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"O/F\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"O/F USD 1,090/20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 1090,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"O/F USD 1,090/20ft\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"O/F USD 1,090/20ft\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"O/F USD 1,090/20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"BAF\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"BAF USD 150/20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 150,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"BAF USD 150/20ft\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"BAF USD 150/20ft\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"BAF USD 150/20ft\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"DG\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG USD 230/20ft\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 230,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG USD 230/20ft\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG USD 230/20ft\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG USD 230/20ft\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"O/F USD 1,090/20ft\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-21\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Valid till 21 November 2026.\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 26,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit 26 days via Jeddah.\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": \"Jeddah\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit 26 days via Jeddah.\",\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": 14,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"14 days free at destination.\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1449,
+    "outputTokens": 1268
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:32:43.744Z",
+  "latencyMs": 3213,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":{\"dgClass\":\"3\",\"unNumber\":\"UN1263\",\"packingGroup\":\"III\"},\"pieces\":160,\"special\":{\"kind\":\"dg\",\"label\":\"Hazardous cargo\"},\"incoterm\":\"DAP\",\"unNumber\":\"UN1263\",\"commodity\":\"paint\",\"readyDate\":\"2026-10-28\",\"volumeCbm\":null,\"containers\":[{\"type\":\"20ft\",\"unit\":\"per_20\",\"count\":2}],\"dimensions\":[],\"assumptions\":[\"Ready date not given: priced for Wed 28 Oct\"],\"isHazardous\":true,\"packageType\":\"drums\"",
+      "lane": "Jebel Ali → Rotterdam",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Hi Reema, Good rate for you on this one: O/F USD 1,090/20ft + BAF USD 150/20ft + DG USD 230/20ft Transit 26 days via Jeddah. 14 days free at destination. Valid till 21 November 2026. Rgds, Faisal Coral Bay Logistics",
+      "from": "rates@coralbaylogistics.example",
+      "subject": "RE: [RR] Rate request: Jebel Ali to Rotterdam"
+    }
+  }
+}
