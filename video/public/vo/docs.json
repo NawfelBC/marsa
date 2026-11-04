@@ -1,0 +1,73 @@
+{
+ "key": "61bf0663fd82cf8b",
+ "id": "docs",
+ "text": "The Documentation Officer checks every document, before customs does.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 4560,
+ "words": [
+  {
+   "text": "The",
+   "startMs": 0,
+   "endMs": 160,
+   "timestampMs": 80,
+   "confidence": null
+  },
+  {
+   "text": " Documentation",
+   "startMs": 560,
+   "endMs": 960,
+   "timestampMs": 760,
+   "confidence": null
+  },
+  {
+   "text": " Officer",
+   "startMs": 1040,
+   "endMs": 1440,
+   "timestampMs": 1240,
+   "confidence": null
+  },
+  {
+   "text": " checks",
+   "startMs": 1520,
+   "endMs": 1840,
+   "timestampMs": 1680,
+   "confidence": null
+  },
+  {
+   "text": " every",
+   "startMs": 2000,
+   "endMs": 2240,
+   "timestampMs": 2120,
+   "confidence": null
+  },
+  {
+   "text": " document,",
+   "startMs": 2320,
+   "endMs": 3120,
+   "timestampMs": 2720,
+   "confidence": null
+  },
+  {
+   "text": " before",
+   "startMs": 3280,
+   "endMs": 3440,
+   "timestampMs": 3360,
+   "confidence": null
+  },
+  {
+   "text": " customs",
+   "startMs": 3520,
+   "endMs": 3920,
+   "timestampMs": 3720,
+   "confidence": null
+  },
+  {
+   "text": " does.",
+   "startMs": 4000,
+   "endMs": 4560,
+   "timestampMs": 4280,
+   "confidence": null
+  }
+ ]
+}

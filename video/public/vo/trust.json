@@ -1,0 +1,87 @@
+{
+ "key": "b8d960f6e35cecd0",
+ "id": "trust",
+ "text": "Nothing goes out without your OK. It works with your tools.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 4080,
+ "words": [
+  {
+   "text": "Nothing",
+   "startMs": 0,
+   "endMs": 400,
+   "timestampMs": 200,
+   "confidence": null
+  },
+  {
+   "text": " goes",
+   "startMs": 480,
+   "endMs": 720,
+   "timestampMs": 600,
+   "confidence": null
+  },
+  {
+   "text": " out",
+   "startMs": 840,
+   "endMs": 960,
+   "timestampMs": 900,
+   "confidence": null
+  },
+  {
+   "text": " without",
+   "startMs": 1120,
+   "endMs": 1280,
+   "timestampMs": 1200,
+   "confidence": null
+  },
+  {
+   "text": " your",
+   "startMs": 1440,
+   "endMs": 1600,
+   "timestampMs": 1520,
+   "confidence": null
+  },
+  {
+   "text": " OK.",
+   "startMs": 1680,
+   "endMs": 2240,
+   "timestampMs": 1960,
+   "confidence": null
+  },
+  {
+   "text": " It",
+   "startMs": 2640,
+   "endMs": 2720,
+   "timestampMs": 2680,
+   "confidence": null
+  },
+  {
+   "text": " works",
+   "startMs": 2800,
+   "endMs": 3040,
+   "timestampMs": 2920,
+   "confidence": null
+  },
+  {
+   "text": " with",
+   "startMs": 3120,
+   "endMs": 3200,
+   "timestampMs": 3160,
+   "confidence": null
+  },
+  {
+   "text": " your",
+   "startMs": 3280,
+   "endMs": 3360,
+   "timestampMs": 3320,
+   "confidence": null
+  },
+  {
+   "text": " tools.",
+   "startMs": 3600,
+   "endMs": 4080,
+   "timestampMs": 3840,
+   "confidence": null
+  }
+ ]
+}

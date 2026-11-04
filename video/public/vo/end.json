@@ -1,0 +1,80 @@
+{
+ "key": "4a3b7db258dff6ee",
+ "id": "end",
+ "text": "Marsa. Faster quotes. Fewer mistakes. Book a demo at usemarsa dot com.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 6160,
+ "words": [
+  {
+   "text": "Marsa.",
+   "startMs": 0,
+   "endMs": 560,
+   "timestampMs": 280,
+   "confidence": null
+  },
+  {
+   "text": " Faster",
+   "startMs": 1040,
+   "endMs": 1360,
+   "timestampMs": 1200,
+   "confidence": null
+  },
+  {
+   "text": " quotes.",
+   "startMs": 1520,
+   "endMs": 2120,
+   "timestampMs": 1820,
+   "confidence": null
+  },
+  {
+   "text": " Fewer",
+   "startMs": 2320,
+   "endMs": 2560,
+   "timestampMs": 2440,
+   "confidence": null
+  },
+  {
+   "text": " mistakes.",
+   "startMs": 2640,
+   "endMs": 3440,
+   "timestampMs": 3040,
+   "confidence": null
+  },
+  {
+   "text": " Book",
+   "startMs": 3680,
+   "endMs": 3840,
+   "timestampMs": 3760,
+   "confidence": null
+  },
+  {
+   "text": " a",
+   "startMs": 3920,
+   "endMs": 3960,
+   "timestampMs": 3940,
+   "confidence": null
+  },
+  {
+   "text": " demo",
+   "startMs": 4000,
+   "endMs": 4400,
+   "timestampMs": 4200,
+   "confidence": null
+  },
+  {
+   "text": " at",
+   "startMs": 4480,
+   "endMs": 4640,
+   "timestampMs": 4560,
+   "confidence": null
+  },
+  {
+   "text": " usemarsa.com",
+   "startMs": 4720,
+   "endMs": 6160,
+   "timestampMs": 5440,
+   "confidence": null
+  }
+ ]
+}

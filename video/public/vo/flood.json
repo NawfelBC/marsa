@@ -1,0 +1,59 @@
+{
+ "key": "5baa8ebf14cc5402",
+ "id": "flood",
+ "text": "A request lands. Then another. And another.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 3760,
+ "words": [
+  {
+   "text": "A",
+   "startMs": 0,
+   "endMs": 80,
+   "timestampMs": 40,
+   "confidence": null
+  },
+  {
+   "text": " request",
+   "startMs": 320,
+   "endMs": 560,
+   "timestampMs": 440,
+   "confidence": null
+  },
+  {
+   "text": " lands.",
+   "startMs": 640,
+   "endMs": 1360,
+   "timestampMs": 1000,
+   "confidence": null
+  },
+  {
+   "text": " Then",
+   "startMs": 1600,
+   "endMs": 1760,
+   "timestampMs": 1680,
+   "confidence": null
+  },
+  {
+   "text": " another.",
+   "startMs": 2000,
+   "endMs": 2480,
+   "timestampMs": 2240,
+   "confidence": null
+  },
+  {
+   "text": " And",
+   "startMs": 2720,
+   "endMs": 2960,
+   "timestampMs": 2840,
+   "confidence": null
+  },
+  {
+   "text": " another.",
+   "startMs": 3040,
+   "endMs": 3760,
+   "timestampMs": 3400,
+   "confidence": null
+  }
+ ]
+}

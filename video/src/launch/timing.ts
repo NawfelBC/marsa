@@ -6,6 +6,10 @@ import vo from './vo.json' with { type: 'json' };
 
 export const FPS = 30;
 export const BEAT = 15;
+/** The frame of "lost" where the record scratches and the picture freezes (the music stops with it). */
+export const LOST_FREEZE = 20;
+/** The frame of "turn" where the logo's dot lands (the music drops with it): two beats in. */
+export const LOGO_DROP = 30;
 
 export interface Word {
   text: string;
@@ -33,6 +37,7 @@ export type LaunchSceneId =
   | 'quote'
   | 'won'
   | 'docs'
+  | 'watch'
   | 'bills'
   | 'brief'
   | 'trust'
@@ -48,29 +53,30 @@ interface SceneSpec {
   breath?: number;
   /** Shortest the scene may be, in seconds. */
   min?: number;
-  /** Big on-screen words of its own (the RFQ slams, "Lost. Again."): no burned-in caption. */
+  /** Big on-screen words of its own (the RFQ slams, "Lost. Again.", lines typed in sync): no caption. */
   noCaptions?: boolean;
 }
 
 const SPECS: SceneSpec[] = [
-  { id: 'calm', line: 'calm', voAt: 0.6, min: 3 },
-  { id: 'flood', line: 'flood', voAt: 0.2, min: 4, noCaptions: true },
-  { id: 'chase', line: 'chase', voAt: 0.2, min: 5 },
-  // The customer's message lands, then the freeze frame holds in silence.
-  { id: 'lost', line: 'lost', voAt: 0.3, breath: 1.2, min: 4, noCaptions: true },
-  // One beat of silence, the logo draws, then the voice.
-  { id: 'turn', line: 'turn', voAt: 1.4, breath: 0.6, min: 4 },
-  { id: 'rail', min: 2.5 },
-  { id: 'rfq', line: 'rfq', voAt: 0.3, breath: 0.8, min: 4 },
-  { id: 'rates', line: 'rates', voAt: 0.2, breath: 0.6, min: 5 },
-  { id: 'compare', line: 'compare', voAt: 0, breath: 1, min: 5 },
-  { id: 'quote', line: 'quote', voAt: 0.2, breath: 0.6, min: 4 },
-  { id: 'won', line: 'won', voAt: 0.3, breath: 1.4, min: 2.5 },
-  { id: 'docs', line: 'docs', voAt: 0.3, breath: 0.8, min: 5 },
-  { id: 'bills', line: 'bills', voAt: 0.6, breath: 0.8, min: 5 },
-  { id: 'brief', line: 'brief', voAt: 0.3, breath: 0.8, min: 4 },
-  { id: 'trust', line: 'trust', voAt: 0.3, breath: 0.8, min: 5 },
-  { id: 'end', line: 'end', voAt: 0.5, breath: 1.5, min: 5 },
+  { id: 'calm', line: 'calm', voAt: 0.5, breath: 0.4, min: 3 },
+  { id: 'flood', line: 'flood', voAt: 0.1, breath: 0.3, noCaptions: true },
+  { id: 'chase', line: 'chase', voAt: 0.1, breath: 0.3 },
+  // The customer's message lands, the record scratches and the frame freezes; the voice plays over it.
+  { id: 'lost', line: 'lost', voAt: 0.8, breath: 0.9, noCaptions: true },
+  // One beat of silence, the logo draws, then the voice; the tagline is its own big text.
+  { id: 'turn', line: 'turn', voAt: 1.2, breath: 0.4, noCaptions: true },
+  { id: 'rail', min: 1.5 },
+  { id: 'rfq', line: 'rfq', voAt: 0.1, breath: 0.4 },
+  { id: 'rates', line: 'rates', voAt: 0.1, breath: 0.2 },
+  { id: 'compare', line: 'compare', voAt: 0, breath: 0.6 },
+  { id: 'quote', line: 'quote', voAt: 0.1, breath: 0.4 },
+  { id: 'won', line: 'won', voAt: 0.2, breath: 1.2 },
+  { id: 'docs', line: 'docs', voAt: 0.1, breath: 0.4 },
+  { id: 'watch', line: 'watch', voAt: 0.1, breath: 0.4 },
+  { id: 'bills', line: 'bills', voAt: 0.3, breath: 0.4 },
+  { id: 'brief', line: 'brief', voAt: 0.1, breath: 0.4 },
+  { id: 'trust', line: 'trust', voAt: 0.1, breath: 0.6, noCaptions: true },
+  { id: 'end', line: 'end', voAt: 0.3, breath: 1.4, noCaptions: true },
 ];
 
 const index = vo as Record<string, VoEntry>;

@@ -1,0 +1,94 @@
+{
+ "key": "be01d7d3f5221dcd",
+ "id": "lost",
+ "text": "By the time the prices are in, the customer has moved on.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 3600,
+ "words": [
+  {
+   "text": "By",
+   "startMs": 0,
+   "endMs": 160,
+   "timestampMs": 80,
+   "confidence": null
+  },
+  {
+   "text": " the",
+   "startMs": 200,
+   "endMs": 240,
+   "timestampMs": 220,
+   "confidence": null
+  },
+  {
+   "text": " time",
+   "startMs": 320,
+   "endMs": 560,
+   "timestampMs": 440,
+   "confidence": null
+  },
+  {
+   "text": " the",
+   "startMs": 600,
+   "endMs": 640,
+   "timestampMs": 620,
+   "confidence": null
+  },
+  {
+   "text": " prices",
+   "startMs": 720,
+   "endMs": 1040,
+   "timestampMs": 880,
+   "confidence": null
+  },
+  {
+   "text": " are",
+   "startMs": 1120,
+   "endMs": 1200,
+   "timestampMs": 1160,
+   "confidence": null
+  },
+  {
+   "text": " in,",
+   "startMs": 1280,
+   "endMs": 1840,
+   "timestampMs": 1560,
+   "confidence": null
+  },
+  {
+   "text": " the",
+   "startMs": 1920,
+   "endMs": 2000,
+   "timestampMs": 1960,
+   "confidence": null
+  },
+  {
+   "text": " customer",
+   "startMs": 2200,
+   "endMs": 2400,
+   "timestampMs": 2300,
+   "confidence": null
+  },
+  {
+   "text": " has",
+   "startMs": 2480,
+   "endMs": 2640,
+   "timestampMs": 2560,
+   "confidence": null
+  },
+  {
+   "text": " moved",
+   "startMs": 2720,
+   "endMs": 2880,
+   "timestampMs": 2800,
+   "confidence": null
+  },
+  {
+   "text": " on.",
+   "startMs": 2960,
+   "endMs": 3600,
+   "timestampMs": 3280,
+   "confidence": null
+  }
+ ]
+}

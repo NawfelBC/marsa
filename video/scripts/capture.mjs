@@ -1,5 +1,6 @@
 // Captures every screen the video uses from the real app, on the seeded demo tenant, and records the
 // boxes the scenes zoom to. Usage (from video/): node scripts/capture.mjs [--skip-build] [--keep-server]
+// [--launch-only] (only the launch video's shots, merged into the existing manifest).
 //
 // 1. Builds the committed app (HEAD) in its own git worktree, so a half-edited working tree or another
 //    build running in apps/web cannot leak into the screenshots.
@@ -7,7 +8,7 @@
 // 3. Serves the build with the clock pinned to the anchor and AI answered from recordings only.
 // 4. Walks the screens at 1440×810 (DPR 2) and 390×844 (DPR 3), writes PNGs and public/screens/manifest.json.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,11 +41,15 @@ const appEnv = {
   DEMO_PASSWORD: PASSWORD,
   APP_NOW,
   AI_PROVIDER: 'fake',
+  AI_FAKE_MODE: 'replay',
   AI_OFFLINE_MODE: 'true',
+  // A call with no recording leaves its input here, to compare with the recordings.
+  AI_FIXTURE_MISS_DIR: join(VIDEO, '.capture/fixture-misses'),
   GEMINI_API_KEY: '',
   MAILER_DRIVER: 'smtp',
-  SMTP_HOST: 'localhost',
-  SMTP_PORT: '1025',
+  // Any Mailpit: nothing reaches a real inbox. 127.0.0.1, not localhost (slow localhost lookups here).
+  SMTP_HOST: process.env.VIDEO_SMTP_HOST ?? '127.0.0.1',
+  SMTP_PORT: process.env.VIDEO_SMTP_PORT ?? '1025',
   LOG_LEVEL: 'warn',
 };
 
@@ -168,6 +173,7 @@ const VIEWPORTS = {
 };
 
 const manifest = { desktop: {}, phone: {} };
+const MANIFEST = join(OUT, 'manifest.json');
 
 async function signIn(page, email) {
   await page.goto(`${BASE}/login`);
@@ -183,10 +189,21 @@ async function settle(page) {
   await page.waitForTimeout(400);
 }
 
-/** Shoots the current page in one context; `boxes` maps names to finder specs (a "?" suffix = optional). */
-async function shoot(page, kind, name, boxes) {
+/**
+ * Shoots the current page in one context; `boxes` maps names to finder specs (a "?" suffix = optional).
+ * `scrollTo`: text of an element to scroll into view first (inside a pane that scrolls on its own).
+ */
+async function shoot(page, kind, name, boxes, { scrollTo } = {}) {
   await settle(page);
   await page.evaluate(() => window.scrollTo(0, 0));
+  if (scrollTo) {
+    await page.evaluate((text) => {
+      const all = [...document.querySelectorAll('main *')].filter((e) => e.textContent?.includes(text) && e.getBoundingClientRect().width > 0);
+      const el = all.find((e) => !all.some((m) => m !== e && e.contains(m)));
+      el?.scrollIntoView({ block: 'start' });
+    }, scrollTo);
+    await page.waitForTimeout(300);
+  }
   const file = `${name}-${kind}.png`;
   // A viewport as tall as the page (not fullPage): fixed bars then sit at the page's real top and bottom
   // instead of being painted over the middle of the content.
@@ -232,13 +249,184 @@ async function linkFrom(page, from, text) {
 }
 
 /** The same screen in both widths. `path` may be a function of the page (to follow a link). */
-async function both(pages, name, path, boxes) {
+async function both(pages, name, path, boxes, opts) {
   // Links are followed on the desktop layout (some phone rows are buttons); the URL is the same.
   const target = typeof path === 'function' ? await path(pages.desktop) : path;
   for (const [kind, page] of Object.entries(pages)) {
     await page.goto(`${BASE}${target}`);
-    await shoot(page, kind, name, typeof boxes === 'function' ? boxes(kind) : boxes);
+    await shoot(page, kind, name, typeof boxes === 'function' ? boxes(kind) : boxes, opts);
   }
+}
+
+// ---- Launch video ------------------------------------------------------------------------------
+
+/**
+ * The launch video's job (README › Launch video): demo scenario 11, the DG sea export to Rotterdam, run
+ * from /ops/demo as the presenter would. The worker runs the crew; supplier replies are set to Fast.
+ * Runs last: it needs the worker, and "+2 days" (Dhow Point's follow-up) moves the demo clock.
+ */
+async function captureLaunch(app, ops) {
+  console.log('Launch: seeded screens');
+  const op = ops.desktop;
+  const desk = app.desktop;
+  // The screens the demo video also uses, captured again from the latest app (the demo keeps its own,
+  // matched to its boxes).
+  await both(app, 'launch-check', (page) => linkFrom(page, '/app/shipments/KCS-10342', 'Document cross-check'), {
+    'title?': { text: '1 mismatch before the B/L is final' },
+    'weight?': row('Gross weight'),
+    'flag?': { text: 'Digits swapped' },
+  });
+  await both(app, 'launch-shipment', '/app/shipments/KCS-10342', { 'docs?': { text: 'Document cross-check' } });
+  // The shipment Q-1194 became (the won job, scene 11).
+  await both(app, 'launch-won', '/app/shipments/KCS-10377', { 'title?': { text: 'KCS-10377' } });
+  await both(app, 'launch-invoice', (page) => linkFrom(page, '/app/invoices', 'INV-20931'), {
+    'gap?': { text: 'Total is AED 2,150 above' },
+    'waiting?': row('Waiting time'),
+  });
+  await both(app, 'launch-connections', '/app/settings/connections', {
+    'zoho?': card('Zoho Books'),
+    'm365?': card('Microsoft 365'),
+  });
+  await both(ops, 'launch-brief', '/ops/demo/whatsapp', {
+    'phone?': { text: 'Business account · Chief of Staff', closest: '.wa-phone' },
+    'brief?': { text: 'Good morning', closest: '.wa-brief', last: true },
+  });
+  // A drafted quote with its margin, then the same quote once approved and sent (Q-1194, seeded).
+  const quoteHref = await linkFrom(desk, '/app/approvals', 'Quote ready: Air DXB');
+  await both(app, 'launch-quote', quoteHref, {
+    'breakdown?': card('Price breakdown'),
+    'total?': row('Price to customer'),
+    'approve?': btn('Approve & send'),
+    'draftKg?': { text: '420 kg', closest: 'mark, span' },
+    'options?': { text: 'Option B, via Doha' },
+  });
+  await both(
+    app,
+    'launch-margin',
+    quoteHref,
+    { 'breakdown?': card('Price breakdown'), 'total?': row('Price to customer'), 'margin?': row('Margin') },
+    { scrollTo: 'Price breakdown' },
+  );
+  await desk.goto(`${BASE}${quoteHref}`);
+  await settle(desk);
+  await desk.locator('main:visible').getByRole('button', { name: 'Approve & send' }).first().click();
+  await desk.getByRole('dialog', { name: 'Approve & send?' }).getByRole('button', { name: 'Approve & send' }).click();
+  await desk.waitForURL((u) => !u.pathname.endsWith(quoteHref.split('/').pop() ?? ''), { timeout: 15_000 });
+  await desk.goto(`${BASE}${quoteHref}`);
+  await desk.locator('main:visible').getByText(/^Sent \d\d:\d\d$/).first().waitFor({ timeout: 60_000 });
+  await both(app, 'launch-sent', quoteHref, { 'sent?': { text: 'Sent ' } });
+
+  await op.goto(`${BASE}/ops/demo`);
+  await settle(op);
+  const full = op.getByRole('button', { name: 'Full', exact: true });
+  if ((await full.getAttribute('aria-pressed')) !== 'true') {
+    await full.click();
+    await op.getByRole('button', { name: 'Full', exact: true, pressed: true }).waitFor({ timeout: 180_000 });
+  }
+  await both(app, 'launch-cost', (page) => linkFrom(page, '/app/approvals', 'Bill AED 600 of waiting time'), {
+    'header?': { text: 'Bill AED 600 of waiting time', closest: 'section', last: true },
+    'approve?': btn('Approve & bill'),
+  });
+
+  try {
+    await captureProcurement(app, ops);
+  } catch (err) {
+    // Until scenario 11's AI recordings are committed it cannot run offline: the scenes then show
+    // labelled placeholders (README › Launch video).
+    console.warn(`  Scenario 11 did not run, its screens are not captured: ${err.message.split('\n')[0]}`);
+  }
+}
+
+/**
+ * Demo scenario 11, the DG sea export to Rotterdam, run from /ops/demo as the presenter would: the worker
+ * runs the crew, supplier replies are set to Fast, Maas Cargo's WhatsApp text is pasted. Last, because
+ * "+2 days" (Dhow Point's follow-up) moves the demo clock.
+ */
+async function captureProcurement(app, ops) {
+  console.log('Launch: scenario 11, DG sea export');
+  const op = ops.desktop;
+  const desk = app.desktop;
+  await op.goto(`${BASE}/ops/demo`);
+  await settle(op);
+  const pace = op.getByRole('region', { name: 'Controls' }).getByRole('group', { name: 'Supplier replies' });
+  await pace.getByRole('button', { name: 'Fast' }).click();
+  const scenario = op.locator('tr[data-scenario="dg_sea_export"]');
+  await scenario.getByRole('button', { name: /^Run( again)?:/ }).click();
+  await scenario.getByText(/^Done/).waitFor({ timeout: 180_000 });
+
+  // The batch of rate requests waiting for approval, and the quote it belongs to.
+  const batchHref = await linkFrom(desk, '/app/approvals', 'Rotterdam');
+  await both(app, 'launch-batch', batchHref, {
+    'approve?': btn('Approve'),
+    'reasons?': { text: 'Meridian Container Line' },
+  });
+  const quoteHref = await desk.evaluate(() => {
+    const a = [...document.querySelectorAll('main a[href*="/app/quotes/"]')].find((l) => l.getBoundingClientRect().width > 0);
+    return a?.getAttribute('href') ?? null;
+  });
+  if (!quoteHref) throw new Error('The batch approval does not link to its quote');
+  await both(app, 'launch-rfq', quoteHref, {
+    'request?': card('Original request'),
+    'dg?': { text: 'Class 3' },
+    'weight?': { text: '34,800' },
+    'route?': { text: 'Rotterdam' },
+  });
+
+  await desk.goto(`${BASE}${batchHref}`);
+  await settle(desk);
+  await desk.locator('#approval-approve').click();
+  await desk.getByRole('dialog').getByRole('button', { name: /^Approve/ }).click();
+  await desk.getByRole('dialog').waitFor({ state: 'detached', timeout: 30_000 });
+
+  const rates = desk.locator('main:visible').getByRole('region', { name: 'Supplier rates' });
+  const until = async (text, minutes) => {
+    const deadline = Date.now() + minutes * 60_000;
+    for (;;) {
+      await desk.goto(`${BASE}${quoteHref}`);
+      await settle(desk);
+      if ((await rates.getByText(text).count()) > 0) return;
+      if (Date.now() > deadline) throw new Error(`No "${text}" in Supplier rates after ${minutes} minutes`);
+      await desk.waitForTimeout(8_000);
+    }
+  };
+  await until('Recommended', 8);
+  await op.reload();
+  const text = await op.getByRole('region', { name: 'Rate procurement' }).locator('pre').textContent();
+  await rates.getByText('Add a reply that came by WhatsApp').click();
+  await rates.getByLabel('Supplier').selectOption({ label: 'Maas Cargo Partners' });
+  await rates.getByLabel('Their message').fill(text ?? '');
+  await rates.getByRole('button', { name: 'Add reply' }).click();
+  await rates.getByText('Added. The Procurement Officer is reading it.').waitFor({ timeout: 60_000 });
+  await until('Maas Cargo', 3);
+  await both(app, 'launch-compare', quoteHref, {
+    'rates?': { text: 'Supplier rates', closest: 'section, .panel, [role="region"]' },
+    'recommended?': { text: 'Recommended' },
+    'noLocal?': { text: 'No local charges stated' },
+    'trucking?': { text: 'trucking leg' },
+  });
+  const draftHref = await linkFrom(desk, '/app/approvals', 'Arabian Building Supplies');
+  await both(app, 'launch-draft', draftHref, {
+    'approve?': btn('Approve & send'),
+    'breakdown?': card('Price breakdown'),
+    'total?': row('Price to customer'),
+  });
+
+  // Dhow Point never answered: 4 working hours on, the Procurement Officer drafts its follow-up.
+  await op.goto(`${BASE}/ops/demo`);
+  await settle(op);
+  await op.getByRole('region', { name: 'Controls' }).getByRole('button', { name: '+2 days' }).click();
+  await op.getByRole('dialog').getByRole('button', { name: 'Advance 2 days' }).click();
+  const followBy = Date.now() + 3 * 60_000;
+  let followHref = null;
+  while (!followHref) {
+    try {
+      followHref = await linkFrom(desk, '/app/approvals', 'Follow up Dhow Point');
+    } catch (err) {
+      if (Date.now() > followBy) throw err;
+      await desk.waitForTimeout(8_000);
+    }
+  }
+  await both(app, 'launch-followup', followHref, { 'draft?': { text: 'Dhow Point' } });
 }
 
 async function main() {
@@ -259,6 +447,28 @@ async function main() {
       });
       app[kind] = await ctx[kind].newPage();
       await signIn(app[kind], USERS.faisal);
+    }
+
+    const opsPages = {};
+    for (const kind of Object.keys(VIEWPORTS)) {
+      const c = await browser.newContext({
+        ...VIEWPORTS[kind],
+        reducedMotion: 'reduce',
+        colorScheme: 'dark',
+      });
+      opsPages[kind] = await c.newPage();
+      await signIn(opsPages[kind], USERS.operator);
+    }
+    if (args.has('--launch-only')) {
+      const previous = JSON.parse(readFileSync(MANIFEST, 'utf8'));
+      manifest.desktop = previous.desktop;
+      manifest.phone = previous.phone;
+      worker = await startWorker();
+      await captureLaunch(app, opsPages);
+      // The demo's shots keep the commit they were captured at; the launch shots record their own.
+      writeFileSync(MANIFEST, `${JSON.stringify({ ...previous, launchCommit: commit, ...manifest }, null, 2)}\n`);
+      console.log(`Updated ${MANIFEST} (app commit ${commit})`);
+      return;
     }
 
     console.log('Growth package');
@@ -365,16 +575,6 @@ async function main() {
     await both(app, 'crew', '/app/crew', {});
 
     console.log('Operator: Customer Service Officer chat and the morning brief');
-    const opsPages = {};
-    for (const kind of Object.keys(VIEWPORTS)) {
-      const c = await browser.newContext({
-        ...VIEWPORTS[kind],
-        reducedMotion: 'reduce',
-        colorScheme: 'dark',
-      });
-      opsPages[kind] = await c.newPage();
-      await signIn(opsPages[kind], USERS.operator);
-    }
     const ops = opsPages.desktop;
     // The simulator is the only web view of these chats. Of the first customer conversations (the
     // owner's, with the brief, is listed first), the one with the most messages fills the phone best.
@@ -456,11 +656,14 @@ async function main() {
     // includes the customer list), so a fresh seed has none: show what it answers from instead.
     await both(app, 'ask', '/app/settings/knowledge', {});
 
+    worker = await startWorker();
+    await captureLaunch(app, opsPages);
+
     writeFileSync(
-      join(OUT, 'manifest.json'),
+      MANIFEST,
       `${JSON.stringify({ commit, anchor: APP_NOW, ...manifest }, null, 2)}\n`,
     );
-    console.log(`Wrote ${join(OUT, 'manifest.json')} (app commit ${commit})`);
+    console.log(`Wrote ${MANIFEST} (app commit ${commit})`);
   } finally {
     await browser.close();
     if (worker) process.kill(-worker.pid);

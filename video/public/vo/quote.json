@@ -1,0 +1,73 @@
+{
+ "key": "75c2425893a35468",
+ "id": "quote",
+ "text": "You pick one. Marsa drafts the quote. You approve.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 3760,
+ "words": [
+  {
+   "text": "You",
+   "startMs": 0,
+   "endMs": 160,
+   "timestampMs": 80,
+   "confidence": null
+  },
+  {
+   "text": " pick",
+   "startMs": 240,
+   "endMs": 400,
+   "timestampMs": 320,
+   "confidence": null
+  },
+  {
+   "text": " one.",
+   "startMs": 480,
+   "endMs": 920,
+   "timestampMs": 700,
+   "confidence": null
+  },
+  {
+   "text": " Marsa",
+   "startMs": 1120,
+   "endMs": 1520,
+   "timestampMs": 1320,
+   "confidence": null
+  },
+  {
+   "text": " drafts",
+   "startMs": 1680,
+   "endMs": 1920,
+   "timestampMs": 1800,
+   "confidence": null
+  },
+  {
+   "text": " the",
+   "startMs": 1960,
+   "endMs": 2000,
+   "timestampMs": 1980,
+   "confidence": null
+  },
+  {
+   "text": " quote.",
+   "startMs": 2080,
+   "endMs": 2600,
+   "timestampMs": 2340,
+   "confidence": null
+  },
+  {
+   "text": " You",
+   "startMs": 2800,
+   "endMs": 2960,
+   "timestampMs": 2880,
+   "confidence": null
+  },
+  {
+   "text": " approve.",
+   "startMs": 3200,
+   "endMs": 3760,
+   "timestampMs": 3480,
+   "confidence": null
+  }
+ ]
+}

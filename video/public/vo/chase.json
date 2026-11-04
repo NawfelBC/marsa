@@ -1,0 +1,94 @@
+{
+ "key": "c92aa186a57ab34b",
+ "id": "chase",
+ "text": "To price just one, your pricing desk chases five suppliers… and waits.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 5600,
+ "words": [
+  {
+   "text": "To",
+   "startMs": 0,
+   "endMs": 160,
+   "timestampMs": 80,
+   "confidence": null
+  },
+  {
+   "text": " price",
+   "startMs": 320,
+   "endMs": 480,
+   "timestampMs": 400,
+   "confidence": null
+  },
+  {
+   "text": " just",
+   "startMs": 560,
+   "endMs": 720,
+   "timestampMs": 640,
+   "confidence": null
+  },
+  {
+   "text": " one,",
+   "startMs": 880,
+   "endMs": 1520,
+   "timestampMs": 1200,
+   "confidence": null
+  },
+  {
+   "text": " your",
+   "startMs": 1600,
+   "endMs": 1760,
+   "timestampMs": 1680,
+   "confidence": null
+  },
+  {
+   "text": " pricing",
+   "startMs": 1960,
+   "endMs": 2160,
+   "timestampMs": 2060,
+   "confidence": null
+  },
+  {
+   "text": " desk",
+   "startMs": 2240,
+   "endMs": 2560,
+   "timestampMs": 2400,
+   "confidence": null
+  },
+  {
+   "text": " chases",
+   "startMs": 2640,
+   "endMs": 3040,
+   "timestampMs": 2840,
+   "confidence": null
+  },
+  {
+   "text": " five",
+   "startMs": 3120,
+   "endMs": 3360,
+   "timestampMs": 3240,
+   "confidence": null
+  },
+  {
+   "text": " suppliers…",
+   "startMs": 3440,
+   "endMs": 4560,
+   "timestampMs": 4000,
+   "confidence": null
+  },
+  {
+   "text": " and",
+   "startMs": 4640,
+   "endMs": 4720,
+   "timestampMs": 4680,
+   "confidence": null
+  },
+  {
+   "text": " waits.",
+   "startMs": 4800,
+   "endMs": 5600,
+   "timestampMs": 5200,
+   "confidence": null
+  }
+ ]
+}

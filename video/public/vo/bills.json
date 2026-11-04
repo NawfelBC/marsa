@@ -1,0 +1,101 @@
+{
+ "key": "01a0189b51bbb2b3",
+ "id": "bills",
+ "text": "When the bills arrive, it catches overcharges, and costs you forgot to bill.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 4640,
+ "words": [
+  {
+   "text": "When",
+   "startMs": 0,
+   "endMs": 160,
+   "timestampMs": 80,
+   "confidence": null
+  },
+  {
+   "text": " the",
+   "startMs": 200,
+   "endMs": 240,
+   "timestampMs": 220,
+   "confidence": null
+  },
+  {
+   "text": " bills",
+   "startMs": 320,
+   "endMs": 560,
+   "timestampMs": 440,
+   "confidence": null
+  },
+  {
+   "text": " arrive,",
+   "startMs": 680,
+   "endMs": 1280,
+   "timestampMs": 980,
+   "confidence": null
+  },
+  {
+   "text": " it",
+   "startMs": 1360,
+   "endMs": 1440,
+   "timestampMs": 1400,
+   "confidence": null
+  },
+  {
+   "text": " catches",
+   "startMs": 1560,
+   "endMs": 1840,
+   "timestampMs": 1700,
+   "confidence": null
+  },
+  {
+   "text": " overcharges,",
+   "startMs": 1920,
+   "endMs": 2800,
+   "timestampMs": 2360,
+   "confidence": null
+  },
+  {
+   "text": " and",
+   "startMs": 2920,
+   "endMs": 3040,
+   "timestampMs": 2980,
+   "confidence": null
+  },
+  {
+   "text": " costs",
+   "startMs": 3240,
+   "endMs": 3480,
+   "timestampMs": 3360,
+   "confidence": null
+  },
+  {
+   "text": " you",
+   "startMs": 3520,
+   "endMs": 3600,
+   "timestampMs": 3560,
+   "confidence": null
+  },
+  {
+   "text": " forgot",
+   "startMs": 3760,
+   "endMs": 3920,
+   "timestampMs": 3840,
+   "confidence": null
+  },
+  {
+   "text": " to",
+   "startMs": 4000,
+   "endMs": 4080,
+   "timestampMs": 4040,
+   "confidence": null
+  },
+  {
+   "text": " bill.",
+   "startMs": 4240,
+   "endMs": 4640,
+   "timestampMs": 4440,
+   "confidence": null
+  }
+ ]
+}

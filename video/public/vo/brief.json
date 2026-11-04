@@ -1,0 +1,87 @@
+{
+ "key": "e0ba1de2bedbaaec",
+ "id": "brief",
+ "text": "And every morning, the owner gets the day in one message.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 3760,
+ "words": [
+  {
+   "text": "And",
+   "startMs": 0,
+   "endMs": 240,
+   "timestampMs": 120,
+   "confidence": null
+  },
+  {
+   "text": " every",
+   "startMs": 320,
+   "endMs": 560,
+   "timestampMs": 440,
+   "confidence": null
+  },
+  {
+   "text": " morning,",
+   "startMs": 640,
+   "endMs": 1200,
+   "timestampMs": 920,
+   "confidence": null
+  },
+  {
+   "text": " the",
+   "startMs": 1280,
+   "endMs": 1360,
+   "timestampMs": 1320,
+   "confidence": null
+  },
+  {
+   "text": " owner",
+   "startMs": 1440,
+   "endMs": 1680,
+   "timestampMs": 1560,
+   "confidence": null
+  },
+  {
+   "text": " gets",
+   "startMs": 1760,
+   "endMs": 1920,
+   "timestampMs": 1840,
+   "confidence": null
+  },
+  {
+   "text": " the",
+   "startMs": 2000,
+   "endMs": 2080,
+   "timestampMs": 2040,
+   "confidence": null
+  },
+  {
+   "text": " day",
+   "startMs": 2240,
+   "endMs": 2400,
+   "timestampMs": 2320,
+   "confidence": null
+  },
+  {
+   "text": " in",
+   "startMs": 2480,
+   "endMs": 2720,
+   "timestampMs": 2600,
+   "confidence": null
+  },
+  {
+   "text": " one",
+   "startMs": 2800,
+   "endMs": 2880,
+   "timestampMs": 2840,
+   "confidence": null
+  },
+  {
+   "text": " message.",
+   "startMs": 2960,
+   "endMs": 3760,
+   "timestampMs": 3360,
+   "confidence": null
+  }
+ ]
+}

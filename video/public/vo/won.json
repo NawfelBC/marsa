@@ -1,0 +1,24 @@
+{
+ "key": "6350902850f150f4",
+ "id": "won",
+ "text": "Job won.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 1360,
+ "words": [
+  {
+   "text": "Job",
+   "startMs": 0,
+   "endMs": 480,
+   "timestampMs": 240,
+   "confidence": null
+  },
+  {
+   "text": " won.",
+   "startMs": 640,
+   "endMs": 1360,
+   "timestampMs": 1000,
+   "confidence": null
+  }
+ ]
+}

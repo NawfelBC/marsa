@@ -12,11 +12,14 @@
     "typecheck": "tsc --noEmit",
     "music": "node scripts/music.mjs --force",
     "launch:voice": "node scripts/voice.mjs",
-    "launch:stills": "node scripts/launch-stills.mjs"
+    "launch:stills": "node scripts/launch-stills.mjs",
+    "launch:render": "node scripts/render.mjs --launch",
+    "launch:music": "node scripts/music.mjs --launch --force"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.539",
     "@remotion/cli": "4.0.539",
+    "@remotion/motion-blur": "4.0.539",
     "@remotion/renderer": "4.0.539",
     "lucide-react": "1.61.0",
     "playwright": "1.64.1",

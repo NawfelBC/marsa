@@ -1,1 +1,1181 @@
-{}
+{
+ "calm": {
+  "durationMs": 2480,
+  "words": [
+   {
+    "text": "Every",
+    "startMs": 0,
+    "endMs": 320,
+    "timestampMs": 160,
+    "confidence": null
+   },
+   {
+    "text": " freight",
+    "startMs": 400,
+    "endMs": 640,
+    "timestampMs": 520,
+    "confidence": null
+   },
+   {
+    "text": " quote",
+    "startMs": 720,
+    "endMs": 1040,
+    "timestampMs": 880,
+    "confidence": null
+   },
+   {
+    "text": " starts",
+    "startMs": 1200,
+    "endMs": 1360,
+    "timestampMs": 1280,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 1440,
+    "endMs": 1520,
+    "timestampMs": 1480,
+    "confidence": null
+   },
+   {
+    "text": " same",
+    "startMs": 1600,
+    "endMs": 1840,
+    "timestampMs": 1720,
+    "confidence": null
+   },
+   {
+    "text": " way.",
+    "startMs": 1920,
+    "endMs": 2480,
+    "timestampMs": 2200,
+    "confidence": null
+   }
+  ]
+ },
+ "flood": {
+  "durationMs": 3760,
+  "words": [
+   {
+    "text": "A",
+    "startMs": 0,
+    "endMs": 80,
+    "timestampMs": 40,
+    "confidence": null
+   },
+   {
+    "text": " request",
+    "startMs": 320,
+    "endMs": 560,
+    "timestampMs": 440,
+    "confidence": null
+   },
+   {
+    "text": " lands.",
+    "startMs": 640,
+    "endMs": 1360,
+    "timestampMs": 1000,
+    "confidence": null
+   },
+   {
+    "text": " Then",
+    "startMs": 1600,
+    "endMs": 1760,
+    "timestampMs": 1680,
+    "confidence": null
+   },
+   {
+    "text": " another.",
+    "startMs": 2000,
+    "endMs": 2480,
+    "timestampMs": 2240,
+    "confidence": null
+   },
+   {
+    "text": " And",
+    "startMs": 2720,
+    "endMs": 2960,
+    "timestampMs": 2840,
+    "confidence": null
+   },
+   {
+    "text": " another.",
+    "startMs": 3040,
+    "endMs": 3760,
+    "timestampMs": 3400,
+    "confidence": null
+   }
+  ]
+ },
+ "chase": {
+  "durationMs": 5600,
+  "words": [
+   {
+    "text": "To",
+    "startMs": 0,
+    "endMs": 160,
+    "timestampMs": 80,
+    "confidence": null
+   },
+   {
+    "text": " price",
+    "startMs": 320,
+    "endMs": 480,
+    "timestampMs": 400,
+    "confidence": null
+   },
+   {
+    "text": " just",
+    "startMs": 560,
+    "endMs": 720,
+    "timestampMs": 640,
+    "confidence": null
+   },
+   {
+    "text": " one,",
+    "startMs": 880,
+    "endMs": 1520,
+    "timestampMs": 1200,
+    "confidence": null
+   },
+   {
+    "text": " your",
+    "startMs": 1600,
+    "endMs": 1760,
+    "timestampMs": 1680,
+    "confidence": null
+   },
+   {
+    "text": " pricing",
+    "startMs": 1960,
+    "endMs": 2160,
+    "timestampMs": 2060,
+    "confidence": null
+   },
+   {
+    "text": " desk",
+    "startMs": 2240,
+    "endMs": 2560,
+    "timestampMs": 2400,
+    "confidence": null
+   },
+   {
+    "text": " chases",
+    "startMs": 2640,
+    "endMs": 3040,
+    "timestampMs": 2840,
+    "confidence": null
+   },
+   {
+    "text": " five",
+    "startMs": 3120,
+    "endMs": 3360,
+    "timestampMs": 3240,
+    "confidence": null
+   },
+   {
+    "text": " suppliers…",
+    "startMs": 3440,
+    "endMs": 4560,
+    "timestampMs": 4000,
+    "confidence": null
+   },
+   {
+    "text": " and",
+    "startMs": 4640,
+    "endMs": 4720,
+    "timestampMs": 4680,
+    "confidence": null
+   },
+   {
+    "text": " waits.",
+    "startMs": 4800,
+    "endMs": 5600,
+    "timestampMs": 5200,
+    "confidence": null
+   }
+  ]
+ },
+ "lost": {
+  "durationMs": 3600,
+  "words": [
+   {
+    "text": "By",
+    "startMs": 0,
+    "endMs": 160,
+    "timestampMs": 80,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 200,
+    "endMs": 240,
+    "timestampMs": 220,
+    "confidence": null
+   },
+   {
+    "text": " time",
+    "startMs": 320,
+    "endMs": 560,
+    "timestampMs": 440,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 600,
+    "endMs": 640,
+    "timestampMs": 620,
+    "confidence": null
+   },
+   {
+    "text": " prices",
+    "startMs": 720,
+    "endMs": 1040,
+    "timestampMs": 880,
+    "confidence": null
+   },
+   {
+    "text": " are",
+    "startMs": 1120,
+    "endMs": 1200,
+    "timestampMs": 1160,
+    "confidence": null
+   },
+   {
+    "text": " in,",
+    "startMs": 1280,
+    "endMs": 1840,
+    "timestampMs": 1560,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 1920,
+    "endMs": 2000,
+    "timestampMs": 1960,
+    "confidence": null
+   },
+   {
+    "text": " customer",
+    "startMs": 2200,
+    "endMs": 2400,
+    "timestampMs": 2300,
+    "confidence": null
+   },
+   {
+    "text": " has",
+    "startMs": 2480,
+    "endMs": 2640,
+    "timestampMs": 2560,
+    "confidence": null
+   },
+   {
+    "text": " moved",
+    "startMs": 2720,
+    "endMs": 2880,
+    "timestampMs": 2800,
+    "confidence": null
+   },
+   {
+    "text": " on.",
+    "startMs": 2960,
+    "endMs": 3600,
+    "timestampMs": 3280,
+    "confidence": null
+   }
+  ]
+ },
+ "turn": {
+  "durationMs": 3520,
+  "words": [
+   {
+    "text": "Meet",
+    "startMs": 0,
+    "endMs": 240,
+    "timestampMs": 120,
+    "confidence": null
+   },
+   {
+    "text": " Marsa.",
+    "startMs": 320,
+    "endMs": 880,
+    "timestampMs": 600,
+    "confidence": null
+   },
+   {
+    "text": " An",
+    "startMs": 1280,
+    "endMs": 1440,
+    "timestampMs": 1360,
+    "confidence": null
+   },
+   {
+    "text": " AI",
+    "startMs": 1520,
+    "endMs": 1760,
+    "timestampMs": 1640,
+    "confidence": null
+   },
+   {
+    "text": " crew",
+    "startMs": 1920,
+    "endMs": 2160,
+    "timestampMs": 2040,
+    "confidence": null
+   },
+   {
+    "text": " for",
+    "startMs": 2240,
+    "endMs": 2320,
+    "timestampMs": 2280,
+    "confidence": null
+   },
+   {
+    "text": " freight",
+    "startMs": 2400,
+    "endMs": 2640,
+    "timestampMs": 2520,
+    "confidence": null
+   },
+   {
+    "text": " forwarders.",
+    "startMs": 2720,
+    "endMs": 3520,
+    "timestampMs": 3120,
+    "confidence": null
+   }
+  ]
+ },
+ "rfq": {
+  "durationMs": 3840,
+  "words": [
+   {
+    "text": "The",
+    "startMs": 0,
+    "endMs": 160,
+    "timestampMs": 80,
+    "confidence": null
+   },
+   {
+    "text": " Pricing",
+    "startMs": 240,
+    "endMs": 560,
+    "timestampMs": 400,
+    "confidence": null
+   },
+   {
+    "text": " Officer",
+    "startMs": 640,
+    "endMs": 1040,
+    "timestampMs": 840,
+    "confidence": null
+   },
+   {
+    "text": " reads",
+    "startMs": 1120,
+    "endMs": 1440,
+    "timestampMs": 1280,
+    "confidence": null
+   },
+   {
+    "text": " every",
+    "startMs": 1600,
+    "endMs": 1840,
+    "timestampMs": 1720,
+    "confidence": null
+   },
+   {
+    "text": " request",
+    "startMs": 2120,
+    "endMs": 2400,
+    "timestampMs": 2260,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 2520,
+    "endMs": 2640,
+    "timestampMs": 2580,
+    "confidence": null
+   },
+   {
+    "text": " moment",
+    "startMs": 2720,
+    "endMs": 2960,
+    "timestampMs": 2840,
+    "confidence": null
+   },
+   {
+    "text": " it",
+    "startMs": 3040,
+    "endMs": 3120,
+    "timestampMs": 3080,
+    "confidence": null
+   },
+   {
+    "text": " lands.",
+    "startMs": 3360,
+    "endMs": 3840,
+    "timestampMs": 3600,
+    "confidence": null
+   }
+  ]
+ },
+ "rates": {
+  "durationMs": 5040,
+  "words": [
+   {
+    "text": "The",
+    "startMs": 0,
+    "endMs": 80,
+    "timestampMs": 40,
+    "confidence": null
+   },
+   {
+    "text": " Procurement",
+    "startMs": 160,
+    "endMs": 640,
+    "timestampMs": 400,
+    "confidence": null
+   },
+   {
+    "text": " Officer",
+    "startMs": 720,
+    "endMs": 1200,
+    "timestampMs": 960,
+    "confidence": null
+   },
+   {
+    "text": " asks",
+    "startMs": 1280,
+    "endMs": 1600,
+    "timestampMs": 1440,
+    "confidence": null
+   },
+   {
+    "text": " your",
+    "startMs": 1720,
+    "endMs": 1840,
+    "timestampMs": 1780,
+    "confidence": null
+   },
+   {
+    "text": " own",
+    "startMs": 1920,
+    "endMs": 2080,
+    "timestampMs": 2000,
+    "confidence": null
+   },
+   {
+    "text": " suppliers,",
+    "startMs": 2160,
+    "endMs": 3040,
+    "timestampMs": 2600,
+    "confidence": null
+   },
+   {
+    "text": " and",
+    "startMs": 3160,
+    "endMs": 3280,
+    "timestampMs": 3220,
+    "confidence": null
+   },
+   {
+    "text": " chases",
+    "startMs": 3360,
+    "endMs": 3760,
+    "timestampMs": 3560,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 3840,
+    "endMs": 3920,
+    "timestampMs": 3880,
+    "confidence": null
+   },
+   {
+    "text": " quiet",
+    "startMs": 4000,
+    "endMs": 4240,
+    "timestampMs": 4120,
+    "confidence": null
+   },
+   {
+    "text": " ones…",
+    "startMs": 4400,
+    "endMs": 5040,
+    "timestampMs": 4720,
+    "confidence": null
+   }
+  ]
+ },
+ "compare": {
+  "durationMs": 5680,
+  "words": [
+   {
+    "text": "…then",
+    "startMs": 0,
+    "endMs": 240,
+    "timestampMs": 120,
+    "confidence": null
+   },
+   {
+    "text": " lines",
+    "startMs": 320,
+    "endMs": 560,
+    "timestampMs": 440,
+    "confidence": null
+   },
+   {
+    "text": " up",
+    "startMs": 640,
+    "endMs": 880,
+    "timestampMs": 760,
+    "confidence": null
+   },
+   {
+    "text": " every",
+    "startMs": 1040,
+    "endMs": 1200,
+    "timestampMs": 1120,
+    "confidence": null
+   },
+   {
+    "text": " offer,",
+    "startMs": 1280,
+    "endMs": 1920,
+    "timestampMs": 1600,
+    "confidence": null
+   },
+   {
+    "text": " all-in,",
+    "startMs": 2080,
+    "endMs": 2800,
+    "timestampMs": 2440,
+    "confidence": null
+   },
+   {
+    "text": " in",
+    "startMs": 2880,
+    "endMs": 2960,
+    "timestampMs": 2920,
+    "confidence": null
+   },
+   {
+    "text": " dirhams,",
+    "startMs": 3040,
+    "endMs": 3840,
+    "timestampMs": 3440,
+    "confidence": null
+   },
+   {
+    "text": " with",
+    "startMs": 3960,
+    "endMs": 4080,
+    "timestampMs": 4020,
+    "confidence": null
+   },
+   {
+    "text": " anything",
+    "startMs": 4160,
+    "endMs": 4560,
+    "timestampMs": 4360,
+    "confidence": null
+   },
+   {
+    "text": " missing",
+    "startMs": 4720,
+    "endMs": 4880,
+    "timestampMs": 4800,
+    "confidence": null
+   },
+   {
+    "text": " flagged.",
+    "startMs": 4960,
+    "endMs": 5680,
+    "timestampMs": 5320,
+    "confidence": null
+   }
+  ]
+ },
+ "quote": {
+  "durationMs": 3760,
+  "words": [
+   {
+    "text": "You",
+    "startMs": 0,
+    "endMs": 160,
+    "timestampMs": 80,
+    "confidence": null
+   },
+   {
+    "text": " pick",
+    "startMs": 240,
+    "endMs": 400,
+    "timestampMs": 320,
+    "confidence": null
+   },
+   {
+    "text": " one.",
+    "startMs": 480,
+    "endMs": 920,
+    "timestampMs": 700,
+    "confidence": null
+   },
+   {
+    "text": " Marsa",
+    "startMs": 1120,
+    "endMs": 1520,
+    "timestampMs": 1320,
+    "confidence": null
+   },
+   {
+    "text": " drafts",
+    "startMs": 1680,
+    "endMs": 1920,
+    "timestampMs": 1800,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 1960,
+    "endMs": 2000,
+    "timestampMs": 1980,
+    "confidence": null
+   },
+   {
+    "text": " quote.",
+    "startMs": 2080,
+    "endMs": 2600,
+    "timestampMs": 2340,
+    "confidence": null
+   },
+   {
+    "text": " You",
+    "startMs": 2800,
+    "endMs": 2960,
+    "timestampMs": 2880,
+    "confidence": null
+   },
+   {
+    "text": " approve.",
+    "startMs": 3200,
+    "endMs": 3760,
+    "timestampMs": 3480,
+    "confidence": null
+   }
+  ]
+ },
+ "won": {
+  "durationMs": 1360,
+  "words": [
+   {
+    "text": "Job",
+    "startMs": 0,
+    "endMs": 480,
+    "timestampMs": 240,
+    "confidence": null
+   },
+   {
+    "text": " won.",
+    "startMs": 640,
+    "endMs": 1360,
+    "timestampMs": 1000,
+    "confidence": null
+   }
+  ]
+ },
+ "docs": {
+  "durationMs": 4560,
+  "words": [
+   {
+    "text": "The",
+    "startMs": 0,
+    "endMs": 160,
+    "timestampMs": 80,
+    "confidence": null
+   },
+   {
+    "text": " Documentation",
+    "startMs": 560,
+    "endMs": 960,
+    "timestampMs": 760,
+    "confidence": null
+   },
+   {
+    "text": " Officer",
+    "startMs": 1040,
+    "endMs": 1440,
+    "timestampMs": 1240,
+    "confidence": null
+   },
+   {
+    "text": " checks",
+    "startMs": 1520,
+    "endMs": 1840,
+    "timestampMs": 1680,
+    "confidence": null
+   },
+   {
+    "text": " every",
+    "startMs": 2000,
+    "endMs": 2240,
+    "timestampMs": 2120,
+    "confidence": null
+   },
+   {
+    "text": " document,",
+    "startMs": 2320,
+    "endMs": 3120,
+    "timestampMs": 2720,
+    "confidence": null
+   },
+   {
+    "text": " before",
+    "startMs": 3280,
+    "endMs": 3440,
+    "timestampMs": 3360,
+    "confidence": null
+   },
+   {
+    "text": " customs",
+    "startMs": 3520,
+    "endMs": 3920,
+    "timestampMs": 3720,
+    "confidence": null
+   },
+   {
+    "text": " does.",
+    "startMs": 4000,
+    "endMs": 4560,
+    "timestampMs": 4280,
+    "confidence": null
+   }
+  ]
+ },
+ "watch": {
+  "durationMs": 4320,
+  "words": [
+   {
+    "text": "When",
+    "startMs": 0,
+    "endMs": 160,
+    "timestampMs": 80,
+    "confidence": null
+   },
+   {
+    "text": " a",
+    "startMs": 200,
+    "endMs": 240,
+    "timestampMs": 220,
+    "confidence": null
+   },
+   {
+    "text": " carrier",
+    "startMs": 320,
+    "endMs": 720,
+    "timestampMs": 520,
+    "confidence": null
+   },
+   {
+    "text": " changes",
+    "startMs": 800,
+    "endMs": 1120,
+    "timestampMs": 960,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 1200,
+    "endMs": 1240,
+    "timestampMs": 1220,
+    "confidence": null
+   },
+   {
+    "text": " rules,",
+    "startMs": 1280,
+    "endMs": 2080,
+    "timestampMs": 1680,
+    "confidence": null
+   },
+   {
+    "text": " Marsa",
+    "startMs": 2160,
+    "endMs": 2560,
+    "timestampMs": 2360,
+    "confidence": null
+   },
+   {
+    "text": " shows",
+    "startMs": 2640,
+    "endMs": 2960,
+    "timestampMs": 2800,
+    "confidence": null
+   },
+   {
+    "text": " which",
+    "startMs": 3040,
+    "endMs": 3200,
+    "timestampMs": 3120,
+    "confidence": null
+   },
+   {
+    "text": " jobs",
+    "startMs": 3280,
+    "endMs": 3600,
+    "timestampMs": 3440,
+    "confidence": null
+   },
+   {
+    "text": " are",
+    "startMs": 3680,
+    "endMs": 3760,
+    "timestampMs": 3720,
+    "confidence": null
+   },
+   {
+    "text": " hit.",
+    "startMs": 3920,
+    "endMs": 4320,
+    "timestampMs": 4120,
+    "confidence": null
+   }
+  ]
+ },
+ "bills": {
+  "durationMs": 4640,
+  "words": [
+   {
+    "text": "When",
+    "startMs": 0,
+    "endMs": 160,
+    "timestampMs": 80,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 200,
+    "endMs": 240,
+    "timestampMs": 220,
+    "confidence": null
+   },
+   {
+    "text": " bills",
+    "startMs": 320,
+    "endMs": 560,
+    "timestampMs": 440,
+    "confidence": null
+   },
+   {
+    "text": " arrive,",
+    "startMs": 680,
+    "endMs": 1280,
+    "timestampMs": 980,
+    "confidence": null
+   },
+   {
+    "text": " it",
+    "startMs": 1360,
+    "endMs": 1440,
+    "timestampMs": 1400,
+    "confidence": null
+   },
+   {
+    "text": " catches",
+    "startMs": 1560,
+    "endMs": 1840,
+    "timestampMs": 1700,
+    "confidence": null
+   },
+   {
+    "text": " overcharges,",
+    "startMs": 1920,
+    "endMs": 2800,
+    "timestampMs": 2360,
+    "confidence": null
+   },
+   {
+    "text": " and",
+    "startMs": 2920,
+    "endMs": 3040,
+    "timestampMs": 2980,
+    "confidence": null
+   },
+   {
+    "text": " costs",
+    "startMs": 3240,
+    "endMs": 3480,
+    "timestampMs": 3360,
+    "confidence": null
+   },
+   {
+    "text": " you",
+    "startMs": 3520,
+    "endMs": 3600,
+    "timestampMs": 3560,
+    "confidence": null
+   },
+   {
+    "text": " forgot",
+    "startMs": 3760,
+    "endMs": 3920,
+    "timestampMs": 3840,
+    "confidence": null
+   },
+   {
+    "text": " to",
+    "startMs": 4000,
+    "endMs": 4080,
+    "timestampMs": 4040,
+    "confidence": null
+   },
+   {
+    "text": " bill.",
+    "startMs": 4240,
+    "endMs": 4640,
+    "timestampMs": 4440,
+    "confidence": null
+   }
+  ]
+ },
+ "brief": {
+  "durationMs": 3760,
+  "words": [
+   {
+    "text": "And",
+    "startMs": 0,
+    "endMs": 240,
+    "timestampMs": 120,
+    "confidence": null
+   },
+   {
+    "text": " every",
+    "startMs": 320,
+    "endMs": 560,
+    "timestampMs": 440,
+    "confidence": null
+   },
+   {
+    "text": " morning,",
+    "startMs": 640,
+    "endMs": 1200,
+    "timestampMs": 920,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 1280,
+    "endMs": 1360,
+    "timestampMs": 1320,
+    "confidence": null
+   },
+   {
+    "text": " owner",
+    "startMs": 1440,
+    "endMs": 1680,
+    "timestampMs": 1560,
+    "confidence": null
+   },
+   {
+    "text": " gets",
+    "startMs": 1760,
+    "endMs": 1920,
+    "timestampMs": 1840,
+    "confidence": null
+   },
+   {
+    "text": " the",
+    "startMs": 2000,
+    "endMs": 2080,
+    "timestampMs": 2040,
+    "confidence": null
+   },
+   {
+    "text": " day",
+    "startMs": 2240,
+    "endMs": 2400,
+    "timestampMs": 2320,
+    "confidence": null
+   },
+   {
+    "text": " in",
+    "startMs": 2480,
+    "endMs": 2720,
+    "timestampMs": 2600,
+    "confidence": null
+   },
+   {
+    "text": " one",
+    "startMs": 2800,
+    "endMs": 2880,
+    "timestampMs": 2840,
+    "confidence": null
+   },
+   {
+    "text": " message.",
+    "startMs": 2960,
+    "endMs": 3760,
+    "timestampMs": 3360,
+    "confidence": null
+   }
+  ]
+ },
+ "trust": {
+  "durationMs": 4080,
+  "words": [
+   {
+    "text": "Nothing",
+    "startMs": 0,
+    "endMs": 400,
+    "timestampMs": 200,
+    "confidence": null
+   },
+   {
+    "text": " goes",
+    "startMs": 480,
+    "endMs": 720,
+    "timestampMs": 600,
+    "confidence": null
+   },
+   {
+    "text": " out",
+    "startMs": 840,
+    "endMs": 960,
+    "timestampMs": 900,
+    "confidence": null
+   },
+   {
+    "text": " without",
+    "startMs": 1120,
+    "endMs": 1280,
+    "timestampMs": 1200,
+    "confidence": null
+   },
+   {
+    "text": " your",
+    "startMs": 1440,
+    "endMs": 1600,
+    "timestampMs": 1520,
+    "confidence": null
+   },
+   {
+    "text": " OK.",
+    "startMs": 1680,
+    "endMs": 2240,
+    "timestampMs": 1960,
+    "confidence": null
+   },
+   {
+    "text": " It",
+    "startMs": 2640,
+    "endMs": 2720,
+    "timestampMs": 2680,
+    "confidence": null
+   },
+   {
+    "text": " works",
+    "startMs": 2800,
+    "endMs": 3040,
+    "timestampMs": 2920,
+    "confidence": null
+   },
+   {
+    "text": " with",
+    "startMs": 3120,
+    "endMs": 3200,
+    "timestampMs": 3160,
+    "confidence": null
+   },
+   {
+    "text": " your",
+    "startMs": 3280,
+    "endMs": 3360,
+    "timestampMs": 3320,
+    "confidence": null
+   },
+   {
+    "text": " tools.",
+    "startMs": 3600,
+    "endMs": 4080,
+    "timestampMs": 3840,
+    "confidence": null
+   }
+  ]
+ },
+ "end": {
+  "durationMs": 6160,
+  "words": [
+   {
+    "text": "Marsa.",
+    "startMs": 0,
+    "endMs": 560,
+    "timestampMs": 280,
+    "confidence": null
+   },
+   {
+    "text": " Faster",
+    "startMs": 1040,
+    "endMs": 1360,
+    "timestampMs": 1200,
+    "confidence": null
+   },
+   {
+    "text": " quotes.",
+    "startMs": 1520,
+    "endMs": 2120,
+    "timestampMs": 1820,
+    "confidence": null
+   },
+   {
+    "text": " Fewer",
+    "startMs": 2320,
+    "endMs": 2560,
+    "timestampMs": 2440,
+    "confidence": null
+   },
+   {
+    "text": " mistakes.",
+    "startMs": 2640,
+    "endMs": 3440,
+    "timestampMs": 3040,
+    "confidence": null
+   },
+   {
+    "text": " Book",
+    "startMs": 3680,
+    "endMs": 3840,
+    "timestampMs": 3760,
+    "confidence": null
+   },
+   {
+    "text": " a",
+    "startMs": 3920,
+    "endMs": 3960,
+    "timestampMs": 3940,
+    "confidence": null
+   },
+   {
+    "text": " demo",
+    "startMs": 4000,
+    "endMs": 4400,
+    "timestampMs": 4200,
+    "confidence": null
+   },
+   {
+    "text": " at",
+    "startMs": 4480,
+    "endMs": 4640,
+    "timestampMs": 4560,
+    "confidence": null
+   },
+   {
+    "text": " usemarsa.com",
+    "startMs": 4720,
+    "endMs": 6160,
+    "timestampMs": 5440,
+    "confidence": null
+   }
+  ]
+ }
+}

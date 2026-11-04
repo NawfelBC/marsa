@@ -1,0 +1,94 @@
+{
+ "key": "4822c575d7ab69a0",
+ "id": "rates",
+ "text": "The Procurement Officer asks your own suppliers, and chases the quiet ones…",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 5040,
+ "words": [
+  {
+   "text": "The",
+   "startMs": 0,
+   "endMs": 80,
+   "timestampMs": 40,
+   "confidence": null
+  },
+  {
+   "text": " Procurement",
+   "startMs": 160,
+   "endMs": 640,
+   "timestampMs": 400,
+   "confidence": null
+  },
+  {
+   "text": " Officer",
+   "startMs": 720,
+   "endMs": 1200,
+   "timestampMs": 960,
+   "confidence": null
+  },
+  {
+   "text": " asks",
+   "startMs": 1280,
+   "endMs": 1600,
+   "timestampMs": 1440,
+   "confidence": null
+  },
+  {
+   "text": " your",
+   "startMs": 1720,
+   "endMs": 1840,
+   "timestampMs": 1780,
+   "confidence": null
+  },
+  {
+   "text": " own",
+   "startMs": 1920,
+   "endMs": 2080,
+   "timestampMs": 2000,
+   "confidence": null
+  },
+  {
+   "text": " suppliers,",
+   "startMs": 2160,
+   "endMs": 3040,
+   "timestampMs": 2600,
+   "confidence": null
+  },
+  {
+   "text": " and",
+   "startMs": 3160,
+   "endMs": 3280,
+   "timestampMs": 3220,
+   "confidence": null
+  },
+  {
+   "text": " chases",
+   "startMs": 3360,
+   "endMs": 3760,
+   "timestampMs": 3560,
+   "confidence": null
+  },
+  {
+   "text": " the",
+   "startMs": 3840,
+   "endMs": 3920,
+   "timestampMs": 3880,
+   "confidence": null
+  },
+  {
+   "text": " quiet",
+   "startMs": 4000,
+   "endMs": 4240,
+   "timestampMs": 4120,
+   "confidence": null
+  },
+  {
+   "text": " ones…",
+   "startMs": 4400,
+   "endMs": 5040,
+   "timestampMs": 4720,
+   "confidence": null
+  }
+ ]
+}

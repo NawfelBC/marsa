@@ -1,0 +1,59 @@
+{
+ "key": "4e58cd2b9a84cf93",
+ "id": "calm",
+ "text": "Every freight quote starts the same way.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 2480,
+ "words": [
+  {
+   "text": "Every",
+   "startMs": 0,
+   "endMs": 320,
+   "timestampMs": 160,
+   "confidence": null
+  },
+  {
+   "text": " freight",
+   "startMs": 400,
+   "endMs": 640,
+   "timestampMs": 520,
+   "confidence": null
+  },
+  {
+   "text": " quote",
+   "startMs": 720,
+   "endMs": 1040,
+   "timestampMs": 880,
+   "confidence": null
+  },
+  {
+   "text": " starts",
+   "startMs": 1200,
+   "endMs": 1360,
+   "timestampMs": 1280,
+   "confidence": null
+  },
+  {
+   "text": " the",
+   "startMs": 1440,
+   "endMs": 1520,
+   "timestampMs": 1480,
+   "confidence": null
+  },
+  {
+   "text": " same",
+   "startMs": 1600,
+   "endMs": 1840,
+   "timestampMs": 1720,
+   "confidence": null
+  },
+  {
+   "text": " way.",
+   "startMs": 1920,
+   "endMs": 2480,
+   "timestampMs": 2200,
+   "confidence": null
+  }
+ ]
+}

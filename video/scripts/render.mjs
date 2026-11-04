@@ -1,5 +1,6 @@
 // Renders both formats to out/, then normalises the audio to −14 LUFS (AAC) and checks the size budget.
-// Usage (from video/): node scripts/render.mjs [--only 16x9|9x16]
+// Usage (from video/): node scripts/render.mjs [--launch] [--only 16x9|9x16]
+// --launch renders the launch video (Launch16x9 / Launch9x16, public/music-launch.mp3) instead of the demo.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -11,20 +12,29 @@ const VIDEO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(VIDEO, 'out');
 const MAX_BYTES = 20 * 1024 * 1024;
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+const launch = process.argv.includes('--launch');
+const track = launch ? 'music-launch.mp3' : 'music.mp3';
 
 spawnSync('node', [join(VIDEO, 'scripts/sfx.mjs')], { stdio: 'inherit' });
-// Our own track (scripts/music.mjs) unless a music.mp3 was put there by hand.
-spawnSync('node', [join(VIDEO, 'scripts/music.mjs')], { stdio: 'inherit' });
-const music = existsSync(join(VIDEO, 'public/music.mp3'));
-if (!music) console.warn('No public/music.mp3: rendering with the effects only (see README › Music).');
+// Our own track (scripts/music.mjs) unless one was put there by hand.
+spawnSync('node', [join(VIDEO, 'scripts/music.mjs'), ...(launch ? ['--launch'] : [])], { stdio: 'inherit' });
+const music = existsSync(join(VIDEO, 'public', track));
+if (!music) console.warn(`No public/${track}: rendering with the effects only (see README › Music).`);
 
 mkdirSync(OUT, { recursive: true });
 const serveUrl = await bundle({ entryPoint: join(VIDEO, 'src/index.ts') });
 
-const targets = [
-  { id: 'Demo16x9', file: 'marsa-demo-16x9.mp4' },
-  { id: 'Demo9x16', file: 'marsa-demo-9x16.mp4' },
-].filter((t) => !only || t.file.includes(only));
+const targets = (
+  launch
+    ? [
+        { id: 'Launch16x9', file: 'marsa-launch-16x9.mp4' },
+        { id: 'Launch9x16', file: 'marsa-launch-9x16.mp4' },
+      ]
+    : [
+        { id: 'Demo16x9', file: 'marsa-demo-16x9.mp4' },
+        { id: 'Demo9x16', file: 'marsa-demo-9x16.mp4' },
+      ]
+).filter((t) => !only || t.file.includes(only));
 
 for (const t of targets) {
   const inputProps = { music };

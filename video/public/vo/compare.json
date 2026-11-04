@@ -1,0 +1,94 @@
+{
+ "key": "1188f994af67e905",
+ "id": "compare",
+ "text": "…then lines up every offer, all-in, in dirhams, with anything missing flagged.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 5680,
+ "words": [
+  {
+   "text": "…then",
+   "startMs": 0,
+   "endMs": 240,
+   "timestampMs": 120,
+   "confidence": null
+  },
+  {
+   "text": " lines",
+   "startMs": 320,
+   "endMs": 560,
+   "timestampMs": 440,
+   "confidence": null
+  },
+  {
+   "text": " up",
+   "startMs": 640,
+   "endMs": 880,
+   "timestampMs": 760,
+   "confidence": null
+  },
+  {
+   "text": " every",
+   "startMs": 1040,
+   "endMs": 1200,
+   "timestampMs": 1120,
+   "confidence": null
+  },
+  {
+   "text": " offer,",
+   "startMs": 1280,
+   "endMs": 1920,
+   "timestampMs": 1600,
+   "confidence": null
+  },
+  {
+   "text": " all-in,",
+   "startMs": 2080,
+   "endMs": 2800,
+   "timestampMs": 2440,
+   "confidence": null
+  },
+  {
+   "text": " in",
+   "startMs": 2880,
+   "endMs": 2960,
+   "timestampMs": 2920,
+   "confidence": null
+  },
+  {
+   "text": " dirhams,",
+   "startMs": 3040,
+   "endMs": 3840,
+   "timestampMs": 3440,
+   "confidence": null
+  },
+  {
+   "text": " with",
+   "startMs": 3960,
+   "endMs": 4080,
+   "timestampMs": 4020,
+   "confidence": null
+  },
+  {
+   "text": " anything",
+   "startMs": 4160,
+   "endMs": 4560,
+   "timestampMs": 4360,
+   "confidence": null
+  },
+  {
+   "text": " missing",
+   "startMs": 4720,
+   "endMs": 4880,
+   "timestampMs": 4800,
+   "confidence": null
+  },
+  {
+   "text": " flagged.",
+   "startMs": 4960,
+   "endMs": 5680,
+   "timestampMs": 5320,
+   "confidence": null
+  }
+ ]
+}

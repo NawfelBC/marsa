@@ -36,6 +36,21 @@ if (samples) {
     if (line.enabled === false || (only && !only.includes(line.id))) continue;
     await generate(line, VOICE, join(VIDEO, 'public/vo', line.id));
   }
+  writeIndex();
+}
+
+/** src/launch/vo.json: every enabled line's duration and words, which the timeline is built from. */
+function writeIndex() {
+  const index = {};
+  for (const line of LINES) {
+    const path = join(VIDEO, 'public/vo', `${line.id}.json`);
+    if (line.enabled === false || !existsSync(path)) continue;
+    const { durationMs, words, text } = JSON.parse(readFileSync(path, 'utf8'));
+    if (text !== line.text) continue; // stale: the line changed but was not regenerated (--only)
+    index[line.id] = { durationMs, words };
+  }
+  writeFileSync(join(VIDEO, 'src/launch/vo.json'), `${JSON.stringify(index, null, 1)}\n`);
+  console.log(`src/launch/vo.json: ${Object.keys(index).length} lines`);
 }
 
 async function generate(line, voice, base) {

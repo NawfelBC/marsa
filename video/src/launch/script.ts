@@ -10,15 +10,15 @@ export interface VoLine {
   text: string;
   /** Spoken words shown differently in the captions ("usemarsa dot com" → "usemarsa.com"). */
   show?: Array<{ say: string; as: string }>;
-  /** Off while the feature it describes isn't in the app (Disruption Watch until M16 lands). */
+  /** Off while the feature it describes is dropped from the video. */
   enabled?: boolean;
 }
 
 /** ElevenLabs settings for every line: part of the cache key, so a change regenerates everything. */
 export const VOICE = {
-  /** Picked from the scene 5 samples (README › Voice). */
-  voiceId: '',
-  modelId: 'eleven_multilingual_v2',
+  /** Brian (premade), picked from the scene 5 samples on 2026-11-05 (README › Voice). */
+  voiceId: 'nPczCjzI2devNBz1zQrb',
+  modelId: 'eleven_v4',
   outputFormat: 'mp3_44100_128',
   // A little slower than default: many viewers are not native English speakers.
   settings: { stability: 0.5, similarity_boost: 0.75, style: 0.2, use_speaker_boost: true, speed: 0.95 },
@@ -42,7 +42,7 @@ export const LINES: VoLine[] = [
   {
     id: 'rates',
     scene: 8,
-    text: 'The Procurement Officer asks your own suppliers, and chases the ones who go quiet…',
+    text: 'The Procurement Officer asks your own suppliers, and chases the quiet ones…',
   },
   {
     id: 'compare',
@@ -54,20 +54,19 @@ export const LINES: VoLine[] = [
   {
     id: 'docs',
     scene: 12,
-    text: 'The Documentation Officer checks every invoice, packing list and bill of lading, before customs does.',
+    text: 'The Documentation Officer checks every document, before customs does.',
   },
   {
     id: 'watch',
     scene: 13,
     text: 'When a carrier changes the rules, Marsa shows which jobs are hit.',
-    enabled: false,
   },
   { id: 'bills', scene: 14, text: 'When the bills arrive, it catches overcharges, and costs you forgot to bill.' },
   { id: 'brief', scene: 15, text: 'And every morning, the owner gets the day in one message.' },
   {
     id: 'trust',
     scene: 16,
-    text: 'Nothing goes out without your OK. And it works with the tools you already use.',
+    text: 'Nothing goes out without your OK. It works with your tools.',
   },
   {
     id: 'end',

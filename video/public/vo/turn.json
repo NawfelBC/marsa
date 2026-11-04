@@ -1,0 +1,66 @@
+{
+ "key": "95193a664ebec0d3",
+ "id": "turn",
+ "text": "Meet Marsa. An AI crew for freight forwarders.",
+ "voiceId": "nPczCjzI2devNBz1zQrb",
+ "model": "eleven_v4",
+ "durationMs": 3520,
+ "words": [
+  {
+   "text": "Meet",
+   "startMs": 0,
+   "endMs": 240,
+   "timestampMs": 120,
+   "confidence": null
+  },
+  {
+   "text": " Marsa.",
+   "startMs": 320,
+   "endMs": 880,
+   "timestampMs": 600,
+   "confidence": null
+  },
+  {
+   "text": " An",
+   "startMs": 1280,
+   "endMs": 1440,
+   "timestampMs": 1360,
+   "confidence": null
+  },
+  {
+   "text": " AI",
+   "startMs": 1520,
+   "endMs": 1760,
+   "timestampMs": 1640,
+   "confidence": null
+  },
+  {
+   "text": " crew",
+   "startMs": 1920,
+   "endMs": 2160,
+   "timestampMs": 2040,
+   "confidence": null
+  },
+  {
+   "text": " for",
+   "startMs": 2240,
+   "endMs": 2320,
+   "timestampMs": 2280,
+   "confidence": null
+  },
+  {
+   "text": " freight",
+   "startMs": 2400,
+   "endMs": 2640,
+   "timestampMs": 2520,
+   "confidence": null
+  },
+  {
+   "text": " forwarders.",
+   "startMs": 2720,
+   "endMs": 3520,
+   "timestampMs": 3120,
+   "confidence": null
+  }
+ ]
+}

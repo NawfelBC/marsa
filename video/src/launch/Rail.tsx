@@ -32,11 +32,11 @@ function keys(): Array<{ at: number; p: number }> {
     { at: at('quote'), p: 2 },
     { at: at('won', 0.6), p: 3 },
     { at: at('docs'), p: 4 },
-    // Transit, customs and delivery go by in a second; invoicing is where the bills scene lands.
-    { at: at('bills'), p: 5 },
-    { at: at('bills', 0.4), p: 6 },
-    { at: at('bills', 0.8), p: 7 },
-    { at: at('bills', 1.2), p: 8 },
+    { at: at('watch'), p: 5 },
+    // Customs and delivery go by in a second; invoicing is where the bills scene lands.
+    { at: at('bills'), p: 6 },
+    { at: at('bills', 0.4), p: 7 },
+    { at: at('bills', 0.8), p: 8 },
   ];
 }
 
