@@ -1,0 +1,60 @@
+{
+  "promptKey": "advisory.extract",
+  "promptVersion": 1,
+  "key": "edfbc14b82a7f6f3b3c19a6798cc88526c450b3b85d595aade4993980359dbc5",
+  "inputPreview": "{\"attachmentsText\":null,\"from\":null,\"subject\":null,\"text\":\"Meridian Container Line newsletter: meet our team at the Breakbulk Middle East exhibition in Dubai next month. Visit stand 4C for coffee.\",\"today\":\"2026-10-27\"}",
+  "response": {
+    "data": {
+      "isAdvisory": false,
+      "carrier": {
+        "value": "Meridian Container Line",
+        "confidence": 1,
+        "source": {
+          "quote": "Meridian Container Line newsletter",
+          "page": null
+        }
+      },
+      "title": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "advisoryDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "effectiveDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "items": [],
+      "confidence": 1
+    },
+    "rawText": "{\n  \"isAdvisory\": false,\n  \"carrier\": {\n    \"value\": \"Meridian Container Line\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Meridian Container Line newsletter\",\n      \"page\": null\n    }\n  },\n  \"title\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"advisoryDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"effectiveDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"items\": [],\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 898,
+    "outputTokens": 221
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:56:29.896Z",
+  "latencyMs": 1356,
+  "input": {
+    "attachmentsText": null,
+    "from": null,
+    "subject": null,
+    "text": "Meridian Container Line newsletter: meet our team at the Breakbulk Middle East exhibition in Dubai next month. Visit stand 4C for coffee.",
+    "today": "2026-10-27"
+  }
+}

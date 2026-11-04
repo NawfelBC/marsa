@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   advisoryPlaces,
   impactHeadline,
+  isAdvisoryEmail,
   matchAdvisory,
   sameCarrier,
   surchargeLines,
@@ -154,6 +155,7 @@ describe('who an advisory affects (B264)', () => {
       etd: '2026-11-03',
       originCode: 'AEJEA',
       destinationCode: 'INNSA',
+      containers: [{ type: '20GP', count: 1 }],
     });
     const r = matchAdvisory(
       advisory([item({}), port]),
@@ -228,7 +230,9 @@ describe('who an advisory affects (B264)', () => {
       advisory([item({ ports: [] })]),
       {
         quotes: [quote({}), quote({ id: 'q2', number: 'Q-1182' })],
-        shipments: [shipment({ departed: false, etd: '2026-11-05' })],
+        shipments: [
+          shipment({ departed: false, etd: '2026-11-05', containers: [{ type: '20GP', count: 1 }] }),
+        ],
         offers: [offer({})],
       },
       ctx,
@@ -323,5 +327,30 @@ describe('the places an advisory names (B264)', () => {
     expect(matchAdvisory(advisory([item({ ports: [], unplaced: ['Upper Gulf'] })]), subjects, ctx)).toEqual(
       [],
     );
+  });
+});
+
+describe('an advisory email, by code (B264)', () => {
+  it.each<[string, string, string | null, boolean]>([
+    ['Customer Advisory: Emergency Operations Surcharge', 'EOS USD 150 per 20ft', null, true],
+    ['Operational update', 'Jebel Ali calls omitted on the AGX service', 'carrier', true],
+    ['Weekly newsletter', 'Read our customer advisory archive', null, false],
+    ['RE: [RR-1002] Rate request', 'Ocean freight USD 1,100, BAF included', 'carrier', false],
+    ['Hello', 'Please see the service update: bookings suspended to Umm Qasr', 'carrier', true],
+    ['Hello', 'Please see the service update: bookings suspended to Umm Qasr', 'customer', false],
+  ])('%s → %s', (subject, body, senderKind, expected) => {
+    expect(isAdvisoryEmail({ subject, body, senderKind })).toBe(expected);
+  });
+});
+
+describe('a surcharge for another size', () => {
+  it("does not touch a job of 20' boxes only", () => {
+    const r = matchAdvisory(
+      advisory([item({}), item({ amountMinor: 30_000, basis: 'per_40' })]),
+      { quotes: [quote({})], shipments: [], offers: [] },
+      ctx,
+    );
+    expect(r[0]!.reasons).toEqual(["Emergency Operations Surcharge USD 150 per 20' from 1 Nov"]);
+    expect(r[0]!.items).toEqual([0]);
   });
 });

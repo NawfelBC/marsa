@@ -108,7 +108,7 @@ export default async function SuppliersPage() {
               <DataTable
                 caption="Supplier scorecard"
                 density="compact"
-                rows={rows}
+                rows={askedRows}
                 rowKey={(r) => r.id}
                 columns={[
                   { key: 'name', header: 'Supplier', strong: true, render: (r) => r.name },

@@ -4,7 +4,8 @@ import {
   type AdvisorySource,
   type AdvisoryStatus,
 } from '@marsa/core/enums';
-import { date, index, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { date, index, jsonb, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, enumCheck, id, ts, updatedAt } from './columns';
 import { files, messages } from './communication';
 import { organizations } from './parties';
@@ -27,6 +28,8 @@ export const advisories = pgTable(
     fileId: uuid().references(() => files.id),
     /** Text pasted by a person, when that is how it came. */
     pastedText: text(),
+    /** One per form submit (a double-click adds one advisory). */
+    requestKey: text(),
     carrierName: text(),
     carrierOrgId: uuid().references(() => organizations.id),
     title: text(),
@@ -42,6 +45,13 @@ export const advisories = pgTable(
   },
   (t) => [
     index('advisories_tenant_idx').on(t.tenantId, t.createdAt),
+    // One advisory per email (a retried job or a re-delivered webhook) and per form submit.
+    uniqueIndex('advisories_message_uq')
+      .on(t.tenantId, t.messageId)
+      .where(sql`${t.messageId} is not null`),
+    uniqueIndex('advisories_request_key_uq')
+      .on(t.tenantId, t.requestKey)
+      .where(sql`${t.requestKey} is not null`),
     enumCheck('advisories_source_check', t.source, ADVISORY_SOURCES),
     enumCheck('advisories_status_check', t.status, ADVISORY_STATUSES),
   ],

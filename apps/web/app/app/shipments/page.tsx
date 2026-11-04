@@ -226,6 +226,9 @@ export default async function ShipmentsPage({
           <span className="meta">{SUBTITLE}</span>
         </div>
         <div className="cluster" style={{ gap: 8 }}>
+          <Button href="/app/advisories" variant="ghost">
+            Carrier advisories
+          </Button>
           <Button href="/app/map" variant="ghost">
             <MapIcon size={14} strokeWidth={1.8} aria-hidden />
             Map view
@@ -389,6 +392,9 @@ export default async function ShipmentsPage({
           Show more
         </Button>
       ) : null}
+      <a href="/app/advisories" className="lnk" style={{ alignSelf: 'center' }}>
+        Carrier advisories
+      </a>
     </>
   );
 

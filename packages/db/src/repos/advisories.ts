@@ -12,33 +12,48 @@ export async function createAdvisory(
   input: {
     source: AdvisorySource;
     messageId?: string | null;
+    /** One per form submit: a double-click adds one advisory. */
+    requestKey?: string | null;
     fileId?: string | null;
     pastedText?: string | null;
     now: Date;
   },
 ): Promise<{ id: string; created: boolean }> {
-  // One advisory per email: a retried job or a re-delivered webhook finds the first.
-  if (input.messageId) {
+  // One advisory per email or form submit: a retried job, a re-delivered webhook or a double-click finds
+  // the first (`advisories_message_uq`, `advisories_request_key_uq`).
+  const find = async () => {
+    const key = input.messageId
+      ? eq(advisories.messageId, input.messageId)
+      : input.requestKey
+        ? eq(advisories.requestKey, input.requestKey)
+        : null;
+    if (!key) return null;
     const [found] = await unwrap(scope)
       .select({ id: advisories.id })
       .from(advisories)
-      .where(tenantWhere(scope, advisories.tenantId, eq(advisories.messageId, input.messageId)))
+      .where(tenantWhere(scope, advisories.tenantId, key))
       .limit(1);
-    if (found) return { id: found.id, created: false };
-  }
+    return found ?? null;
+  };
+  const before = await find();
+  if (before) return { id: before.id, created: false };
   const [row] = await unwrap(scope)
     .insert(advisories)
     .values({
       tenantId: scope.tenantId,
       source: input.source,
       messageId: input.messageId ?? null,
+      requestKey: input.requestKey ?? null,
       fileId: input.fileId ?? null,
       pastedText: input.pastedText ?? null,
       createdAt: input.now,
       updatedAt: input.now,
     })
+    .onConflictDoNothing()
     .returning({ id: advisories.id });
-  return { id: row!.id, created: true };
+  if (row) return { id: row.id, created: true };
+  const raced = await find();
+  return { id: raced!.id, created: false };
 }
 
 export async function saveReading(
@@ -227,8 +242,8 @@ export async function matchSubjects(scope: TenantDb, input: { today: string }) {
         viaCodes: options.flatMap((o) => (o.viaCode ? [o.viaCode] : [])),
         containers: cargo.containers ?? [],
         cargo: [
-          ...(cargo.isHazardous ? (['dg'] as const) : []),
-          ...(cargo.temperatureControlled ? (['reefer'] as const) : []),
+          ...(cargo.isHazardous ? ['dg' as const] : []),
+          ...(cargo.temperatureControlled ? ['reefer' as const] : []),
         ],
         validUntil: q.validUntil,
       };
@@ -242,7 +257,7 @@ export async function matchSubjects(scope: TenantDb, input: { today: string }) {
       originCode: s.originCode,
       destinationCode: s.destinationCode,
       containers: (s.containers ?? []).map((c) => ({ type: String(c.type), count: 1 })),
-      cargo: s.isHazardous ? (['dg'] as const) : ([] as const),
+      cargo: s.isHazardous ? ['dg' as const] : [],
       etd: iso(s.atd ?? s.etd),
       eta: iso(s.eta),
       departed: s.atd !== null,

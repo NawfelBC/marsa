@@ -276,6 +276,9 @@ export default async function QuotesPage({
           <Button href="/app/suppliers" variant="secondary">
             Supplier scorecard
           </Button>
+          <Button href="/app/advisories" variant="secondary">
+            Carrier advisories
+          </Button>
           {canAct ? (
             <Button href="/app/quotes/new" variant="primary">
               <Plus size={15} strokeWidth={1.8} aria-hidden />

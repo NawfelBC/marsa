@@ -1,3 +1,4 @@
+import { onMeridian } from './advisories';
 import { backgroundRateRequests, markManualRelinks, markRecoveredAfterChase } from './crew-facts';
 import type { AnchorOffset } from '@marsa/core/anchor';
 import type { ShipmentStage } from '@marsa/core/enums';
@@ -398,6 +399,9 @@ export function buildDemoDataset(seed = 43): DemoDataset {
   // Carrier emails, an arrival notice and their milestones (FEATURES-WOW §6), last and with no random
   // stream, so the rest of the dataset is exactly what it was without them.
   addTracking(shipments, backgroundSet);
+  // Disruption Watch's targets (M16): a few background shipments and two sent quotes on Meridian, last
+  // and with no random stream, after the tracking emails (which name the shipments' carriers).
+  onMeridian(shipments, backgroundSet, quotes);
   // The text of every email still without one, last and with no random stream for the same reason.
   addBodies(withHistory, quotes);
   return {

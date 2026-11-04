@@ -1,3 +1,4 @@
+import { ADVISORY_DRAFT_JOB, ADVISORY_READ_JOB, advisoryDraftJob, advisoryReadJob } from './jobs/advisories';
 import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import type { Server } from 'node:http';
@@ -502,6 +503,18 @@ export function createWorker(options: WorkerOptions): Worker {
           runner,
           { retryLimit: JOBS[RATES_REPLAN_JOB].retryLimit },
           ratesReplanJob(invoices),
+        );
+        handlers[ADVISORY_READ_JOB] = wrapHandler(
+          ADVISORY_READ_JOB,
+          runner,
+          { retryLimit: JOBS[ADVISORY_READ_JOB].retryLimit },
+          advisoryReadJob(invoices),
+        );
+        handlers[ADVISORY_DRAFT_JOB] = wrapHandler(
+          ADVISORY_DRAFT_JOB,
+          runner,
+          { retryLimit: JOBS[ADVISORY_DRAFT_JOB].retryLimit },
+          advisoryDraftJob(invoices),
         );
         handlers[RATES_ADD_SUPPLIER_JOB] = wrapHandler(
           RATES_ADD_SUPPLIER_JOB,

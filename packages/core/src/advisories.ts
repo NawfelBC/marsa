@@ -181,8 +181,15 @@ const BASIS_WORDS: Record<AdvisoryBasis, string> = {
 };
 
 /** Whether an item applies to a subject on its ports and cargo. */
-function applies(item: AdvisoryItem, codes: Array<string | null>, cargo: CargoKind[]): boolean {
+function applies(
+  item: AdvisoryItem,
+  codes: Array<string | null>,
+  cargo: CargoKind[],
+  containers: Array<{ type: string; count: number }> = [],
+): boolean {
   if (item.ports.length === 0 && (item.unplaced?.length ?? 0) > 0) return false;
+  // "USD 300 per 40'" does not touch a job of 20' boxes only.
+  if (item.change === 'surcharge' && unitsFor(item.basis, containers) === 0) return false;
   const hit = (c: string) => item.ports.some((p) => (p.length === 2 ? c.startsWith(p) : c === p));
   const ports = item.ports.length === 0 || codes.some((c) => c !== null && hit(c));
   const kinds =
@@ -222,7 +229,7 @@ export function matchAdvisory(
     const items = advisory.items.filter((i) => {
       const from = effectiveOf(i);
       return (
-        applies(i, [q.originCode, q.destinationCode, ...q.viaCodes], q.cargo) &&
+        applies(i, [q.originCode, q.destinationCode, ...q.viaCodes], q.cargo, q.containers) &&
         (from === null || q.validUntil === null || q.validUntil >= from)
       );
     });
@@ -242,7 +249,7 @@ export function matchAdvisory(
     if (!sameCarrier(s.carrier, advisory.carrierName)) continue;
     const items = advisory.items.filter((i) => {
       const from = effectiveOf(i);
-      if (!applies(i, [s.originCode, s.destinationCode], s.cargo)) return false;
+      if (!applies(i, [s.originCode, s.destinationCode], s.cargo, s.containers)) return false;
       if (from === null) return true;
       // A surcharge or suspension hits cargo not yet sailed; a port or schedule change, cargo not yet in.
       return i.change === 'surcharge' || i.change === 'booking_suspension'
@@ -264,7 +271,9 @@ export function matchAdvisory(
   for (const o of subjects.offers) {
     if (!sameCarrier(o.supplierName, advisory.carrierName)) continue;
     if (o.validUntil !== null && o.validUntil < ctx.today) continue;
-    const items = advisory.items.filter((i) => applies(i, [o.originCode, o.destinationCode, o.viaCode], []));
+    const items = advisory.items.filter((i) =>
+      applies(i, [o.originCode, o.destinationCode, o.viaCode], [], o.containers),
+    );
     if (items.length)
       out.push({
         subjectType: 'offer',
@@ -373,4 +382,26 @@ export function advisoryPlaces(words: string[]): { ports: string[]; unplaced: st
     else unplaced.push(text);
   }
   return { ports: [...ports], unplaced };
+}
+
+const ADVISORY_TITLE =
+  /\b(customer|operational|operations|service|trade|market|network)\s+(advisory|notice|update)\b|\badvisory\b|\bsurcharge (notice|announcement)\b/i;
+const ADVISORY_CHANGE =
+  /\bsurcharge\b|\bport (omission|change|switch)\b|\bomi(t|ts|tted|tting|ssion)\b|\bsuspen(d|ds|ded|sion)\b|\bblank sailing|\bfree time\b|\bdetention\b|\bdemurrage\b|\bcontingency\b|\bemergency\b|\bdischarge\b|\bschedule change\b/i;
+
+/**
+ * Whether an email is a carrier's advisory for Disruption Watch (B264), by code: a carrier, supplier or
+ * agent writing about a change, or anyone whose subject says "advisory" or "customer notice" and whose
+ * text names a change. A rate reply never is (it answers our request).
+ */
+export function isAdvisoryEmail(input: {
+  subject: string | null;
+  body: string | null;
+  senderKind: string | null;
+}): boolean {
+  const subject = input.subject ?? '';
+  const text = `${subject}\n${(input.body ?? '').slice(0, 4000)}`;
+  const change = ADVISORY_CHANGE.test(text);
+  const fromCarrier = ['carrier', 'supplier', 'partner_agent'].includes(input.senderKind ?? '');
+  return change && (ADVISORY_TITLE.test(subject) || (fromCarrier && ADVISORY_TITLE.test(text)));
 }

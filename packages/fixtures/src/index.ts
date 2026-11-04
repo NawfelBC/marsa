@@ -23,6 +23,7 @@ export {
   type ExportEntry,
 } from './rate-memory/export';
 export { DEMO_IMPORT, DEMO_RATE_MEMORY, Q1197_OBSERVATION, type DemoObservation } from './demo/rate-memory';
+export { DEMO_ADVISORIES, MERIDIAN, MERIDIAN_NAME, onMeridian, type DemoAdvisory } from './demo/advisories';
 export {
   AIR_IMPORT_RFQ,
   DG_EXPORT_RFQ,

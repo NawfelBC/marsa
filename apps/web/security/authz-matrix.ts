@@ -63,6 +63,11 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/quotes/[id]/procurement-actions.ts#addReplyAction': app('canRecordQuoteOutcome'),
   'app/app/quotes/[id]/procurement-actions.ts#useOfferAction': app('canRecordQuoteOutcome'),
   'app/app/quotes/[id]/procurement-actions.ts#replanAction': app('canRecordQuoteOutcome'),
+  // Disruption Watch (M16): any of the company's team adds an advisory or asks for its drafts; the
+  // notices and revised quotes still wait in Approvals.
+  'app/app/advisories/actions.ts#addAdvisoryAction': app('isClientRole'),
+  'app/app/advisories/actions.ts#draftNoticesAction': app('isClientRole'),
+  'app/app/advisories/actions.ts#readAgainAction': app('isClientRole'),
   'app/app/quotes/actions.ts#newQuoteAction': app(),
   'app/app/quotes/actions.ts#dismissSuggestionAction': app(),
   'app/app/quotes/actions.ts#reviewCheckinAction': app(),

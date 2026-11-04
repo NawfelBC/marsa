@@ -1,4 +1,5 @@
 import { callAi, type AiRuntime } from '@marsa/ai';
+import { isAdvisoryEmail } from '@marsa/core/advisories';
 import {
   classifiedLabel,
   linkedLabel,
@@ -81,7 +82,8 @@ export type Downstream =
   | { job: 'quotes.reply_received'; payload: { messageId: string } }
   | { job: 'rates.parse_reply'; payload: { messageId: string } }
   | { job: 'ar.read_reply'; payload: { messageId: string } }
-  | { job: 'tracking.read'; payload: { messageId: string } };
+  | { job: 'tracking.read'; payload: { messageId: string } }
+  | { job: 'advisory.read'; payload: { messageId: string } };
 
 /** Who picks up each follow-up job (the trace's "Handed to …"). */
 const DOWNSTREAM_CREW: Record<Downstream['job'], string> = {
@@ -91,6 +93,7 @@ const DOWNSTREAM_CREW: Record<Downstream['job'], string> = {
   'rates.parse_reply': 'Procurement Officer',
   'ar.read_reply': 'Credit Controller',
   'tracking.read': 'Operations Coordinator',
+  'advisory.read': 'Shipment Controller',
 };
 
 export type ProcessOutcome =
@@ -443,7 +446,20 @@ async function processOne(
           now: deps.now,
         })
       : null;
-  const downstream = resumeQuote(followUps(m.id, classification, m.attachments, answersQuote), m.id, resumes);
+  // A carrier's advisory (a new surcharge, a port switch), by code (B264): Disruption Watch reads it.
+  const senderKind = sender.organizationId
+    ? ((await organizationsRepo.getOrganization(scope, sender.organizationId))?.kind ?? null)
+    : null;
+  const advisory =
+    m.direction === 'inbound' &&
+    classification !== 'rate_reply' &&
+    classification !== 'quote_request' &&
+    !answersQuote &&
+    isAdvisoryEmail({ subject: m.subject, body, senderKind });
+  const downstream = [
+    ...resumeQuote(followUps(m.id, classification, m.attachments, answersQuote), m.id, resumes),
+    ...(advisory ? [{ job: 'advisory.read' as const, payload: { messageId: m.id } }] : []),
+  ];
   const linkedRef = link ? (await approvalContextRepo.shipmentRefs(scope, [link.shipmentId]))[0]?.ref : null;
   await trace.task.step(
     linkedRef

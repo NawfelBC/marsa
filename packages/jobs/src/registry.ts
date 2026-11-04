@@ -242,6 +242,21 @@ export const JOBS = {
     expireInSeconds: 600,
     crewRoleKey: 'procurement_officer',
   },
+  // M16 (B264): a carrier advisory read, then its customer notices and revised quotes drafted once.
+  'advisory.read': {
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    crewRoleKey: 'shipment_controller',
+  },
+  'advisory.draft': {
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 900,
+    crewRoleKey: 'shipment_controller',
+  },
   // B259: supplier replies in a demo company, planned once its batch is "sent", each delivered at its time.
   'demo.supplier_replies': {
     retryLimit: 2,

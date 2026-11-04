@@ -32,6 +32,13 @@ export {
   type ControllerDeps,
   type ScanOutcome,
 } from './shipment-controller/scan-requirements';
+export {
+  advisoryImpact,
+  advisoryOf,
+  draftAdvisoryActions,
+  readAdvisory,
+  type ReadAdvisoryOutcome,
+} from './shipment-controller/advisories';
 export { composeAndSendBrief, type BriefOutcome, type ChiefDeps } from './chief-of-staff/brief';
 export {
   handleOwnerReply,

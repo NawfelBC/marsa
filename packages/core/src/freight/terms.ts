@@ -23,6 +23,9 @@ export const FREIGHT_TERMS = {
   warRisk:
     'A surcharge carriers add on routes through conflict areas, such as the Gulf since the Hormuz closure.',
   validity: 'The last day the supplier’s price holds. Our quote can’t be valid longer.',
+  passThrough: 'Charged to the customer exactly as the carrier charges it, with no margin added on top.',
+  advisory:
+    'A carrier’s notice of a change: a new surcharge, a port switched, bookings stopped, free time or schedules changed.',
 } as const;
 
 export type FreightTerm = keyof typeof FREIGHT_TERMS;
