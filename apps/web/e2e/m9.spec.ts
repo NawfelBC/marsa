@@ -600,10 +600,10 @@ test.describe('Quotes (M9)', () => {
     // Horizon Foods: the partner rates so far.
     await page.goto('/app/quotes/all?q=Horizon&filter=drafted');
     await table.getByRole('link').first().click();
-    const rates = m.getByRole('region', { name: 'Partner rates' });
+    const rates = m.getByRole('region', { name: 'Supplier rates' });
     await expect(rates).toContainText('RR-1001 · 3 of 4 in');
     await expect(rates.getByRole('row', { name: /Nairobi Freight Partners/ })).toContainText('USD 2,840');
-    await expect(rates.getByRole('row', { name: /Nairobi Freight Partners/ })).toContainText('Best');
+    await expect(rates.getByRole('row', { name: /Nairobi Freight Partners/ })).toContainText('Recommended');
     await expect(rates.getByRole('row', { name: /Rift Valley Forwarders/ })).toContainText('Waiting');
   });
 
@@ -615,12 +615,12 @@ test.describe('Quotes (M9)', () => {
       .getByRole('link', { name: /Horizon Foods Q-/ })
       .first()
       .click();
-    const list = m.getByRole('list', { name: 'Partner rates' });
+    const list = m.getByRole('list', { name: /^Offers/ }).first();
     await expect(list.getByRole('listitem').filter({ hasText: 'Nairobi Freight Partners' })).toContainText(
       'USD 2,840',
     );
     await expect(list.getByRole('listitem').filter({ hasText: 'Nairobi Freight Partners' })).toContainText(
-      'Best',
+      'Recommended',
     );
     await expect(list.getByRole('listitem').filter({ hasText: 'Rift Valley Forwarders' })).toContainText(
       'Waiting',

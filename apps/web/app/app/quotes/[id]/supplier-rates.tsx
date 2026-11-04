@@ -61,6 +61,7 @@ export interface SupplierRatesProps {
     source: string;
     late: boolean;
     leg: string;
+    isBest?: boolean;
     createdAt: Date;
   }>;
   supplierTags: Record<string, { tags: string[]; kind: string }>;
@@ -91,7 +92,8 @@ export function SupplierRates(p: SupplierRatesProps) {
   const notSent = p.request.status === 'drafted';
   const latest = new Map<string, SupplierRatesProps['responses'][number]>();
   for (const r of p.responses) latest.set(r.partnerId, r);
-  const recommendedId = p.request.recommendation?.responseId ?? null;
+  // A request compared before B252 (the seed's) has the supplier's total and the "best" mark only.
+  const recommendedId = p.request.recommendation?.responseId ?? p.responses.find((r) => r.isBest)?.id ?? null;
   const usedId = p.request.chosenResponseId ?? recommendedId;
   // Per leg (B260): a person's pick, else the leg's recommendation.
   const usedFor = (leg: string) =>
@@ -100,6 +102,12 @@ export function SupplierRates(p: SupplierRatesProps) {
       : (p.plan.chosen?.[leg] ?? p.request.recommendation?.legs?.[leg]?.responseId ?? null);
   const legName = Object.fromEntries(p.legRows.map((r) => [r.key, r.label]));
   const money = (v: number | null) => (v === null ? '—' : formatMoney(v, p.currency));
+  const allIn = (r: { allInMinor: number | null; totalMinor: number | null; currency: string | null }) =>
+    r.allInMinor !== null
+      ? money(r.allInMinor)
+      : r.totalMinor !== null && r.currency
+        ? formatMoney(r.totalMinor, r.currency)
+        : '—';
   const day = (iso: string) => shortDate(new Date(`${iso}T12:00:00Z`), p.timeZone);
   const open = ['needs_rates', 'draft', 'pending_approval'].includes(p.quote.status);
   const replied = p.recipients.filter((r) => r.status === 'replied').length;
@@ -277,7 +285,7 @@ export function SupplierRates(p: SupplierRatesProps) {
                           </td>
                           <td className="r num">
                             {reply ? (
-                              <strong>{money(reply.allInMinor)}</strong>
+                              <strong>{allIn(reply)}</strong>
                             ) : (
                               <span className="meta">
                                 {status.label === 'Declined' ? 'Declined' : 'No reply yet'}
@@ -290,7 +298,11 @@ export function SupplierRates(p: SupplierRatesProps) {
                           <td>
                             <div className="stack" style={{ gap: 6 }}>
                               <Badge tone={status.tone}>{status.label}</Badge>
-                              {p.canAct && open && reply && !used && reply.allInMinor !== null ? (
+                              {p.canAct &&
+                              open &&
+                              reply &&
+                              !used &&
+                              (reply.allInMinor !== null || reply.totalMinor !== null) ? (
                                 <UseOfferButton
                                   quoteId={p.quote.id}
                                   rateRequestId={p.request.id}
@@ -320,13 +332,17 @@ export function SupplierRates(p: SupplierRatesProps) {
                       </span>
                       <span className="meta num">
                         {reply
-                          ? `${money(reply.allInMinor)} all-in${offer?.transitDays.value ? ` · ${offer.transitDays.value} days` : ''}${offer?.validUntil.value ? ` · valid to ${day(offer.validUntil.value)}` : ''}`
+                          ? `${allIn(reply)} all-in${offer?.transitDays.value ? ` · ${offer.transitDays.value} days` : ''}${offer?.validUntil.value ? ` · valid to ${day(offer.validUntil.value)}` : ''}`
                           : (r.reason ?? 'No reply yet')}
                       </span>
                       {reply?.source === 'simulated' ? <span className="meta">Simulated reply</span> : null}
                       {flags.length ? <FlagList flags={flags} /> : null}
                       {offer ? <OfferDetails offer={offer} day={day} /> : null}
-                      {p.canAct && open && reply && !used && reply.allInMinor !== null ? (
+                      {p.canAct &&
+                      open &&
+                      reply &&
+                      !used &&
+                      (reply.allInMinor !== null || reply.totalMinor !== null) ? (
                         <UseOfferButton
                           quoteId={p.quote.id}
                           rateRequestId={p.request.id}
