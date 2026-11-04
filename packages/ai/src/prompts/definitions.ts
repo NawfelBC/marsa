@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { AdvisoryExtraction, AdvisoryExtractInput } from '../schemas/advisory';
 import {
   KnowledgeAnswer,
   KnowledgeAnswerInput,
@@ -236,6 +237,12 @@ export const PROMPTS = {
     inputName: 'RateReplyInput',
     output: RateReplyParse,
     outputName: 'RateReplyParse',
+  },
+  'advisory.extract': {
+    input: AdvisoryExtractInput,
+    inputName: 'AdvisoryExtractInput',
+    output: AdvisoryExtraction,
+    outputName: 'AdvisoryExtraction',
   },
   'rates.extract_observations': {
     input: RateObservationsInput,

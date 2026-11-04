@@ -1,3 +1,4 @@
+export * as advisoriesRepo from './advisories';
 export * as aiCallsRepo from './ai-calls';
 export * as approvalContextRepo from './approval-context';
 export * as approvalExpiryRepo from './approval-expiry';

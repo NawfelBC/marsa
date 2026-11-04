@@ -369,7 +369,14 @@ describe('special cargo goes to suppliers, not only to a person (B257)', () => {
 
   it('a reefer or flat rack is listed for suppliers, still handed over', () => {
     const r = prepareRequest(
-      { ...q1194, mode: 'sea_fcl', origin: 'Jebel Ali', destination: 'Rotterdam', dimensions: [], containers: [{ type: '40FR', count: 1 }] },
+      {
+        ...q1194,
+        mode: 'sea_fcl',
+        origin: 'Jebel Ali',
+        destination: 'Rotterdam',
+        dimensions: [],
+        containers: [{ type: '40FR', count: 1 }],
+      },
       ctx,
     );
     expect(r.special?.kind).toBe('oog');
@@ -436,7 +443,11 @@ describe('what suppliers need before they can quote (B257)', () => {
       { special: { kind: 'dg' as const, label: 'Hazardous cargo' }, dg: dgDetailsIn('UN1263 class 3') },
       [],
     ],
-    ['out of gauge without sizes', { special: { kind: 'oog' as const, label: 'x' } }, ['dimensions of each piece']],
+    [
+      'out of gauge without sizes',
+      { special: { kind: 'oog' as const, label: 'x' } },
+      ['dimensions of each piece'],
+    ],
   ])('%s', (_l, over, fields) => {
     expect(supplierNeeds({ ...base, ...over }).map((m) => m.field)).toEqual(fields);
   });

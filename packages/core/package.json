@@ -23,6 +23,7 @@
     "./drafts": "./src/drafts.ts",
     "./mentions": "./src/mentions.ts",
     "./names": "./src/names.ts",
+    "./advisories": "./src/advisories.ts",
     "./time": "./src/time.ts",
     "./anchor": "./src/anchor.ts",
     "./metrics": "./src/metrics.ts",

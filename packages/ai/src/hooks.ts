@@ -20,6 +20,7 @@ import {
   checkQuoteReply,
   checkRateObservations,
   checkRateReply,
+  checkAdvisory,
   checkRateRequest,
 } from './quote-checks';
 import { checkConciergeReply, checkFollowupDraft, checkQuoteOutcome } from './sales-checks';
@@ -148,6 +149,7 @@ const HOOKS: { [K in PromptKey]: Hook<K> } = {
     return guard.ok ? { ok: true, data, confidence: 1 } : guard;
   },
   'rates.parse_reply': (data, input, now) => ({ ok: true, ...checkRateReply(data, input, now) }),
+  'advisory.extract': (data, input, now) => ({ ok: true, ...checkAdvisory(data, input, now) }),
   'rates.extract_observations': (data, input, now) => ({
     ok: true,
     ...checkRateObservations(data, input, now),

@@ -400,3 +400,9 @@ export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
+
+/** Disruption Watch (M16): how a carrier advisory reached Marsa, and where its reading stands. */
+export const ADVISORY_SOURCES = ['email', 'upload', 'pasted', 'seed'] as const;
+export type AdvisorySource = (typeof ADVISORY_SOURCES)[number];
+export const ADVISORY_STATUSES = ['reading', 'read', 'not_advisory', 'failed'] as const;
+export type AdvisoryStatus = (typeof ADVISORY_STATUSES)[number];

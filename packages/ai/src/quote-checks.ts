@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { AdvisoryExtraction, AdvisoryExtractInput } from './schemas/advisory';
 import { fieldsAt } from './document-checks';
 import { checkField, numbersIn, overallConfidence, quoteFound } from './evidence';
 import type {
@@ -324,4 +325,31 @@ export function checkRateObservations(
     ? Math.min(copy.confidence, ...copy.observations.map((o) => o.confidence))
     : copy.confidence;
   return { data: copy, confidence: Math.round(confidence * 1000) / 1000 };
+}
+
+/**
+ * A carrier advisory (M16, B263): an amount not found in the advisory's text is "not stated", never kept;
+ * a date without support loses its confidence. Code matches only what is left.
+ */
+export function checkAdvisory(
+  data: z.infer<typeof AdvisoryExtraction>,
+  input: z.input<typeof AdvisoryExtractInput>,
+  now: Date,
+): { data: z.infer<typeof AdvisoryExtraction>; confidence: number } {
+  const copy = structuredClone(data);
+  const sourceText = [input.subject ?? '', input.text, input.attachmentsText ?? ''].join('\n');
+  for (const item of copy.items) {
+    if (item.amount.value !== null && checkField(item.amount, { sourceText, now }).flags.length > 0) {
+      item.amount = { value: null, confidence: 0, source: { quote: null, page: null } };
+      item.currency = { value: null, confidence: 0, source: { quote: null, page: null } };
+    }
+    if (item.effectiveDate.value !== null)
+      item.effectiveDate.confidence = checkField(item.effectiveDate, { sourceText, now }).confidence;
+  }
+  for (const key of ['advisoryDate', 'effectiveDate', 'carrier'] as const) {
+    const f = copy[key];
+    if (f.value !== null) f.confidence = checkField(f, { sourceText, now }).confidence;
+  }
+  if (!copy.isAdvisory) copy.items = [];
+  return { data: copy, confidence: copy.confidence };
 }

@@ -253,6 +253,13 @@
       "when": 1793821974932,
       "tag": "0035_rate_procurement_legs",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1793826686647,
+      "tag": "0036_disruption_watch",
+      "breakpoints": true
     }
   ]
 }

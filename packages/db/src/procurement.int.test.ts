@@ -177,7 +177,12 @@ describe('sending rate requests', () => {
     const [row] = await unwrap(db)
       .select({ status: rateRequestRecipients.status })
       .from(rateRequestRecipients)
-      .where(and(eq(rateRequestRecipients.rateRequestId, request.id), eq(rateRequestRecipients.partnerId, partners[0]!)));
+      .where(
+        and(
+          eq(rateRequestRecipients.rateRequestId, request.id),
+          eq(rateRequestRecipients.partnerId, partners[0]!),
+        ),
+      );
     expect(row!.status).toBe('no_reply');
   });
 
@@ -185,7 +190,9 @@ describe('sending rate requests', () => {
     const quoteId = await quote();
     const request = await requestFor(quoteId);
     await unwrap(db).update(rateRequests).set({ status: 'sent' }).where(eq(rateRequests.id, request.id));
-    expect((await rateRequestsRepo.awaitingReplies(t.scope, now)).some((r) => r.id === request.id)).toBe(false);
+    expect((await rateRequestsRepo.awaitingReplies(t.scope, now)).some((r) => r.id === request.id)).toBe(
+      false,
+    );
   });
 
   it('the same reply read twice is stored once', async () => {

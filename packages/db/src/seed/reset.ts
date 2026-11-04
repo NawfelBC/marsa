@@ -32,6 +32,7 @@ const ORDER: TenantTable[] = [
   s.checkinSuggestions,
   s.tenderLanes,
   s.tenders,
+  s.advisories,
   s.rateResponses,
   s.rateRequestRecipients,
   s.rateRequests,

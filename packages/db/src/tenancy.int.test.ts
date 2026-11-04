@@ -1004,20 +1004,22 @@ const CASES: Record<string, Record<string, Case>> = {
           currency: 'AED',
         })
         .returning({ id: quotes.id });
-      await unwrap(db).insert(approvals).values({
-        tenantId: a.id,
-        crewRoleKey: 'pricing_officer',
-        kind: 'send_email',
-        title: 'Ask',
-        status: 'executed',
-        payload: {},
-        originalPayload: {},
-        evidence: { missing: ['incoterm'] },
-        subjectType: 'quote',
-        subjectId: q!.id,
-        idempotencyKey: crypto.randomUUID(),
-        traceId: newTraceId(),
-      });
+      await unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: a.id,
+          crewRoleKey: 'pricing_officer',
+          kind: 'send_email',
+          title: 'Ask',
+          status: 'executed',
+          payload: {},
+          originalPayload: {},
+          evidence: { missing: ['incoterm'] },
+          subjectType: 'quote',
+          subjectId: q!.id,
+          idempotencyKey: crypto.randomUUID(),
+          traceId: newTraceId(),
+        });
       const input = { threadId: thread, fromAddress: null, organizationId: null, now: new Date() };
       expect(await repos.quotesRepo.quoteAwaitingAnswer(b.scope, input)).toBeNull();
       expect((await repos.quotesRepo.quoteAwaitingAnswer(a.scope, input))?.id).toBe(q!.id);
@@ -2792,6 +2794,71 @@ const CASES: Record<string, Record<string, Case>> = {
       }
     },
   },
+  advisoriesRepo: {
+    createAdvisory: async () => {
+      const a1 = await repos.advisoriesRepo.createAdvisory(a.scope, {
+        source: 'pasted',
+        pastedText: 'A only',
+        now: new Date(),
+      });
+      expect(await repos.advisoriesRepo.getAdvisory(b.scope, a1.id)).toBeNull();
+    },
+    saveReading: async () => {
+      const a1 = await repos.advisoriesRepo.createAdvisory(a.scope, { source: 'pasted', now: new Date() });
+      await repos.advisoriesRepo.saveReading(b.scope, a1.id, {
+        status: 'read',
+        title: 'B wrote',
+        now: new Date(),
+      });
+      expect((await repos.advisoriesRepo.getAdvisory(a.scope, a1.id))?.title).toBeNull();
+    },
+    getAdvisory: async () => {
+      const a1 = await repos.advisoriesRepo.createAdvisory(a.scope, { source: 'pasted', now: new Date() });
+      expect(await repos.advisoriesRepo.getAdvisory(b.scope, a1.id)).toBeNull();
+      expect((await repos.advisoriesRepo.getAdvisory(a.scope, a1.id))?.id).toBe(a1.id);
+    },
+    listAdvisories: async () => {
+      const a1 = await repos.advisoriesRepo.createAdvisory(a.scope, { source: 'pasted', now: new Date() });
+      expect((await repos.advisoriesRepo.listAdvisories(b.scope)).some((x) => x.id === a1.id)).toBe(false);
+      expect((await repos.advisoriesRepo.listAdvisories(a.scope)).some((x) => x.id === a1.id)).toBe(true);
+    },
+    markDrafted: async () => {
+      const a1 = await repos.advisoriesRepo.createAdvisory(a.scope, { source: 'pasted', now: new Date() });
+      expect(await repos.advisoriesRepo.markDrafted(b.scope, a1.id, new Date())).toBe(false);
+      expect(await repos.advisoriesRepo.markDrafted(a.scope, a1.id, new Date())).toBe(true);
+    },
+    matchSubjects: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({
+          tenantId: a.id,
+          number: `Q-ADV-${crypto.randomUUID().slice(0, 6)}`,
+          status: 'sent',
+          currency: 'AED',
+        })
+        .returning({ id: quotes.id });
+      const other = await repos.advisoriesRepo.matchSubjects(b.scope, { today: '2026-01-01' });
+      expect(other.quotes.some((x) => x.id === q!.id)).toBe(false);
+      const own = await repos.advisoriesRepo.matchSubjects(a.scope, { today: '2026-01-01' });
+      expect(own.quotes.some((x) => x.id === q!.id)).toBe(true);
+    },
+    carrierCandidates: async () => {
+      await unwrap(db)
+        .insert(organizations)
+        .values({
+          tenantId: a.id,
+          name: 'A Lines Advisory',
+          nameNormalized: `a lines advisory ${crypto.randomUUID()}`,
+          kind: 'carrier',
+        });
+      expect(
+        (await repos.advisoriesRepo.carrierCandidates(b.scope)).some((c) => c.name === 'A Lines Advisory'),
+      ).toBe(false);
+      expect(
+        (await repos.advisoriesRepo.carrierCandidates(a.scope)).some((c) => c.name === 'A Lines Advisory'),
+      ).toBe(true);
+    },
+  },
   rateRequestsRepo: {
     markFlagged: async () => {
       const { r, partner } = await aRequestWithPartner('flag');
@@ -2830,15 +2897,17 @@ const CASES: Record<string, Record<string, Case>> = {
         .insert(connections)
         .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A style' })
         .returning({ id: connections.id });
-      await unwrap(db).insert(messages).values({
-        tenantId: a.id,
-        connectionId: conn!.id,
-        channel: 'email',
-        direction: 'outbound',
-        externalId: `style-${crypto.randomUUID()}`,
-        to: ['style@supplier-a.example'],
-        bodyText: 'Dear team, A only',
-      });
+      await unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: a.id,
+          connectionId: conn!.id,
+          channel: 'email',
+          direction: 'outbound',
+          externalId: `style-${crypto.randomUUID()}`,
+          to: ['style@supplier-a.example'],
+          bodyText: 'Dear team, A only',
+        });
       expect(await repos.rateRequestsRepo.styleSampleFor(b.scope, ['style@supplier-a.example'])).toBeNull();
       expect(await repos.rateRequestsRepo.styleSampleFor(a.scope, ['style@supplier-a.example'])).toBe(
         'Dear team, A only',
@@ -5549,6 +5618,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'advisoriesRepo',
   'rateMemoryRepo',
   'trackingRepo',
   'liveRepo',
