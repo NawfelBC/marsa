@@ -81,6 +81,10 @@ import { PRICE_JOB, priceQuoteJob, REDRAFT_JOB, redraftForRuleJob } from './jobs
 import {
   RATES_DEADLINE_JOB,
   RATES_REPLY_JOB,
+  RATES_USE_OFFER_JOB,
+  RATES_ADD_SUPPLIER_JOB,
+  ratesUseOfferJob,
+  ratesAddSupplierJob,
   RATES_REQUEST_JOB,
   ratesDeadlineJob,
   ratesReplyJob,
@@ -478,6 +482,18 @@ export function createWorker(options: WorkerOptions): Worker {
           runner,
           { retryLimit: JOBS[RATES_REPLY_JOB].retryLimit },
           ratesReplyJob(invoices),
+        );
+        handlers[RATES_USE_OFFER_JOB] = wrapHandler(
+          RATES_USE_OFFER_JOB,
+          runner,
+          { retryLimit: JOBS[RATES_USE_OFFER_JOB].retryLimit },
+          ratesUseOfferJob(invoices),
+        );
+        handlers[RATES_ADD_SUPPLIER_JOB] = wrapHandler(
+          RATES_ADD_SUPPLIER_JOB,
+          runner,
+          { retryLimit: JOBS[RATES_ADD_SUPPLIER_JOB].retryLimit },
+          ratesAddSupplierJob(invoices),
         );
         handlers[RATES_DEADLINE_JOB] = wrapHandler(
           RATES_DEADLINE_JOB,

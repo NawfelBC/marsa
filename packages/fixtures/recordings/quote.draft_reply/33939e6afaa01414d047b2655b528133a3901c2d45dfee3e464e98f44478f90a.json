@@ -1,0 +1,75 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "33939e6afaa01414d047b2655b528133a3901c2d45dfee3e464e98f44478f90a",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\",\"Carrier surcharges announced after the date of this quote are passed on at cost.\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Daniel Costa\",\"name\":\"Horizon Foods\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties a",
+  "response": {
+    "data": {
+      "subject": "Re: Sea freight Jebel Ali to Nairobi, door delivery",
+      "body": "Dear Mr. Costa,\n\nThank you for reaching out. Please find below our quotation for your shipment from Jebel Ali to Nairobi, ready Mon 2 Nov.\n\nOption A · Mombasa Link Cargo, 4 days\n- Routing: Mombasa Link Cargo\n- Transit Time: 4 days\n- Rate: AED 11,304 all-in\n- Inclusions: All-in delivered to Nairobi (Mombasa Link Cargo)\n- Exclusions: Duties and taxes\n\nOption B · Nairobi Freight Partners, 3 days\n- Routing: Nairobi Freight Partners\n- Transit Time: 3 days\n- Rate: AED 11,890 all-in\n- Inclusions: clearance and delivery to Nairobi (Nairobi Freight Partners)\n- Exclusions: Duties and taxes\n\nValidity & Conditions:\n- Rates are valid until Tue 3 Nov.\n- Rates subject to space and final dimensions.\n- Carrier surcharges announced after the date of this quote are passed on at cost.\n\nPlease let us know which option you would prefer to proceed with.\n\nBest regards,\nBahar Freight Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A · Mombasa Link Cargo, 4 days",
+        "Option B · Nairobi Freight Partners, 3 days"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Sea freight Jebel Ali to Nairobi, door delivery\",\n  \"body\": \"Dear Mr. Costa,\\n\\nThank you for reaching out. Please find below our quotation for your shipment from Jebel Ali to Nairobi, ready Mon 2 Nov.\\n\\nOption A · Mombasa Link Cargo, 4 days\\n- Routing: Mombasa Link Cargo\\n- Transit Time: 4 days\\n- Rate: AED 11,304 all-in\\n- Inclusions: All-in delivered to Nairobi (Mombasa Link Cargo)\\n- Exclusions: Duties and taxes\\n\\nOption B · Nairobi Freight Partners, 3 days\\n- Routing: Nairobi Freight Partners\\n- Transit Time: 3 days\\n- Rate: AED 11,890 all-in\\n- Inclusions: clearance and delivery to Nairobi (Nairobi Freight Partners)\\n- Exclusions: Duties and taxes\\n\\nValidity & Conditions:\\n- Rates are valid until Tue 3 Nov.\\n- Rates subject to space and final dimensions.\\n- Carrier surcharges announced after the date of this quote are passed on at cost.\\n\\nPlease let us know which option you would prefer to proceed with.\\n\\nBest regards,\\nBahar Freight Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Mombasa Link Cargo, 4 days\",\n    \"Option B · Nairobi Freight Partners, 3 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1075,
+    "outputTokens": 334,
+    "thinkingTokens": 309
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-11-04T19:24:17.989Z",
+  "latencyMs": 5964,
+  "input": {
+    "assumptions": [
+      "Rates subject to space and final dimensions",
+      "Carrier surcharges announced after the date of this quote are passed on at cost."
+    ],
+    "channel": "email",
+    "customer": {
+      "contactName": "Daniel Costa",
+      "name": "Horizon Foods"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "All-in delivered to Nairobi (Mombasa Link Cargo)"
+        ],
+        "label": "Option A · Mombasa Link Cargo, 4 days",
+        "routing": "Mombasa Link Cargo",
+        "sellTotal": "AED 11,304",
+        "transitDays": "4 days"
+      },
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "clearance and delivery to Nairobi (Nairobi Freight Partners)"
+        ],
+        "label": "Option B · Nairobi Freight Partners, 3 days",
+        "routing": "Nairobi Freight Partners",
+        "sellTotal": "AED 11,890",
+        "transitDays": "3 days"
+      }
+    ],
+    "originalMessageExcerpt": "Dear team, please quote 1 x 40HC from Jebel Ali to our warehouse in Nairobi (door delivery), foodstuff, 18,000 kg, ready 2 November. Regards, Daniel",
+    "originalSubject": "Sea freight Jebel Ali to Nairobi, door delivery",
+    "request": "Jebel Ali → Nairobi, ready Mon 2 Nov",
+    "signature": "Bahar Freight Services",
+    "styleRules": [
+      "Write \"all-in\" next to every price"
+    ],
+    "tone": "formal",
+    "validUntil": "Tue 3 Nov"
+  }
+}

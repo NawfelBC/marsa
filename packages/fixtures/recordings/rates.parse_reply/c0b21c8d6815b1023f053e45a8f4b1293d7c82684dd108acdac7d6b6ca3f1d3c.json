@@ -1,0 +1,141 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "c0b21c8d6815b1023f053e45a8f4b1293d7c82684dd108acdac7d6b6ca3f1d3c",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":null,\\\"pieces\\\":null,\\\"special\\\":null,\\\"incoterm\\\":null,\\\"unNumber\\\":null,\\\"commodity\\\":\\\"foodstuff\\\",\\\"readyDate\\\":\\\"2026-11-02\\\",\\\"volumeCbm\\\":null,\\\"containers\\\":[{\\\"type\\\":\\\"40HC\\\",\\\"unit\\\":\\\"per_40hc\\",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "clearance and delivery to Nairobi",
+            "confidence": 0.9,
+            "source": {
+              "quote": "Our all-in rate for clearance and delivery to Nairobi",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 2840,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 2,840.00",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 2,840.00",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 2840,
+        "confidence": 1,
+        "source": {
+          "quote": "Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "USD 2,840.00",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": true,
+        "confidence": 0.9,
+        "source": {
+          "quote": "all-in rate for clearance and delivery to Nairobi",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-30",
+        "confidence": 1,
+        "source": {
+          "quote": "valid until 30 November 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 3,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit 3 days",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"clearance and delivery to Nairobi\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"Our all-in rate for clearance and delivery to Nairobi\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2840.00,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 2,840.00\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 2,840.00\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2840.00,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 2,840.00\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": true,\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"all-in rate for clearance and delivery to Nairobi\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"valid until 30 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 3,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit 3 days\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1385,
+    "outputTokens": 772
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T19:22:22.970Z",
+  "latencyMs": 2332,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":null,\"pieces\":null,\"special\":null,\"incoterm\":null,\"unNumber\":null,\"commodity\":\"foodstuff\",\"readyDate\":\"2026-11-02\",\"volumeCbm\":null,\"containers\":[{\"type\":\"40HC\",\"unit\":\"per_40hc\",\"count\":1}],\"dimensions\":[],\"assumptions\":[],\"isHazardous\":false,\"packageType\":null,\"serviceScope\":\"port_to_door\",\"grossWeightKg\":18000,\"readyDateStated\":true,\"temperatureControlled\":false}",
+      "lane": "Jebel Ali → Nairobi",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Dear Reema, Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC, valid until 30 November 2026. Transit 3 days from discharge. Regards",
+      "from": "rates@nairobifreight.example",
+      "subject": "RE: [RR] Rate request: Jebel Ali to Nairobi"
+    }
+  }
+}

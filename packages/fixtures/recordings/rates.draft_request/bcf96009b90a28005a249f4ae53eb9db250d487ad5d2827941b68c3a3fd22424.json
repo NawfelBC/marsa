@@ -1,0 +1,75 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "bcf96009b90a28005a249f4ae53eb9db250d487ad5d2827941b68c3a3fd22424",
+  "inputPreview": "{\"ask\":[\"Base ocean freight per container\",\"Every surcharge by name (BAF, emergency or war-risk, DG, others)\",\"Local charges at both ends (THC, documents)\",\"Currency and validity date\",\"Transit time and routing, with any transshipment port\",\"Free days at destination (before demurrage and detention)\"",
+  "response": {
+    "data": {
+      "subject": "[RR-1001] Rate request: Jebel Ali to Nairobi, sea_fcl",
+      "body": "Dear Nairobi Freight Partners team, Please find below the requirements for the upcoming shipment. Mode: Sea freight, FCL. Equipment: 1 × 40HC. Commodity: foodstuff. Gross weight: 18,000 kg. Cargo ready: Mon 2 Nov. Service: Port to door. Service needed: customs clearance and door delivery. Deadline: 12:55 Dubai time today. Please provide an all-in offer that shows each item: Base ocean freight per container, Every surcharge by name (BAF, emergency or war-risk, DG, others), Local charges at both ends (THC, documents), Currency and validity date, Transit time and routing, with any transshipment port, Free days at destination (before demurrage and detention). Best regards, Bahar Freight Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1001] Rate request: Jebel Ali to Nairobi, sea_fcl\",\n  \"body\": \"Dear Nairobi Freight Partners team, Please find below the requirements for the upcoming shipment. Mode: Sea freight, FCL. Equipment: 1 × 40HC. Commodity: foodstuff. Gross weight: 18,000 kg. Cargo ready: Mon 2 Nov. Service: Port to door. Service needed: customs clearance and door delivery. Deadline: 12:55 Dubai time today. Please provide an all-in offer that shows each item: Base ocean freight per container, Every surcharge by name (BAF, emergency or war-risk, DG, others), Local charges at both ends (THC, documents), Currency and validity date, Transit time and routing, with any transshipment port, Free days at destination (before demurrage and detention). Best regards, Bahar Freight Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1024,
+    "outputTokens": 211
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T19:22:19.175Z",
+  "latencyMs": 1335,
+  "input": {
+    "ask": [
+      "Base ocean freight per container",
+      "Every surcharge by name (BAF, emergency or war-risk, DG, others)",
+      "Local charges at both ends (THC, documents)",
+      "Currency and validity date",
+      "Transit time and routing, with any transshipment port",
+      "Free days at destination (before demurrage and detention)"
+    ],
+    "cargo": "1 × 40HC, 18000 kg, foodstuff, ready 2026-11-02",
+    "deadline": "12:55 Dubai time today",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Sea freight, FCL"
+      },
+      {
+        "label": "Equipment",
+        "value": "1 × 40HC"
+      },
+      {
+        "label": "Commodity",
+        "value": "foodstuff"
+      },
+      {
+        "label": "Gross weight",
+        "value": "18,000 kg"
+      },
+      {
+        "label": "Cargo ready",
+        "value": "Mon 2 Nov"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Nairobi",
+      "mode": "sea_fcl",
+      "origin": "Jebel Ali",
+      "scope": "port to door"
+    },
+    "partner": {
+      "contactName": null,
+      "language": "en",
+      "name": "Nairobi Freight Partners",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-1001]",
+    "service": "customs clearance and door delivery",
+    "signature": "Bahar Freight Services",
+    "styleSample": null
+  }
+}

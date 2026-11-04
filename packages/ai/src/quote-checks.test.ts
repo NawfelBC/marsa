@@ -192,14 +192,24 @@ describe('drafts: the number guard and the rules', () => {
 
   it('a rate request carries its reference in the subject', () => {
     const r = {
-      partner: { name: 'Savanna', contactName: null, language: 'en' as const },
-      lane: { origin: 'Mombasa', destination: 'Nairobi', scope: 'port to door' },
+      partner: { name: 'Savanna', contactName: null, language: 'en' as const, type: 'agent' },
+      lane: { origin: 'Mombasa', destination: 'Nairobi', scope: 'port to door', mode: 'sea FCL' },
+      facts: [{ label: 'DG', value: 'Class 3, UN1263, packing group II' }],
+      ask: ['Base freight', 'Free days'],
+      styleSample: 'Dear team, kindly quote 3 x 40HC, ref 7781.',
       cargo: '1 × 40HC, 18,000 kg',
       service: 'delivery',
       deadline: '14:00 Dubai time today',
       requestRef: '[RR-1042]',
       signature: 'Reema',
     };
+    // A UN number from the facts is grounded; a number copied from the style sample is not.
+    expect(
+      checkRateRequest({ subject: '[RR-1042] x', body: 'UN1263, class 3. Reply by 14:00 Dubai time today.', notes: null }, r),
+    ).toEqual({ ok: true });
+    expect(checkRateRequest({ subject: '[RR-1042] x', body: 'Like ref 7781.', notes: null }, r)).toMatchObject({
+      ok: false,
+    });
     expect(
       checkRateRequest(
         {
@@ -227,7 +237,9 @@ describe('rate reply post-check', () => {
       subject: 'RE: [RR-1042]',
       bodyText: 'Clearance USD 450, trucking USD 2,100. Transit 4 days.',
     },
+    channel: 'email' as const,
     attachmentsText: null,
+    hasImage: false,
   };
   const parse = (over: Partial<RateReplyParse> = {}): RateReplyParse => ({
     quoted: true,
@@ -235,12 +247,14 @@ describe('rate reply post-check', () => {
     questions: [],
     lines: [
       {
+        kind: 'origin_charge' as const,
         description: f('Clearance', 'Clearance'),
         amount: f(450, 'USD 450'),
         currency: f('USD', 'USD 450'),
         basis: f('per_shipment' as const, null, 0.5),
       },
       {
+        kind: 'surcharge' as const,
         description: f('Insurance', 'Insurance'),
         amount: f(99, 'USD 99'),
         currency: f('USD', 'USD 99'),
@@ -249,8 +263,12 @@ describe('rate reply post-check', () => {
     ],
     total: nothing(),
     currency: f('USD', 'USD 450'),
+    localChargesIncluded: nothing(),
     validUntil: nothing(),
     transitDays: f(4, 'Transit 4 days'),
+    transshipmentPort: nothing(),
+    truckingLeg: nothing(),
+    freeDays: nothing(),
     conditions: [],
     exclusions: [],
     isOutOfOffice: false,
@@ -267,6 +285,18 @@ describe('rate reply post-check', () => {
   it('without a total, the currency is the lines’ own', () => {
     const r = checkRateReply(parse({ currency: nothing() }), replyIn, now);
     expect(r.data.currency.value).toBe('USD');
+  });
+
+  it('free days or a transit time not in the reply are "not stated" (B252)', () => {
+    const r = checkRateReply(parse({ freeDays: f(14, '14 days free'), transitDays: f(9, 'Transit 9 days') }), replyIn, now);
+    expect(r.data.freeDays.value).toBeNull();
+    expect(r.data.transitDays.value).toBeNull();
+  });
+
+  it('a screenshot keeps amounts the model read from the image', () => {
+    const shot = { ...replyIn, channel: 'whatsapp' as const, reply: { from: null, subject: null, bodyText: '' }, hasImage: true };
+    const r = checkRateReply(parse(), shot, now);
+    expect(r.data.lines.map((l) => l.amount.value)).toEqual([450, 99]);
   });
 
   it('an out-of-office reply quotes nothing', () => {

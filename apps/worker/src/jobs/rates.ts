@@ -8,6 +8,8 @@ import {
   parseRateReply,
   priceFromPartnerRates,
   requestRates,
+  addSupplierToBatch,
+  useOffer,
 } from '@marsa/crew';
 import {
   crewSystemRepo,
@@ -33,6 +35,8 @@ import { policyExecute, type SendJob } from './policy-execute';
 export const RATES_REQUEST_JOB = 'rates.request' satisfies JobName;
 export const RATES_REPLY_JOB = 'rates.parse_reply' satisfies JobName;
 export const RATES_DEADLINE_JOB = 'rates.deadline_check' satisfies JobName;
+export const RATES_USE_OFFER_JOB = 'rates.use_offer' satisfies JobName;
+export const RATES_ADD_SUPPLIER_JOB = 'rates.add_supplier' satisfies JobName;
 
 export interface RatesJobDeps {
   db: Db;
@@ -64,8 +68,22 @@ async function setup(
   return { scope, off: mode === 'off' || mode === null, rules, now, timeZone: tenant.timezone };
 }
 
-const RequestPayload = z.object({ tenantId: z.uuid(), traceId: z.string(), quoteId: z.uuid() });
-const ReplyPayload = z.object({ tenantId: z.uuid(), traceId: z.string(), messageId: z.uuid() });
+const RequestPayload = z.object({
+  tenantId: z.uuid(),
+  traceId: z.string(),
+  quoteId: z.uuid(),
+  /** Why suppliers are asked ("Hazardous cargo (UN1263)", "Get fresh rates by Sara"), B257. */
+  why: z.string().max(300).nullish(),
+});
+const ReplyPayload = z.object({
+  tenantId: z.uuid(),
+  traceId: z.string(),
+  messageId: z.uuid(),
+  /** "Add reply" (B252): the request and supplier a person chose, and how the reply came. */
+  rateRequestId: z.uuid().optional(),
+  partnerId: z.uuid().optional(),
+  source: z.enum(['email', 'pasted', 'screenshot', 'simulated']).optional(),
+});
 
 export function ratesRequestJob(deps: RatesJobDeps) {
   return async (job: Job<unknown>): Promise<void> => {
@@ -83,7 +101,7 @@ export function ratesRequestJob(deps: RatesJobDeps) {
         jobId: job.id,
         log: deps.log,
       },
-      { quoteId: data.quoteId },
+      { quoteId: data.quoteId, why: data.why ?? null },
     );
     deps.log.info({ event: 'rates.requested', quoteId: data.quoteId, ...outcome });
   };
@@ -106,7 +124,12 @@ export function ratesReplyJob(deps: RatesJobDeps) {
         log: deps.log,
         ...(deps.storage ? { storage: deps.storage } : {}),
       },
-      { messageId: data.messageId },
+      {
+        messageId: data.messageId,
+        ...(data.rateRequestId ? { rateRequestId: data.rateRequestId } : {}),
+        ...(data.partnerId ? { partnerId: data.partnerId } : {}),
+        ...(data.source ? { source: data.source } : {}),
+      },
     );
     deps.log.info({ event: 'rates.reply_parsed', messageId: data.messageId, kind: outcome.kind });
   };
@@ -178,5 +201,66 @@ export function ratesDeadlineJob(deps: RatesJobDeps) {
         }
       }
     });
+  };
+}
+
+const UseOfferPayload = z.object({
+  tenantId: z.uuid(),
+  traceId: z.string(),
+  rateRequestId: z.uuid(),
+  responseId: z.uuid().nullable(),
+  by: z.string().max(120),
+});
+
+/** "Use this offer" (B252): the quote priced again from the offer a person picked. */
+export function ratesUseOfferJob(deps: RatesJobDeps) {
+  return async (job: Job<unknown>): Promise<void> => {
+    const data = UseOfferPayload.parse(job.data);
+    const s = await setup(deps, data.tenantId, data.traceId, 'pricing_officer');
+    if (s.off) return;
+    const outcome = await useOffer(
+      {
+        scope: s.scope,
+        ai: deps.ai,
+        notifier: deps.notifier,
+        rules: s.rules,
+        now: s.now,
+        timeZone: s.timeZone,
+        jobId: job.id,
+        log: deps.log,
+      },
+      { rateRequestId: data.rateRequestId, responseId: data.responseId, by: data.by },
+    );
+    deps.log.info({ event: 'rates.offer_used', rateRequestId: data.rateRequestId, kind: outcome.kind });
+  };
+}
+
+const AddSupplierPayload = z.object({
+  tenantId: z.uuid(),
+  traceId: z.string(),
+  approvalId: z.uuid(),
+  partnerId: z.uuid(),
+});
+
+/** "Add supplier" on a batch waiting for approval (B251): their request drafted and added. */
+export function ratesAddSupplierJob(deps: RatesJobDeps) {
+  return async (job: Job<unknown>): Promise<void> => {
+    const data = AddSupplierPayload.parse(job.data);
+    const s = await setup(deps, data.tenantId, data.traceId, 'procurement_officer');
+    if (s.off) return;
+    const outcome = await addSupplierToBatch(
+      {
+        scope: s.scope,
+        ai: deps.ai,
+        notifier: deps.notifier,
+        rules: s.rules,
+        now: s.now,
+        timeZone: s.timeZone,
+        jobId: job.id,
+        log: deps.log,
+      },
+      { approvalId: data.approvalId, partnerId: data.partnerId },
+    );
+    deps.log.info({ event: 'rates.supplier_added', approvalId: data.approvalId, ...outcome });
   };
 }

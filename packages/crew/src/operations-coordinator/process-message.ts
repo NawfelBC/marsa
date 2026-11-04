@@ -38,6 +38,7 @@ import {
   approvalsRepo,
   inboxRepo,
   organizationsRepo,
+  quotesRepo,
   rateRequestsRepo,
   salesRepo,
   tenantsRepo,
@@ -76,7 +77,7 @@ export interface CoordinatorDeps {
 /** Work for other crew members, queued by the job once their queues exist (M6–M8). */
 export type Downstream =
   | { job: 'document.extract'; payload: { messageId: string; fileId: string } }
-  | { job: 'quote.price'; payload: { messageId: string } }
+  | { job: 'quote.price'; payload: { messageId: string; answerMessageId?: string } }
   | { job: 'quotes.reply_received'; payload: { messageId: string } }
   | { job: 'rates.parse_reply'; payload: { messageId: string } }
   | { job: 'ar.read_reply'; payload: { messageId: string } }
@@ -426,7 +427,21 @@ async function processOne(
       organizationId: sender.organizationId,
       numbers: quoteNumbersIn(`${m.subject ?? ''}\n${m.bodyText ?? ''}`),
     })) !== null;
-  const downstream = followUps(m.id, classification, m.attachments, answersQuote);
+  // A customer answering the Pricing Officer's question about missing details (B257): the same quote
+  // continues from the original request and this answer, never a new quote from the answer alone.
+  const resumes =
+    !answersQuote &&
+    m.direction === 'inbound' &&
+    classification !== 'rate_reply' &&
+    classification !== 'supplier_invoice'
+      ? await quotesRepo.quoteAwaitingAnswer(scope, {
+          threadId: m.threadId,
+          fromAddress: m.fromAddress,
+          organizationId: sender.organizationId,
+          now: deps.now,
+        })
+      : null;
+  const downstream = resumeQuote(followUps(m.id, classification, m.attachments, answersQuote), m.id, resumes);
   const linkedRef = link ? (await approvalContextRepo.shipmentRefs(scope, [link.shipmentId]))[0]?.ref : null;
   await trace.task.step(
     linkedRef
@@ -612,6 +627,19 @@ export function followUps(
   // A carrier's or airline's status email: its milestones are read (FEATURES-WOW §6).
   if (classification === 'shipment_update') out.push({ job: 'tracking.read', payload: { messageId } });
   return out;
+}
+
+/** The answer goes to pricing as the quote it answers, in place of a new request (B257). */
+export function resumeQuote(
+  downstream: Downstream[],
+  messageId: string,
+  resumes: { requestMessageId: string } | null,
+): Downstream[] {
+  if (!resumes) return downstream;
+  return [
+    ...downstream.filter((d) => d.job !== 'quote.price'),
+    { job: 'quote.price', payload: { messageId: resumes.requestMessageId, answerMessageId: messageId } },
+  ];
 }
 
 /**

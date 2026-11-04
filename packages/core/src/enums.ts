@@ -313,6 +313,9 @@ export const RATE_REQUEST_STATUSES = ['drafted', 'sent', 'partially_answered', '
 export type RateRequestStatus = (typeof RATE_REQUEST_STATUSES)[number];
 export const RATE_RECIPIENT_STATUSES = ['pending', 'replied', 'declined', 'no_reply'] as const;
 export type RateRecipientStatus = (typeof RATE_RECIPIENT_STATUSES)[number];
+/** How a supplier's reply reached Marsa (B252): `simulated` only on demo companies. */
+export const RATE_RESPONSE_SOURCES = ['email', 'pasted', 'screenshot', 'simulated'] as const;
+export type RateResponseSource = (typeof RATE_RESPONSE_SOURCES)[number];
 
 export const TENDER_STATUSES = [
   'uploaded',

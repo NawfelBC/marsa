@@ -1,6 +1,6 @@
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { newTraceId } from '@marsa/core/trace';
-import { eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
 import {
@@ -155,18 +155,37 @@ describe('sending rate requests', () => {
     expect(await rateRequestsRepo.hasLiveApproval(t.scope, request.id)).toBe(false);
   });
 
-  it('partners still silent are listed for a reminder once', async () => {
+  it('silent suppliers are listed until a person is told (B253): followed up once, then flagged', async () => {
     const quoteId = await quote();
     const request = await requestFor(quoteId);
     await unwrap(db)
       .update(rateRequests)
-      .set({ status: 'sent', deadlineAt: new Date(now.getTime() + 3_600_000) })
+      .set({
+        status: 'sent',
+        deadlineAt: new Date(now.getTime() + 3_600_000),
+        lane: sql`${rateRequests.lane} || ${JSON.stringify({ sentAt: now.toISOString() })}::jsonb`,
+      })
       .where(eq(rateRequests.id, request.id));
     const waiting = (await rateRequestsRepo.awaitingReplies(t.scope, now)).filter((r) => r.id === request.id);
     expect(waiting.map((w) => w.partnerId).sort()).toEqual([...partners].sort());
     await rateRequestsRepo.markChased(t.scope, request.id, [partners[0]!], now);
     const after = (await rateRequestsRepo.awaitingReplies(t.scope, now)).filter((r) => r.id === request.id);
-    expect(after.map((w) => w.partnerId)).toEqual([partners[1]]);
+    expect(after.find((w) => w.partnerId === partners[0])?.chasedAt).toEqual(now);
+    await rateRequestsRepo.markFlagged(t.scope, request.id, [partners[0]!], now);
+    const flagged = (await rateRequestsRepo.awaitingReplies(t.scope, now)).filter((r) => r.id === request.id);
+    expect(flagged.map((w) => w.partnerId)).toEqual([partners[1]]);
+    const [row] = await unwrap(db)
+      .select({ status: rateRequestRecipients.status })
+      .from(rateRequestRecipients)
+      .where(and(eq(rateRequestRecipients.rateRequestId, request.id), eq(rateRequestRecipients.partnerId, partners[0]!)));
+    expect(row!.status).toBe('no_reply');
+  });
+
+  it('a request never sent is never chased', async () => {
+    const quoteId = await quote();
+    const request = await requestFor(quoteId);
+    await unwrap(db).update(rateRequests).set({ status: 'sent' }).where(eq(rateRequests.id, request.id));
+    expect((await rateRequestsRepo.awaitingReplies(t.scope, now)).some((r) => r.id === request.id)).toBe(false);
   });
 
   it('the same reply read twice is stored once', async () => {
@@ -387,6 +406,7 @@ describe('the partner list', () => {
     emails: ['rates@plk.example'],
     preferred: true,
     language: 'en' as const,
+    type: 'agent' as const,
   };
 
   it('a saved partner is a candidate with its tags, and an edit keeps tags it does not own', async () => {
@@ -501,7 +521,7 @@ describe('the partner list', () => {
           emails: ['new@keep.example'],
         },
       ],
-      { covers: false, services: false, preferred: false, language: false },
+      { covers: false, services: false, preferred: false, language: false, type: false },
     );
     expect(result).toMatchObject({ added: 0, updated: 1 });
     const row = (await rateRequestsRepo.partnerCandidates(t.scope)).find((c) => c.name === name);

@@ -1,4 +1,4 @@
-import type { RateUnit } from '@marsa/core/enums';
+import type { Mode, RateUnit } from '@marsa/core/enums';
 import { afterGreeting, otherRoutesLine, repeatLine } from '@marsa/core/quotes';
 import { draftLanguage } from '@marsa/core/drafts';
 import { createHash } from 'node:crypto';
@@ -23,6 +23,9 @@ import {
   roadChargeable,
   type MarginRule,
   type PreparedRequest,
+  dgDetailsIn,
+  supplierNeeds,
+  type DgDetails,
   type PricingRequest,
   type QuoteCheck,
   type QuoteOption,
@@ -312,7 +315,7 @@ function requestSummary(req: PricingRequest, e: Extraction, chargeableKg: number
 
 export async function priceQuoteRequest(
   deps: PricingDeps,
-  input: { messageId: string; dryRun?: boolean },
+  input: { messageId: string; dryRun?: boolean; answerMessageId?: string },
 ): Promise<PricingOutcome> {
   // The shadow run's dry run (M14): priced as the pipeline would, inside a read-only transaction.
   if (input.dryRun) return { kind: 'dry_run', quoteId: null, result: await dryRunQuote(deps, input) };
@@ -339,7 +342,7 @@ async function closeTrace(task: CrewTask | null, outcome: PricingOutcome): Promi
 
 async function priceRequest(
   deps: PricingDeps & { trace: { task: CrewTask | null } },
-  input: { messageId: string },
+  input: { messageId: string; answerMessageId?: string },
 ): Promise<PricingOutcome> {
   const { scope, rules, now } = deps;
   const message = await inboxRepo.getForProcessing(scope, input.messageId);
@@ -347,10 +350,19 @@ async function priceRequest(
   // A past email (M14) is never priced for real: only the shadow run's dry run reads it.
   if (!reachesCrew(message.source)) return { kind: 'not_a_request', quoteId: null };
   const existing = await quotesRepo.quoteForMessage(scope, message.id);
+  // The customer's answer to the missing-details question (B257): the same quote is read again with it.
+  const answer = input.answerMessageId
+    ? await inboxRepo.getForProcessing(scope, input.answerMessageId)
+    : null;
+  const resuming = answer !== null && existing?.status === 'draft';
   // A retried job continues a quote still being read or priced (a failure in between leaves it there);
   // one further along is not redone.
-  if (existing && existing.status !== 'extracting' && existing.status !== 'pricing')
+  if (existing && existing.status !== 'extracting' && existing.status !== 'pricing' && !resuming)
     return { kind: 'exists', quoteId: existing.id };
+  const answerText = answer
+    ? `\n\n--- The customer's answer (${localDateString(answer.receivedAt ?? answer.createdAt, deps.timeZone)}) ---\n${(answer.bodyText ?? '').slice(0, 4_000)}`
+    : '';
+  if (resuming) await quotesRepo.setQuoteStatus(scope, existing.id, { status: 'extracting', now });
   const tenant = await tenantsRepo.getTenant(scope);
   const customer = message.organizationId
     ? await organizationsRepo.getOrganization(scope, message.organizationId)
@@ -410,7 +422,7 @@ async function priceRequest(
       channel: message.channel === 'whatsapp' ? 'whatsapp' : 'email',
       from: { address: message.fromAddress, name: message.fromName },
       subject: message.subject,
-      bodyText: (message.bodyText ?? '').slice(0, 12_000),
+      bodyText: `${(message.bodyText ?? '').slice(0, 12_000)}${answerText}`,
       attachmentsText: deps.storage ? await attachmentText(scope, deps.storage, message.id) : null,
       messageDate: `${today} (${dayName(today)})`,
       customer: customer
@@ -441,10 +453,12 @@ async function priceRequest(
     maxPieceCm: rules.pricing.oversize.maxPieceCm,
     manualDestinations: rules.pricing.manualDestinations,
     alwaysManual: customer?.flags?.alwaysManualQuotes === true,
-    requestText: `${message.subject ?? ''}\n${message.bodyText ?? ''}`,
+    requestText: `${message.subject ?? ''}\n${message.bodyText ?? ''}${answerText}`,
     formatDate: dayText,
   });
-  await saveRequest(deps, quote.id, e, prepared);
+  const requestText = `${message.subject ?? ''}\n${message.bodyText ?? ''}${answerText}`;
+  const dg = prepared.special?.kind === 'dg' ? dgDetailsIn(requestText, e.unNumber.value) : null;
+  await saveRequest(deps, quote.id, e, prepared, dg);
   const language = draftLanguage(
     rules,
     e.language === 'ar' || customer?.preferredLanguage === 'ar' ? 'ar' : 'en',
@@ -467,16 +481,52 @@ async function priceRequest(
     firstRoute && firstRoute.originCode && firstRoute.destinationCode
       ? await quoteOtherRoutes(deps, { quote, message, customer, req: firstRoute, currency })
       : [];
-  if (prepared.handToPerson) return handToPerson(deps, quote, message, prepared.handToPerson);
-  if (!prepared.request)
-    return askCustomer(deps, {
+  // Special cargo (DG, out of gauge, reefer, project) needs a fresh price from suppliers (B257) when the
+  // Procurement Officer works; otherwise, and for every other hand-over reason, a person prices it.
+  const procurementOn =
+    Boolean(deps.send) && (await tenantsRepo.crewMode(scope, 'procurement_officer')) === 'normal';
+  const toSuppliers = prepared.special !== null && procurementOn;
+  if (prepared.handToPerson && !toSuppliers)
+    return handToPerson(deps, quote, message, prepared.handToPerson);
+  // What suppliers will need for special cargo (B257), asked once with what pricing needs; after the
+  // customer's answer whatever is still missing goes to suppliers as "to be confirmed". An ordinary lane
+  // without a rate is asked of suppliers as it is: a missing incoterm or date never holds up its prices.
+  const needs = (going: boolean) =>
+    going && !resuming && prepared.special !== null
+      ? supplierNeeds({
+          special: prepared.special,
+          dg,
+          readyDateGiven: e.readyDate.value !== null,
+          incoterm: e.incoterm.value,
+          mode: (prepared.request?.mode ?? firstMode ?? 'air') as Mode,
+          grossKg: prepared.request?.grossKg ?? null,
+          hasDimensions: (prepared.request?.pieces.length ?? 0) > 0,
+        }).filter((n) => !prepared.missing.some((m) => m.field === n.field))
+      : [];
+  // Asked once: still missing after the customer's answer, a person takes it over (never a second
+  // automatic question, which could go round in circles).
+  const ask = (missing: Array<{ field: string; why: string }>) =>
+    resuming
+      ? handToPerson(
+          deps,
+          quote,
+          message,
+          `Still missing after the customer's answer: ${missing.map((m) => m.field).join(', ')}`,
+        )
+      : askCustomer(deps, {
       quote,
       message,
-      missing: prepared.missing,
+      missing,
       summary: [e.mode.value, e.origin.value, e.destination.value].filter(Boolean).join(' '),
       language,
       customerName: customer?.name ?? message.fromName ?? 'the customer',
     });
+  if (!prepared.request) return ask([...prepared.missing, ...needs(toSuppliers)]);
+  if (toSuppliers) {
+    const missing = needs(true);
+    if (missing.length) return ask(missing);
+    return askSuppliers(deps, quote, prepared.special!.label, null);
+  }
 
   const req = prepared.request;
   await deps.trace.task?.step(
@@ -502,26 +552,10 @@ async function priceRequest(
   if (priced.kind === 'no_rate') {
     const { note, why } = priced;
     // Without a working Procurement Officer nobody asks partners: a person prices it (02 §3.6 step 7).
-    const procurement = await tenantsRepo.crewMode(scope, 'procurement_officer');
-    if (procurement !== 'normal' || !deps.send) {
-      return handToPerson(deps, quote, message, note ?? 'No rate for this lane');
-    }
-    await quotesRepo.setQuoteStatus(scope, quote.id, {
-      status: 'needs_rates',
-      handedToPersonReason: note ?? 'No rate for this lane',
-      now,
-    });
-    await deps.send('rates.request', { quoteId: quote.id });
-    await writeAudit(scope, {
-      action: 'quote.needs_rates',
-      summary: why
-        ? `Pricing Officer found no rate it could use for ${quote.number}: ${why}`
-        : `Pricing Officer found no rate for ${quote.number}`,
-      subjectType: 'quote',
-      subjectId: quote.id,
-      feed: true,
-    });
-    return { kind: 'needs_rates', quoteId: quote.id, note };
+    if (!procurementOn) return handToPerson(deps, quote, message, note ?? 'No rate for this lane');
+    const missing = needs(true);
+    if (missing.length) return ask(missing);
+    return askSuppliers(deps, quote, note ?? 'No rate for this lane', why);
   }
   const { options, chargeable, validUntil, checks, memory } = priced;
   return proposeQuote(deps, {
@@ -1168,7 +1202,13 @@ const dayName = (date: string) => DAYS[weekdayOf(date)];
 type QuoteRef = { id: string; number: string };
 type Message = NonNullable<Awaited<ReturnType<typeof inboxRepo.getForProcessing>>>;
 
-async function saveRequest(deps: PricingDeps, quoteId: string, e: Extraction, prepared: PreparedRequest) {
+async function saveRequest(
+  deps: PricingDeps,
+  quoteId: string,
+  e: Extraction,
+  prepared: PreparedRequest,
+  dg: DgDetails | null = null,
+) {
   const req = prepared.request;
   // The chargeable quantities go with the request, so a quote priced later from partner replies uses
   // them (per-kg prices on chargeable kg, per-cbm on the volume from the pieces, 02 §3.7 step 6).
@@ -1190,8 +1230,14 @@ async function saveRequest(deps: PricingDeps, quoteId: string, e: Extraction, pr
       commodity: e.commodity.value,
       isHazardous: e.isHazardous.value === 'yes',
       unNumber: e.unNumber.value,
+      // Code's reading of the customer's words (B257): what the suppliers are told.
+      dg: dg
+        ? { unNumber: dg.unNumber.value, dgClass: dg.dgClass.value, packingGroup: dg.packingGroup.value }
+        : null,
+      special: prepared.special,
       temperatureControlled: e.temperatureControlled.value === 'yes',
       readyDate: req?.readyDate ?? null,
+      readyDateStated: e.readyDate.value !== null,
       incoterm: req?.incoterm ?? null,
       serviceScope: e.serviceScope.value,
       assumptions: prepared.assumptions,
@@ -1288,6 +1334,31 @@ async function quoteOtherRoutes(
     out.push(`${label(route)} (${sibling.number})`);
   }
   return out;
+}
+
+/**
+ * Suppliers are asked for a fresh price (02 §3.6 step 7, B257): the quote waits in "needs rates" and the
+ * Procurement Officer drafts the requests. `reason` is what the quote shows ("Hazardous cargo (UN1263)").
+ */
+async function askSuppliers(
+  deps: PricingDeps,
+  quote: { id: string; number: string },
+  reason: string,
+  why: string | null,
+): Promise<PricingOutcome> {
+  const { scope, now } = deps;
+  await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'needs_rates', handedToPersonReason: reason, now });
+  await deps.send!('rates.request', { quoteId: quote.id, why: reason });
+  await writeAudit(scope, {
+    action: 'quote.needs_rates',
+    summary: why
+      ? `Pricing Officer found no rate it could use for ${quote.number}: ${why}`
+      : `Pricing Officer asked suppliers for ${quote.number}: ${reason}`,
+    subjectType: 'quote',
+    subjectId: quote.id,
+    feed: true,
+  });
+  return { kind: 'needs_rates', quoteId: quote.id, note: reason };
 }
 
 async function handToPerson(

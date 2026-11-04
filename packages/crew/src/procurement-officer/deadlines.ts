@@ -1,39 +1,59 @@
 import { policyOn } from '@marsa/core/rules';
-import { localDateString } from '@marsa/core/time';
+import { followUpStep } from '@marsa/core/freight';
 import { quotesRepo, rateRequestsRepo, writeAudit } from '@marsa/db';
 import { proposeApproval } from '../shared/propose';
 import { tellSales } from '../shared/tell-sales';
 import type { ProcurementDeps } from './request-rates';
 
-// What happens while partners are asked (02 §3.7 steps 4 and 7): partners who have not answered by
-// `chaseNonRespondersAtPercent` of the time get one reminder (an approval, like every email out), and a
-// request nobody answered is extended once with the sales team told, then closed and the quote handed to
-// a person. Run by `rates.deadline_check`.
+// What happens while suppliers are asked (02 §3.7 steps 4 and 7, B253): a supplier still silent
+// `followUpAfterBusinessHours` working hours after the request gets one polite follow-up (an approval,
+// like every email out), and one still silent that long after the follow-up is flagged to a person. Working
+// hours are the company's days and hours. A request nobody answered is extended once with the sales team
+// told, then closed and the quote handed to a person. Run by `rates.deadline_check`.
 
-/** Drafts one reminder per partner still silent at the chase point; returns how many were drafted. */
+const SETTLED = new Set(['sent', 'won', 'lost', 'expired', 'cancelled']);
+
+/** Drafts follow-ups and flags silent suppliers; returns how many follow-ups were drafted. */
 export async function chaseSlowPartners(deps: ProcurementDeps): Promise<number> {
   const { scope, rules, now } = deps;
   const rows = await rateRequestsRepo.awaitingReplies(scope, now);
   const byRequest = new Map<string, typeof rows>();
   for (const r of rows) byRequest.set(r.id, [...(byRequest.get(r.id) ?? []), r]);
+  const g = rules.general;
+  const clock = {
+    timeZone: deps.timeZone,
+    workingDays: g.workingDays,
+    publicHolidays: g.publicHolidays,
+    workdayStart: g.workdayStart,
+    workdayEnd: g.workdayEnd,
+  };
   let drafted = 0;
-  for (const partners of byRequest.values()) {
-    const request = partners[0]!;
+  for (const suppliers of byRequest.values()) {
+    const request = suppliers[0]!;
     const sentAt = typeof request.lane.sentAt === 'string' ? new Date(request.lane.sentAt) : null;
-    if (!sentAt || !request.deadlineAt) continue;
-    const share = rules.procurement.chaseNonRespondersAtPercent / 100;
-    const due = sentAt.getTime() + share * (request.deadlineAt.getTime() - sentAt.getTime());
-    if (now.getTime() < due) continue;
+    if (!sentAt) continue;
+    // Once the quote went to the customer (or ended), chasing a price helps nobody; a late reply is still
+    // read and kept (B256).
+    const quote = request.quoteId ? await quotesRepo.getQuoteDetail(scope, request.quoteId) : null;
+    if (quote && SETTLED.has(quote.status)) continue;
     const lane = `${String(request.lane.origin ?? '')} to ${String(request.lane.destination ?? '')}`;
-    const by = `${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: deps.timeZone }).format(request.deadlineAt)}${
-      localDateString(request.deadlineAt, deps.timeZone) === localDateString(now, deps.timeZone)
-        ? ' today'
-        : ''
-    }`;
     const chased: string[] = [];
-    for (const p of partners) {
+    const flagged: string[] = [];
+    for (const p of suppliers) {
+      const step = followUpStep({
+        sentAt,
+        chasedAt: p.chasedAt,
+        now,
+        hours: rules.procurement.followUpAfterBusinessHours,
+        clock,
+      });
+      if (step === 'flag') {
+        flagged.push(p.partnerName);
+        await rateRequestsRepo.markFlagged(scope, request.id, [p.partnerId], now);
+        continue;
+      }
       const email = p.emails[0];
-      if (!email) continue;
+      if (step !== 'follow_up' || !email) continue;
       await proposeApproval(
         {
           scope,
@@ -48,8 +68,8 @@ export async function chaseSlowPartners(deps: ProcurementDeps): Promise<number> 
           kind: 'send_email',
           // A routine chase (02 §3.7 step 4): once, in fixed words, to the address the request went to.
           policy: policyOn(rules, 'autoSendRoutineChases') ? 'autoSendRoutineChases' : null,
-          title: `Remind ${p.partnerName} about ${request.ref}`,
-          summary: `No reply yet · deadline ${by}`,
+          title: `Follow up ${p.partnerName} on ${request.ref}`,
+          summary: `No reply in ${rules.procurement.followUpAfterBusinessHours} working hours`,
           payload: {
             message: {
               channel: 'email',
@@ -59,26 +79,40 @@ export async function chaseSlowPartners(deps: ProcurementDeps): Promise<number> 
               body: [
                 `Dear ${p.partnerName} team,`,
                 '',
-                `A short reminder about our rate request ${request.ref} (${lane}). Could you send your price by ${by}? If you cannot quote this one, a short "no" helps us too.`,
+                `Just following up on our rate request ${request.ref} (${lane}). Could you send your offer when you can? If you cannot quote this one, a short "no" helps us too.`,
                 '',
                 'Thank you.',
               ].join('\n'),
               language: 'en',
             },
           },
-          evidence: { ref: request.ref, deadline: request.deadlineAt.toISOString() },
+          evidence: { ref: request.ref, sentAt: sentAt.toISOString() },
           subjectType: 'rate_request',
           subjectId: request.id,
           shipmentId: null,
           idempotencyKey: `rate_chase:${request.id}:${p.partnerId}`,
           aiCallId: null,
-          auditSummary: `Procurement Officer drafted a reminder to ${p.partnerName} (${request.ref})`,
+          auditSummary: `Procurement Officer drafted a follow-up to ${p.partnerName} (${request.ref})`,
         },
       );
       chased.push(p.partnerId);
       drafted++;
     }
     await rateRequestsRepo.markChased(scope, request.id, chased, now);
+    if (flagged.length) {
+      flagged.sort((x, y) => x.localeCompare(y));
+      await tellSales(deps, request.quoteId, {
+        title: `${flagged.join(', ')} ${flagged.length === 1 ? 'has' : 'have'} not answered ${request.ref}`,
+        body: 'No reply after a follow-up. Call them, or go ahead with the offers in.',
+      });
+      await writeAudit(scope, {
+        action: 'rate_request.no_reply',
+        summary: `No reply after a follow-up: ${flagged.join(', ')} (${request.ref})`,
+        subjectType: 'rate_request',
+        subjectId: request.id,
+        feed: true,
+      });
+    }
   }
   return drafted;
 }

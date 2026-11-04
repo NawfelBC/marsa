@@ -179,8 +179,22 @@ export const RulesSchema = z.strictObject({
     .strictObject({
       partnersPerRequest: z.number().int().min(1).max(10).default(4),
       responseDeadlineBusinessHours: positiveInt.default(4),
+      /** Replaced by `followUpAfterBusinessHours` (B253); still read so stored settings stay valid. */
       chaseNonRespondersAtPercent: z.number().int().min(1).max(99).default(50),
       minResponsesToProceed: positiveInt.default(3),
+      /** A silent supplier is followed up this many working hours after the request (B253). */
+      followUpAfterBusinessHours: z.number().int().min(1).max(72).default(4),
+      /**
+       * How much the Procurement Officer does on its own (B254). Only co-pilot exists: every request is
+       * approved by a person. Supervised and autonomous are shown in Settings as not available yet.
+       */
+      supervision: z.enum(['copilot']).default('copilot'),
+      /** Said in every quote priced from a supplier's offer (B255); empty says nothing. */
+      surchargeClause: z
+        .string()
+        .trim()
+        .max(300)
+        .default('Carrier surcharges announced after the date of this quote are passed on at cost.'),
     })
     .prefault({}),
   sales: z

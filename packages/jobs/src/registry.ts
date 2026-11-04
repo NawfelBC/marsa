@@ -221,6 +221,20 @@ export const JOBS = {
     expireInSeconds: 600,
     crewRoleKey: 'procurement_officer',
   },
+  // B252: a person's pick among the offers re-prices the quote; a supplier added to a waiting batch.
+  'rates.use_offer': {
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    crewRoleKey: 'pricing_officer',
+  },
+  'rates.add_supplier': {
+    retryLimit: 2,
+    retryDelay: 30,
+    expireInSeconds: 600,
+    crewRoleKey: 'procurement_officer',
+  },
   'rates.deadline_check': {
     retryLimit: 2,
     retryDelay: 60,

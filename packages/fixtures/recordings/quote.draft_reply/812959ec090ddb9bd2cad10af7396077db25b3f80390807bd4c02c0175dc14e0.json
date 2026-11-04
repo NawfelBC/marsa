@@ -1,0 +1,75 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "812959ec090ddb9bd2cad10af7396077db25b3f80390807bd4c02c0175dc14e0",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\",\"Carrier surcharges announced after the date of this quote are passed on at cost.\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Daniel Costa\",\"name\":\"Horizon Foods\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties a",
+  "response": {
+    "data": {
+      "subject": "Re: Sea freight Jebel Ali to Nairobi, door delivery",
+      "body": "Dear Mr. Costa,\n\nThank you for reaching out. Below is our quotation for your request: Jebel Ali → Nairobi, ready Mon 2 Nov.\n\nOption A · Nairobi Freight Partners, 3 days\nRouting: Nairobi Freight Partners\nTransit time: 3 days\nPrice: AED 11,890 all-in\nInclusions: clearance and delivery to Nairobi (Nairobi Freight Partners)\nExclusions: Duties and taxes\n\nOption B · Rift Valley Forwarders, 5 days\nRouting: Rift Valley Forwarders\nTransit time: 5 days\nPrice: AED 12,769 all-in\nInclusions: All-in per 40HC to Nairobi (Rift Valley Forwarders)\nExclusions: Duties and taxes\n\nThese rates are valid until Tue 3 Nov.\n\nAssumptions:\n- Rates subject to space and final dimensions\n- Carrier surcharges announced after the date of this quote are passed on at cost.\n\nPlease confirm which option you prefer so we may proceed.\n\nBest regards,\nBahar Freight Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A · Nairobi Freight Partners, 3 days",
+        "Option B · Rift Valley Forwarders, 5 days"
+      ],
+      "notes": null
+    },
+    "rawText": "{\"subject\":\"Re: Sea freight Jebel Ali to Nairobi, door delivery\",\"body\":\"Dear Mr. Costa,\\n\\nThank you for reaching out. Below is our quotation for your request: Jebel Ali → Nairobi, ready Mon 2 Nov.\\n\\nOption A · Nairobi Freight Partners, 3 days\\nRouting: Nairobi Freight Partners\\nTransit time: 3 days\\nPrice: AED 11,890 all-in\\nInclusions: clearance and delivery to Nairobi (Nairobi Freight Partners)\\nExclusions: Duties and taxes\\n\\nOption B · Rift Valley Forwarders, 5 days\\nRouting: Rift Valley Forwarders\\nTransit time: 5 days\\nPrice: AED 12,769 all-in\\nInclusions: All-in per 40HC to Nairobi (Rift Valley Forwarders)\\nExclusions: Duties and taxes\\n\\nThese rates are valid until Tue 3 Nov.\\n\\nAssumptions:\\n- Rates subject to space and final dimensions\\n- Carrier surcharges announced after the date of this quote are passed on at cost.\\n\\nPlease confirm which option you prefer so we may proceed.\\n\\nBest regards,\\nBahar Freight Services\",\"language\":\"en\",\"usedOptionLabels\":[\"Option A · Nairobi Freight Partners, 3 days\",\"Option B · Rift Valley Forwarders, 5 days\"],\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1082,
+    "outputTokens": 301,
+    "thinkingTokens": 1208
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-11-04T19:22:43.800Z",
+  "latencyMs": 15025,
+  "input": {
+    "assumptions": [
+      "Rates subject to space and final dimensions",
+      "Carrier surcharges announced after the date of this quote are passed on at cost."
+    ],
+    "channel": "email",
+    "customer": {
+      "contactName": "Daniel Costa",
+      "name": "Horizon Foods"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "clearance and delivery to Nairobi (Nairobi Freight Partners)"
+        ],
+        "label": "Option A · Nairobi Freight Partners, 3 days",
+        "routing": "Nairobi Freight Partners",
+        "sellTotal": "AED 11,890",
+        "transitDays": "3 days"
+      },
+      {
+        "keyExclusions": [
+          "Duties and taxes"
+        ],
+        "keyInclusions": [
+          "All-in per 40HC to Nairobi (Rift Valley Forwarders)"
+        ],
+        "label": "Option B · Rift Valley Forwarders, 5 days",
+        "routing": "Rift Valley Forwarders",
+        "sellTotal": "AED 12,769",
+        "transitDays": "5 days"
+      }
+    ],
+    "originalMessageExcerpt": "Dear team, please quote 1 x 40HC from Jebel Ali to our warehouse in Nairobi (door delivery), foodstuff, 18,000 kg, ready 2 November. Regards, Daniel",
+    "originalSubject": "Sea freight Jebel Ali to Nairobi, door delivery",
+    "request": "Jebel Ali → Nairobi, ready Mon 2 Nov",
+    "signature": "Bahar Freight Services",
+    "styleRules": [
+      "Write \"all-in\" next to every price"
+    ],
+    "tone": "formal",
+    "validUntil": "Tue 3 Nov"
+  }
+}

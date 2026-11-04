@@ -648,3 +648,37 @@ export async function latestQuoteByShipment(
   // Ascending, so the newest quote of a shipment is the one left in the map.
   return new Map(rows.map((r) => [r.shipmentId!, { id: r.id, number: r.number }]));
 }
+
+/**
+ * The quote a customer's message answers when the Pricing Officer asked them for missing details (B257):
+ * a quote still in draft whose question went out, in the same thread, or for a WhatsApp answer (no
+ * thread) the sender's one such quote asked in the last three days. Null when none or unclear.
+ */
+export async function quoteAwaitingAnswer(
+  scope: TenantDb,
+  input: { threadId: string | null; fromAddress: string | null; organizationId: string | null; now: Date },
+): Promise<{ id: string; number: string; requestMessageId: string } | null> {
+  const since = new Date(input.now.getTime() - 3 * 86_400_000);
+  const rows = await unwrap(scope).execute<{ id: string; number: string; request_message_id: string }>(sql`
+    select q.id, q.number, q.request_message_id
+    from quotes q
+    join messages m on m.id = q.request_message_id and m.tenant_id = q.tenant_id
+    where q.tenant_id = ${scope.tenantId} and q.status = 'draft'
+      and exists (
+        select 1 from approvals a
+        where a.tenant_id = q.tenant_id and a.subject_type = 'quote' and a.subject_id = q.id
+          and a.kind in ('send_email', 'send_whatsapp') and a.status in ('executed', 'copied')
+          and a.evidence ? 'missing' and a.updated_at >= ${since})
+      and ${
+        input.threadId
+          ? sql`m.thread_id = ${input.threadId}`
+          : sql`(lower(m.from_address) = lower(${input.fromAddress ?? ''})
+              or (${input.organizationId}::uuid is not null and q.customer_id = ${input.organizationId}::uuid))`
+      }
+    order by q.created_at desc
+    limit 2`);
+  // Two quotes waiting on the same person over WhatsApp: which one this answers is unclear.
+  if (rows.rows.length !== 1 && !input.threadId) return null;
+  const r = rows.rows[0];
+  return r ? { id: r.id, number: r.number, requestMessageId: r.request_message_id } : null;
+}

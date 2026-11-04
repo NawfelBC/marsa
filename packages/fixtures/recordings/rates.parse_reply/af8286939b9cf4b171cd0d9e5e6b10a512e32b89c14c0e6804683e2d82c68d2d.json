@@ -1,0 +1,141 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "af8286939b9cf4b171cd0d9e5e6b10a512e32b89c14c0e6804683e2d82c68d2d",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":null,\\\"pieces\\\":null,\\\"special\\\":null,\\\"incoterm\\\":null,\\\"unNumber\\\":null,\\\"commodity\\\":\\\"foodstuff\\\",\\\"readyDate\\\":\\\"2026-11-02\\\",\\\"volumeCbm\\\":null,\\\"containers\\\":[{\\\"type\\\":\\\"40HC\\\",\\\"unit\\\":\\\"per_40hc\\",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "All-in per 40HC to Nairobi",
+            "confidence": 0.9,
+            "source": {
+              "quote": "All-in USD 3,050 per 40HC to Nairobi",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 3050,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,050",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,050",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 0.9,
+            "source": {
+              "quote": "per 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 3050,
+        "confidence": 0.9,
+        "source": {
+          "quote": "All-in USD 3,050",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "USD 3,050",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": true,
+        "confidence": 0.8,
+        "source": {
+          "quote": "All-in USD 3,050 per 40HC to Nairobi",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-30",
+        "confidence": 1,
+        "source": {
+          "quote": "valid until 30 November 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 5,
+        "confidence": 1,
+        "source": {
+          "quote": "transit 5 days",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 0.95
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"All-in per 40HC to Nairobi\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"All-in USD 3,050 per 40HC to Nairobi\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 3050,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,050\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,050\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"per 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 3050,\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"All-in USD 3,050\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 3,050\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": true,\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"All-in USD 3,050 per 40HC to Nairobi\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"valid until 30 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 5,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"transit 5 days\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.95\n}"
+  },
+  "usage": {
+    "inputTokens": 1362,
+    "outputTokens": 769
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T19:22:28.666Z",
+  "latencyMs": 2414,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":null,\"pieces\":null,\"special\":null,\"incoterm\":null,\"unNumber\":null,\"commodity\":\"foodstuff\",\"readyDate\":\"2026-11-02\",\"volumeCbm\":null,\"containers\":[{\"type\":\"40HC\",\"unit\":\"per_40hc\",\"count\":1}],\"dimensions\":[],\"assumptions\":[],\"isHazardous\":false,\"packageType\":null,\"serviceScope\":\"port_to_door\",\"grossWeightKg\":18000,\"readyDateStated\":true,\"temperatureControlled\":false}",
+      "lane": "Jebel Ali → Nairobi",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "All-in USD 3,050 per 40HC to Nairobi, transit 5 days, valid until 30 November 2026.",
+      "from": "rates@riftvalley.example",
+      "subject": "RE: [RR] Rate request: Jebel Ali to Nairobi"
+    }
+  }
+}

@@ -489,7 +489,7 @@ describe('the Pricing Officer (02 §3.6)', () => {
     );
     expect(outcome.kind).toBe('needs_rates');
     expect((await quotesRepo.getQuoteDetail(scope, outcome.quoteId!))?.status).toBe('needs_rates');
-    expect(queued).toEqual([['rates.request', { quoteId: outcome.quoteId }]]);
+    expect(queued).toEqual([['rates.request', { quoteId: outcome.quoteId, why: expect.any(String) }]]);
   });
 
   it('a lane rate that ends before the ready date: the note says it was not used, and why (02 §3.6 edge case 5)', async () => {

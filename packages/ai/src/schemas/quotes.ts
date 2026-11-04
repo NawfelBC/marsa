@@ -114,16 +114,28 @@ export const QuoteReplyDraft = z.object({
 });
 
 export const RateRequestInput = z.object({
-  partner: z.object({ name: z.string(), contactName: z.string().nullable(), language: z.enum(['en', 'ar']) }),
-  lane: z.object({ origin: z.string(), destination: z.string(), scope: z.string() }),
-  /** "1 × 40HC, foodstuff, 18,000 kg, ready Thu 29 Oct". */
+  partner: z.object({
+    name: z.string(),
+    contactName: z.string().nullable(),
+    language: z.enum(['en', 'ar']),
+    /** Shipping line, airline, NVOCC, overseas agent or trucker (B251). */
+    type: z.string(),
+  }),
+  lane: z.object({ origin: z.string(), destination: z.string(), scope: z.string(), mode: z.string() }),
+  /** "2 × 20′, paint, 18,000 kg, ready Mon 9 Nov". */
   cargo: z.string(),
   service: z.string(),
+  /** Every cargo fact the supplier needs, in code's words ("DG: Class 3, UN1263, packing group II"). */
+  facts: z.array(z.object({ label: z.string(), value: z.string() })),
+  /** What the price must show: base freight, each surcharge named, local charges, … (B252). */
+  ask: z.array(z.string()),
   /** "14:00 Dubai time today". */
   deadline: z.string(),
   /** "[RR-1042]": must appear in the subject (D28). */
   requestRef: z.string(),
   signature: z.string(),
+  /** The start of the last email the forwarder wrote to this supplier, to match its tone; null if none. */
+  styleSample: z.string().nullable(),
 });
 export type RateRequestInput = z.infer<typeof RateRequestInput>;
 
@@ -135,13 +147,18 @@ export const RateRequestDraft = z.object({
 
 export const RateReplyInput = z.object({
   originalRequest: z.object({ ref: z.string(), lane: z.string(), cargo: z.string() }),
+  /** email, or whatsapp for text a person pasted from a chat (a screenshot comes as a file). */
+  channel: z.enum(['email', 'whatsapp']),
   reply: z.object({ from: z.string().nullable(), subject: z.string().nullable(), bodyText: z.string() }),
   /** Text of the reply's attachments (a PDF or Excel rate), if any. */
   attachmentsText: z.string().nullable(),
+  /** A screenshot (or a scanned rate) comes as a file: its text is read from the image. */
+  hasImage: z.boolean(),
 });
 export type RateReplyInput = z.infer<typeof RateReplyInput>;
 
-const Basis = z.enum(['per_shipment', 'per_kg', 'per_cbm', 'per_container', 'per_wm', 'unknown']);
+const Basis = z.enum(['per_shipment', 'per_kg', 'per_cbm', 'per_container', 'per_wm', 'per_bl', 'unknown']);
+const OfferLineKind = z.enum(['freight', 'surcharge', 'origin_charge', 'destination_charge', 'other']);
 
 export const RateReplyParse = z.object({
   /** False when the partner declines or only asks questions. */
@@ -150,6 +167,8 @@ export const RateReplyParse = z.object({
   questions: z.array(z.string()),
   lines: z.array(
     z.object({
+      /** freight (base ocean/air/road), surcharge (BAF, war risk…), origin or destination local charge. */
+      kind: OfferLineKind,
       description: F(z.string()),
       amount: F(z.number()),
       currency: F(z.string()),
@@ -158,9 +177,17 @@ export const RateReplyParse = z.object({
   ),
   total: F(z.number()),
   currency: F(z.string()),
+  /** The supplier says local charges are included ("all-in incl. THC"). */
+  localChargesIncluded: F(z.boolean()),
   /** YYYY-MM-DD. */
   validUntil: F(z.string()),
   transitDays: F(z.number().int()),
+  /** Transshipment or discharge port as written ("via Khor Fakkan"). */
+  transshipmentPort: F(z.string()),
+  /** A trucking leg in the routing, as written ("Khor Fakkan to Jebel Ali by truck"). */
+  truckingLeg: F(z.string()),
+  /** Free days at destination (before demurrage/detention). */
+  freeDays: F(z.number().int()),
   conditions: z.array(z.string()),
   exclusions: z.array(z.string()),
   isOutOfOffice: z.boolean(),

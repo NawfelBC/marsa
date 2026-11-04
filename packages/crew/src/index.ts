@@ -57,10 +57,16 @@ export { priceFromPartnerRates } from './pricing-officer/partner-rates';
 export { redraftForRule, type RedraftOutcome } from './pricing-officer/redraft';
 export {
   requestRates,
+  addSupplierToBatch,
+  requestCargoOf,
+  writtenRequest,
   deadlineText,
   type ProcurementDeps,
   type RequestRatesOutcome,
 } from './procurement-officer/request-rates';
+export { useOffer, type UseOfferOutcome } from './procurement-officer/choose';
+export { compareRequest } from './procurement-officer/compare';
+export { offerFromParse, offerOfResponse, observationOfOffer } from './procurement-officer/offer';
 export { parseRateReply, rateRequestRefOf, type ParseReplyOutcome } from './procurement-officer/parse-reply';
 export { chaseSlowPartners, noRepliesClosed, noRepliesYet } from './procurement-officer/deadlines';
 export {

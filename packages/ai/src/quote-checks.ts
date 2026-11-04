@@ -223,6 +223,8 @@ export function checkRateRequest(
     input.lane.scope,
     input.cargo,
     input.service,
+    ...input.facts.map((f) => `${f.label} ${f.value}`),
+    ...input.ask,
     input.deadline,
     input.requestRef,
     input.signature,
@@ -240,16 +242,22 @@ export function checkRateReply(
   now: Date,
 ): { data: z.infer<typeof RateReplyParse>; confidence: number } {
   const copy = structuredClone(data);
-  const sourceText = [input.reply.subject ?? '', input.reply.bodyText, input.attachmentsText ?? ''].join(
-    '\n',
-  );
+  // A screenshot has no text of its own to search: like a scan, only the value-in-quote check applies.
+  const written = [input.reply.subject ?? '', input.reply.bodyText, input.attachmentsText ?? ''].join('\n');
+  const sourceText = input.hasImage && written.trim().length < 20 ? null : written;
   copy.lines = copy.lines.filter(
     (l) => l.amount.value === null || checkField(l.amount, { sourceText, now }).flags.length === 0,
   );
-  for (const path of ['total', 'transitDays', 'currency']) {
+  for (const path of ['total', 'transitDays', 'currency', 'validUntil', 'freeDays']) {
     for (const f of fieldsAt(copy, path)) {
       if (f.value !== null) f.confidence = checkField(f, { sourceText, now }).confidence;
     }
+  }
+  // A transit time or free days the reply does not show is "not stated", never a guess (B252).
+  for (const key of ['transitDays', 'freeDays'] as const) {
+    const f = copy[key];
+    if (f.value !== null && checkField(f, { sourceText, now }).flags.length > 0)
+      copy[key] = { value: null, confidence: 0, source: { quote: null, page: null } };
   }
   // No total: the currency is the lines' own when they all share one.
   const lineCurrencies = [...new Set(copy.lines.map((l) => l.currency.value?.toUpperCase()).filter(Boolean))];

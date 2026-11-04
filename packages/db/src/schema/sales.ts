@@ -6,6 +6,7 @@ import {
   QUOTE_SOURCE_CHANNELS,
   QUOTE_STATUSES,
   RATE_RECIPIENT_STATUSES,
+  RATE_RESPONSE_SOURCES,
   RATE_REQUEST_STATUSES,
   RATE_SHEET_STATUSES,
   RATE_UNITS,
@@ -20,6 +21,7 @@ import {
   type QuoteSourceChannel,
   type QuoteStatus,
   type RateRecipientStatus,
+  type RateResponseSource,
   type RateRequestStatus,
   type RateSheetStatus,
   type RateUnit,
@@ -257,6 +259,8 @@ export const quotes = pgTable(
     parentQuoteId: uuid().references((): AnyPgColumn => quotes.id),
     sourceChannel: text().$type<QuoteSourceChannel>().notNull().default('email'),
     handedToPersonReason: text(),
+    /** A supplier's late reply cheaper than the offer this quote was priced from (B256). */
+    betterRateResponseId: uuid(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -285,6 +289,10 @@ export const rateRequests = pgTable(
     cargo: jsonb().$type<Record<string, unknown>>().notNull().default({}),
     status: text().$type<RateRequestStatus>().notNull().default('drafted'),
     deadlineAt: ts(),
+    /** The offer a person picked to quote from (B252); null while the recommendation stands. */
+    chosenResponseId: uuid(),
+    /** Code's recommendation over the offers so far: `{ responseId, reason }` (B252). */
+    recommendation: jsonb().$type<{ responseId: string | null; reason: string | null }>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -310,6 +318,11 @@ export const rateRequestRecipients = pgTable(
     messageId: uuid().references(() => messages.id),
     status: text().$type<RateRecipientStatus>().notNull().default('pending'),
     chasedAt: ts(),
+    /** Why the Procurement Officer picked them ("Quoted Jebel Ali → Rotterdam sea 4 times …", B251). */
+    reason: text(),
+    repliedAt: ts(),
+    /** Still silent after the follow-up: a person was told (B253). */
+    flaggedAt: ts(),
   },
   (t) => [
     uniqueIndex('rate_request_recipients_uq').on(t.tenantId, t.rateRequestId, t.partnerId),
@@ -339,9 +352,21 @@ export const rateResponses = pgTable(
     conditions: text(),
     confidence: real(),
     isBest: boolean().notNull().default(false),
+    /** The normalised offer with the supplier's words for every amount (`Offer`, B252). */
+    offer: jsonb().$type<Record<string, unknown>>(),
+    /** How it reached us: an email, text pasted from WhatsApp, a screenshot, or a demo's simulated reply. */
+    source: text().$type<RateResponseSource>().notNull().default('email'),
+    /** All-in in the company currency, when code could total it, and the flags code raised. */
+    allInMinor: money(),
+    flags: jsonb().$type<Array<Record<string, unknown>>>().notNull().default([]),
+    /** Arrived after the quote was priced (B256): kept in rate memory, compared with the quote. */
+    late: boolean().notNull().default(false),
     createdAt: createdAt(),
   },
-  (t) => [index('rate_responses_request_idx').on(t.tenantId, t.rateRequestId)],
+  (t) => [
+    index('rate_responses_request_idx').on(t.tenantId, t.rateRequestId),
+    enumCheck('rate_responses_source_check', t.source, RATE_RESPONSE_SOURCES),
+  ],
 );
 
 export const tenders = pgTable(

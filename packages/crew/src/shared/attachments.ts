@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import type { LlmFile } from '@marsa/ai';
 import { filesRepo, type TenantDb } from '@marsa/db';
 import { preprocessFile, type FileStorage } from '@marsa/integrations';
 
@@ -32,4 +34,31 @@ export async function attachmentText(
     parts.push(text ? `--- ${f.filename} ---\n${text}` : `[${f.filename}: an image or scan, not read here]`);
   }
   return parts.length ? parts.join('\n\n').slice(0, MAX_CHARS) : null;
+}
+
+/**
+ * A message's images (a WhatsApp screenshot a person added, a photo of a rate sheet), as files the model
+ * can read (B252). PDFs and spreadsheets are read as text by `attachmentText`; at most `max` images.
+ */
+export async function attachmentImages(
+  scope: TenantDb,
+  storage: FileStorage,
+  messageId: string,
+  max = 3,
+): Promise<LlmFile[]> {
+  const out: LlmFile[] = [];
+  for (const f of await filesRepo.filesOfMessage(scope, messageId)) {
+    if (out.length >= max) break;
+    const stored = await storage.get(f.storageKey);
+    const prepared = stored ? await preprocessFile(stored.bytes) : null;
+    if (!prepared?.ok || prepared.value.kind !== 'image') continue;
+    const bytes = prepared.value.ai.bytes;
+    out.push({
+      fileId: f.id,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+      mimeType: prepared.value.ai.mimeType,
+      bytes: async () => bytes,
+    });
+  }
+  return out;
 }

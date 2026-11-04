@@ -212,6 +212,29 @@ afterAll(() => db.close());
 
 type Case = () => Promise<void>;
 
+/** A rate request of tenant A with one partner recipient, for the procurement cases (B251–B256). */
+async function aRequestWithPartner(tag: string) {
+  const [p] = await unwrap(db)
+    .insert(organizations)
+    .values({
+      tenantId: a.id,
+      name: `A partner ${tag} ${crypto.randomUUID().slice(0, 6)}`,
+      nameNormalized: `a partner ${tag} ${crypto.randomUUID()}`,
+      kind: 'partner_agent',
+      emails: [`${tag}@partner-a.example`],
+    })
+    .returning({ id: organizations.id });
+  const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
+    quoteId: null,
+    lane: { sentAt: new Date().toISOString() },
+    cargo: {},
+    deadlineAt: new Date(),
+    partnerIds: [p!.id],
+    now: new Date(),
+  });
+  return { r, partner: p!.id };
+}
+
 const CASES: Record<string, Record<string, Case>> = {
   tenantsRepo: {
     setCrewMode: async () => {
@@ -461,6 +484,7 @@ const CASES: Record<string, Record<string, Case>> = {
         emails: ['rates@tenancy-partner.example'],
         preferred: false,
         language: 'en' as const,
+        type: 'agent' as const,
       };
       const saved = await repos.organizationsRepo.savePartner(a.scope, null, partner);
       if (!saved.ok) throw new Error('not saved');
@@ -953,6 +977,51 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   quotesRepo: {
+    quoteAwaitingAnswer: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A ask' })
+        .returning({ id: connections.id });
+      const thread = `thread-${crypto.randomUUID()}`;
+      const [m] = await unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: a.id,
+          connectionId: conn!.id,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: `ask-${crypto.randomUUID()}`,
+          threadId: thread,
+        })
+        .returning({ id: messages.id });
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({
+          tenantId: a.id,
+          number: `Q-AA-${crypto.randomUUID().slice(0, 6)}`,
+          requestMessageId: m!.id,
+          status: 'draft',
+          currency: 'AED',
+        })
+        .returning({ id: quotes.id });
+      await unwrap(db).insert(approvals).values({
+        tenantId: a.id,
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_email',
+        title: 'Ask',
+        status: 'executed',
+        payload: {},
+        originalPayload: {},
+        evidence: { missing: ['incoterm'] },
+        subjectType: 'quote',
+        subjectId: q!.id,
+        idempotencyKey: crypto.randomUUID(),
+        traceId: newTraceId(),
+      });
+      const input = { threadId: thread, fromAddress: null, organizationId: null, now: new Date() };
+      expect(await repos.quotesRepo.quoteAwaitingAnswer(b.scope, input)).toBeNull();
+      expect((await repos.quotesRepo.quoteAwaitingAnswer(a.scope, input))?.id).toBe(q!.id);
+    },
     openRevisionOf: async () => {
       const [parent] = await unwrap(db)
         .insert(quotes)
@@ -2724,6 +2793,115 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   rateRequestsRepo: {
+    markFlagged: async () => {
+      const { r, partner } = await aRequestWithPartner('flag');
+      await repos.rateRequestsRepo.markFlagged(b.scope, r.id, [partner], new Date());
+      const [row] = await unwrap(db)
+        .select({ flaggedAt: rateRequestRecipients.flaggedAt })
+        .from(rateRequestRecipients)
+        .where(eq(rateRequestRecipients.rateRequestId, r.id));
+      expect(row!.flaggedAt).toBeNull();
+    },
+    saveComparison: async () => {
+      const { r } = await aRequestWithPartner('cmp');
+      await repos.rateRequestsRepo.saveComparison(b.scope, r.id, {
+        recommendation: { responseId: null, reason: 'B wrote this' },
+        rows: [],
+      });
+      const [row] = await unwrap(db).select().from(rateRequests).where(eq(rateRequests.id, r.id));
+      expect(row!.recommendation).toBeNull();
+    },
+    chooseResponse: async () => {
+      const { r } = await aRequestWithPartner('choose');
+      expect(await repos.rateRequestsRepo.chooseResponse(b.scope, r.id, null, new Date())).toBe(false);
+      expect(await repos.rateRequestsRepo.chooseResponse(a.scope, r.id, null, new Date())).toBe(true);
+    },
+    setBetterRate: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `Q-BR-${crypto.randomUUID().slice(0, 6)}`, currency: 'AED' })
+        .returning({ id: quotes.id });
+      await repos.rateRequestsRepo.setBetterRate(b.scope, q!.id, crypto.randomUUID());
+      const [row] = await unwrap(db).select().from(quotes).where(eq(quotes.id, q!.id));
+      expect(row!.betterRateResponseId).toBeNull();
+    },
+    styleSampleFor: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A style' })
+        .returning({ id: connections.id });
+      await unwrap(db).insert(messages).values({
+        tenantId: a.id,
+        connectionId: conn!.id,
+        channel: 'email',
+        direction: 'outbound',
+        externalId: `style-${crypto.randomUUID()}`,
+        to: ['style@supplier-a.example'],
+        bodyText: 'Dear team, A only',
+      });
+      expect(await repos.rateRequestsRepo.styleSampleFor(b.scope, ['style@supplier-a.example'])).toBeNull();
+      expect(await repos.rateRequestsRepo.styleSampleFor(a.scope, ['style@supplier-a.example'])).toBe(
+        'Dear team, A only',
+      );
+    },
+    supplierCandidates: async () => {
+      await aRequestWithPartner('cand');
+      const own = await repos.rateRequestsRepo.supplierCandidates(a.scope);
+      const other = await repos.rateRequestsRepo.supplierCandidates(b.scope);
+      expect(own.some((c) => c.name.startsWith('A partner cand'))).toBe(true);
+      expect(other.some((c) => c.name.startsWith('A partner cand'))).toBe(false);
+    },
+    addToPendingBatch: async () => {
+      const { r, partner } = await aRequestWithPartner('batch');
+      const [ap] = await unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: a.id,
+          crewRoleKey: 'procurement_officer',
+          kind: 'send_rate_requests',
+          title: 'Batch',
+          status: 'pending',
+          payload: { rateRequestId: r.id, requests: [] },
+          originalPayload: { rateRequestId: r.id, requests: [] },
+          subjectType: 'rate_request',
+          subjectId: r.id,
+          idempotencyKey: crypto.randomUUID(),
+          traceId: newTraceId(),
+        })
+        .returning({ id: approvals.id });
+      const input = {
+        approvalId: ap!.id,
+        rateRequestId: r.id,
+        partnerId: partner,
+        reason: null,
+        request: { partnerOrganizationId: partner, message: {} },
+        now: new Date(),
+      };
+      expect(await repos.rateRequestsRepo.addToPendingBatch(b.scope, input)).toBe(false);
+      expect(await repos.rateRequestsRepo.addToPendingBatch(a.scope, input)).toBe(true);
+      // Out of the other cases' queues.
+      await unwrap(db).update(approvals).set({ status: 'cancelled' }).where(eq(approvals.id, ap!.id));
+    },
+    requestByIdWithQuote: async () => {
+      const { r } = await aRequestWithPartner('byid');
+      expect(await repos.rateRequestsRepo.requestByIdWithQuote(b.scope, r.id)).toBeNull();
+      expect((await repos.rateRequestsRepo.requestByIdWithQuote(a.scope, r.id))?.id).toBe(r.id);
+    },
+    createManualReply: async () => {
+      const { r, partner } = await aRequestWithPartner('manual');
+      const input = {
+        rateRequestId: r.id,
+        partnerId: partner,
+        requestKey: crypto.randomUUID(),
+        text: 'USD 1,200 per 20',
+        fileId: null,
+        via: 'whatsapp' as const,
+        now: new Date(),
+        addedBy: null,
+      };
+      expect(await repos.rateRequestsRepo.createManualReply(b.scope, input)).toBeNull();
+      expect((await repos.rateRequestsRepo.createManualReply(a.scope, input))?.created).toBe(true);
+    },
     hasLiveApproval: async () => {
       const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
         quoteId: null,
@@ -2762,7 +2940,10 @@ const CASES: Record<string, Record<string, Case>> = {
         partnerIds: [partner!.id],
         now: new Date(),
       });
-      await unwrap(db).update(rateRequests).set({ status: 'sent' }).where(eq(rateRequests.id, r.id));
+      await unwrap(db)
+        .update(rateRequests)
+        .set({ status: 'sent', lane: { sentAt: new Date().toISOString() } })
+        .where(eq(rateRequests.id, r.id));
       expect(
         (await repos.rateRequestsRepo.awaitingReplies(b.scope, new Date())).some((x) => x.id === r.id),
       ).toBe(false);

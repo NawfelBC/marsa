@@ -138,12 +138,108 @@ export interface MissingItem {
   why: string;
 }
 
+export type SpecialCargoKind = 'dg' | 'oog' | 'reefer' | 'project';
+
+/** Cargo no sheet rate fits (B257): suppliers are asked for a fresh price when procurement is on. */
+export interface SpecialCargo {
+  kind: SpecialCargoKind;
+  /** The hand-over reason in words ("Hazardous cargo (UN1263)"). */
+  label: string;
+}
+
 export interface PreparedRequest {
   request: PricingRequest | null;
   missing: MissingItem[];
   /** Why a person prices it (02 §3.6 step 4), or null. */
   handToPerson: string | null;
+  /** Set when the hand-over is for the cargo itself (DG, out of gauge, reefer, project), B257. */
+  special: SpecialCargo | null;
   assumptions: string[];
+}
+
+const PROJECT_WORDS =
+  /\b(project cargo|break\s*-?bulk|heavy[\s-]?lift|out[\s-]of[\s-]gauge|oog|over[\s-]?dimensional|odc|out[\s-]?of[\s-]?gauge)\b/i;
+
+/** "project cargo", "breakbulk", "heavy lift", "OOG" in the request as written, or null. */
+export function projectWordIn(requestText: string): string | null {
+  const [subject = '', ...body] = requestText.split('\n');
+  const text = `${subject}\n${stripQuotedHistory(body.join('\n'), { subject })}`;
+  const m = PROJECT_WORDS.exec(text);
+  return m ? m[0] : null;
+}
+
+/**
+ * The hand-over reason when it is the cargo itself (B257); a place not recognised, a destination or a
+ * customer priced by hand stays with a person.
+ */
+export function specialCargoOf(hand: string | null): SpecialCargo | null {
+  if (!hand) return null;
+  const kind: SpecialCargoKind | null = /^(Hazardous|Possibly hazardous)/.test(hand)
+    ? 'dg'
+    : hand.startsWith('Temperature-controlled')
+      ? 'reefer'
+      : /^(Oversize piece|Special equipment)/.test(hand)
+        ? 'oog'
+        : hand.startsWith('Project cargo')
+          ? 'project'
+          : null;
+  return kind ? { kind, label: hand } : null;
+}
+
+export interface DgDetails {
+  unNumber: { value: string | null; source: string | null };
+  dgClass: { value: string | null; source: string | null };
+  packingGroup: { value: string | null; source: string | null };
+}
+
+/**
+ * The dangerous-goods details as the customer wrote them (B257): "UN 1263", "Class 3" / "IMO 3" / "IMDG
+ * 3", "PG II" / "packing group 2". Read by code from the text, each with the words it came from, so a
+ * supplier is told exactly what the customer said and nothing else.
+ */
+export function dgDetailsIn(requestText: string, extractedUn: string | null = null): DgDetails {
+  const un = /\bUN[\s-]?(\d{4})\b/i.exec(requestText);
+  const cls = /\b(?:dg\s*class|hazard\s*class|imo\s*class|imdg\s*class|class|imo|imdg)[\s:#-]*(\d(?:\.\d)?)(?![\d.])/i.exec(
+    requestText,
+  );
+  const pg = /\b(?:pg|packing\s*group|pkg\s*grp)[\s:#-]*(iii|ii|i|[123])\b/i.exec(requestText);
+  const roman = (v: string) => ({ '1': 'I', '2': 'II', '3': 'III' })[v] ?? v.toUpperCase();
+  const unValue = un ? `UN${un[1]}` : extractedUn ? extractedUn.toUpperCase().replace(/^UN[\s-]?/, 'UN') : null;
+  return {
+    unNumber: { value: unValue, source: un ? un[0] : null },
+    dgClass: { value: cls ? cls[1]! : null, source: cls ? cls[0] : null },
+    packingGroup: { value: pg ? roman(pg[1]!) : null, source: pg ? pg[0] : null },
+  };
+}
+
+/**
+ * What suppliers need that the customer did not give (B257): asked once before the rate requests go out
+ * (the pricing fields are asked by `prepareRequest` already). DG needs its UN number and class; every
+ * request its ready date and incoterm; FCL its weight; out-of-gauge cargo its sizes.
+ */
+export function supplierNeeds(input: {
+  special: SpecialCargo | null;
+  dg: DgDetails | null;
+  readyDateGiven: boolean;
+  incoterm: string | null;
+  mode: Mode;
+  grossKg: number | null;
+  hasDimensions: boolean;
+}): MissingItem[] {
+  const out: MissingItem[] = [];
+  if (input.special?.kind === 'dg') {
+    if (!input.dg?.unNumber.value)
+      out.push({ field: 'UN number', why: 'carriers accept dangerous goods by UN number' });
+    if (!input.dg?.dgClass.value)
+      out.push({ field: 'DG class', why: 'the class decides which carriers and vessels can take it' });
+  }
+  if (!input.readyDateGiven) out.push({ field: 'ready date', why: 'suppliers price for a sailing or flight date' });
+  if (!input.incoterm) out.push({ field: 'incoterm', why: 'it says which charges are ours to quote' });
+  if (input.mode === 'sea_fcl' && input.grossKg === null)
+    out.push({ field: 'total weight', why: 'carriers check the payload per container' });
+  if ((input.special?.kind === 'oog' || input.special?.kind === 'project') && !input.hasDimensions)
+    out.push({ field: 'dimensions of each piece', why: 'out-of-gauge cargo is priced on its size' });
+  return out;
 }
 
 const UNIT_OF: Array<[RegExp, RateUnit]> = [
@@ -233,12 +329,17 @@ export function prepareRequest(
       missing.push({ field: 'container type and number', why: 'FCL is priced per container' });
     for (const c of facts.containers) {
       const unit = c.type ? containerUnit(c.type) : null;
-      if (c.type && SPECIAL.test(c.type.replace(/['′’\s-]/g, '')))
+      // Special equipment and reefers stay in the list (suppliers are told what is needed, B257); the
+      // hand-over keeps them from being priced at a dry container's rate.
+      if (c.type && SPECIAL.test(c.type.replace(/['′’\s-]/g, ''))) {
         hand ??= `Special equipment (${c.type}): priced by a person`;
-      else if (!c.type || !unit)
+        containers.push({ type: c.type, count: c.count ?? 1, unit: unit ?? 'per_40' });
+      } else if (!c.type || !unit)
         missing.push({ field: 'container type', why: '20′, 40′ or 40′ high cube changes the price' });
-      else if (REEFER.test(c.type)) hand ??= 'Temperature-controlled cargo';
-      else containers.push({ type: c.type, count: c.count ?? 1, unit });
+      else if (REEFER.test(c.type)) {
+        hand ??= 'Temperature-controlled cargo';
+        containers.push({ type: c.type, count: c.count ?? 1, unit });
+      } else containers.push({ type: c.type, count: c.count ?? 1, unit });
     }
   } else if (mode) {
     if (grossKg === null && !facts.grossWeightIsPerPiece)
@@ -254,7 +355,7 @@ export function prepareRequest(
     }
   }
 
-  // People price these (02 §3.6 step 4).
+  // People price these (02 §3.6 step 4), or suppliers are asked for a fresh price (B257).
   if (facts.isHazardous === 'yes') hand = 'Hazardous cargo';
   else if (facts.unNumber) hand = `Hazardous cargo (${facts.unNumber.toUpperCase()})`;
   else {
@@ -271,6 +372,8 @@ export function prepareRequest(
       break;
     }
   }
+  const project = ctx.requestText ? projectWordIn(ctx.requestText) : null;
+  if (project) hand ??= `Project cargo: “${project}” in the request`;
   if (destinationCode && ctx.manualDestinations?.includes(destinationCode))
     hand ??= 'Destination priced by a person';
   if (ctx.alwaysManual) hand ??= 'This customer is always priced by a person';
@@ -310,6 +413,7 @@ export function prepareRequest(
       : null,
     missing,
     handToPerson: hand,
+    special: specialCargoOf(hand),
     assumptions,
   };
 }

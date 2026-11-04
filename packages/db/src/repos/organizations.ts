@@ -1,5 +1,6 @@
 import type { OrganizationKind } from '@marsa/core/enums';
 import { emailDomain, isFreeMailDomain, normalizeOrganizationName } from '@marsa/core/names';
+import { SUPPLIER_TYPES } from '@marsa/core/freight';
 import { partnerFromTags, partnerTags, type PartnerInput } from '@marsa/core/partners';
 import { asc, eq, isNull, sql } from 'drizzle-orm';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
@@ -134,7 +135,11 @@ export type SavePartnerResult =
 const otherTags = (tags: readonly string[]) => {
   const own = partnerFromTags(tags);
   return tags.filter(
-    (t) => !own.covers.includes(t) && !(own.services as string[]).includes(t) && t !== 'preferred',
+    (t) =>
+      !own.covers.includes(t) &&
+      !(own.services as string[]).includes(t) &&
+      t !== 'preferred' &&
+      !(SUPPLIER_TYPES as readonly string[]).includes(t),
   );
 };
 
@@ -263,11 +268,12 @@ export async function importPartners(
   scope: TenantDb,
   partners: PartnerInput[],
   /** The optional columns the file has; a known partner keeps its stored values for the others. */
-  columns: Record<'covers' | 'services' | 'preferred' | 'language', boolean> = {
+  columns: Record<'covers' | 'services' | 'preferred' | 'language' | 'type', boolean> = {
     covers: true,
     services: true,
     preferred: true,
     language: true,
+    type: true,
   },
 ): Promise<{ added: number; updated: number; refused: Array<{ name: string; reason: string }> }> {
   return inTransaction(scope, async (tx) => {
@@ -297,6 +303,7 @@ export async function importPartners(
               services: columns.services ? p.services : had.services,
               preferred: columns.preferred ? p.preferred : had.preferred,
               language: columns.language ? p.language : known.language,
+              type: columns.type ? p.type : had.type,
             }
           : p;
       const r = await savePartner(tx, known?.id ?? null, merged);

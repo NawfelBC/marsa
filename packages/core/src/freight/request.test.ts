@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { containerUnit, nextWorkingDay, prepareRequest, type RequestFacts } from './request';
+import {
+  containerUnit,
+  dgDetailsIn,
+  nextWorkingDay,
+  prepareRequest,
+  projectWordIn,
+  specialCargoOf,
+  supplierNeeds,
+  type RequestFacts,
+} from './request';
 
 const WORKING = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
 const ctx = {
@@ -323,5 +332,112 @@ describe('M9 review fixes (request)', () => {
     expect(r.missing.map((m) => m.field)).toEqual(
       expect.arrayContaining(['total weight', 'dimensions of each piece']),
     );
+  });
+});
+
+describe('special cargo goes to suppliers, not only to a person (B257)', () => {
+  it.each([
+    ['Hazardous cargo (UN1263)', 'dg'],
+    ['Possibly hazardous: “paint” in the request', 'dg'],
+    ['Temperature-controlled cargo', 'reefer'],
+    ['Oversize piece (400 × 200 × 180 cm)', 'oog'],
+    ['Special equipment (40FR): priced by a person', 'oog'],
+    ['Project cargo: “heavy lift” in the request', 'project'],
+    ['Destination priced by a person', null],
+    ['Location not recognised: Narnia', null],
+    ['This customer is always priced by a person', null],
+  ])('%s → %s', (hand, kind) => {
+    expect(specialCargoOf(hand)?.kind ?? null).toBe(kind);
+  });
+
+  it('a DG FCL request keeps its containers and says why', () => {
+    const r = prepareRequest(
+      {
+        ...q1194,
+        mode: 'sea_fcl',
+        origin: 'Jebel Ali',
+        destination: 'Rotterdam',
+        dimensions: [],
+        containers: [{ type: "20'", count: 2 }],
+        unNumber: 'UN1263',
+      },
+      ctx,
+    );
+    expect(r.special).toEqual({ kind: 'dg', label: 'Hazardous cargo (UN1263)' });
+    expect(r.request?.containers).toEqual([{ type: "20'", count: 2, unit: 'per_20' }]);
+  });
+
+  it('a reefer or flat rack is listed for suppliers, still handed over', () => {
+    const r = prepareRequest(
+      { ...q1194, mode: 'sea_fcl', origin: 'Jebel Ali', destination: 'Rotterdam', dimensions: [], containers: [{ type: '40FR', count: 1 }] },
+      ctx,
+    );
+    expect(r.special?.kind).toBe('oog');
+    expect(r.request?.containers).toEqual([{ type: '40FR', count: 1, unit: 'per_40' }]);
+  });
+
+  it('project words hand it over as project cargo', () => {
+    const r = prepareRequest(q1194, { ...ctx, requestText: 'RFQ: heavy lift transformer, 1 piece' });
+    expect(r.special?.kind).toBe('project');
+  });
+
+  it.each([
+    ['Project cargo to Basra', 'Project cargo'],
+    ['2 x OOG pieces', 'OOG'],
+    ['breakbulk steel', 'breakbulk'],
+    ['logbook and goggles', null],
+  ])('project words: %j', (text, word) => {
+    expect(projectWordIn(text)).toBe(word);
+  });
+});
+
+describe('DG details read from the customer’s words (B257)', () => {
+  it.each([
+    ['Paint, UN 1263, Class 3, PG II', 'UN1263', '3', 'II'],
+    ['UN1263 IMO 3 packing group 2', 'UN1263', '3', 'II'],
+    ['dg class 2.1 aerosols UN-1950 PG: III', 'UN1950', '2.1', 'III'],
+    ['flammable paint', null, null, null],
+  ])('%j', (text, un, cls, pg) => {
+    const d = dgDetailsIn(text);
+    expect([d.unNumber.value, d.dgClass.value, d.packingGroup.value]).toEqual([un, cls, pg]);
+  });
+
+  it('keeps the words each came from, and falls back to the extraction’s UN number', () => {
+    expect(dgDetailsIn('Class 3 paint').dgClass.source).toBe('Class 3');
+    expect(dgDetailsIn('paint', 'un1263').unNumber).toEqual({ value: 'UN1263', source: null });
+  });
+
+  it('a 40ft class is not a DG class: only a digit after the word counts', () => {
+    expect(dgDetailsIn('first class service, 40ft').dgClass.value).toBeNull();
+  });
+});
+
+describe('what suppliers need before they can quote (B257)', () => {
+  const base = {
+    special: null,
+    dg: null,
+    readyDateGiven: true,
+    incoterm: 'FOB',
+    mode: 'sea_fcl' as const,
+    grossKg: 18_000,
+    hasDimensions: false,
+  };
+  it.each([
+    ['all given', {}, []],
+    ['no incoterm, no ready date', { incoterm: null, readyDateGiven: false }, ['ready date', 'incoterm']],
+    ['FCL without a weight', { grossKg: null }, ['total weight']],
+    [
+      'DG without UN number or class',
+      { special: { kind: 'dg' as const, label: 'Hazardous cargo' }, dg: dgDetailsIn('paint') },
+      ['UN number', 'DG class'],
+    ],
+    [
+      'DG with both',
+      { special: { kind: 'dg' as const, label: 'Hazardous cargo' }, dg: dgDetailsIn('UN1263 class 3') },
+      [],
+    ],
+    ['out of gauge without sizes', { special: { kind: 'oog' as const, label: 'x' } }, ['dimensions of each piece']],
+  ])('%s', (_l, over, fields) => {
+    expect(supplierNeeds({ ...base, ...over }).map((m) => m.field)).toEqual(fields);
   });
 });

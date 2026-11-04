@@ -239,6 +239,13 @@
       "when": 1793623186220,
       "tag": "0033_tenant_deletion_grace",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1793818758810,
+      "tag": "0034_rate_procurement",
+      "breakpoints": true
     }
   ]
 }

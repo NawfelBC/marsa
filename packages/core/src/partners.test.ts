@@ -6,6 +6,7 @@ import {
   parseCovers,
   parsePartnersCsv,
   partnerFromTags,
+  supplierTypeFrom,
   partnerTags,
   validatePartner,
 } from './partners';
@@ -57,12 +58,14 @@ describe('validatePartner', () => {
         emails: ['rates@nfp.example', 'ops@nfp.example'],
         preferred: true,
         language: 'en',
+        type: 'agent',
       },
     });
     if (!r.ok) return;
     const tags = partnerTags(r.value);
     expect(tags).toEqual(['east_africa', 'TZ', 'customs', 'door_delivery', 'preferred']);
     expect(partnerFromTags(tags)).toEqual({
+      type: 'agent',
       covers: ['east_africa', 'TZ'],
       services: ['customs', 'door_delivery'],
       preferred: true,
@@ -269,7 +272,7 @@ describe('parsePartnersCsv (review fixes)', () => {
     expect(parsePartnersCsv('Name,Country,Email\n\uFFFD\uFFFD Agent,SA,a@b.example')).toEqual({
       partners: [],
       errors: [{ line: 1, message: 'The file is not UTF-8: in Excel, save it as “CSV UTF-8”' }],
-      columns: { covers: false, services: false, preferred: false, language: false },
+      columns: { covers: false, services: false, preferred: false, language: false, type: false },
     });
   });
 
@@ -285,6 +288,7 @@ describe('parsePartnersCsv (review fixes)', () => {
     ).toEqual({
       covers: false,
       services: false,
+      type: false,
       preferred: true,
       language: false,
     });
@@ -342,5 +346,35 @@ describe('partners: the remaining edges', () => {
     expect(parsePartnersCsv('Name,Country,Email\n,KE,a@b.example').errors).toEqual([
       { line: 2, message: '(no name): Give the partner’s name' },
     ]);
+  });
+});
+
+describe('supplier type (B251)', () => {
+  it.each([
+    ['', 'agent'],
+    ['NVOCC', 'nvocc'],
+    ['Shipping line', 'carrier'],
+    ['trucking', 'trucker'],
+    ['Airline', 'airline'],
+    ['broker', null],
+  ])('%j is %s', (text, type) => {
+    expect(supplierTypeFrom(text)).toBe(type);
+  });
+
+  it('a type is a tag, read back; an agent stores none', () => {
+    const r = validatePartner({ ...valid, type: 'NVOCC' });
+    expect(r.ok && r.value.type).toBe('nvocc');
+    if (!r.ok) return;
+    expect(partnerTags(r.value)).toContain('nvocc');
+    expect(partnerFromTags(partnerTags(r.value)).type).toBe('nvocc');
+    expect(partnerTags({ ...r.value, type: 'agent' })).not.toContain('agent');
+  });
+
+  it('an unknown type is refused on the form and in a CSV row', () => {
+    expect(validatePartner({ ...valid, type: 'broker' })).toMatchObject({ ok: false, errors: { type: expect.any(String) } });
+    const csv = parsePartnersCsv('Name,Country,Email,Type\nBlue Anchor,AE,rates@ba.example,NVOCC\nOdd,AE,x@odd.example,broker\n');
+    expect(csv.partners.map((p) => [p.name, p.type])).toEqual([['Blue Anchor', 'nvocc']]);
+    expect(csv.errors).toEqual([{ line: 3, message: expect.stringContaining('Odd') }]);
+    expect(csv.columns.type).toBe(true);
   });
 });

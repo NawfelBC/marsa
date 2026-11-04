@@ -14,7 +14,13 @@ import { z } from 'zod';
 export const PRICE_JOB = 'quote.price' satisfies JobName;
 export const REDRAFT_JOB = 'quote.redraft_for_rule' satisfies JobName;
 
-const Payload = z.object({ tenantId: z.uuid(), traceId: z.string(), messageId: z.uuid() });
+const Payload = z.object({
+  tenantId: z.uuid(),
+  traceId: z.string(),
+  messageId: z.uuid(),
+  /** The customer's answer to the missing-details question: the same quote continues (B257). */
+  answerMessageId: z.uuid().optional(),
+});
 
 export interface QuoteJobDeps {
   db: Db;
@@ -66,7 +72,7 @@ export function priceQuoteJob(deps: QuoteJobDeps) {
         ...(deps.send ? { send: sendInContext(deps.send, data) } : {}),
         ...(deps.storage ? { storage: deps.storage } : {}),
       },
-      { messageId: data.messageId },
+      { messageId: data.messageId, ...(data.answerMessageId ? { answerMessageId: data.answerMessageId } : {}) },
     );
     deps.log.info({ event: 'quote.priced', messageId: data.messageId, ...outcome });
   };

@@ -1,7 +1,20 @@
 import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
-import { tenantWhere, unwrap, type TenantDb } from '../scope';
+import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import { nextSequenceValue } from '../sequences';
-import { approvals, organizations, rateRequestRecipients, rateRequests, rateResponses } from '../schema';
+import type { RateResponseSource } from '@marsa/core/enums';
+import { MANUAL_REPLY_PREFIX } from './manual-request';
+import { importConnection } from './rate-memory';
+import {
+  approvals,
+  files,
+  mailboxes,
+  messages,
+  organizations,
+  quotes,
+  rateRequestRecipients,
+  rateRequests,
+  rateResponses,
+} from '../schema';
 
 // The Procurement Officer's requests to partners (02 §3.7): one request per lane with its recipients, the
 // parsed replies, and the partners' history that ranks them next time. The reference `RR-<n>` travels in
@@ -17,6 +30,8 @@ export async function createRateRequest(
     cargo: Record<string, unknown>;
     deadlineAt: Date;
     partnerIds: string[];
+    /** Why each was picked (B251), shown on the approval and the quote. */
+    reasons?: Record<string, string>;
     now: Date;
   },
 ): Promise<{ id: string; ref: string }> {
@@ -43,6 +58,7 @@ export async function createRateRequest(
           tenantId: scope.tenantId,
           rateRequestId: row!.id,
           partnerId,
+          reason: input.reasons?.[partnerId] ?? null,
         })),
       );
   }
@@ -73,6 +89,9 @@ export async function requestByRef(scope: TenantDb, ref: string) {
       partnerId: rateRequestRecipients.partnerId,
       status: rateRequestRecipients.status,
       chasedAt: rateRequestRecipients.chasedAt,
+      reason: rateRequestRecipients.reason,
+      repliedAt: rateRequestRecipients.repliedAt,
+      flaggedAt: rateRequestRecipients.flaggedAt,
       name: organizations.name,
       emails: organizations.emails,
       emailDomains: organizations.emailDomains,
@@ -111,9 +130,13 @@ export async function recordResponse(
     transitDays: number | null;
     conditions: string | null;
     confidence: number | null;
+    /** The normalised offer (B252); null for a decline. */
+    offer?: Record<string, unknown> | null;
+    source?: RateResponseSource;
+    late?: boolean;
     now: Date;
   },
-): Promise<{ responseId: string | null; replied: number; recipients: number }> {
+): Promise<{ responseId: string | null; replied: number; recipients: number; already: boolean }> {
   let responseId: string | null = null;
   // The same message read twice (a retried job) is stored once.
   const [already] = input.messageId
@@ -139,6 +162,9 @@ export async function recordResponse(
         transitDays: input.transitDays,
         conditions: input.conditions,
         confidence: input.confidence,
+        offer: input.offer ?? null,
+        source: input.source ?? 'email',
+        late: input.late ?? false,
         createdAt: input.now,
       })
       .returning({ id: rateResponses.id });
@@ -146,7 +172,10 @@ export async function recordResponse(
   }
   await unwrap(scope)
     .update(rateRequestRecipients)
-    .set({ status: input.declined ? 'declined' : 'replied' })
+    .set({
+      status: input.declined ? 'declined' : 'replied',
+      repliedAt: sql`coalesce(${rateRequestRecipients.repliedAt}, ${input.now})`,
+    })
     .where(
       tenantWhere(
         scope,
@@ -167,7 +196,7 @@ export async function recordResponse(
         inArray(rateRequests.status, ['sent', 'partially_answered']),
       ),
     );
-  return { responseId, replied: counts.replied, recipients: counts.total };
+  return { responseId, replied: counts.replied, recipients: counts.total, already: Boolean(already) };
 }
 
 async function recipientCounts(scope: TenantDb, rateRequestId: string) {
@@ -201,6 +230,13 @@ export async function responsesOf(scope: TenantDb, rateRequestId: string) {
       validUntil: rateResponses.validUntil,
       transitDays: rateResponses.transitDays,
       isBest: rateResponses.isBest,
+      offer: rateResponses.offer,
+      source: rateResponses.source,
+      allInMinor: rateResponses.allInMinor,
+      flags: rateResponses.flags,
+      late: rateResponses.late,
+      messageId: rateResponses.messageId,
+      conditions: rateResponses.conditions,
       createdAt: rateResponses.createdAt,
     })
     .from(rateResponses)
@@ -210,7 +246,11 @@ export async function responsesOf(scope: TenantDb, rateRequestId: string) {
     )
     .where(tenantWhere(scope, rateResponses.tenantId, eq(rateResponses.rateRequestId, rateRequestId)))
     .orderBy(asc(rateResponses.createdAt));
-  return rows.map((r) => ({ ...r, totalMinor: r.totalMinor === null ? null : Number(r.totalMinor) }));
+  return rows.map((r) => ({
+    ...r,
+    totalMinor: r.totalMinor === null ? null : Number(r.totalMinor),
+    allInMinor: r.allInMinor === null ? null : Number(r.allInMinor),
+  }));
 }
 
 /** The comparison's winner (02 §3.7 step 6), marked so the screens show it. */
@@ -319,8 +359,11 @@ export async function hasLiveApproval(scope: TenantDb, rateRequestId: string): P
   return Boolean(row);
 }
 
-/** Requests still waiting for replies before their deadline, with the partners not yet answered or chased. */
-export async function awaitingReplies(scope: TenantDb, now: Date) {
+/**
+ * Suppliers still silent on a request that is out and not closed (B253), whatever its deadline: each is
+ * followed up once, then flagged to a person once. `now` is kept for callers; timing is code's.
+ */
+export async function awaitingReplies(scope: TenantDb, _now: Date) {
   const rows = await unwrap(scope)
     .select({
       id: rateRequests.id,
@@ -332,6 +375,7 @@ export async function awaitingReplies(scope: TenantDb, now: Date) {
       partnerName: organizations.name,
       emails: organizations.emails,
       preferredLanguage: organizations.preferredLanguage,
+      chasedAt: rateRequestRecipients.chasedAt,
     })
     .from(rateRequests)
     .innerJoin(
@@ -352,10 +396,12 @@ export async function awaitingReplies(scope: TenantDb, now: Date) {
       tenantWhere(
         scope,
         rateRequests.tenantId,
-        inArray(rateRequests.status, ['sent', 'partially_answered']),
-        sql`${rateRequests.deadlineAt} > ${now}`,
+        // A closed request still follows up its silent suppliers until its quote is settled (the crew
+        // checks): their late price is kept and may beat the one quoted (B256).
+        inArray(rateRequests.status, ['sent', 'partially_answered', 'closed']),
+        sql`${rateRequests.lane} ? 'sentAt'`,
         eq(rateRequestRecipients.status, 'pending'),
-        isNull(rateRequestRecipients.chasedAt),
+        isNull(rateRequestRecipients.flaggedAt),
       ),
     );
   return rows;
@@ -375,4 +421,371 @@ export async function markChased(scope: TenantDb, rateRequestId: string, partner
         inArray(rateRequestRecipients.partnerId, partnerIds),
       ),
     );
+}
+
+/** Still silent after the follow-up (B253): a person was told, and the supplier counts as "no reply". */
+export async function markFlagged(scope: TenantDb, rateRequestId: string, partnerIds: string[], now: Date) {
+  if (partnerIds.length === 0) return;
+  await unwrap(scope)
+    .update(rateRequestRecipients)
+    .set({ flaggedAt: now, status: 'no_reply' })
+    .where(
+      tenantWhere(
+        scope,
+        rateRequestRecipients.tenantId,
+        eq(rateRequestRecipients.rateRequestId, rateRequestId),
+        inArray(rateRequestRecipients.partnerId, partnerIds),
+        eq(rateRequestRecipients.status, 'pending'),
+      ),
+    );
+}
+
+/** Code's recommendation over the offers so far, and the totals and flags of each (B252). */
+export async function saveComparison(
+  scope: TenantDb,
+  rateRequestId: string,
+  input: {
+    recommendation: { responseId: string | null; reason: string | null };
+    rows: Array<{ responseId: string; allInMinor: number | null; flags: Array<Record<string, unknown>> }>;
+  },
+): Promise<void> {
+  for (const r of input.rows) {
+    await unwrap(scope)
+      .update(rateResponses)
+      .set({ allInMinor: r.allInMinor, flags: r.flags })
+      .where(
+        tenantWhere(
+          scope,
+          rateResponses.tenantId,
+          eq(rateResponses.id, r.responseId),
+          eq(rateResponses.rateRequestId, rateRequestId),
+        ),
+      );
+  }
+  await unwrap(scope)
+    .update(rateRequests)
+    .set({ recommendation: input.recommendation })
+    .where(tenantWhere(scope, rateRequests.tenantId, eq(rateRequests.id, rateRequestId)));
+}
+
+/** A person picks an offer to quote from (B252); null goes back to the recommendation. */
+export async function chooseResponse(
+  scope: TenantDb,
+  rateRequestId: string,
+  responseId: string | null,
+  now: Date,
+): Promise<boolean> {
+  if (responseId) {
+    const [own] = await unwrap(scope)
+      .select({ id: rateResponses.id })
+      .from(rateResponses)
+      .where(
+        tenantWhere(
+          scope,
+          rateResponses.tenantId,
+          eq(rateResponses.id, responseId),
+          eq(rateResponses.rateRequestId, rateRequestId),
+        ),
+      )
+      .limit(1);
+    if (!own) return false;
+  }
+  const done = await unwrap(scope)
+    .update(rateRequests)
+    .set({ chosenResponseId: responseId, updatedAt: now })
+    .where(tenantWhere(scope, rateRequests.tenantId, eq(rateRequests.id, rateRequestId)))
+    .returning({ id: rateRequests.id });
+  return done.length > 0;
+}
+
+/** "Better rate arrived" on a quote (B256), or cleared with null. */
+export async function setBetterRate(scope: TenantDb, quoteId: string, responseId: string | null) {
+  await unwrap(scope)
+    .update(quotes)
+    .set({ betterRateResponseId: responseId })
+    .where(tenantWhere(scope, quotes.tenantId, eq(quotes.id, quoteId)));
+}
+
+/** The start of the last email the company wrote to a supplier, to match its tone (B252). */
+export async function styleSampleFor(scope: TenantDb, emails: string[]): Promise<string | null> {
+  if (emails.length === 0) return null;
+  const lower = emails.map((e) => e.toLowerCase());
+  const [row] = await unwrap(scope)
+    .select({ body: messages.bodyText })
+    .from(messages)
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        eq(messages.direction, 'outbound'),
+        // "Rates Desk <rates@x.com>" and "rates@x.com" both match.
+        sql`exists (select 1 from unnest(${messages.to}) a,
+          unnest(array[${sql.join(
+            lower.map((e) => sql`${e}`),
+            sql`, `,
+          )}]::text[]) e
+          where lower(a) = e or lower(a) like '%<' || e || '>')`,
+      ),
+    )
+    .orderBy(desc(sql`coalesce(${messages.sentAt}, ${messages.receivedAt}, ${messages.createdAt})`))
+    .limit(1);
+  const body = row?.body?.trim();
+  return body ? body.slice(0, 600) : null;
+}
+
+/**
+ * Who can be asked for a price (B251): the partner list (Settings › Partners), plus any carrier or
+ * supplier that has sent the company a price (rate memory) and has an email. With each: the lanes they
+ * quoted (replies and rate memory), how often they answered, how fast, and how often they were cheapest.
+ */
+export async function supplierCandidates(scope: TenantDb) {
+  const db = unwrap(scope);
+  const t = scope.tenantId;
+  const orgs = await db.execute<{
+    id: string;
+    name: string;
+    kind: string;
+    country: string | null;
+    tags: string[];
+    emails: string[];
+    email_domains: string[];
+    preferred_language: string | null;
+  }>(sql`
+    select o.id, o.name, o.kind, o.country, o.tags, o.emails, o.email_domains, o.preferred_language
+    from organizations o
+    where o.tenant_id = ${t} and o.archived_at is null
+      and (o.kind = 'partner_agent'
+        or (o.kind in ('carrier', 'supplier') and exists (
+          select 1 from rate_observations r
+          where r.tenant_id = ${t} and r.kind = 'bought' and r.organization_id = o.id)))
+    order by o.name`);
+  const lanes = await db.execute<{
+    org: string;
+    mode: string;
+    origin: string | null;
+    destination: string | null;
+    n: number;
+  }>(sql`
+    select org, mode, origin, destination, count(*)::int as n from (
+      select rr.partner_id as org, q.lane->>'mode' as mode, q.lane->>'originCode' as origin,
+        q.lane->>'destinationCode' as destination
+      from rate_responses rr join rate_requests q on q.id = rr.rate_request_id and q.tenant_id = rr.tenant_id
+      where rr.tenant_id = ${t}
+      union all
+      select organization_id, mode, origin_code, destination_code from rate_observations
+      where tenant_id = ${t} and kind = 'bought' and organization_id is not null and status <> 'dismissed'
+    ) x where mode is not null group by org, mode, origin, destination`);
+  const stats = await db.execute<{
+    org: string;
+    asked: number;
+    answered: number;
+    median_hours: number | null;
+  }>(sql`
+    select c.partner_id as org,
+      count(*)::int as asked,
+      count(*) filter (where c.status in ('replied', 'declined'))::int as answered,
+      percentile_cont(0.5) within group (order by extract(epoch from c.replied_at - (q.lane->>'sentAt')::timestamptz) / 3600)
+        filter (where c.replied_at is not null and q.lane ? 'sentAt') as median_hours
+    from rate_request_recipients c
+    join rate_requests q on q.id = c.rate_request_id and q.tenant_id = c.tenant_id
+    where c.tenant_id = ${t} and q.status <> 'drafted'
+    group by c.partner_id`);
+  const cheap = await db.execute<{ org: string; compared: number; cheapest: number; chosen: number }>(sql`
+    with priced as (
+      select rr.id, rr.partner_id, rr.rate_request_id, rr.all_in_minor, rr.is_best,
+        min(rr.all_in_minor) over (partition by rr.rate_request_id) as low,
+        count(*) over (partition by rr.rate_request_id) as offers
+      from rate_responses rr where rr.tenant_id = ${t} and rr.all_in_minor is not null)
+    select p.partner_id as org,
+      count(*) filter (where p.offers >= 2)::int as compared,
+      count(*) filter (where p.offers >= 2 and p.all_in_minor = p.low)::int as cheapest,
+      count(*) filter (where q.chosen_response_id = p.id or (q.chosen_response_id is null and p.is_best))::int as chosen
+    from priced p join rate_requests q on q.id = p.rate_request_id and q.tenant_id = ${t}
+    group by p.partner_id`);
+  return orgs.rows.map((o) => {
+    const st = stats.rows.find((x) => x.org === o.id);
+    const ch = cheap.rows.find((x) => x.org === o.id);
+    return {
+      id: o.id,
+      name: o.name,
+      kind: o.kind,
+      country: o.country,
+      tags: o.tags ?? [],
+      emails: o.emails ?? [],
+      emailDomains: o.email_domains ?? [],
+      preferredLanguage: o.preferred_language,
+      lanes: lanes.rows
+        .filter((l) => l.org === o.id)
+        .map((l) => ({ mode: l.mode, originCode: l.origin, destinationCode: l.destination, count: l.n })),
+      asked: st?.asked ?? 0,
+      answered: st?.answered ?? 0,
+      medianReplyHours: st?.median_hours === null || st?.median_hours === undefined ? null : Number(st.median_hours),
+      compared: ch?.compared ?? 0,
+      cheapest: ch?.cheapest ?? 0,
+      chosen: ch?.chosen ?? 0,
+    };
+  });
+}
+
+/**
+ * A person adds a supplier to a batch still waiting for approval (B251): their drafted request joins the
+ * approval (as drafted, so the edit check still holds) and they become a recipient. Refused once the
+ * approval is decided, or for a supplier already in it.
+ */
+export async function addToPendingBatch(
+  scope: TenantDb,
+  input: {
+    approvalId: string;
+    rateRequestId: string;
+    partnerId: string;
+    reason: string | null;
+    request: Record<string, unknown>;
+    now: Date;
+  },
+): Promise<boolean> {
+  return inTransaction(scope, async (tx) => {
+    const [row] = await unwrap(tx)
+      .select({ id: approvals.id, payload: approvals.payload })
+      .from(approvals)
+      .where(
+        tenantWhere(
+          tx,
+          approvals.tenantId,
+          eq(approvals.id, input.approvalId),
+          eq(approvals.status, 'pending'),
+          eq(approvals.kind, 'send_rate_requests'),
+          eq(approvals.subjectId, input.rateRequestId),
+        ),
+      )
+      .for('update')
+      .limit(1);
+    if (!row) return false;
+    const requests = (row.payload as { requests?: Array<{ partnerOrganizationId?: string }> }).requests ?? [];
+    if (requests.some((r) => r.partnerOrganizationId === input.partnerId)) return false;
+    const add = JSON.stringify([input.request]);
+    await unwrap(tx)
+      .update(approvals)
+      .set({
+        payload: sql`jsonb_set(${approvals.payload}, '{requests}', (${approvals.payload}->'requests') || ${add}::jsonb)`,
+        originalPayload: sql`jsonb_set(${approvals.originalPayload}, '{requests}', (${approvals.originalPayload}->'requests') || ${add}::jsonb)`,
+        updatedAt: input.now,
+      })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, input.approvalId)));
+    await unwrap(tx)
+      .insert(rateRequestRecipients)
+      .values({
+        tenantId: scope.tenantId,
+        rateRequestId: input.rateRequestId,
+        partnerId: input.partnerId,
+        reason: input.reason,
+      })
+      .onConflictDoNothing();
+    return true;
+  });
+}
+
+/** A request by id, with its quote, lane and cargo. */
+export async function requestByIdWithQuote(scope: TenantDb, id: string) {
+  const [row] = await unwrap(scope)
+    .select()
+    .from(rateRequests)
+    .where(tenantWhere(scope, rateRequests.tenantId, eq(rateRequests.id, id)))
+    .limit(1);
+  return row ?? null;
+}
+
+/**
+ * "Add reply" (B252): a supplier's answer that came another way (text pasted from WhatsApp, a
+ * screenshot) stored as their inbound message, already sorted as a rate reply, so the reply has a source
+ * like any email. A screenshot's file joins the message. Never reaches the Operations Coordinator.
+ */
+export async function createManualReply(
+  scope: TenantDb,
+  input: {
+    rateRequestId: string;
+    partnerId: string;
+    /** One per form submit: a double-click stores one reply. */
+    requestKey: string;
+    text: string;
+    fileId: string | null;
+    via: 'whatsapp' | 'email';
+    now: Date;
+    addedBy: string | null;
+  },
+): Promise<{ messageId: string; created: boolean } | null> {
+  return inTransaction(scope, async (tx) => {
+    const db = unwrap(tx);
+    const [request] = await db
+      .select({ ref: rateRequests.ref })
+      .from(rateRequests)
+      .where(tenantWhere(tx, rateRequests.tenantId, eq(rateRequests.id, input.rateRequestId)))
+      .limit(1);
+    const [recipient] = await db
+      .select({ name: organizations.name, emails: organizations.emails })
+      .from(rateRequestRecipients)
+      .innerJoin(
+        organizations,
+        and(
+          eq(organizations.id, rateRequestRecipients.partnerId),
+          eq(organizations.tenantId, rateRequestRecipients.tenantId),
+        ),
+      )
+      .where(
+        tenantWhere(
+          tx,
+          rateRequestRecipients.tenantId,
+          eq(rateRequestRecipients.rateRequestId, input.rateRequestId),
+          eq(rateRequestRecipients.partnerId, input.partnerId),
+        ),
+      )
+      .limit(1);
+    if (!request || !recipient) return null;
+    const [box] = await db
+      .select({ id: mailboxes.id, connectionId: mailboxes.connectionId })
+      .from(mailboxes)
+      .where(tenantWhere(tx, mailboxes.tenantId, eq(mailboxes.isActive, true)))
+      .orderBy(asc(mailboxes.createdAt))
+      .limit(1);
+    const connectionId = box?.connectionId ?? (await importConnection(tx));
+    const externalId = `${MANUAL_REPLY_PREFIX}${input.requestKey}`;
+    const [row] = await db
+      .insert(messages)
+      .values({
+        tenantId: tx.tenantId,
+        channel: input.via,
+        direction: 'inbound',
+        mailboxId: box?.id ?? null,
+        connectionId,
+        externalId,
+        fromName: recipient.name,
+        fromAddress: recipient.emails[0] ?? null,
+        subject: `[${request.ref}] Reply added by hand`,
+        bodyText: input.text,
+        receivedAt: input.now,
+        classification: 'rate_reply',
+        classificationConfidence: 1,
+        organizationId: input.partnerId,
+        linkMethod: 'manual',
+        status: 'processed',
+        headers: { 'x-marsa-added-by': input.addedBy ?? 'a person' },
+        createdAt: input.now,
+      })
+      .onConflictDoNothing({ target: [messages.tenantId, messages.connectionId, messages.externalId] })
+      .returning({ id: messages.id });
+    if (!row) {
+      const [first] = await db
+        .select({ id: messages.id })
+        .from(messages)
+        .where(
+          tenantWhere(tx, messages.tenantId, eq(messages.connectionId, connectionId), eq(messages.externalId, externalId)),
+        );
+      return first ? { messageId: first.id, created: false } : null;
+    }
+    if (input.fileId)
+      await db
+        .update(files)
+        .set({ messageId: row.id })
+        .where(tenantWhere(tx, files.tenantId, eq(files.id, input.fileId), isNull(files.messageId)));
+    return { messageId: row.id, created: true };
+  });
 }

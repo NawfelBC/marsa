@@ -125,16 +125,26 @@ export async function sendGapsToPartners(deps: TenderDeps, tenderId: string): Pr
         },
         promptKey: 'rates.draft_request',
         input: {
-          partner: { name: partner.name, contactName: null, language },
-          lane: { origin: origins.join(', '), destination: destinations.join(', '), scope: 'port to port' },
+          partner: { name: partner.name, contactName: null, language, type: 'Overseas agent' },
+          lane: {
+            origin: origins.join(', '),
+            destination: destinations.join(', '),
+            scope: 'port to port',
+            mode: 'as in the tender lanes',
+          },
           cargo: cargoText,
           service: `freight only, for ${customer}'s annual tender`,
+          facts: [],
+          ask: ['An all-in price per lane', 'Currency and validity date', 'Transit time'],
           deadline: deadlineWords,
           requestRef: tag,
           signature,
+          styleSample: null,
         },
         subject: { type: 'tender', id: tenderId },
         memoryScope: { organizationId: partner.id },
+        // The deadline is clock time: offline, the written request below goes out (as for quotes).
+        fallbackWhenNotRecorded: true,
         ...(deps.jobId ? { jobId: deps.jobId } : {}),
       });
       firstAiCall ??= drafted.ok ? drafted.aiCallId : null;

@@ -50,7 +50,7 @@ const runtime: AiRuntime = {
       AI_FAKE_MODE: RECORD ? 'record' : 'replay',
       GEMINI_INLINE_MAX_BYTES: 20_000_000,
     },
-    { fixtureStore: new DirectoryFixtureStore(`${FIXTURES}recordings`) },
+    { fixtureStore: new DirectoryFixtureStore(`${FIXTURES}recordings`), recordOnlyMissing: true },
   ),
   registry: promptRegistry(),
   pricing: {},
@@ -231,7 +231,8 @@ describe('the Procurement Officer (02 §3.7)', () => {
     expect(quoteApproval?.evidence).toMatchObject({
       ratesIn: 3,
       ratesRequested: 4,
-      bestPartnerRate: { amountMinor: 284_000, currency: 'USD' },
+      // The recommended offer all-in in the company currency (B252): USD 2,840 → AED 10,429.90.
+      bestPartnerRate: { amountMinor: 1_042_990, currency: 'AED', partner: 'Nairobi Freight Partners' },
     });
 
     // The fourth partner answers while the draft waits ("Wait"): the draft is made again with all four
@@ -252,7 +253,7 @@ describe('the Procurement Officer (02 §3.7)', () => {
     expect((await approvalsRepo.getApproval(scope, redone.priced.approvalId))?.evidence).toMatchObject({
       ratesIn: 4,
       ratesRequested: 4,
-      bestPartnerRate: { amountMinor: 270_000, currency: 'USD' },
+      bestPartnerRate: { amountMinor: 991_575, currency: 'AED', partner: 'Mombasa Link Cargo' },
     });
     expect((await quotesRepo.getQuoteDetail(scope, quoteId))?.options[0]?.carrier).toBe('Mombasa Link Cargo');
   });
@@ -309,11 +310,13 @@ describe('the Procurement Officer (02 §3.7)', () => {
     expect((await parseRateReply(deps(), { messageId: id })).kind).toBe('out_of_office');
   });
 
-  it.skipIf(RECORD)(
+  it.skipIf(RECORD && process.env.MARSA_RECORD_OFFLINE !== '1')(
     'offline with no recording (a clock time never recorded), the written requests go out',
     async () => {
       const before = now;
       now = new Date('2026-10-27T10:13:00Z'); // 14:13 Dubai: no recording has this deadline
+      // The earlier test's replies went into rate memory (B256): this lane must have no price at all.
+      await rawDb(db).delete(schema.rateObservations).where(eq(schema.rateObservations.tenantId, t.id));
       try {
         const requestId = await inbound({
           from: 'supply@horizonfoods.ae',

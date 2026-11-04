@@ -88,28 +88,87 @@ beforeAll(async () => {
 });
 
 describe('slow partners', () => {
-  it('before the chase point nothing; after it one reminder per silent partner, never two', async () => {
-    const early = await sentRequest(1, 3); // a quarter of the way
-    const late = await sentRequest(3, 1); // three quarters of the way
-    expect(await chaseSlowPartners(deps())).toBe(2);
-    const reminders = await rawDb(db)
-      .select({
-        title: schema.approvals.title,
-        subjectId: schema.approvals.subjectId,
-        payload: schema.approvals.payload,
-      })
-      .from(schema.approvals)
-      .where(and(eq(schema.approvals.tenantId, t.id), eq(schema.approvals.kind, 'send_email')));
-    expect(reminders.every((r) => r.subjectId === late.id)).toBe(true);
-    expect(reminders.map((r) => r.title).sort()).toEqual([
-      `Remind Kilima Logistics about ${late.ref}`,
-      `Remind Nairobi Freight about ${late.ref}`,
+  // B253: Tuesday 08:55 Dubai, the company's day 07:00–19:00. A follow-up 4 working hours after the
+  // request, once; still silent 4 working hours after it, a person is told and the supplier is "no reply".
+  it('a follow-up after 4 working hours, once; still silent after it, a person is told', async () => {
+    const request = await sentRequest(0, 6);
+    const base = new Date('2026-10-27T04:55:00Z');
+    await rawDb(db)
+      .update(schema.rateRequests)
+      .set({ lane: { origin: 'Jebel Ali', destination: 'Nairobi', sentAt: base.toISOString() } })
+      .where(eq(schema.rateRequests.id, request.id));
+    const own = (rows: Array<{ subjectId: string | null }>) => rows.filter((r) => r.subjectId === request.id);
+    const followUps = async () =>
+      own(
+        await rawDb(db)
+          .select({
+            title: schema.approvals.title,
+            subjectId: schema.approvals.subjectId,
+            payload: schema.approvals.payload,
+          })
+          .from(schema.approvals)
+          .where(and(eq(schema.approvals.tenantId, t.id), eq(schema.approvals.kind, 'send_email'))),
+      );
+    const at = (hours: number) => deps(new Date(base.getTime() + hours * 3_600_000));
+    await chaseSlowPartners(at(2));
+    expect(await followUps()).toHaveLength(0);
+    await chaseSlowPartners(at(4));
+    const drafted = await followUps();
+    expect(drafted.map((r) => r.title).sort()).toEqual([
+      `Follow up Kilima Logistics on ${request.ref}`,
+      `Follow up Nairobi Freight on ${request.ref}`,
     ]);
-    const message = reminders[0]!.payload.message as { subject: string };
-    expect(message.subject).toBe(`RE: [${late.ref}] Rate request: Jebel Ali to Nairobi`);
-    // The next run finds nobody new to remind.
-    expect(await chaseSlowPartners(deps(new Date(now.getTime() + 15 * 60_000)))).toBe(0);
-    expect(early.id).not.toBe(late.id);
+    const message = drafted[0]!.payload.message as { subject: string; body: string };
+    expect(message.subject).toBe(`RE: [${request.ref}] Rate request: Jebel Ali to Nairobi`);
+    expect(message.body).not.toMatch(/\bAI\b|Marsa/);
+    // The next run, a quarter of an hour on, drafts nothing new.
+    await chaseSlowPartners(at(4.25));
+    expect(await followUps()).toHaveLength(2);
+    // 4 working hours after the follow-up (16:55): a person is told, once.
+    await chaseSlowPartners(at(8));
+    expect(notified).toContain(`Kilima Logistics, Nairobi Freight have not answered ${request.ref}`);
+    const statuses = (await rateRequestsRepo.requestByRef(scope, request.ref))!.recipients.map((r) => r.status);
+    expect(statuses).toEqual(['no_reply', 'no_reply']);
+    const before = notified.length;
+    await chaseSlowPartners(at(9));
+    expect(notified.length).toBe(before);
+  });
+
+  it('the follow-up waits for the next working day (Thursday evening → Monday when Friday is off)', async () => {
+    const request = await sentRequest(0, 6);
+    const thu = new Date('2026-10-29T14:00:00Z'); // 18:00 Dubai Thursday
+    await rawDb(db)
+      .update(schema.rateRequests)
+      .set({ lane: { origin: 'Jebel Ali', destination: 'Nairobi', sentAt: thu.toISOString() } })
+      .where(eq(schema.rateRequests.id, request.id));
+    const satToThu = {
+      ...DEFAULT_RULES,
+      general: { ...DEFAULT_RULES.general, workingDays: ['sat', 'sun', 'mon', 'tue', 'wed', 'thu'] as const },
+    } as unknown as typeof DEFAULT_RULES;
+    const run = (iso: string) => chaseSlowPartners({ ...deps(new Date(iso)), rules: satToThu });
+    // 1 h on Thursday, the other 3 on Saturday from 07:00: due Saturday 10:00 Dubai (06:00 UTC).
+    await run('2026-10-31T05:59:00Z');
+    const mine = async () =>
+      (
+        await rawDb(db)
+          .select({ subjectId: schema.approvals.subjectId })
+          .from(schema.approvals)
+          .where(and(eq(schema.approvals.tenantId, t.id), eq(schema.approvals.kind, 'send_email')))
+      ).filter((r) => r.subjectId === request.id);
+    expect(await mine()).toHaveLength(0);
+    await run('2026-10-31T06:00:00Z');
+    expect(await mine()).toHaveLength(2);
+  });
+
+  it('a quote already sent to the customer is not chased', async () => {
+    const request = await sentRequest(0, 6);
+    await rawDb(db).update(schema.quotes).set({ status: 'sent' }).where(eq(schema.quotes.id, request.quoteId));
+    await chaseSlowPartners(deps(new Date(now.getTime() + 30 * 3_600_000)));
+    const rows = await rawDb(db)
+      .select({ subjectId: schema.approvals.subjectId })
+      .from(schema.approvals)
+      .where(eq(schema.approvals.tenantId, t.id));
+    expect(rows.some((r) => r.subjectId === request.id)).toBe(false);
   });
 });
 

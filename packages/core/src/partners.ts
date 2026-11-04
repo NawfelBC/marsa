@@ -1,4 +1,5 @@
 import { REGIONS_OF_COUNTRY, SERVICE_TAGS, type ServiceTag } from './freight/procurement';
+import { SUPPLIER_TYPE_LABEL, SUPPLIER_TYPES, type SupplierType } from './freight/suppliers';
 import { countryIn } from './locodes';
 import { normalizeOrganizationName } from './names';
 import { err, ok, type Result } from './result';
@@ -40,6 +41,8 @@ export interface PartnerInput {
   emails: string[];
   preferred: boolean;
   language: 'en' | 'ar';
+  /** Shipping line, airline, NVOCC, overseas agent or trucker (B251); an agent when not said. */
+  type?: SupplierType;
 }
 
 export interface PartnerFields {
@@ -50,6 +53,7 @@ export interface PartnerFields {
   emails: string;
   preferred: boolean;
   language: string;
+  type?: string;
 }
 
 const REGION_KEYS = new Set(Object.values(REGIONS_OF_COUNTRY).flat());
@@ -210,23 +214,67 @@ export function validatePartner(
       ? 'ar'
       : null;
   if (!lang) errors.language = 'English or Arabic';
-  if (Object.keys(errors).length > 0 || !country || !covers.ok || !lang) return { ok: false, errors };
+  const type = supplierTypeFrom(f.type ?? '');
+  if (!type) errors.type = 'Shipping line, airline, NVOCC, agent or trucker';
+  if (Object.keys(errors).length > 0 || !country || !covers.ok || !lang || !type) return { ok: false, errors };
   return {
     ok: true,
-    value: { name, country, covers: covers.value, services, emails, preferred: f.preferred, language: lang },
+    value: {
+      name,
+      country,
+      covers: covers.value,
+      services,
+      emails,
+      preferred: f.preferred,
+      language: lang,
+      type,
+    },
   };
 }
 
-/** What the organisation's tags hold: covers first, then services, then "preferred". */
-export function partnerTags(p: Pick<PartnerInput, 'covers' | 'services' | 'preferred'>): string[] {
-  return [...new Set([...p.covers, ...p.services, ...(p.preferred ? ['preferred'] : [])])];
+/** "NVOCC", "shipping line", "Trucker" → the type; empty is an agent; anything else null. */
+export function supplierTypeFrom(text: string): SupplierType | null {
+  const t = fold(text);
+  if (t === '') return 'agent';
+  const words: Record<string, SupplierType> = {
+    carrier: 'carrier',
+    'shipping line': 'carrier',
+    line: 'carrier',
+    airline: 'airline',
+    nvocc: 'nvocc',
+    'co loader': 'nvocc',
+    agent: 'agent',
+    'overseas agent': 'agent',
+    partner: 'agent',
+    trucker: 'trucker',
+    trucking: 'trucker',
+    transporter: 'trucker',
+  };
+  return (SUPPLIER_TYPES as readonly string[]).includes(t) ? (t as SupplierType) : (words[t] ?? null);
+}
+
+export { SUPPLIER_TYPE_LABEL };
+
+/** What the organisation's tags hold: covers first, then services, the type, then "preferred". */
+export function partnerTags(
+  p: Pick<PartnerInput, 'covers' | 'services' | 'preferred'> & { type?: SupplierType },
+): string[] {
+  return [
+    ...new Set([
+      ...p.covers,
+      ...p.services,
+      ...(p.type && p.type !== 'agent' ? [p.type] : []),
+      ...(p.preferred ? ['preferred'] : []),
+    ]),
+  ];
 }
 
 /** The partner's covers, services and flag back from its tags (other tags are left alone). */
 export function partnerFromTags(
   tags: readonly string[],
-): Pick<PartnerInput, 'covers' | 'services' | 'preferred'> {
+): Pick<PartnerInput, 'covers' | 'services' | 'preferred' | 'type'> {
   return {
+    type: SUPPLIER_TYPES.find((t) => tags.includes(t)) ?? 'agent',
     covers: tags.filter((t) => REGION_KEYS.has(t) || /^[A-Z]{2}$/.test(t)),
     services: tags.filter((t): t is ServiceTag => (SERVICE_TAGS as readonly string[]).includes(t)),
     preferred: tags.includes('preferred'),
@@ -286,6 +334,7 @@ const HEADERS: Record<keyof PartnerFields, RegExp> = {
   emails: /^(e-?mails?|e-?mail address(es)?)$/,
   preferred: /^(preferred|preferred partner)$/,
   language: /^(language)$/,
+  type: /^(type|supplier type|kind)$/,
 };
 
 const YES = /^(yes|y|true|1|x|preferred)$/i;
@@ -295,9 +344,9 @@ export function parsePartnersCsv(text: string): {
   partners: PartnerInput[];
   errors: Array<{ line: number; message: string }>;
   /** Which optional columns the file has: a known partner keeps its stored values for the others. */
-  columns: Record<'covers' | 'services' | 'preferred' | 'language', boolean>;
+  columns: Record<'covers' | 'services' | 'preferred' | 'language' | 'type', boolean>;
 } {
-  const none = { covers: false, services: false, preferred: false, language: false };
+  const none = { covers: false, services: false, preferred: false, language: false, type: false };
   // Excel's plain "CSV" is the Windows code page: Arabic names would come out as "����" (U+FFFD).
   if (text.includes('\uFFFD'))
     return {
@@ -321,6 +370,7 @@ export function parsePartnersCsv(text: string): {
     services: col.services >= 0,
     preferred: col.preferred >= 0,
     language: col.language >= 0,
+    type: col.type >= 0,
   };
   if (col.name < 0 || col.country < 0 || col.emails < 0)
     return {
@@ -346,6 +396,7 @@ export function parsePartnersCsv(text: string): {
       emails: get('emails'),
       preferred: YES.test(get('preferred').trim()),
       language: get('language'),
+      type: get('type'),
     });
     // The database's own rule ("Acme Ltd" and "Acme LLC" are one company).
     const key = normalizeOrganizationName(name);
