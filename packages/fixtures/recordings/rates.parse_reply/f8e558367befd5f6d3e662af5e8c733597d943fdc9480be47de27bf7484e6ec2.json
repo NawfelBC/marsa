@@ -1,0 +1,143 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "f8e558367befd5f6d3e662af5e8c733597d943fdc9480be47de27bf7484e6ec2",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"{\\\"dg\\\":{\\\"dgClass\\\":\\\"3\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"packingGroup\\\":\\\"III\\\"},\\\"pieces\\\":160,\\\"special\\\":{\\\"kind\\\":\\\"dg\\\",\\\"label\\\":\\\"Hazardous cargo\\\"},\\\"incoterm\\\":\\\"DAP\\\",\\\"unNumber\\\":\\\"UN1263\\\",\\\"commodity\\\":\\\"",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "surcharge",
+          "description": {
+            "value": "DG trucking",
+            "confidence": 1,
+            "source": {
+              "quote": "DG trucking USD 400 per container",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 400,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 400 per container",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 400",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per container",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "USD 400",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-16",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid until 16 November 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [
+        "T1 documents included"
+      ],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"surcharge\",\n      \"description\": {\n        \"value\": \"DG trucking\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DG trucking USD 400 per container\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 400,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 400 per container\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 400\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per container\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 400\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-16\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Valid until 16 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"T1 documents included\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1405,
+    "outputTokens": 709
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:36:10.782Z",
+  "latencyMs": 2397,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "{\"dg\":{\"dgClass\":\"3\",\"unNumber\":\"UN1263\",\"packingGroup\":\"III\"},\"pieces\":160,\"special\":{\"kind\":\"dg\",\"label\":\"Hazardous cargo\"},\"incoterm\":\"DAP\",\"unNumber\":\"UN1263\",\"commodity\":\"paint\",\"readyDate\":\"2026-10-28\",\"volumeCbm\":null,\"containers\":[{\"type\":\"20ft\",\"unit\":\"per_20\",\"count\":2}],\"dimensions\":[],\"assumptions\":[\"Ready date not given: priced for Wed 28 Oct\"],\"isHazardous\":true,\"packageType\":\"drums\"",
+      "lane": "Jebel Ali → Rotterdam",
+      "ref": "[RR]"
+    },
+    "reply": {
+      "bodyText": "Dear Reema, Revised delivery in Rotterdam, terminal to the consignee: DG trucking USD 400 per container, T1 documents included. Valid until 16 November 2026. Hanse Forwarding GmbH",
+      "from": "rates@hanseforwardinggmbh.example",
+      "subject": "RE: [RR] Rate request: Jebel Ali to Rotterdam"
+    }
+  }
+}

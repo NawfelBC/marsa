@@ -72,7 +72,10 @@ export function priceQuoteJob(deps: QuoteJobDeps) {
         ...(deps.send ? { send: sendInContext(deps.send, data) } : {}),
         ...(deps.storage ? { storage: deps.storage } : {}),
       },
-      { messageId: data.messageId, ...(data.answerMessageId ? { answerMessageId: data.answerMessageId } : {}) },
+      {
+        messageId: data.messageId,
+        ...(data.answerMessageId ? { answerMessageId: data.answerMessageId } : {}),
+      },
     );
     deps.log.info({ event: 'quote.priced', messageId: data.messageId, ...outcome });
   };

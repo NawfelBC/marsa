@@ -371,8 +371,13 @@ describe('supplier type (B251)', () => {
   });
 
   it('an unknown type is refused on the form and in a CSV row', () => {
-    expect(validatePartner({ ...valid, type: 'broker' })).toMatchObject({ ok: false, errors: { type: expect.any(String) } });
-    const csv = parsePartnersCsv('Name,Country,Email,Type\nBlue Anchor,AE,rates@ba.example,NVOCC\nOdd,AE,x@odd.example,broker\n');
+    expect(validatePartner({ ...valid, type: 'broker' })).toMatchObject({
+      ok: false,
+      errors: { type: expect.any(String) },
+    });
+    const csv = parsePartnersCsv(
+      'Name,Country,Email,Type\nBlue Anchor,AE,rates@ba.example,NVOCC\nOdd,AE,x@odd.example,broker\n',
+    );
     expect(csv.partners.map((p) => [p.name, p.type])).toEqual([['Blue Anchor', 'nvocc']]);
     expect(csv.errors).toEqual([{ line: 3, message: expect.stringContaining('Odd') }]);
     expect(csv.columns.type).toBe(true);

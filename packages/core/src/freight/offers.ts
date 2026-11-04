@@ -42,6 +42,31 @@ export interface OfferLine {
   basis: OfferBasis;
   /** The supplier's words for this amount. */
   source: string | null;
+  /** A per-container price for one size only ("USD 1,200 per 20'"), read by code from those words. */
+  size?: ContainerSize | null;
+}
+
+export type ContainerSize = '20' | '40';
+
+/** "20'", "20ft", "20GP", "1x40HC", "per 40' HQ": the one size a line prices, else null. */
+export function containerSizeIn(text: string | null | undefined): ContainerSize | null {
+  if (!text) return null;
+  const unit = String.raw`\s*(?:'|’|′|-?\s*(?:ft|foot|feet)\b|(?:gp|dv|dc|st|rf|ot|fr|hc|hq)\b)`;
+  const twenty = new RegExp(String.raw`\b20` + unit, 'i').test(text);
+  const forty = new RegExp(String.raw`\b4[05]` + unit, 'i').test(text);
+  return twenty === forty ? null : twenty ? '20' : '40';
+}
+
+/** How many 20' and 40' (or 45') containers the shipment has. */
+export function containerSizes(
+  containers: Array<{ type: string; count: number }>,
+): Record<ContainerSize, number> {
+  const out: Record<ContainerSize, number> = { '20': 0, '40': 0 };
+  for (const c of containers) {
+    const size = containerSizeIn(c.type);
+    if (size) out[size] += c.count;
+  }
+  return out;
 }
 
 export interface Offer {
@@ -100,6 +125,8 @@ export interface CompareContext {
   chargeableKg: number;
   volumeCbm: number;
   containers: number;
+  /** 20' and 40' counts, so a per-size line counts its own size. */
+  sizes?: Record<ContainerSize, number>;
   /** YYYY-MM-DD: the cargo's ready date, and the date our quote must stay valid to. */
   readyDate: string;
   quoteValidUntil: string;
@@ -134,15 +161,25 @@ const DISRUPTION_WORDS =
 /** How many of the basis the shipment has; `null` when the shipment does not say (a per-kg line, no kg). */
 export function basisQuantity(
   basis: OfferBasis,
-  q: { chargeableKg: number; volumeCbm: number; containers: number },
+  q: {
+    chargeableKg: number;
+    volumeCbm: number;
+    containers: number;
+    sizes?: Record<ContainerSize, number>;
+  },
+  size?: ContainerSize | null,
 ): number | null {
   switch (basis) {
     case 'per_kg':
       return q.chargeableKg > 0 ? q.chargeableKg : null;
     case 'per_cbm':
-    case 'per_wm':
       return q.volumeCbm > 0 ? q.volumeCbm : null;
+    case 'per_wm':
+      // Weight or measure, whichever is more: a tonne counts as a cubic metre.
+      return q.volumeCbm > 0 || q.chargeableKg > 0 ? Math.max(q.volumeCbm, q.chargeableKg / 1000) : null;
     case 'per_container':
+      // "USD 1,200 per 20'" counts the 20' only, on a job with 20' and 40' both.
+      if (size && q.sizes && q.sizes['20'] + q.sizes['40'] > 0) return q.sizes[size];
       return q.containers > 0 ? q.containers : null;
     default:
       return 1;
@@ -170,7 +207,7 @@ function totals(o: Offer, ctx: CompareContext) {
   const missingFx = new Set<string>();
   let unquantified = false;
   for (const l of o.lines) {
-    const qty = basisQuantity(l.basis, ctx);
+    const qty = basisQuantity(l.basis, ctx, l.size);
     if (qty === null) {
       unquantified = true;
       continue;

@@ -596,6 +596,17 @@ describe('quote options (03 §5.7, D1, D2)', () => {
     ]);
     const bad = quoteChecks({ ...base, readyDate: '2026-11-02', isHazardous: true, floorPercent: 15 });
     expect(bad.map((c) => c.result)).toEqual(['fail', 'fail', 'pass', 'warn']);
+    // Special cargo priced from supplier offers is a warning to check, not "not hazardous" (B257).
+    const dg = quoteChecks({
+      ...base,
+      isHazardous: true,
+      pricedBySuppliers: 'Dangerous goods (Class 3, UN1263)',
+    });
+    expect(dg.find((c) => c.field === 'hazardous')).toMatchObject({
+      result: 'warn',
+      message:
+        'Dangerous goods (Class 3, UN1263): priced from supplier offers. Check each accepted the cargo as described',
+    });
   });
 });
 

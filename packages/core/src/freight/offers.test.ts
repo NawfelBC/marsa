@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   basisQuantity,
+  containerSizeIn,
+  containerSizes,
   compareOffers,
   eastCoastRouting,
   followUpStep,
@@ -286,6 +288,8 @@ describe('offer arithmetic, every basis and edge (B252)', () => {
     ['per_kg', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, null],
     ['per_cbm', { chargeableKg: 0, volumeCbm: 3.2, containers: 0 }, 3.2],
     ['per_wm', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, null],
+    ['per_wm', { chargeableKg: 4200, volumeCbm: 2.5, containers: 0 }, 4.2],
+    ['per_wm', { chargeableKg: 800, volumeCbm: 2.5, containers: 0 }, 2.5],
     ['per_container', { chargeableKg: 0, volumeCbm: 0, containers: 2 }, 2],
     ['per_container', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, null],
     ['per_bl', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, 1],
@@ -293,6 +297,27 @@ describe('offer arithmetic, every basis and edge (B252)', () => {
     ['unknown', { chargeableKg: 0, volumeCbm: 0, containers: 0 }, 1],
   ] as const)('%s with %j is %s', (basis, q, n) => {
     expect(basisQuantity(basis, q)).toBe(n);
+  });
+
+  it('a per-size line counts its own size on a mixed job (1×20 + 1×40)', () => {
+    const q = {
+      chargeableKg: 0,
+      volumeCbm: 0,
+      containers: 2,
+      sizes: containerSizes([
+        { type: '20GP', count: 1 },
+        { type: '40HC', count: 1 },
+      ]),
+    };
+    expect(basisQuantity('per_container', q, '20')).toBe(1);
+    expect(basisQuantity('per_container', q, '40')).toBe(1);
+    expect(basisQuantity('per_container', q, null)).toBe(2);
+    expect(basisQuantity('per_container', { ...q, sizes: { '20': 2, '40': 0 } }, '40')).toBe(0);
+    expect(containerSizeIn("Ocean freight USD 1,200 per 20'")).toBe('20');
+    expect(containerSizeIn('O/F 40HC USD 2,000')).toBe('40');
+    expect(containerSizeIn("USD 1,200/20' and USD 2,000/40'")).toBeNull();
+    expect(containerSizeIn('THC AED 1,150 per container')).toBeNull();
+    expect(containerSizeIn('Valid 20 days')).toBeNull();
   });
 
   it('a cheaper offer with a charge per what? is named in the reason; a dearer outlier is flagged', () => {

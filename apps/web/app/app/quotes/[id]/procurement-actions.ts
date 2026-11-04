@@ -172,7 +172,11 @@ export const useOfferAction = tracedAction(
     await queue().send(
       'rates.use_offer',
       { rateRequestId: request.id, responseId: parsed.data.responseId, by: r.user.name },
-      { singletonKey: `use-offer:${request.id}`, singletonSeconds: 30 },
+      // A double-click is one job; picking another offer right after is its own.
+      {
+        singletonKey: `use-offer:${request.id}:${parsed.data.responseId ?? 'recommended'}`,
+        singletonSeconds: 30,
+      },
     );
     revalidatePath(`/app/quotes/${quote.id}`);
     return { error: null, done: 'The Pricing Officer is pricing the quote from this offer.' };
@@ -204,14 +208,15 @@ export const replanAction = tracedAction(
       .getAll('ownTariff')
       .map(String)
       .filter((l): l is (typeof LEGS)[number] => (LEGS as readonly string[]).includes(l));
+    const bundled = formData.get('bundled') === 'on';
     await queue().send(
       'rates.replan',
+      { quoteId: parsed.data.quoteId, by: r.user.name, choice: { legs, ownTariff, bundled } },
+      // One job per plan: a double-click is one, a second change right after is its own.
       {
-        quoteId: parsed.data.quoteId,
-        by: r.user.name,
-        choice: { legs, ownTariff, bundled: formData.get('bundled') === 'on' },
+        singletonKey: `replan:${open.id}:${legs.join(',')}:${ownTariff.join(',')}:${bundled}`,
+        singletonSeconds: 30,
       },
-      { singletonKey: `replan:${open.id}`, singletonSeconds: 30 },
     );
     revalidatePath(`/app/quotes/${parsed.data.quoteId}`);
     return { error: null, done: 'The Procurement Officer is drafting the requests again from this plan.' };

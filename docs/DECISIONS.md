@@ -1930,8 +1930,8 @@ extended, not duplicated. Decisions B251+.
   "Advance time" also runs `rates.deadline_check`, so 4 working hours later the silent supplier's
   follow-up appears. Twelve fictional suppliers are seeded with their lane history (bought prices 61–75
   days old: they rank suppliers, never price a quote), excluded from the seeded supplier invoices so the
-  canonical numbers stay. The demo company asks 7 per request and drafts the quote at 6 offers with every
-  leg priced. `{{date+N}}` / `{{day+N}}` in scenario texts are filled at injection time.
+  canonical numbers stay. The demo company asks 7 per request and drafts the quote at 5 sea offers with
+  every leg priced (6 until B263 counted the freight leg only). `{{date+N}}` / `{{day+N}}` in scenario texts are filled at injection time.
   - To reverse: drop the hook, the two jobs and the scripts.
 - **B260 (a job priced leg by leg).** Nawfel's addition of 2026-11-04. `neededLegs` (core) reads the legs
   our customer pays from the incoterm (the seller's for an export, the buyer's for an import) and the door
@@ -1964,3 +1964,35 @@ extended, not duplicated. Decisions B251+.
   when the supplier wrote no total, so every such reply was read again by the smart tier (4 s became 20–90
   s in the first run). Code totals the lines, so with every kept line grounded in the reply the confidence
   is the lines' own; only a reply with neither lines nor a total stays at 0.5.
+- **B263 (2026-11-05, M15 review fixes).** An independent review of the M15 diff found these, now fixed
+  and tested:
+  - Nothing is drafted around an approval that was approved and has not run yet (queued, or held by a
+    sending limit): "Change the plan" and "Use this offer" refuse (`approvalsRepo.decidedForSubject`), so
+    a batch or a quote can never go out twice. A pick is stored only after the old draft is withdrawn.
+    After a replan the quote is back to "waiting for rates", not handed to a person.
+  - One open rate request per quote (partial unique index `rate_requests_open_quote_uq`; migration 0037
+    closes older duplicates first). A second run at once returns "already requested"; a draft younger
+    than 15 minutes is never taken for a failed run.
+  - A late reply is compared within its leg (a trucker against the trucker the quote used) and no longer
+    moves the recommendation: the page keeps showing the offer the quote was priced from. A retried reply
+    job neither withdraws the draft again nor tells sales twice. The banner clears when the quote is
+    priced again.
+  - "Enough offers to price" counts the freight leg's replies only (`minResponsesToProceed`), so two
+    trucker replies are not a second sea quote.
+  - Two replies at once: the run that priced checks for an offer that arrived meanwhile and drafts once
+    more with it.
+  - Counting: W/M is max(tonnes, cbm); a per-container line written for one size ("USD 1,200 per 20'")
+    counts that size only (`containerSizeIn`, code-read from the supplier's words).
+  - Grounding: a validity or "local charges included" the reply does not show is "not stated".
+  - DG, reefer and out-of-gauge quotes priced from supplier offers show a warning check ("priced from
+    supplier offers: check each accepted the cargo as described"), never "Not hazardous".
+  - The scorecard compares offers within a leg, once per supplier (their last), and counts as "asked"
+    only requests that went out.
+  - Without a thread (WhatsApp), a new quote request from a customer is its own quote, never the answer
+    to an earlier question. The simulated-reply job checks the company is a demo one.
+  - Not changed (written down): a follow-up rejected by a person still counts as the chase before the
+    flag (the person decided); the follow-up is in English; "Get fresh rates" on a sent quote collects
+    offers but does not raise "Better rate arrived" against the old request's offer; an offer with no
+    stated validity does not cap the quote's validity.
+  - To reverse: each is its own small change in `request-rates.ts`, `choose.ts`, `parse-reply.ts`,
+    `partner-rates.ts`, `offers.ts`, `quote-checks.ts` and the 0037 migration.

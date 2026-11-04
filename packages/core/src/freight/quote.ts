@@ -765,6 +765,8 @@ export function quoteChecks(input: {
   options: QuoteOption[];
   isHazardous: boolean;
   specialHandling: boolean;
+  /** Priced from supplier offers asked with the special cargo's facts (B257), not by the crew alone. */
+  pricedBySuppliers?: string | null;
   chargeableFormula: string;
   floorPercent: number;
   customerName: string | null;
@@ -788,26 +790,33 @@ export function quoteChecks(input: {
         },
   );
   checks.push(
-    input.isHazardous
+    input.pricedBySuppliers
       ? {
           kind: 'quote_rules',
           field: 'hazardous',
-          result: 'fail',
-          message: 'Hazardous cargo: a person prices it',
+          result: 'warn',
+          message: `${input.pricedBySuppliers}: priced from supplier offers. Check each accepted the cargo as described`,
         }
-      : input.specialHandling
+      : input.isHazardous
         ? {
             kind: 'quote_rules',
             field: 'hazardous',
-            result: 'warn',
-            message: 'Not hazardous; special handling requested',
+            result: 'fail',
+            message: 'Hazardous cargo: a person prices it',
           }
-        : {
-            kind: 'quote_rules',
-            field: 'hazardous',
-            result: 'pass',
-            message: 'Not hazardous; no special handling',
-          },
+        : input.specialHandling
+          ? {
+              kind: 'quote_rules',
+              field: 'hazardous',
+              result: 'warn',
+              message: 'Not hazardous; special handling requested',
+            }
+          : {
+              kind: 'quote_rules',
+              field: 'hazardous',
+              result: 'pass',
+              message: 'Not hazardous; no special handling',
+            },
   );
   checks.push({
     kind: 'quote_rules',

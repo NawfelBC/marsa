@@ -216,7 +216,8 @@ export function validatePartner(
   if (!lang) errors.language = 'English or Arabic';
   const type = supplierTypeFrom(f.type ?? '');
   if (!type) errors.type = 'Shipping line, airline, NVOCC, agent or trucker';
-  if (Object.keys(errors).length > 0 || !country || !covers.ok || !lang || !type) return { ok: false, errors };
+  if (Object.keys(errors).length > 0 || !country || !covers.ok || !lang || !type)
+    return { ok: false, errors };
   return {
     ok: true,
     value: {

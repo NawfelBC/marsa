@@ -167,11 +167,12 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
             name: DEMO_OPERATOR.name,
           },
           baseline: DEMO_BASELINE,
-          // Rate procurement (M15, B259): seven suppliers for the DG export's sea freight, and the quote
-          // drafted once six offers are in and every leg has a price; the pasted WhatsApp one prices it again.
+          // Rate procurement (M15, B259): up to seven suppliers for the DG export's sea freight, and the
+          // quote drafted once five sea offers are in and every leg has a price (B260: the freight leg's
+          // offers count); the pasted WhatsApp one prices it again.
           procurement: {
             partnersPerRequest: 7,
-            minResponsesToProceed: 6,
+            minResponsesToProceed: 5,
             // The legs the demo company does itself, at its own prices (B260).
             ownTariff: [
               {

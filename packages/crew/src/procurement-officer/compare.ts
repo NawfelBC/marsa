@@ -6,6 +6,7 @@ import {
   type FxTable,
   type LegPlan,
   type OwnTariffItem,
+  containerSizes,
 } from '@marsa/core/freight';
 import type { Rules } from '@marsa/core/rules';
 import { addDays, localDateString } from '@marsa/core/time';
@@ -20,7 +21,11 @@ import { offerOfResponse } from './offer';
 type CompareDeps = { scope: TenantDb; rules: Rules; now: Date; timeZone: string };
 
 /** Every offer of a request compared again (B252): totals, flags and the recommendation stored. */
-export async function compareRequest(deps: CompareDeps, rateRequestId: string) {
+export async function compareRequest(
+  deps: CompareDeps,
+  rateRequestId: string,
+  options: { keepRecommendation?: boolean } = {},
+) {
   const { scope, rules } = deps;
   const request = await rateRequestsRepo.requestByIdWithQuote(scope, rateRequestId);
   if (!request) return null;
@@ -29,7 +34,7 @@ export async function compareRequest(deps: CompareDeps, rateRequestId: string) {
   const cargo = (quote?.cargo ?? request.cargo) as {
     grossWeightKg?: number;
     volumeCbm?: number;
-    containers?: Array<{ count: number }>;
+    containers?: Array<{ count: number; type?: string }>;
     readyDate?: string;
   };
   const today = localDateString(deps.now, deps.timeZone);
@@ -50,6 +55,7 @@ export async function compareRequest(deps: CompareDeps, rateRequestId: string) {
     chargeableKg: Number(quote?.chargeableWeightKg ?? cargo.grossWeightKg ?? 0),
     volumeCbm: cargo.volumeCbm ?? 0,
     containers: (cargo.containers ?? []).reduce((s, c) => s + c.count, 0),
+    sizes: containerSizes((cargo.containers ?? []).map((c) => ({ type: c.type ?? '', count: c.count }))),
   };
   const base = {
     fx: rules.invoices.fx,
@@ -82,8 +88,11 @@ export async function compareRequest(deps: CompareDeps, rateRequestId: string) {
   const combined = combineLegs(plan, Object.fromEntries(perLeg.map((x) => [x.leg.key, bestOf(x)])));
   const freight = perLeg.find((x) => x.leg.key === 'main' || x.leg.key === 'bundle')?.result ?? null;
   const rows = perLeg.flatMap((x) => x.result?.rows ?? []);
+  // A late reply (the quote is already priced) is totalled and flagged, but the recommendation stays the
+  // offer the quote was priced from: "Better rate arrived" compares against it, and the page shows it.
+  const kept = options.keepRecommendation ? request.recommendation : null;
   await rateRequestsRepo.saveComparison(scope, rateRequestId, {
-    recommendation: {
+    recommendation: kept ?? {
       responseId: freight?.recommendedId ?? null,
       reason: freight?.reason ?? null,
       legs: Object.fromEntries(

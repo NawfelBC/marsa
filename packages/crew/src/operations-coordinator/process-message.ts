@@ -433,7 +433,9 @@ async function processOne(
     !answersQuote &&
     m.direction === 'inbound' &&
     classification !== 'rate_reply' &&
-    classification !== 'supplier_invoice'
+    classification !== 'supplier_invoice' &&
+    // Without a thread (WhatsApp), a new request from the same customer is its own quote, not the answer.
+    !(m.threadId === null && classification === 'quote_request')
       ? await quotesRepo.quoteAwaitingAnswer(scope, {
           threadId: m.threadId,
           fromAddress: m.fromAddress,

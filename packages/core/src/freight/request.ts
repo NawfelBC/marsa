@@ -199,12 +199,17 @@ export interface DgDetails {
  */
 export function dgDetailsIn(requestText: string, extractedUn: string | null = null): DgDetails {
   const un = /\bUN[\s-]?(\d{4})\b/i.exec(requestText);
-  const cls = /\b(?:dg\s*class|hazard\s*class|imo\s*class|imdg\s*class|class|imo|imdg)[\s:#-]*(\d(?:\.\d)?)(?![\d.])/i.exec(
-    requestText,
-  );
+  const cls =
+    /\b(?:dg\s*class|hazard\s*class|imo\s*class|imdg\s*class|class|imo|imdg)[\s:#-]*(\d(?:\.\d)?)(?![\d.])/i.exec(
+      requestText,
+    );
   const pg = /\b(?:pg|packing\s*group|pkg\s*grp)[\s:#-]*(iii|ii|i|[123])\b/i.exec(requestText);
   const roman = (v: string) => ({ '1': 'I', '2': 'II', '3': 'III' })[v] ?? v.toUpperCase();
-  const unValue = un ? `UN${un[1]}` : extractedUn ? extractedUn.toUpperCase().replace(/^UN[\s-]?/, 'UN') : null;
+  const unValue = un
+    ? `UN${un[1]}`
+    : extractedUn
+      ? extractedUn.toUpperCase().replace(/^UN[\s-]?/, 'UN')
+      : null;
   return {
     unNumber: { value: unValue, source: un ? un[0] : null },
     dgClass: { value: cls ? cls[1]! : null, source: cls ? cls[0] : null },
@@ -233,7 +238,8 @@ export function supplierNeeds(input: {
     if (!input.dg?.dgClass.value)
       out.push({ field: 'DG class', why: 'the class decides which carriers and vessels can take it' });
   }
-  if (!input.readyDateGiven) out.push({ field: 'ready date', why: 'suppliers price for a sailing or flight date' });
+  if (!input.readyDateGiven)
+    out.push({ field: 'ready date', why: 'suppliers price for a sailing or flight date' });
   if (!input.incoterm) out.push({ field: 'incoterm', why: 'it says which charges are ours to quote' });
   if (input.mode === 'sea_fcl' && input.grossKg === null)
     out.push({ field: 'total weight', why: 'carriers check the payload per container' });

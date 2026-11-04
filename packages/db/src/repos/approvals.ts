@@ -946,6 +946,31 @@ export async function pendingForSubject(
   return row ?? null;
 }
 
+/**
+ * Whether an approval of a kind for a subject was approved and has not run yet (queued, held by a limit
+ * or executing): the crew must not draft around it, or both would go out.
+ */
+export async function decidedForSubject(
+  scope: TenantDb,
+  input: { subjectType: string; subjectId: string; kind: ApprovalKind },
+): Promise<boolean> {
+  const [row] = await unwrap(scope)
+    .select({ id: approvals.id })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.subjectType, input.subjectType),
+        eq(approvals.subjectId, input.subjectId),
+        eq(approvals.kind, input.kind),
+        inArray(approvals.status, ['approved', 'executing']),
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}
+
 /** The crew withdraws a pending approval whose reason disappeared (D10): the document arrived, the invoice was paid. */
 export async function cancelApproval(scope: TenantDb, id: string, note: string, now: Date): Promise<boolean> {
   return inTransaction(scope, async (tx) => {

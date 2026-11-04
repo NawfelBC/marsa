@@ -70,6 +70,17 @@ export async function createRateRequest(
   return { id: row!.id, ref };
 }
 
+/** Another run opened a request for the quote first (`rate_requests_open_quote_uq`). */
+export function openRequestTaken(e: unknown): boolean {
+  const err = e as {
+    code?: unknown;
+    constraint?: unknown;
+    cause?: { code?: unknown; constraint?: unknown };
+  } | null;
+  const c = err?.cause ?? err;
+  return c?.code === '23505' && c.constraint === 'rate_requests_open_quote_uq';
+}
+
 /** The open request for a quote (one at a time). */
 export async function requestForQuote(scope: TenantDb, quoteId: string) {
   const [row] = await unwrap(scope)
@@ -143,7 +154,14 @@ export async function recordResponse(
     leg?: string;
     now: Date;
   },
-): Promise<{ responseId: string | null; replied: number; recipients: number; already: boolean }> {
+): Promise<{
+  responseId: string | null;
+  replied: number;
+  recipients: number;
+  freightReplied: number;
+  freightRecipients: number;
+  already: boolean;
+}> {
   let responseId: string | null = null;
   // The same message read twice (a retried job) is stored once.
   const [already] = input.messageId
@@ -204,12 +222,19 @@ export async function recordResponse(
         inArray(rateRequests.status, ['sent', 'partially_answered']),
       ),
     );
-  return { responseId, replied: counts.replied, recipients: counts.total, already: Boolean(already) };
+  return {
+    responseId,
+    replied: counts.replied,
+    recipients: counts.total,
+    freightReplied: counts.freightReplied,
+    freightRecipients: counts.freightTotal,
+    already: Boolean(already),
+  };
 }
 
 async function recipientCounts(scope: TenantDb, rateRequestId: string) {
   const rows = await unwrap(scope)
-    .select({ status: rateRequestRecipients.status })
+    .select({ status: rateRequestRecipients.status, leg: rateRequestRecipients.leg })
     .from(rateRequestRecipients)
     .where(
       tenantWhere(
@@ -218,10 +243,15 @@ async function recipientCounts(scope: TenantDb, rateRequestId: string) {
         eq(rateRequestRecipients.rateRequestId, rateRequestId),
       ),
     );
+  // The freight leg's suppliers decide when there are enough offers to price (B260); a trucker's reply
+  // is not a second freight quote.
+  const freight = rows.filter((r) => r.leg === 'main' || r.leg === 'bundle');
   return {
     total: rows.length,
     replied: rows.filter((r) => r.status === 'replied').length,
     pending: rows.filter((r) => r.status === 'pending').length,
+    freightTotal: freight.length,
+    freightReplied: freight.filter((r) => r.status === 'replied').length,
   };
 }
 
@@ -611,18 +641,28 @@ export async function supplierCandidates(scope: TenantDb) {
         filter (where c.replied_at is not null and q.lane ? 'sentAt') as median_hours
     from rate_request_recipients c
     join rate_requests q on q.id = c.rate_request_id and q.tenant_id = c.tenant_id
-    where c.tenant_id = ${t} and q.status <> 'drafted'
+    where c.tenant_id = ${t}
+      and (q.lane ? 'sentAt' or q.status in ('sent', 'partially_answered', 'answered'))
     group by c.partner_id`);
   const cheap = await db.execute<{ org: string; compared: number; cheapest: number; chosen: number }>(sql`
-    with priced as (
-      select rr.id, rr.partner_id, rr.rate_request_id, rr.all_in_minor, rr.is_best,
-        min(rr.all_in_minor) over (partition by rr.rate_request_id) as low,
-        count(*) over (partition by rr.rate_request_id) as offers
-      from rate_responses rr where rr.tenant_id = ${t} and rr.all_in_minor is not null)
+    with latest as (
+      -- A supplier who revised counts once, with their last offer; a trucker is compared with truckers.
+      select distinct on (rr.rate_request_id, rr.leg, rr.partner_id)
+        rr.id, rr.partner_id, rr.rate_request_id, rr.leg, rr.all_in_minor, rr.is_best
+      from rate_responses rr where rr.tenant_id = ${t} and rr.all_in_minor is not null
+      order by rr.rate_request_id, rr.leg, rr.partner_id, rr.created_at desc, rr.id desc),
+    priced as (
+      select l.*,
+        min(l.all_in_minor) over (partition by l.rate_request_id, l.leg) as low,
+        count(*) over (partition by l.rate_request_id, l.leg) as offers
+      from latest l)
     select p.partner_id as org,
       count(*) filter (where p.offers >= 2)::int as compared,
       count(*) filter (where p.offers >= 2 and p.all_in_minor = p.low)::int as cheapest,
-      count(*) filter (where q.chosen_response_id = p.id or (q.chosen_response_id is null and p.is_best))::int as chosen
+      count(*) filter (where case when p.leg in ('main', 'bundle')
+        then q.chosen_response_id = p.id or (q.chosen_response_id is null and p.is_best)
+        else coalesce(q.legs->'chosen'->>p.leg, q.recommendation->'legs'->p.leg->>'responseId') = p.id::text
+        end)::int as chosen
     from priced p join rate_requests q on q.id = p.rate_request_id and q.tenant_id = ${t}
     group by p.partner_id`);
   return orgs.rows.map((o) => {

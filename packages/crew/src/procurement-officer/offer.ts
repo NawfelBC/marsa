@@ -1,6 +1,12 @@
 import type { PromptOutput } from '@marsa/ai';
 import type { Mode, RateUnit } from '@marsa/core/enums';
-import { containerUnit, type Offer, type OfferBasis, type OfferLine } from '@marsa/core/freight';
+import {
+  containerSizeIn,
+  containerUnit,
+  type Offer,
+  type OfferBasis,
+  type OfferLine,
+} from '@marsa/core/freight';
 import { currencyExponent } from '@marsa/core/format';
 import { resolveLocation } from '@marsa/core/locations';
 import { DEFAULT_AI_THRESHOLDS } from '@marsa/core/thresholds';
@@ -29,6 +35,7 @@ export function offerFromParse(p: Parsed): Offer | null {
       currency: cur,
       basis: (l.basis.value ?? 'unknown') as OfferBasis,
       source: l.amount.source.quote,
+      size: containerSizeIn(`${l.description.value ?? ''} ${l.amount.source.quote ?? ''}`),
     });
   }
   // An all-in total written without a breakdown is one freight line, local charges included as said.
@@ -49,7 +56,11 @@ export function offerFromParse(p: Parsed): Offer | null {
     currency,
     validUntil: { value: iso(p.validUntil.value), source: p.validUntil.source.quote },
     transitDays: { value: p.transitDays.value, source: p.transitDays.source.quote },
-    via: { value: via, source: p.transshipmentPort.source.quote, code: via ? resolveLocation(via, 'sea_fcl') : null },
+    via: {
+      value: via,
+      source: p.transshipmentPort.source.quote,
+      code: via ? resolveLocation(via, 'sea_fcl') : null,
+    },
     truckingLeg: { value: p.truckingLeg.value, source: p.truckingLeg.source.quote },
     freeDays: { value: p.freeDays.value, source: p.freeDays.source.quote },
     localChargesIncluded: p.localChargesIncluded.value === true,
@@ -59,7 +70,9 @@ export function offerFromParse(p: Parsed): Offer | null {
 }
 
 /** The basis of a surcharge as rate memory stores it, or null when it cannot be stored. */
-function surchargeBasis(b: OfferBasis): 'per_kg' | 'per_container' | 'per_shipment' | 'per_cbm' | 'per_wm' | null {
+function surchargeBasis(
+  b: OfferBasis,
+): 'per_kg' | 'per_container' | 'per_shipment' | 'per_cbm' | 'per_wm' | null {
   if (b === 'per_bl') return 'per_shipment';
   if (b === 'unknown') return null;
   return b;
@@ -78,7 +91,13 @@ export function observationOfOffer(
   equipment: string | null;
   priceMinor: number;
   currency: string;
-  surcharges: Array<{ code: string; name: string; basis: NonNullable<ReturnType<typeof surchargeBasis>>; amountMinor: number; currency: string }>;
+  surcharges: Array<{
+    code: string;
+    name: string;
+    basis: NonNullable<ReturnType<typeof surchargeBasis>>;
+    amountMinor: number;
+    currency: string;
+  }>;
 } | null {
   const freight = offer.lines.filter((l) => l.kind === 'freight');
   if (freight.length !== 1) return null;
@@ -90,7 +109,12 @@ export function observationOfOffer(
     if (f.basis !== 'per_container' || sizes.length !== 1 || !sizes[0]) return null;
     unit = sizes[0];
     equipment = unit === 'per_20' ? '20GP' : unit === 'per_40' ? '40GP' : '40HC';
-  } else if (f.basis === 'per_kg' || f.basis === 'per_cbm' || f.basis === 'per_wm' || f.basis === 'per_shipment') {
+  } else if (
+    f.basis === 'per_kg' ||
+    f.basis === 'per_cbm' ||
+    f.basis === 'per_wm' ||
+    f.basis === 'per_shipment'
+  ) {
     unit = f.basis;
   } else return null;
   const surcharges = offer.lines
@@ -98,7 +122,19 @@ export function observationOfOffer(
     .flatMap((l) => {
       const basis = surchargeBasis(l.basis);
       return basis
-        ? [{ code: l.name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 30) || 'SURCHARGE', name: l.name, basis, amountMinor: l.amountMinor, currency: l.currency }]
+        ? [
+            {
+              code:
+                l.name
+                  .toUpperCase()
+                  .replace(/[^A-Z0-9]+/g, '_')
+                  .slice(0, 30) || 'SURCHARGE',
+              name: l.name,
+              basis,
+              amountMinor: l.amountMinor,
+              currency: l.currency,
+            },
+          ]
         : [];
     });
   return { unit, equipment, priceMinor: f.amountMinor, currency: f.currency, surcharges };
@@ -116,10 +152,20 @@ export function offerOfResponse(r: {
   validUntil: string | null;
   transitDays: number | null;
 }): Offer | null {
-  if (r.offer && typeof r.offer === 'object' && Array.isArray((r.offer as Offer).lines)) return r.offer as Offer;
+  if (r.offer && typeof r.offer === 'object' && Array.isArray((r.offer as Offer).lines))
+    return r.offer as Offer;
   const lines: OfferLine[] =
     r.totalMinor !== null && r.currency
-      ? [{ kind: 'freight', name: 'All-in price', amountMinor: r.totalMinor, currency: r.currency, basis: 'per_shipment', source: null }]
+      ? [
+          {
+            kind: 'freight',
+            name: 'All-in price',
+            amountMinor: r.totalMinor,
+            currency: r.currency,
+            basis: 'per_shipment',
+            source: null,
+          },
+        ]
       : (r.priceLines ?? []).flatMap((l) =>
           typeof l.amountMinor === 'number' && typeof l.currency === 'string' && l.currency
             ? [

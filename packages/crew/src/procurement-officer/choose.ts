@@ -20,17 +20,26 @@ export async function useOffer(
   if (!quote) return { kind: 'refused', reason: 'The quote was not found' };
   if (!['needs_rates', 'draft', 'pending_approval'].includes(quote.status))
     return { kind: 'refused', reason: `${quote.number} was already sent: draft a revised quote instead` };
-  if (!(await rateRequestsRepo.chooseResponse(scope, request.id, input.responseId, now)))
+  const offers = await rateRequestsRepo.responsesOf(scope, request.id);
+  if (input.responseId && !offers.some((o) => o.id === input.responseId))
     return { kind: 'refused', reason: 'That offer is not part of this request' };
+  // Approved and about to go (queued, or held by a sending limit): pricing again would send two quotes.
+  const subject = { subjectType: 'quote', subjectId: quote.id, kind: 'send_quote' as const };
+  if (await approvalsRepo.decidedForSubject(scope, subject))
+    return {
+      kind: 'refused',
+      reason: `${quote.number} was approved and is going out: draft a revised quote instead`,
+    };
   if (quote.status === 'pending_approval') {
-    const pending = await approvalsRepo.pendingForSubject(scope, {
-      subjectType: 'quote',
-      subjectId: quote.id,
-      kind: 'send_quote',
-    });
-    if (pending && !(await approvalsRepo.cancelApproval(scope, pending.id, `${input.by} picked another offer`, now)))
+    const pending = await approvalsRepo.pendingForSubject(scope, subject);
+    if (
+      pending &&
+      !(await approvalsRepo.cancelApproval(scope, pending.id, `${input.by} picked another offer`, now))
+    )
       return { kind: 'refused', reason: 'The draft was decided meanwhile' };
   }
+  // Stored only once the old draft is out of the way, so a refusal leaves the pick as it was.
+  await rateRequestsRepo.chooseResponse(scope, request.id, input.responseId, now);
   await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'needs_rates', now });
   await writeAudit(scope, {
     action: 'rate_request.offer_chosen',

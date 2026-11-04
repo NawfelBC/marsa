@@ -2860,6 +2860,27 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   rateRequestsRepo: {
+    openRequestTaken: async () => {
+      // One open request per quote in A; B's own request for its own quote never collides with A's.
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `Q-RR${crypto.randomUUID().slice(0, 6)}`, sourceChannel: 'email' })
+        .returning({ id: quotes.id });
+      const open = { lane: {}, cargo: {}, deadlineAt: new Date(), partnerIds: [], now: new Date() };
+      await repos.rateRequestsRepo.createRateRequest(a.scope, { ...open, quoteId: q!.id });
+      const second = await repos.rateRequestsRepo
+        .createRateRequest(a.scope, { ...open, quoteId: q!.id })
+        .then(
+          () => null,
+          (e: unknown) => e,
+        );
+      expect(repos.rateRequestsRepo.openRequestTaken(second)).toBe(true);
+      expect(repos.rateRequestsRepo.openRequestTaken(new Error('other'))).toBe(false);
+      await unwrap(db)
+        .update(rateRequests)
+        .set({ status: 'closed' })
+        .where(and(eq(rateRequests.tenantId, a.id), eq(rateRequests.quoteId, q!.id)));
+    },
     markFlagged: async () => {
       const { r, partner } = await aRequestWithPartner('flag');
       await repos.rateRequestsRepo.markFlagged(b.scope, r.id, [partner], new Date());
@@ -4749,6 +4770,38 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   approvalsRepo: {
+    decidedForSubject: async () => {
+      const subjectId = crypto.randomUUID();
+      await unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: a.id,
+          crewRoleKey: 'pricing_officer',
+          kind: 'send_quote',
+          title: 'A quote',
+          status: 'executed',
+          payload: {},
+          originalPayload: {},
+          evidence: {},
+          subjectType: 'quote',
+          subjectId,
+          idempotencyKey: `a-${subjectId}`,
+          traceId: newTraceId(),
+        } as never);
+      const input = { subjectType: 'quote', subjectId, kind: 'send_quote' as const };
+      // Executed is done, not waiting: only approved or executing count.
+      expect(await repos.approvalsRepo.decidedForSubject(a.scope, input)).toBe(false);
+      await unwrap(db)
+        .update(approvals)
+        .set({ status: 'approved' })
+        .where(eq(approvals.subjectId, subjectId));
+      expect(await repos.approvalsRepo.decidedForSubject(a.scope, input)).toBe(true);
+      expect(await repos.approvalsRepo.decidedForSubject(b.scope, input)).toBe(false);
+      await unwrap(db)
+        .update(approvals)
+        .set({ status: 'cancelled' })
+        .where(eq(approvals.subjectId, subjectId));
+    },
     pendingForSubject: async () => {
       const subjectId = crypto.randomUUID();
       await unwrap(db)

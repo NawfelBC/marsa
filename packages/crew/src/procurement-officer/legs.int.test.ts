@@ -23,7 +23,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { renderAttachment, type AttachmentSpec } from '../demo/supplier-replies';
 import { priceQuoteRequest } from '../pricing-officer/price-quote';
 import { parseRateReply } from './parse-reply';
-import { requestRates, type ProcurementDeps } from './request-rates';
+import { useOffer } from './choose';
+import { replanRates, requestRates, type ProcurementDeps } from './request-rates';
 
 // Rate procurement leg by leg (M15, B251–B262), end to end on a company of its own with recorded Gemini
 // answers: a DG export DAP to a door in Rotterdam becomes three legs (our own export customs, sea freight
@@ -388,6 +389,84 @@ describe('rate procurement leg by leg (M15)', () => {
     });
     expect((await quotesRepo.getQuoteDetail(scope, quoteId))!.betterRateResponseId).not.toBeNull();
     expect(notified.some((n) => n.startsWith('Better rate arrived for'))).toBe(true);
+
+    // A late delivery price is set against the delivery the quote used (Maas, USD 770), never against the
+    // sea freight: dearer than Maas, so no "Better rate arrived" however far below the freight it is.
+    await rateRequestsRepo.setBetterRate(scope, quoteId, null);
+    const told = notified.length;
+    now = new Date(now.getTime() + 30 * 60_000);
+    const lateDelivery = await inbound({
+      from: org['Hanse Forwarding GmbH']!.email,
+      name: 'Hanse Forwarding GmbH',
+      subject: `RE: [${asked.ref}] Rate request: Jebel Ali to Rotterdam`,
+      body: `Dear Reema,\n\nRevised delivery in Rotterdam, terminal to the consignee: DG trucking USD 400 per container, T1 documents included. Valid until ${renderDemoText('{{date+20}}', today())}.\n\nHanse Forwarding GmbH`,
+      organizationId: org['Hanse Forwarding GmbH']!.id,
+      classification: 'rate_reply',
+    });
+    expect(await parseRateReply(deps(), { messageId: lateDelivery })).toMatchObject({
+      kind: 'recorded',
+      priced: null,
+    });
+    expect((await quotesRepo.getQuoteDetail(scope, quoteId))!.betterRateResponseId).toBeNull();
+    expect(notified.length).toBe(told);
+    // The page still shows the offer the quote was priced from: a late reply does not move the pick.
+    const after = await rateRequestsRepo.requestByIdWithQuote(scope, asked.rateRequestId);
+    expect(after!.recommendation?.legs?.destination_delivery?.responseId).toBe(maasOffer.id);
+  });
+
+  it('a batch or a quote approved and waiting to go is never drafted around (replan, another pick)', async () => {
+    const [q] = await rawDb(db)
+      .insert(schema.quotes)
+      .values({
+        tenantId: t.id,
+        number: `Q-R${newTraceId().slice(0, 5)}`,
+        status: 'pending_approval',
+        currency: 'AED',
+        mode: 'sea_fcl',
+        originCode: 'AEJEA',
+        destinationCode: 'NLRTM',
+      })
+      .returning({ id: schema.quotes.id });
+    const request = await rateRequestsRepo.createRateRequest(scope, {
+      quoteId: q!.id,
+      lane: { mode: 'sea_fcl' },
+      cargo: {},
+      deadlineAt: now,
+      partnerIds: [org['Meridian Container Line']!.id],
+      now,
+    });
+    const approved = (subjectType: string, subjectId: string, kind: 'send_rate_requests' | 'send_quote') =>
+      rawDb(db)
+        .insert(schema.approvals)
+        .values({
+          tenantId: t.id,
+          crewRoleKey: 'procurement_officer',
+          kind,
+          title: 'Approved, queued',
+          status: 'approved',
+          payload: { rateRequestId: request.id },
+          originalPayload: {},
+          evidence: {},
+          subjectType,
+          subjectId,
+          idempotencyKey: `${kind}-${subjectId}`,
+          traceId: newTraceId(),
+        } as never);
+    await approved('rate_request', request.id, 'send_rate_requests');
+    expect(
+      await replanRates(deps(), {
+        quoteId: q!.id,
+        choice: { legs: ['main'], ownTariff: [], bundled: false },
+        by: 'Sara',
+      }),
+    ).toEqual({ kind: 'refused', reason: 'The batch was approved and is going out' });
+    expect((await rateRequestsRepo.requestForQuote(scope, q!.id))!.status).toBe('drafted');
+
+    // The quote's send_quote approved and queued: picking another offer would send a second quote.
+    await approved('quote', q!.id, 'send_quote');
+    const picked = await useOffer(deps(), { rateRequestId: request.id, responseId: null, by: 'Sara' });
+    expect(picked).toMatchObject({ kind: 'refused' });
+    expect((await quotesRepo.getQuoteDetail(scope, q!.id))!.status).toBe('pending_approval');
   });
 
   it('a DG request without its UN number and class asks the customer once; the answer continues the same quote', async () => {

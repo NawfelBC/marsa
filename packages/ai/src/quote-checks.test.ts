@@ -304,6 +304,33 @@ describe('rate reply post-check', () => {
     expect(r.data.transitDays.value).toBeNull();
   });
 
+  it('a validity or "local charges included" the reply does not say is "not stated" (B252)', () => {
+    const r = checkRateReply(
+      parse({
+        validUntil: f('2026-11-30', 'valid till 30 Nov'),
+        localChargesIncluded: f(true, 'Clearance USD 450'),
+      }),
+      replyIn,
+      now,
+    );
+    expect(r.data.validUntil.value).toBeNull();
+    expect(r.data.localChargesIncluded.value).toBeNull();
+    const said = {
+      ...replyIn,
+      reply: { ...replyIn.reply, bodyText: 'Clearance USD 450, THC included. Valid till 30 Nov 2026.' },
+    };
+    const kept = checkRateReply(
+      parse({
+        validUntil: f('2026-11-30', 'Valid till 30 Nov 2026'),
+        localChargesIncluded: f(true, 'THC included'),
+      }),
+      said,
+      now,
+    );
+    expect(kept.data.validUntil.value).toBe('2026-11-30');
+    expect(kept.data.localChargesIncluded.value).toBe(true);
+  });
+
   it('a screenshot keeps amounts the model read from the image', () => {
     const shot = {
       ...replyIn,

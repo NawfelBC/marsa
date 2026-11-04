@@ -309,6 +309,10 @@ export const rateRequests = pgTable(
   },
   (t) => [
     uniqueIndex('rate_requests_ref_uq').on(t.tenantId, t.ref),
+    // One open request per quote: two runs at once (a click while pricing asks) cannot both send a batch.
+    uniqueIndex('rate_requests_open_quote_uq')
+      .on(t.tenantId, t.quoteId)
+      .where(sql`${t.status} <> 'closed' and ${t.quoteId} is not null`),
     enumCheck('rate_requests_status_check', t.status, RATE_REQUEST_STATUSES),
   ],
 );

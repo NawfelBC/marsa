@@ -20,7 +20,7 @@ import { attachmentImages, attachmentText } from '../shared/attachments';
 import { tellSales } from '../shared/tell-sales';
 import { fillGapFromReply } from '../tender-analyst/gaps';
 import type { PricingOutcome } from '../pricing-officer/price-quote';
-import { compareRequest } from './compare';
+import { compareRequest, planOf } from './compare';
 import { observationOfOffer, offerFromParse } from './offer';
 import type { ProcurementDeps } from './request-rates';
 
@@ -179,7 +179,7 @@ export async function parseRateReply(
     details: { partnerId: partner.partnerId, declined, late, source, messageId: message.id },
     feed: true,
   });
-  const comparison = await compareRequest(deps, request.id);
+  const comparison = await compareRequest(deps, request.id, { keepRecommendation: late });
   if (offer && !recorded.already)
     await rememberOffer(deps, { request, partnerId: partner.partnerId, offer, message });
   // A tender's gap lane asked of partners (02 §3.12 step 5): a price fills it.
@@ -197,7 +197,8 @@ export async function parseRateReply(
       transitDays: offer?.transitDays.value ?? null,
     });
   if (late) {
-    if (!declined && recorded.responseId && quote)
+    // A retried job found its reply stored: sales were told the first time.
+    if (!declined && !recorded.already && recorded.responseId && quote)
       await checkBetterRate(deps, {
         quote,
         request,
@@ -214,8 +215,8 @@ export async function parseRateReply(
   }
   let priced: PricingOutcome | null = null;
   const state = procurementState({
-    replied: recorded.replied,
-    minResponses: Math.min(rules.procurement.minResponsesToProceed, recorded.recipients),
+    replied: recorded.freightReplied,
+    minResponses: Math.min(rules.procurement.minResponsesToProceed, recorded.freightRecipients),
     deadlinePassed: request.deadlineAt !== null && request.deadlineAt <= now,
     extended: false,
   });
@@ -225,7 +226,8 @@ export async function parseRateReply(
   if (state === 'proceed' && (legsPriced || deadlinePassed) && request.quoteId) {
     // A rate that comes after the draft was made (the "Wait" on the approval): the waiting draft is
     // withdrawn and the quote priced again with every reply (09 scenario 6, 4 of 4 in).
-    if (!declined) await redoWaitingDraft(deps, request.quoteId);
+    // A retried job does not withdraw the draft again (a person may have edited it since).
+    if (!declined && !recorded.already) await redoWaitingDraft(deps, request.quoteId);
     priced = await priceFromPartnerRates({ ...deps }, { quoteId: request.quoteId });
   }
   return { kind: 'recorded', declined, replied: recorded.replied, recipients: recorded.recipients, priced };
@@ -326,9 +328,20 @@ async function checkBetterRate(
   const fresh = await rateRequestsRepo.requestByIdWithQuote(scope, input.request.id);
   const responses = await rateRequestsRepo.responsesOf(scope, input.request.id);
   const late = responses.find((r) => r.id === input.responseId);
-  const usedId = fresh?.chosenResponseId ?? responses.find((r) => r.isBest)?.id ?? null;
-  const used = responses.find((r) => r.id === usedId);
-  if (!late || late.allInMinor === null || !used || used.allInMinor === null) return;
+  if (!late) return;
+  // Compared within its leg (B260): a late trucker's price is set against the trucker the quote used,
+  // never against the sea freight.
+  const leg = late.leg ?? 'main';
+  const freightLeg = leg === 'main' || leg === 'bundle';
+  const chosen = (planOf(fresh?.legs ?? null).chosen ?? {}) as Record<string, string>;
+  const usedId = freightLeg
+    ? (fresh?.chosenResponseId ??
+      responses.find((r) => r.isBest)?.id ??
+      fresh?.recommendation?.responseId ??
+      null)
+    : (chosen[leg] ?? fresh?.recommendation?.legs?.[leg]?.responseId ?? null);
+  const used = responses.find((r) => r.id === usedId && (r.leg ?? 'main') === leg);
+  if (late.allInMinor === null || !used || used.allInMinor === null) return;
   if (late.allInMinor >= used.allInMinor) return;
   const blocking = (late.flags as Array<{ level?: string }>).some((f) => f.level === 'crit');
   if (blocking) return;

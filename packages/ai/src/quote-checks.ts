@@ -260,6 +260,21 @@ export function checkRateReply(
     if (f.value !== null && checkField(f, { sourceText, now }).flags.length > 0)
       copy[key] = { value: null, confidence: 0, source: { quote: null, page: null } };
   }
+  // A validity caps how long our quote may stay valid: one the reply does not show is "not stated".
+  if (copy.validUntil.value !== null) {
+    const checked = checkField(copy.validUntil, { sourceText, validator: 'date', now });
+    if (checked.flags.includes('evidence_not_found'))
+      copy.validUntil = { value: null, confidence: 0, source: { quote: null, page: null } };
+  }
+  // "Local charges included" takes the company's own THC and documents off the quote: kept only when the
+  // supplier's words say so (B252), never read from silence.
+  const lc = copy.localChargesIncluded;
+  if (lc.value === true) {
+    const said = lc.source.quote ?? '';
+    const words = /includ|inclusive|\bincl\b|all[\s-]?in/i.test(said);
+    if (!words || (sourceText !== null && !quoteFound(sourceText, said)))
+      copy.localChargesIncluded = { value: null, confidence: 0, source: { quote: null, page: null } };
+  }
   // No total: the currency is the lines' own when they all share one.
   const lineCurrencies = [...new Set(copy.lines.map((l) => l.currency.value?.toUpperCase()).filter(Boolean))];
   if (copy.currency.value === null && lineCurrencies.length === 1) {
@@ -328,7 +343,7 @@ export function checkRateObservations(
 }
 
 /**
- * A carrier advisory (M16, B263): an amount not found in the advisory's text is "not stated", never kept;
+ * A carrier advisory (M16, B264): an amount not found in the advisory's text is "not stated", never kept;
  * a date without support loses its confidence. Code matches only what is left.
  */
 export function checkAdvisory(

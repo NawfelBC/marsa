@@ -122,6 +122,8 @@ export function demoDeliverReplyJob(deps: DemoRepliesDeps) {
   return async (job: Job<unknown>): Promise<void> => {
     const data = DeliverPayload.parse(job.data);
     const scope = forTenant(deps.db, systemContext(data.tenantId, data.traceId, 'procurement_officer'));
+    // Simulated mail only ever lands in a demo company's inbox.
+    if (!(await tenantsRepo.getTenant(scope)).isDemo) return;
     const now = await tenantsRepo.businessNow(scope, deps.clock.now(), deps.appNow);
     const to = DEMO_MAILBOXES.find((m) => m.purpose === 'quotes')?.address ?? DEMO_MAILBOXES[0].address;
     const stored = await deliverSupplierReply(

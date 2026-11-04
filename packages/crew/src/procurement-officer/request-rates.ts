@@ -83,6 +83,9 @@ export function deadlineText(deadline: Date, now: Date, timeZone: string, city =
   return `${time} ${city} time ${when}`;
 }
 
+/** A draft older than this with no approval is a failed run, not one still drafting. */
+const STALE_DRAFT_MS = 15 * 60_000;
+
 export async function requestRates(
   deps: ProcurementDeps,
   input: { quoteId: string; why?: string | null; plan?: LegPlanChoice | null },
@@ -92,8 +95,12 @@ export async function requestRates(
   if (!quote || !quote.destinationCode || !quote.mode) return { kind: 'not_found', rateRequestId: null };
   const open = await rateRequestsRepo.requestForQuote(scope, quote.id);
   if (open && open.status !== 'closed') {
-    // A draft whose approval never came to be (a failed run) is drafted again; one in play is not.
-    const stale = open.status === 'drafted' && !(await rateRequestsRepo.hasLiveApproval(scope, open.id));
+    // A draft whose approval never came to be (a failed run) is drafted again; one in play is not, nor
+    // one another run is still drafting (its approval comes when the AI drafts are done).
+    const stale =
+      open.status === 'drafted' &&
+      now.getTime() - open.createdAt.getTime() > STALE_DRAFT_MS &&
+      !(await rateRequestsRepo.hasLiveApproval(scope, open.id));
     if (!stale) return { kind: 'already_requested', rateRequestId: open.id };
     await rateRequestsRepo.updateRequest(scope, open.id, { status: 'closed', now });
   }
@@ -167,17 +174,25 @@ export async function requestRates(
     destination: destinationName,
     ...(input.why ? { why: input.why } : {}),
   };
-  const request = await rateRequestsRepo.createRateRequest(scope, {
-    quoteId: quote.id,
-    lane,
-    cargo,
-    deadlineAt: deadline,
-    partnerIds: picked.suppliers.map((p) => p.id),
-    reasons: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.reason])),
-    legs: plan as unknown as Record<string, unknown>,
-    legOf: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.leg])),
-    now,
-  });
+  let request: { id: string; ref: string };
+  try {
+    request = await rateRequestsRepo.createRateRequest(scope, {
+      quoteId: quote.id,
+      lane,
+      cargo,
+      deadlineAt: deadline,
+      partnerIds: picked.suppliers.map((p) => p.id),
+      reasons: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.reason])),
+      legs: plan as unknown as Record<string, unknown>,
+      legOf: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.leg])),
+      now,
+    });
+  } catch (e) {
+    // Another run (a click while pricing asked) opened the request first: one batch, not two.
+    if (!rateRequestsRepo.openRequestTaken(e)) throw e;
+    const taken = await rateRequestsRepo.requestForQuote(scope, quote.id);
+    return { kind: 'already_requested', rateRequestId: taken?.id ?? null };
+  }
   const requests = [];
   let firstAiCall: string | null = null;
   let ctx: DraftContext | null = null;
@@ -656,6 +671,15 @@ export async function replanRates(
   const { scope, now } = deps;
   const open = await rateRequestsRepo.requestForQuote(scope, input.quoteId);
   if (!open || open.status !== 'drafted') return { kind: 'refused', reason: 'The requests already went out' };
+  // Approved and waiting to run (queued, or held by a sending limit): it goes out as approved.
+  if (
+    await approvalsRepo.decidedForSubject(scope, {
+      subjectType: 'rate_request',
+      subjectId: open.id,
+      kind: 'send_rate_requests',
+    })
+  )
+    return { kind: 'refused', reason: 'The batch was approved and is going out' };
   const pending = await approvalsRepo.pendingForSubject(scope, {
     subjectType: 'rate_request',
     subjectId: open.id,
@@ -673,6 +697,12 @@ export async function replanRates(
     subjectType: 'quote',
     subjectId: input.quoteId,
     details: { choice: input.choice, previous: open.ref },
+  });
+  // Withdrawing the batch handed the quote to a person; the new plan asks suppliers again.
+  await quotesRepo.setQuoteStatus(scope, input.quoteId, {
+    status: 'needs_rates',
+    handedToPersonReason: null,
+    now,
   });
   const why = typeof open.lane.why === 'string' ? open.lane.why : null;
   return requestRates(deps, { quoteId: input.quoteId, why, plan: input.choice });

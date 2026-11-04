@@ -285,7 +285,7 @@ describe('the live path, end to end on a real company (M15)', () => {
         settings: {
           procurement: {
             partnersPerRequest: 4,
-            minResponsesToProceed: 3,
+            minResponsesToProceed: 2,
             ownTariff: [
               {
                 leg: 'origin',

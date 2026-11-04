@@ -21,6 +21,8 @@ import {
   quoteValidUntil,
   type CostLine,
   type QuoteOption,
+  containerSizes,
+  type ContainerSize,
 } from '@marsa/core/freight';
 import { currencyExponent, formatMoney } from '@marsa/core/format';
 import { locodeName } from '@marsa/core/locodes';
@@ -46,6 +48,28 @@ export async function priceFromPartnerRates(
   deps: PricingDeps,
   input: { quoteId: string },
 ): Promise<PricingOutcome> {
+  const { scope, now } = deps;
+  const open = await rateRequestsRepo.requestForQuote(scope, input.quoteId);
+  const before = open ? (await rateRequestsRepo.responsesOf(scope, open.id)).length : 0;
+  const outcome = await priceOnce(deps, input);
+  if (outcome.kind !== 'drafted' || !open) return outcome;
+  // Two replies at once: the other's job found the quote claimed by this one and stopped. Its offer
+  // came in after this draft compared, so the draft is made once more with it.
+  if ((await rateRequestsRepo.responsesOf(scope, open.id)).length === before) return outcome;
+  if (
+    !(await approvalsRepo.cancelApproval(
+      scope,
+      outcome.approvalId,
+      'Another supplier replied meanwhile: drafted again',
+      now,
+    ))
+  )
+    return outcome;
+  await quotesRepo.setQuoteStatus(scope, input.quoteId, { status: 'needs_rates', now });
+  return priceOnce(deps, input);
+}
+
+async function priceOnce(deps: PricingDeps, input: { quoteId: string }): Promise<PricingOutcome> {
   const { scope, rules, now } = deps;
   const quote = await quotesRepo.getQuoteDetail(scope, input.quoteId);
   if (!quote || !quote.mode || !quote.originCode || !quote.destinationCode)
@@ -80,10 +104,13 @@ export async function priceFromPartnerRates(
   const cargo = quote.cargo as {
     grossWeightKg?: number;
     volumeCbm?: number;
-    containers?: Array<{ count: number; unit?: string }>;
+    containers?: Array<{ count: number; unit?: string; type?: string }>;
     readyDate?: string;
     incoterm?: string | null;
     assumptions?: string[];
+    isHazardous?: boolean;
+    temperatureControlled?: boolean;
+    special?: { kind: string; label: string } | null;
   };
   const today = localDateString(now, deps.timeZone);
   const readyDate = cargo.readyDate ?? today;
@@ -113,6 +140,7 @@ export async function priceFromPartnerRates(
     chargeableKg: Number(quote.chargeableWeightKg ?? cargo.grossWeightKg ?? 0),
     volumeCbm: cargo.volumeCbm ?? 0,
     containers: (cargo.containers ?? []).reduce((s, c) => s + c.count, 0),
+    sizes: containerSizes((cargo.containers ?? []).map((c) => ({ type: c.type ?? '', count: c.count }))),
     currency: tenant.currency,
     fx: rules.invoices.fx,
   };
@@ -301,13 +329,16 @@ export async function priceFromPartnerRates(
     readyDate,
     validUntil,
     options,
-    isHazardous: false,
-    specialHandling: false,
+    isHazardous: cargo.isHazardous === true,
+    specialHandling: cargo.temperatureControlled === true || Boolean(cargo.special),
+    pricedBySuppliers: cargo.special?.label ?? (cargo.isHazardous ? 'Hazardous cargo' : null),
     chargeableFormula: ratesLine,
     floorPercent: floor,
     customerName: customer?.name ?? null,
   });
   const language = draftLanguage(rules, customer?.preferredLanguage);
+  // A "Better rate arrived" banner was about the draft this one replaces.
+  if (quote.betterRateResponseId) await rateRequestsRepo.setBetterRate(scope, quote.id, null);
   return proposeQuote(deps, {
     quote: { id: quote.id, number: quote.number },
     message,
@@ -355,10 +386,17 @@ const LINE_CODE: Record<OfferLineKind, string> = {
 /** An offer's lines as cost lines in the company currency, each with its basis as the supplier gave it. */
 function offerCostLines(
   r: { supplierName: string; offer: Offer },
-  q: { chargeableKg: number; volumeCbm: number; containers: number; currency: string; fx: FxTable },
+  q: {
+    chargeableKg: number;
+    volumeCbm: number;
+    containers: number;
+    sizes?: Record<ContainerSize, number>;
+    currency: string;
+    fx: FxTable;
+  },
 ): CostLine[] {
   return r.offer.lines.flatMap((l) => {
-    const qty = basisQuantity(l.basis, q);
+    const qty = basisQuantity(l.basis, q, l.size);
     if (qty === null) return [];
     const cost = convertMinor(Math.round(l.amountMinor * qty), l.currency, q.currency, q.fx);
     if (cost === null) return [];
