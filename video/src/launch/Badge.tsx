@@ -1,4 +1,13 @@
-import { ArrowLeftRight, Briefcase, DollarSign, FileText, Receipt, Send, Tag, type LucideIcon } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  Briefcase,
+  DollarSign,
+  FileText,
+  Receipt,
+  Send,
+  Tag,
+  type LucideIcon,
+} from 'lucide-react';
 import { spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { T } from './theme';
 

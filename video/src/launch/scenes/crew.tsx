@@ -702,13 +702,18 @@ function Watch({ scene, portrait }: SceneProps) {
   if (!captured('launch-advisory')) {
     return (
       <AbsoluteFill>
-        <ScreenPlaceholder label="Disruption Watch: advisory impact card (scenario 13)" box={L.screen} from={hit} />
+        <ScreenPlaceholder
+          label="Disruption Watch: advisory impact card (scenario 13)"
+          box={L.screen}
+          from={hit}
+        />
       </AbsoluteFill>
     );
   }
   const affects = bx('launch-advisory', 'affects', A.affects);
   // The card's own count ("2 open quotes, 2 shipments affected"), as the screen shows it.
-  const headline = shot('landscape', 'launch-advisory').boxes.headline?.text ?? 'Open quotes and shipments affected';
+  const headline =
+    shot('landscape', 'launch-advisory').boxes.headline?.text ?? 'Open quotes and shipments affected';
   return (
     <AbsoluteFill>
       <Screen
@@ -729,9 +734,24 @@ function Watch({ scene, portrait }: SceneProps) {
         role="shipment"
         portrait={portrait}
         settle={28}
-        cards={[{ at: 2, node: <JobCard kind="mail" sub="Carrier advisory · Meridian Container Line" title="War Risk Surcharge, Arabian Gulf" width={portrait ? 760 : 640} /> }]}
+        cards={[
+          {
+            at: 2,
+            node: (
+              <JobCard
+                kind="mail"
+                sub="Carrier advisory · Meridian Container Line"
+                title="War Risk Surcharge, Arabian Gulf"
+                width={portrait ? 760 : 640}
+              />
+            ),
+          },
+        ]}
       />
-      <Pop at={hit + 4} style={{ left: 0, right: 0, top: L.chipTop, display: 'flex', justifyContent: 'center' }}>
+      <Pop
+        at={hit + 4}
+        style={{ left: 0, right: 0, top: L.chipTop, display: 'flex', justifyContent: 'center' }}
+      >
         <Flag tone="warn" text={headline} size={portrait ? 1.1 : 1} />
       </Pop>
     </AbsoluteFill>
