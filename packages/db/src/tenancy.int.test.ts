@@ -1041,6 +1041,23 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.quotesRepo.openRevisionOf(a.scope, parent!.id)).not.toBeNull();
       expect(await repos.quotesRepo.openRevisionOf(b.scope, parent!.id)).toBeNull();
     },
+    latestRevisionsOf: async () => {
+      const [parent] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `Q-P${crypto.randomUUID().slice(0, 6)}`, sourceChannel: 'email' })
+        .returning({ id: quotes.id });
+      await unwrap(db)
+        .insert(quotes)
+        .values({
+          tenantId: a.id,
+          number: `Q-R${crypto.randomUUID().slice(0, 6)}`,
+          sourceChannel: 'email',
+          parentQuoteId: parent!.id,
+          status: 'sent',
+        });
+      expect((await repos.quotesRepo.latestRevisionsOf(a.scope, [parent!.id])).has(parent!.id)).toBe(true);
+      expect((await repos.quotesRepo.latestRevisionsOf(b.scope, [parent!.id])).size).toBe(0);
+    },
     quotesForMessage: async () =>
       expect(await repos.quotesRepo.quotesForMessage(b.scope, crypto.randomUUID())).toEqual([]),
     earlierSameLane: async () =>
@@ -2245,6 +2262,7 @@ const CASES: Record<string, Record<string, Case>> = {
         documents: [],
         invoice: null,
         repliedAt: null,
+        rates: null,
       });
     },
     messageDetail: async () => {
