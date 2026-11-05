@@ -1,6 +1,6 @@
 import type { LocalCharge, MarginRule, RateRow, RateUnit } from '@marsa/core/freight';
 import type { Mode } from '@marsa/core/enums';
-import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   localCharges,
@@ -199,6 +199,76 @@ export async function getRateSheet(scope: TenantDb, id: string) {
 }
 
 /** A sheet being imported (status `importing`) from an uploaded file. */
+/**
+ * One sheet's rows as imported, lane by lane, to check against the carrier's file. The search matches a
+ * code, a routing, a service or a carrier; `placeCodes` are the codes of the places named in it (the rows
+ * keep codes only).
+ */
+export async function sheetRates(
+  scope: TenantDb,
+  sheetId: string,
+  input: { search?: string | null; placeCodes?: string[]; limit: number; offset: number },
+) {
+  const carrier = organizations;
+  const words = (input.search ?? '').trim();
+  const like = `%${words.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
+  const match = words
+    ? or(
+        ilike(rates.originCode, like),
+        ilike(rates.destinationCode, like),
+        ilike(rates.viaCode, like),
+        ilike(rates.routing, like),
+        ilike(rates.service, like),
+        ilike(carrier.name, like),
+        ...(input.placeCodes?.length
+          ? [
+              inArray(rates.originCode, input.placeCodes),
+              inArray(rates.destinationCode, input.placeCodes),
+              inArray(rates.viaCode, input.placeCodes),
+            ]
+          : []),
+      )
+    : undefined;
+  const inSheet = eq(rates.rateSheetId, sheetId);
+  const onCarrier = and(eq(carrier.id, rates.carrierId), eq(carrier.tenantId, rates.tenantId));
+  const [rows, [total]] = await Promise.all([
+    unwrap(scope)
+      .select({
+        id: rates.id,
+        originCode: rates.originCode,
+        destinationCode: rates.destinationCode,
+        viaCode: rates.viaCode,
+        carrierName: carrier.name,
+        service: rates.service,
+        routing: rates.routing,
+        transitDays: rates.transitDays,
+        unit: rates.unit,
+        breaks: rates.breaks,
+        minChargeMinor: rates.minChargeMinor,
+        currency: rates.currency,
+        surcharges: rates.surcharges,
+        validFrom: rates.validFrom,
+        validTo: rates.validTo,
+        notes: rates.notes,
+      })
+      .from(rates)
+      .leftJoin(carrier, onCarrier)
+      .where(tenantWhere(scope, rates.tenantId, inSheet, match))
+      .orderBy(asc(rates.originCode), asc(rates.destinationCode), asc(rates.unit), asc(rates.id))
+      .limit(input.limit)
+      .offset(input.offset),
+    unwrap(scope)
+      .select({ n: count() })
+      .from(rates)
+      .leftJoin(carrier, onCarrier)
+      .where(tenantWhere(scope, rates.tenantId, inSheet, match)),
+  ]);
+  return {
+    rows: rows.map((r) => ({ ...r, surcharges: r.surcharges as RateSurcharge[] })),
+    total: total?.n ?? 0,
+  };
+}
+
 export async function createRateSheet(
   scope: TenantDb,
   input: {

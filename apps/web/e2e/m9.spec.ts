@@ -270,6 +270,37 @@ test.describe('Settings › Pricing (M9)', () => {
       m.getByRole('table', { name: 'Rate sheets' }).getByRole('row', { name: /Air rates, November/ }),
     ).toContainText('1 rows not imported');
 
+    // The sheet opens on its rates as imported: price, breaks, minimum and surcharges; a place by its name.
+    await m
+      .getByRole('table', { name: 'Rate sheets' })
+      .getByRole('link', { name: 'Air rates, November', exact: true })
+      .click();
+    await expect(m.getByRole('heading', { name: 'Air rates, November', level: 2 })).toBeVisible();
+    await expect(m.getByRole('link', { name: '1 row, as a CSV to fix' })).toBeVisible();
+    const rows = m.getByRole('table', { name: 'Rates on Air rates, November' }).getByRole('row');
+    await expect(rows).toHaveCount(5);
+    const fra = rows.filter({ hasText: 'DEFRA' });
+    await expect(fra).toContainText('Lufthansa Cargo');
+    await expect(fra).toContainText('/kg');
+    await expect(fra).toContainText('+45 kg 12.40');
+    await expect(fra).toContainText('Min AED 350.00');
+    await expect(fra).toContainText('FSC');
+    // Every column fits the settings panel: nothing hides off its right edge.
+    expect(
+      await m
+        .getByRole('group', { name: 'Rates on this sheet' })
+        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+    await m.getByRole('searchbox', { name: 'Search this sheet' }).fill('nairobi');
+    await m.getByRole('button', { name: 'Search' }).click();
+    await expect(rows).toHaveCount(2);
+    await expect(m).toContainText('1 rate matching “nairobi”');
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(
+      true,
+    );
+    await page.goto('/app/settings/rate-sheets');
+
     // The same carrier format next time: the saved mapping is used.
     await m.locator('input[type="file"]').setInputFiles({
       name: 'air-dec.xlsx',

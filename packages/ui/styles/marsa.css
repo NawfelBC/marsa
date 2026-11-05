@@ -14747,3 +14747,15 @@ a.hm-li:hover .x strong {
 .term-word:focus-visible + .term-tip {
   visibility: visible;
 }
+
+/* Settings › Rate sheets › one sheet: a price's weight breaks and a row's surcharges wrap inside their
+   column, so the columns fit the panel instead of scrolling off its right edge. */
+.tbl td.rs-service {
+  min-width: 9rem;
+}
+.tbl td.rs-price {
+  min-width: 12rem;
+}
+.tbl td.rs-surcharges {
+  min-width: 8rem;
+}

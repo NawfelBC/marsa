@@ -4518,6 +4518,51 @@ const CASES: Record<string, Record<string, Case>> = {
       );
       expect((await repos.pricingRepo.listRateSheets(a.scope)).map((s) => s.name)).toContain('A list sheet');
     },
+    sheetRates: async () => {
+      const id = await repos.pricingRepo.createRateSheet(a.scope, {
+        name: 'A rows sheet',
+        carrierId: null,
+        mode: 'sea_fcl',
+        currency: 'USD',
+        validFrom: '2026-10-01',
+        validTo: null,
+        fileId: null,
+        uploadedBy: null,
+      });
+      const row = (destinationCode: string) => ({
+        tenantId: a.id,
+        rateSheetId: id,
+        mode: 'sea_fcl' as const,
+        originCode: 'AEJEA',
+        destinationCode,
+        unit: 'per_40hc' as const,
+        breaks: [{ minQty: 0, priceMinor: 145_000 }],
+        currency: 'USD',
+        validFrom: '2026-10-01',
+        validTo: '2026-12-31',
+      });
+      await unwrap(db)
+        .insert(rates)
+        .values([row('NLRTM'), row('INNSA')]);
+      const page = { limit: 50, offset: 0 };
+      expect(await repos.pricingRepo.sheetRates(b.scope, id, page)).toEqual({ rows: [], total: 0 });
+      const all = await repos.pricingRepo.sheetRates(a.scope, id, page);
+      expect(all.total).toBe(2);
+      expect(all.rows.map((r) => r.destinationCode)).toEqual(['INNSA', 'NLRTM']);
+      // By code, by a place's name through its codes, and a search that matches nothing.
+      expect((await repos.pricingRepo.sheetRates(a.scope, id, { ...page, search: 'innsa' })).total).toBe(1);
+      expect(
+        (
+          await repos.pricingRepo.sheetRates(a.scope, id, {
+            ...page,
+            search: 'Rotterdam',
+            placeCodes: ['NLRTM'],
+          })
+        ).rows[0]?.destinationCode,
+      ).toBe('NLRTM');
+      expect((await repos.pricingRepo.sheetRates(a.scope, id, { ...page, search: '50%' })).total).toBe(0);
+      expect((await repos.pricingRepo.sheetRates(a.scope, id, { limit: 1, offset: 1 })).rows).toHaveLength(1);
+    },
     getRateSheet: async () => {
       const id = await repos.pricingRepo.createRateSheet(a.scope, {
         name: 'A get sheet',

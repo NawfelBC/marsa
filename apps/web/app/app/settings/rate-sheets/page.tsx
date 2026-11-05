@@ -1,5 +1,5 @@
 import { canEditSettings } from '@marsa/core/roles';
-import { localDateString, addDays } from '@marsa/core/time';
+import { localDateString } from '@marsa/core/time';
 import { filesRepo, organizationsRepo, pricingRepo, tenantsRepo } from '@marsa/db';
 import { Button, ConfirmButton, StatusDot, Tabs } from '@marsa/ui';
 import type { Metadata } from 'next';
@@ -10,12 +10,9 @@ import { SettingsSection } from '../_components/rows';
 import { deleteTemplateAction, expireRateSheetAction } from './actions';
 import { ImportWizard } from './forms';
 import { RateMemoryTab } from './memory';
+import { day, MODE, sheetStatus, validityText } from './_lib/status';
 
 export const metadata: Metadata = { title: 'Rate sheets' };
-
-const MODE: Record<string, string> = { air: 'Air', sea_fcl: 'Sea FCL', sea_lcl: 'Sea LCL', road: 'Road' };
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-const day = (d: string) => DAY.format(new Date(`${d}T00:00:00Z`));
 
 export default async function RateSheetsPage({
   searchParams,
@@ -39,12 +36,8 @@ export default async function RateSheetsPage({
   const live = (s: (typeof sheets)[number]) => s.status === 'active' && !(s.validTo && s.validTo < today);
   const replacing = canEdit ? sheets.find((s) => s.id === sp.replace && live(s)) : undefined;
   const status = (s: (typeof sheets)[number]) => {
-    if (s.status === 'expired' || (s.validTo && s.validTo < today))
-      return <StatusDot tone="muted">Expired</StatusDot>;
-    if (s.status === 'importing') return <StatusDot tone="info">Importing</StatusDot>;
-    if (s.status === 'failed') return <StatusDot tone="crit">Failed</StatusDot>;
-    if (s.validTo && s.validTo <= addDays(today, 7)) return <StatusDot tone="warn">Renew soon</StatusDot>;
-    return <StatusDot tone="ok">Current</StatusDot>;
+    const { text, tone } = sheetStatus(s, today);
+    return <StatusDot tone={tone}>{text}</StatusDot>;
   };
   return (
     <SettingsFrame
@@ -111,7 +104,9 @@ export default async function RateSheetsPage({
                       <tr key={s.id}>
                         <td className="strong">
                           <span className="set-code">
-                            <span>{s.name}</span>
+                            <a href={`/app/settings/rate-sheets/${s.id}`} className="lnk">
+                              {s.name}
+                            </a>
                             <span className="meta">
                               {s.carrierName ?? 'Several carriers'}
                               {s.importErrors.length ? (
@@ -131,11 +126,7 @@ export default async function RateSheetsPage({
                         </td>
                         <td>{MODE[s.mode] ?? s.mode}</td>
                         <td className="num">{s.routeCount}</td>
-                        <td>
-                          {s.validTo
-                            ? `${s.validFrom ? day(s.validFrom) : ''} to ${day(s.validTo)}`
-                            : 'No expiry'}
-                        </td>
+                        <td>{validityText(s)}</td>
                         <td>{status(s)}</td>
                         {canEdit ? (
                           <td>
