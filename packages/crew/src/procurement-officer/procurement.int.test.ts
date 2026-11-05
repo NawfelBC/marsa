@@ -311,10 +311,10 @@ describe('the Procurement Officer (02 §3.7)', () => {
   });
 
   it.skipIf(RECORD && process.env.MARSA_RECORD_OFFLINE !== '1')(
-    'offline with no recording (a clock time never recorded), the written requests go out',
+    'offline with no recording (a ready day never recorded), the written requests go out',
     async () => {
       const before = now;
-      now = new Date('2026-10-27T10:13:00Z'); // 14:13 Dubai: no recording has this deadline
+      now = new Date('2026-10-27T10:13:00Z');
       // The earlier test's replies went into rate memory (B256): this lane must have no price at all.
       await rawDb(db).delete(schema.rateObservations).where(eq(schema.rateObservations.tenantId, t.id));
       try {
@@ -335,7 +335,16 @@ describe('the Procurement Officer (02 §3.7)', () => {
           { messageId: requestId },
         );
         expect(priced.kind).toBe('needs_rates');
-        now = new Date('2026-10-27T10:13:00Z'); // 14:13 Dubai: no recording has this deadline
+        // A ready day no recording has, so the drafts miss: the deadline and the reference never cause a
+        // miss (B269), and the customer's email must still match its recorded extraction.
+        const [quote] = await rawDb(db)
+          .select({ cargo: schema.quotes.cargo })
+          .from(schema.quotes)
+          .where(eq(schema.quotes.id, priced.quoteId!));
+        await rawDb(db)
+          .update(schema.quotes)
+          .set({ cargo: { ...quote!.cargo, readyDate: '2026-11-19' } })
+          .where(eq(schema.quotes.id, priced.quoteId!));
         const traceId = newTraceId();
         const asked = await requestRates(
           { ...deps(), scope: forTenant(db, systemContext(t.id, traceId, 'procurement_officer')) },
