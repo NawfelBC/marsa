@@ -52,9 +52,25 @@ screens, home, m12-phone. Both independent reviews done (M15: B263, M16: B266).
 Known local-only failure: e2e m12 "Outlook add-in … escalate" needs Mailpit on 127.0.0.1:1025 (not
 running in this session); unrelated to this work.
 
-Next concrete step (needs Nawfel): say yes to deploy, then `pnpm verify` + `gh workflow run deploy.yml -f
-environment=demo`, run scenarios 11, 12 and 13 on the deployed demo with the script, and do a last visual
-pass of the new landing section (`#work`) against design/reference/Landing at 1440 and 390.
+Deployed (2026-11-05): one demo deploy with M15–M18, B268 (rate requests in the supplier's language)
+and the other session's nightly fix (B269), from `68cc5377` (`pnpm verify` passed with a throwaway
+Mailpit on 127.0.0.1:1028: e2e 408 passed, demo:check 9/9; Deploy run 41997728846, CI skipped as
+verified). `/api/health` reports `68cc5377`.
+
+Run on the deployed demo (app.usemarsa.com, 2026-11-05 13:04 Dubai, a non-canonical reset time), as the
+script runs it: Reset demo (seed:verify passed) → Supplier replies Fast → scenarios 11, 12, 13 all Done
+(24 s, 1 min 11 s, 6 s) → Sara approves both batches (Q-1195: 8 suppliers; Q-1196: 4) →
+- Q-1195 (DG sea, 3 legs): 7 of 8 in (Dhow Point waiting for the follow-up step), own tariff AED 650 per
+  container, Recommended Meridian AED 13,596.83, job total AED 17,724.66; flags shown (no local charges,
+  Khor Fakkan, disruption surcharges); Maas's WhatsApp text pasted and read; quote waiting for approval.
+- Q-1196 (air, all-in from agent): 4 of 4 in, clearance AED 350 and delivery AED 300 from own tariff,
+  Recommended Pearl River AED 22,374.71, total AED 23,024.71, validity-before-ready flags.
+- Scenario 13: War Risk Surcharge read (USD 75 per container from 8 Nov, reefer to Umm Qasr suspended),
+  2 open quotes, 2 shipments, 1 supplier offer affected with AED impact; notices and revised quotes drafted.
+The demo script's two example texts were corrected to the live wording.
+
+Next concrete step: nothing blocks Tuesday's demos. Before each meeting, follow the script's "Before you
+walk in" (Reset demo, Supplier replies).
 
 ## UI polish pass (2026-11-03 → 2026-11-04, merged)
 

@@ -47,8 +47,8 @@ Mention **Get fresh rates**: the same thing, by hand, on any open quote.
 ### 3. Approve the batch (45 s)
 
 Approvals → **Ask 8 suppliers for rates: Jebel Ali → Rotterdam**. Show the list of suppliers, each with
-its one-line reason ("quoted Jebel Ali → Rotterdam sea 3 times, usually replies in 2 hours"), and open
-one email: every DG fact (class, UN
+its one-line reason ("Quoted Jebel Ali → Rotterdam sea 3 times"; the reply speed shows once a supplier
+has answered our requests, as on the air job's agents: "answered 75% of requests"), and open one email: every DG fact (class, UN
 number, packing group), asked all-in, written like their past requests, no signature by "AI".
 
 > "Nothing leaves without this click. You can remove a supplier or add one."
@@ -94,7 +94,7 @@ after 4 working hours, and after a second silence it is flagged to a person.
 > "A carrier changes something: a surcharge, a port switch. It reads the advisory, finds your open quotes
 > and shipments on that carrier, and tells you the impact in AED."
 
-Show the card ("2 open quotes, 3 shipments affected"), the carrier's own line under each change, then
+Show the card ("2 open quotes, 2 shipments, 1 supplier offer affected", each with its AED impact), the carrier's own line under each change, then
 Approvals: a notice to each customer and a revised quote with the surcharge at cost, drafted, waiting.
 The two older Meridian advisories are there too; **Draft notices and revised quotes** on one of them if
 the first one went fast.
