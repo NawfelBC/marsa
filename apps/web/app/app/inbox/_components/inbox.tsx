@@ -509,7 +509,7 @@ export function MessagePane({
           ) : null}
         </div>
 
-        <aside className="inb-read-aside" aria-label="What Marsa did">
+        <aside className="inb-read-aside" aria-label="About this message">
           {askLink ? (
             <section className="panel inb-place" aria-label="Which shipment">
               <h3 className="inb-h">Which shipment is this about?</h3>
@@ -525,24 +525,26 @@ export function MessagePane({
               {actingAs ? <p className="meta">You are sorting this email as {actingAs}.</p> : null}
             </section>
           ) : null}
-          {did.length > 0 || m.summary ? (
+          {/* What the message says, then what the crew did with it: a summary is not an action. */}
+          {m.summary ? (
+            <section className="inb-side">
+              <h3 className="inb-h">In short</h3>
+              <p className="inb-summary" dir="auto">
+                {m.summary}
+              </p>
+            </section>
+          ) : null}
+          {did.length > 0 ? (
             <section className="inb-side">
               <h3 className="inb-h">What Marsa did</h3>
-              {m.summary ? (
-                <p className="inb-summary" dir="auto">
-                  {m.summary}
-                </p>
-              ) : null}
-              {did.length > 0 ? (
-                <ol className="inb-did-list">
-                  {did.map((d) => (
-                    <li key={d}>
-                      <Check size={14} strokeWidth={2.4} aria-hidden="true" className="c-ok" />
-                      {d}
-                    </li>
-                  ))}
-                </ol>
-              ) : null}
+              <ol className="inb-did-list">
+                {did.map((d) => (
+                  <li key={d}>
+                    <Check size={14} strokeWidth={2.4} aria-hidden="true" className="c-ok" />
+                    {d}
+                  </li>
+                ))}
+              </ol>
             </section>
           ) : null}
           {data.fields.length > 0 ? (

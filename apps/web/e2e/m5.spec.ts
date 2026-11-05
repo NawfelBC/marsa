@@ -262,7 +262,7 @@ test.describe('Emails to sort (M5)', () => {
     await m.getByRole('button', { name: 'Link to shipment' }).click();
     await expect(page).toHaveURL(/linked=1/);
     await expect(main(page).getByRole('status')).toContainText('The crew will remember this');
-    await expect(main(page).getByRole('complementary', { name: 'What Marsa did' })).toContainText(
+    await expect(main(page).getByRole('complementary', { name: 'About this message' })).toContainText(
       `A person linked it to ${c.refs[1]}`,
     );
     // Linked, it leaves Needs a person and shows under Linked.

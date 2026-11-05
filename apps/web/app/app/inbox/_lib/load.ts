@@ -20,6 +20,7 @@ function workFacts(work: Work): MessageFacts['work'] {
     quote: work.quote,
     invoice: work.invoice,
     repliedAt: work.repliedAt,
+    rates: work.rates,
     documents: work.documents.map((d) => ({
       docType: d.docType,
       title: documentTitle(d.docType, d.isDraft, 'document'),
@@ -60,7 +61,9 @@ export async function loadMessage(scope: TenantDb, id: string, now: Date, timeZo
   const [work, candidates, shipment] = await Promise.all([
     inboxRepo
       .messageWork(scope, [m])
-      .then((w) => w.get(m.id) ?? { quote: null, documents: [], invoice: null, repliedAt: null }),
+      .then(
+        (w) => w.get(m.id) ?? { quote: null, documents: [], invoice: null, repliedAt: null, rates: null },
+      ),
     inboxRepo.linkCandidates(scope, {
       organizationId: m.organizationId,
       since: new Date(now.getTime() - 90 * 86_400_000),

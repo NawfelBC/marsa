@@ -42,6 +42,7 @@ export interface MessageFacts {
     documents: Array<{ docType: string; title: string }>;
     invoice: { invoiceNumber: string | null; status: SupplierInvoiceStatus } | null;
     repliedAt: Date | null;
+    rates: { requestRef: string; quoteNumber: string | null; late: boolean } | null;
   };
 }
 
@@ -219,6 +220,13 @@ export function whatMarsaDid(m: MessageFacts): string[] {
   const q = m.work.quote;
   if (q)
     done.push(`Passed it to the ${crewTitle('pricing_officer')}: quote ${q.number} ${QUOTE_STATE[q.status]}`);
+  const r = m.work.rates;
+  if (r)
+    done.push(
+      `Passed the rates to the ${crewTitle('procurement_officer')}: added to ${r.requestRef}${
+        r.quoteNumber ? ` for ${r.quoteNumber}` : ''
+      }${r.late && r.quoteNumber ? `, compared with the price already quoted` : ''}`,
+    );
   const inv = m.work.invoice;
   if (inv) {
     done.push(

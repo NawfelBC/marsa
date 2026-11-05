@@ -24,7 +24,7 @@ const facts = (over: Partial<MessageFacts> = {}, work: Partial<MessageFacts['wor
   linkMethod: null,
   attachments: 0,
   ...over,
-  work: { quote: null, documents: [], invoice: null, repliedAt: null, ...work },
+  work: { quote: null, documents: [], invoice: null, repliedAt: null, rates: null, ...work },
 });
 
 describe('inboxTags', () => {
@@ -170,6 +170,23 @@ describe('whatMarsaDid', () => {
         ),
       ),
     ).toEqual(['Passed it to the Pricing Officer: quote Q-1194 waiting for approval']);
+  });
+
+  it("a supplier's rates go to the Procurement Officer, on their request and its quote", () => {
+    const rates = (over: Partial<NonNullable<MessageFacts['work']['rates']>>) =>
+      whatMarsaDid(
+        facts(
+          { classification: 'rate_reply' },
+          { rates: { requestRef: 'RR-1042', quoteNumber: 'Q-1190', late: false, ...over } },
+        ),
+      );
+    expect(rates({})).toEqual(['Passed the rates to the Procurement Officer: added to RR-1042 for Q-1190']);
+    expect(rates({ late: true })).toEqual([
+      'Passed the rates to the Procurement Officer: added to RR-1042 for Q-1190, compared with the price already quoted',
+    ]);
+    expect(rates({ quoteNumber: null })).toEqual([
+      'Passed the rates to the Procurement Officer: added to RR-1042',
+    ]);
   });
 
   it('a waiting or ignored message says so; a fresh one has nothing yet', () => {

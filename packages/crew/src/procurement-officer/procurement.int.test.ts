@@ -256,6 +256,15 @@ describe('the Procurement Officer (02 §3.7)', () => {
       bestPartnerRate: { amountMinor: 991_575, currency: 'AED', partner: 'Mombasa Link Cargo' },
     });
     expect((await quotesRepo.getQuoteDetail(scope, quoteId))?.options[0]?.carrier).toBe('Mombasa Link Cargo');
+    // The inbox says where the reply went: the request it answers and the quote it prices.
+    const work = await inboxRepo.messageWork(scope, [
+      { id: fourth, channel: 'email', fromAddress: partners[3]!.email, receivedAt: now },
+    ]);
+    expect(work.get(fourth)?.rates).toEqual({
+      requestRef: asked.ref,
+      quoteNumber: quote!.number,
+      late: false,
+    });
   });
 
   it('a partner who only asks a question stays asked, and the team hears the question', async () => {

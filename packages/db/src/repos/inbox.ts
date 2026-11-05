@@ -37,6 +37,8 @@ import {
   organizations,
   outboundMessages,
   quotes,
+  rateRequests,
+  rateResponses,
   shipmentEvents,
   shipments,
   supplierInvoices,
@@ -530,6 +532,8 @@ export interface MessageWork {
   invoice: { id: string; invoiceNumber: string | null; status: SupplierInvoiceStatus } | null;
   /** A WhatsApp message the Customer Service Officer answered: when its reply went out. */
   repliedAt: Date | null;
+  /** A supplier's reply to a rate request: the request it answers and the quote it prices. */
+  rates: { requestRef: string; quoteNumber: string | null; late: boolean } | null;
 }
 
 /** The work behind each message, keyed by message id (one query per kind, whatever the page size). */
@@ -539,7 +543,7 @@ export async function messageWork(
 ): Promise<Map<string, MessageWork>> {
   const ids = items.map((i) => i.id);
   const work = new Map<string, MessageWork>(
-    ids.map((id) => [id, { quote: null, documents: [], invoice: null, repliedAt: null }]),
+    ids.map((id) => [id, { quote: null, documents: [], invoice: null, repliedAt: null, rates: null }]),
   );
   if (ids.length === 0) return work;
   const chats = items.filter((i) => i.channel === 'whatsapp' && i.fromAddress);
@@ -549,7 +553,7 @@ export async function messageWork(
     .map((i) => i.receivedAt)
     .filter((d): d is Date => d !== null)
     .sort((a, b) => a.getTime() - b.getTime())[0];
-  const [quoteRows, docRows, invoiceRows, replyRows] = await Promise.all([
+  const [quoteRows, docRows, invoiceRows, replyRows, rateRows] = await Promise.all([
     unwrap(scope)
       .select({
         messageId: quotes.requestMessageId,
@@ -597,7 +601,29 @@ export async function messageWork(
               earliest ? gte(messages.sentAt, earliest) : undefined,
             ),
           ),
+    unwrap(scope)
+      .select({
+        messageId: rateResponses.messageId,
+        requestRef: rateRequests.ref,
+        quoteNumber: quotes.number,
+        late: rateResponses.late,
+      })
+      .from(rateResponses)
+      .innerJoin(
+        rateRequests,
+        and(
+          eq(rateRequests.tenantId, rateResponses.tenantId),
+          eq(rateRequests.id, rateResponses.rateRequestId),
+        ),
+      )
+      .leftJoin(quotes, and(eq(quotes.tenantId, rateRequests.tenantId), eq(quotes.id, rateRequests.quoteId)))
+      .where(tenantWhere(scope, rateResponses.tenantId, inArray(rateResponses.messageId, ids)))
+      .orderBy(rateResponses.createdAt),
   ]);
+  for (const r of rateRows) {
+    const w = r.messageId ? work.get(r.messageId) : undefined;
+    if (w && !w.rates) w.rates = { requestRef: r.requestRef, quoteNumber: r.quoteNumber, late: r.late };
+  }
   for (const q of quoteRows) {
     const w = q.messageId ? work.get(q.messageId) : undefined;
     if (w && !w.quote) w.quote = { id: q.id, number: q.number, status: q.status };
