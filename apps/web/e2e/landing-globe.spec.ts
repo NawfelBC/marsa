@@ -11,7 +11,7 @@ const frame = (page: Page) =>
 const heroHeading = (page: Page) =>
   page.getByRole('heading', {
     level: 1,
-    name: 'Ask your suppliers for rates. Quote from the best one.',
+    name: 'Your freight desk’s daily work, prepared for your approval.',
   });
 const noSideScroll = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

@@ -25,7 +25,7 @@ export function generateMetadata(): Metadata {
     openGraph: {
       title: 'Marsa · AI crew for Gulf freight forwarders',
       description:
-        'Ask your suppliers for rates. Quote from the best one. Data stored in the UAE; nothing leaves without your approval.',
+        'Your freight desk’s daily work, prepared for your approval: supplier rates, quotes, carrier advisories, documents and invoices. Data stored in the UAE.',
       type: 'website',
       images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Marsa' }],
     },
@@ -281,7 +281,7 @@ export default async function HomePage() {
             <div className="site-hero-copy">
               <span className="site-eyebrow">AI operations for Gulf freight forwarders</span>
               <h1 id="hero-h" className="site-h1">
-                Ask your suppliers for rates. Quote from the best one.
+                Your freight desk’s daily work, prepared for your approval.
               </h1>
               <p className="site-lead">
                 Marsa emails your carriers, NVOCCs and agents for a price, reads what they send back, compares

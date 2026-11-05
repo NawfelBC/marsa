@@ -2132,3 +2132,11 @@ extended, not duplicated. Decisions B251+.
   keep their legacy key, which hashes the deadline as written as before.
   - To reverse: drop `CLOCK_FIELDS` and the `templatedKey` lookup, and re-record `rates.draft_request` at the
     canonical anchor; the Nightly's shifted runs then fail on scenarios 11 and 12 again.
+- **B270 (2026-11-05, a broader landing headline).** Nawfel found "Ask your suppliers for rates. Quote from
+  the best one." too narrow for the first line: it read as a one-feature tool. The hero heading is now
+  "Your freight desk’s daily work, prepared for your approval." It covers every crew member and states the
+  approval rule (D4) a visitor should take away first. The lead paragraph still names rate procurement
+  first (B265), so M17's order stays. The Open Graph description says the same, followed by what the work
+  is and "Data stored in the UAE".
+  - To reverse: put the old line back in `apps/web/app/page.tsx` (heading and `openGraph.description`) and
+    in the two landing e2e specs.

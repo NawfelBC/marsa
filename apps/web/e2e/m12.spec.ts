@@ -712,7 +712,7 @@ test.describe('Landing page (M12)', () => {
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: 'Ask your suppliers for rates. Quote from the best one.',
+        name: 'Your freight desk’s daily work, prepared for your approval.',
       }),
     ).toBeVisible();
     // M17: rate procurement leads, then quotes, Disruption Watch and the checks; tools stay as they are.
