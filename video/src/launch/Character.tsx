@@ -69,8 +69,26 @@ const BASE: Pose = {
 };
 
 const POSES: Record<PoseName, Pose> = {
-  calm: { ...BASE, tilt: 2, mouth: 0.5, lHand: [262, 372], lElbow: [228, 412], rHand: [350, 428], hold: 'cup' },
-  sip: { ...BASE, tilt: -6, headY: -3, eyeOpen: 0, mouth: 0.3, lHand: [286, 282], lElbow: [232, 398], rHand: [350, 428], hold: 'cup' },
+  calm: {
+    ...BASE,
+    tilt: 2,
+    mouth: 0.5,
+    lHand: [262, 372],
+    lElbow: [228, 412],
+    rHand: [350, 428],
+    hold: 'cup',
+  },
+  sip: {
+    ...BASE,
+    tilt: -6,
+    headY: -3,
+    eyeOpen: 0,
+    mouth: 0.3,
+    lHand: [286, 282],
+    lElbow: [232, 398],
+    rHand: [350, 428],
+    hold: 'cup',
+  },
   type: {
     ...BASE,
     sink: 6,
@@ -213,7 +231,10 @@ export interface PoseKey {
 const HIP: Pt = [310, 500];
 const rotate = ([x, y]: Pt, deg: number, [ox, oy]: Pt = HIP): Pt => {
   const r = (deg * Math.PI) / 180;
-  return [ox + (x - ox) * Math.cos(r) - (y - oy) * Math.sin(r), oy + (x - ox) * Math.sin(r) + (y - oy) * Math.cos(r)];
+  return [
+    ox + (x - ox) * Math.cos(r) - (y - oy) * Math.sin(r),
+    oy + (x - ox) * Math.sin(r) + (y - oy) * Math.cos(r),
+  ];
 };
 
 /** The 276 × 160 monitor screen, in the character's own coordinates (for drawing on it). */
@@ -252,7 +273,8 @@ export function Character({
   while (i + 1 < keys.length && keys[i + 1]!.at <= frame) i++;
   const key = keys[i]!;
   const prev = POSES[keys[Math.max(0, i - 1)]!.pose];
-  const t = i === 0 ? 1 : spring({ frame: frame - key.at, fps, config: { damping: 13, stiffness: 140, mass: 0.7 } });
+  const t =
+    i === 0 ? 1 : spring({ frame: frame - key.at, fps, config: { damping: 13, stiffness: 140, mass: 0.7 } });
   const p = idle(key.pose, blend(prev, POSES[key.pose], t), frame, Math.min(1, t));
 
   if (clickAt !== undefined) {
@@ -278,7 +300,16 @@ export function Character({
       {/* Chair */}
       <g transform={`rotate(${p.lean * 1.6} ${HIP[0]} ${HIP[1]})`}>
         <rect x={226} y={238 + p.sink * 0.5} width={168} height={260} rx={30} style={fill(C.chair)} />
-        <rect x={226} y={238 + p.sink * 0.5} width={168} height={260} rx={30} fill="none" style={stroke(T.line2)} strokeWidth={2} />
+        <rect
+          x={226}
+          y={238 + p.sink * 0.5}
+          width={168}
+          height={260}
+          rx={30}
+          fill="none"
+          style={stroke(T.line2)}
+          strokeWidth={2}
+        />
       </g>
 
       {p.armsBehind ? arms : null}
@@ -289,16 +320,40 @@ export function Character({
           d={`M236 ${sy + 26} Q236 ${sy} 262 ${sy - 4} L358 ${sy - 4} Q384 ${sy} 384 ${sy + 26} L376 520 L244 520 Z`}
           style={fill(C.shirt)}
         />
-        <path d={`M292 ${sy - 4} L310 ${sy + 22} L328 ${sy - 4}`} fill="none" style={stroke(C.shirtShade)} strokeWidth={4} strokeLinejoin="round" />
+        <path
+          d={`M292 ${sy - 4} L310 ${sy + 22} L328 ${sy - 4}`}
+          fill="none"
+          style={stroke(C.shirtShade)}
+          strokeWidth={4}
+          strokeLinejoin="round"
+        />
         <path d={`M310 ${sy + 30} L310 520`} style={stroke(C.shirtShade)} strokeWidth={2} />
       </g>
-      <rect x={head[0] - 15} y={head[1] + 30} width={30} height={Math.max(10, sy - head[1] - 22)} rx={8} style={fill(C.skinShade)} />
+      <rect
+        x={head[0] - 15}
+        y={head[1] + 30}
+        width={30}
+        height={Math.max(10, sy - head[1] - 22)}
+        rx={8}
+        style={fill(C.skinShade)}
+      />
       <Head p={p} at={head} />
 
-      {desk ? <Desk cups={cups} holding={p.hold === 'cup'} buzz={buzz && p.hold !== 'phone'} frame={frame} screen={screen} stickies={stickies} /> : null}
+      {desk ? (
+        <Desk
+          cups={cups}
+          holding={p.hold === 'cup'}
+          buzz={buzz && p.hold !== 'phone'}
+          frame={frame}
+          screen={screen}
+          stickies={stickies}
+        />
+      ) : null}
 
       {p.armsBehind ? null : arms}
-      {p.hold === 'cup' ? <Mug x={left.h[0] + 16} y={left.h[1] - 8} steam={p.eyeOpen > 0.5} frame={frame} /> : null}
+      {p.hold === 'cup' ? (
+        <Mug x={left.h[0] + 16} y={left.h[1] - 8} steam={p.eyeOpen > 0.5} frame={frame} />
+      ) : null}
       {p.hold === 'phone' ? <HeldPhone x={left.h[0]} y={left.h[1]} frame={frame} /> : null}
       {p.hold !== 'none' ? <circle cx={left.h[0]} cy={left.h[1]} r={13} style={fill(C.skin)} /> : null}
     </svg>
@@ -340,11 +395,29 @@ function Head({ p, at: [cx, cy] }: { p: Pose; at: Pt }) {
           return (
             <g key={side}>
               {open > 0.25 ? (
-                <ellipse cx={x + p.yaw * 2} cy={2} rx={6.2 * p.eyeSize} ry={8.2 * p.eyeSize * open} style={fill(C.hair)} />
+                <ellipse
+                  cx={x + p.yaw * 2}
+                  cy={2}
+                  rx={6.2 * p.eyeSize}
+                  ry={8.2 * p.eyeSize * open}
+                  style={fill(C.hair)}
+                />
               ) : p.closed === 'happy' ? (
-                <path d={`M${x - 7} 4 Q${x} -5 ${x + 7} 4`} fill="none" style={stroke(C.hair)} strokeWidth={4} strokeLinecap="round" />
+                <path
+                  d={`M${x - 7} 4 Q${x} -5 ${x + 7} 4`}
+                  fill="none"
+                  style={stroke(C.hair)}
+                  strokeWidth={4}
+                  strokeLinecap="round"
+                />
               ) : (
-                <path d={`M${x - 7} 2 L${x + 7} 2`} fill="none" style={stroke(C.hair)} strokeWidth={4} strokeLinecap="round" />
+                <path
+                  d={`M${x - 7} 2 L${x + 7} 2`}
+                  fill="none"
+                  style={stroke(C.hair)}
+                  strokeWidth={4}
+                  strokeLinecap="round"
+                />
               )}
               <path
                 d={`M${x - 10} 0 L${x + 10} 0`}
@@ -396,21 +469,45 @@ function Desk({
       {/* Monitor */}
       <path d="M600 410 L632 410 L640 424 L592 424 Z" style={fill(C.desk)} />
       <rect x={466} y={214} width={300} height={196} rx={12} style={fill(C.deskFront)} />
-      <rect x={466} y={214} width={300} height={196} rx={12} fill="none" style={stroke(T.line2)} strokeWidth={2} />
+      <rect
+        x={466}
+        y={214}
+        width={300}
+        height={196}
+        rx={12}
+        fill="none"
+        style={stroke(T.line2)}
+        strokeWidth={2}
+      />
       <svg x={SCREEN.x} y={SCREEN.y} width={SCREEN.w} height={SCREEN.h} style={{ overflow: 'hidden' }}>
         <rect width={SCREEN.w} height={SCREEN.h} rx={4} style={fill(T.subtle)} />
         {screen}
       </svg>
       {Array.from({ length: stickies }, (_, i) => {
         const spots: Array<[number, number, number]> = [
-          [470, 206, -8], [700, 210, 6], [458, 300, -4], [740, 330, 9], [560, 372, -6], [650, 228, 4],
-          [500, 250, 7], [690, 300, -9], [600, 300, 3], [520, 340, -3], [720, 260, 5], [620, 250, -7],
+          [470, 206, -8],
+          [700, 210, 6],
+          [458, 300, -4],
+          [740, 330, 9],
+          [560, 372, -6],
+          [650, 228, 4],
+          [500, 250, 7],
+          [690, 300, -9],
+          [600, 300, 3],
+          [520, 340, -3],
+          [720, 260, 5],
+          [620, 250, -7],
         ];
         const [x, y, r] = spots[i % spots.length]!;
         return (
           <g key={i} transform={`rotate(${r} ${x + 22} ${y + 22})`}>
             <rect x={x} y={y} width={44} height={44} style={fill(i % 3 === 2 ? C.stickyPink : C.sticky)} />
-            <path d={`M${x + 8} ${y + 16} h26 M${x + 8} ${y + 26} h20`} style={stroke('rgba(0,0,0,.35)')} strokeWidth={3} strokeLinecap="round" />
+            <path
+              d={`M${x + 8} ${y + 16} h26 M${x + 8} ${y + 26} h20`}
+              style={stroke('rgba(0,0,0,.35)')}
+              strokeWidth={3}
+              strokeLinecap="round"
+            />
           </g>
         );
       })}
@@ -424,9 +521,18 @@ function Desk({
       {/* Phone, face up */}
       <g transform={`translate(${jitter} 0)`}>
         <path d="M118 424 L186 424 L176 412 L128 412 Z" style={fill(C.phone)} />
-        <path d="M124 422 L180 422 L172 414 L132 414 Z" style={{ fill: buzz ? T.info : '#1d1e22', opacity: buzz ? 0.9 : 1 }} />
+        <path
+          d="M124 422 L180 422 L172 414 L132 414 Z"
+          style={{ fill: buzz ? T.info : '#1d1e22', opacity: buzz ? 0.9 : 1 }}
+        />
         {buzz ? (
-          <g fill="none" style={stroke(T.text2)} strokeWidth={3} strokeLinecap="round" opacity={0.5 + 0.5 * Math.abs(Math.sin(frame * 0.6))}>
+          <g
+            fill="none"
+            style={stroke(T.text2)}
+            strokeWidth={3}
+            strokeLinecap="round"
+            opacity={0.5 + 0.5 * Math.abs(Math.sin(frame * 0.6))}
+          >
             <path d="M108 404 q-6 8 0 16" />
             <path d="M196 404 q6 8 0 16" />
           </g>
@@ -443,7 +549,12 @@ function Desk({
 function Mug({ x, y, steam, frame }: { x: number; y: number; steam: boolean; frame: number }) {
   return (
     <g>
-      <path d={`M${x + 16} ${y - 12} q14 0 14 12 q0 12 -14 12`} fill="none" style={stroke(C.mug)} strokeWidth={5} />
+      <path
+        d={`M${x + 16} ${y - 12} q14 0 14 12 q0 12 -14 12`}
+        fill="none"
+        style={stroke(C.mug)}
+        strokeWidth={5}
+      />
       <rect x={x - 17} y={y - 20} width={34} height={40} rx={6} style={fill(C.mug)} />
       <ellipse cx={x} cy={y - 20} rx={16} ry={4} style={fill(C.coffee)} />
       {steam
@@ -467,7 +578,14 @@ function HeldPhone({ x, y, frame }: { x: number; y: number; frame: number }) {
   return (
     <g transform={`rotate(-8 ${x} ${y})`}>
       <rect x={x - 18} y={y - 60} width={36} height={64} rx={7} style={fill(C.phone)} />
-      <rect x={x - 14} y={y - 55} width={28} height={50} rx={3} style={{ fill: C.whatsapp, opacity: lit * 0.85 }} />
+      <rect
+        x={x - 14}
+        y={y - 55}
+        width={28}
+        height={50}
+        rx={3}
+        style={{ fill: C.whatsapp, opacity: lit * 0.85 }}
+      />
       <circle cx={x + 14} cy={y - 58} r={8} style={fill(C.alarm)} />
     </g>
   );

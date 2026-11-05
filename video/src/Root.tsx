@@ -34,10 +34,40 @@ export function Root() {
         defaultProps={defaults}
       />
       <Folder name="Launch">
-        <Composition id="Launch16x9" component={Launch} durationInFrames={LAUNCH_FRAMES} fps={FPS} width={1920} height={1080} defaultProps={launchDefaults} />
-        <Composition id="Launch9x16" component={Launch} durationInFrames={LAUNCH_FRAMES} fps={FPS} width={1080} height={1920} defaultProps={launchDefaults} />
-        <Composition id="LaunchCharacterPoses" component={CharacterPoses} durationInFrames={90} fps={FPS} width={1920} height={1080} />
-        <Composition id="LaunchCharacterFlow" component={CharacterFlow} durationInFrames={420} fps={FPS} width={1920} height={1080} />
+        <Composition
+          id="Launch16x9"
+          component={Launch}
+          durationInFrames={LAUNCH_FRAMES}
+          fps={FPS}
+          width={1920}
+          height={1080}
+          defaultProps={launchDefaults}
+        />
+        <Composition
+          id="Launch9x16"
+          component={Launch}
+          durationInFrames={LAUNCH_FRAMES}
+          fps={FPS}
+          width={1080}
+          height={1920}
+          defaultProps={launchDefaults}
+        />
+        <Composition
+          id="LaunchCharacterPoses"
+          component={CharacterPoses}
+          durationInFrames={90}
+          fps={FPS}
+          width={1920}
+          height={1080}
+        />
+        <Composition
+          id="LaunchCharacterFlow"
+          component={CharacterFlow}
+          durationInFrames={420}
+          fps={FPS}
+          width={1920}
+          height={1080}
+        />
       </Folder>
     </>
   );

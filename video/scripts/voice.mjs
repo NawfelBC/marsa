@@ -136,7 +136,24 @@ function toWords(alignment, show) {
  */
 function normalise(path) {
   const tmp = `${path}.tmp.mp3`;
-  const res = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', path, '-af', `loudnorm=I=${LUFS}:TP=-1.5:LRA=11`, '-ar', '44100', '-b:a', '128k', tmp], { stdio: 'inherit' });
+  const res = spawnSync(
+    'ffmpeg',
+    [
+      '-loglevel',
+      'error',
+      '-y',
+      '-i',
+      path,
+      '-af',
+      `loudnorm=I=${LUFS}:TP=-1.5:LRA=11`,
+      '-ar',
+      '44100',
+      '-b:a',
+      '128k',
+      tmp,
+    ],
+    { stdio: 'inherit' },
+  );
   if (res.status !== 0) throw new Error(`ffmpeg could not normalise ${path}`);
   renameSync(tmp, path);
 }

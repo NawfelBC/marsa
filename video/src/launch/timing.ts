@@ -88,13 +88,16 @@ function estimate(line: VoLine): VoEntry {
   const per = 1000 / WORDS_PER_S;
   return {
     durationMs: Math.round(tokens.length * per),
-    words: mergeShown(tokens.map((t, i) => ({
-      text: i === 0 ? t : ` ${t}`,
-      startMs: Math.round(i * per),
-      endMs: Math.round((i + 0.85) * per),
-      timestampMs: Math.round((i + 0.4) * per),
-      confidence: null,
-    })), line.show),
+    words: mergeShown(
+      tokens.map((t, i) => ({
+        text: i === 0 ? t : ` ${t}`,
+        startMs: Math.round(i * per),
+        endMs: Math.round((i + 0.85) * per),
+        timestampMs: Math.round((i + 0.4) * per),
+        confidence: null,
+      })),
+      line.show,
+    ),
   };
 }
 

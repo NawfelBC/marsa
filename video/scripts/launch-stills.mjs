@@ -44,7 +44,9 @@ function sheet(files, w, h, cols, output) {
   const res = spawnSync(
     'ffmpeg',
     [
-      '-loglevel', 'error', '-y',
+      '-loglevel',
+      'error',
+      '-y',
       ...files.flatMap((f) => ['-i', f]),
       '-filter_complex',
       `${chains};${files.map((_, i) => `[v${i}]`).join('')}xstack=inputs=${n}:layout=${layout}:fill=black,pad=${cols * w}:${rows * h}:0:0:black`,

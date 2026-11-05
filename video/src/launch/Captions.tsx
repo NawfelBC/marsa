@@ -38,7 +38,9 @@ export function Captions({ words, from }: { words: Word[]; from: number }) {
   const all = pages(words);
   const i = all.findIndex((p, k) => {
     const next = all[k + 1];
-    return ms >= p[0]!.startMs - 80 && (next ? ms < next[0]!.startMs - 80 : ms < p[p.length - 1]!.endMs + 500);
+    return (
+      ms >= p[0]!.startMs - 80 && (next ? ms < next[0]!.startMs - 80 : ms < p[p.length - 1]!.endMs + 500)
+    );
   });
   const page = all[i];
   if (!page) return null;

@@ -66,7 +66,15 @@ export function RoleBadge({
       >
         <Icon size={size * 0.5} strokeWidth={1.8} />
       </span>
-      <span style={{ fontSize: size * 0.42, fontWeight: 600, letterSpacing: '-0.015em', color: T.text, whiteSpace: 'nowrap' }}>
+      <span
+        style={{
+          fontSize: size * 0.42,
+          fontWeight: 600,
+          letterSpacing: '-0.015em',
+          color: T.text,
+          whiteSpace: 'nowrap',
+        }}
+      >
         {title}
       </span>
     </div>

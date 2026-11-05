@@ -50,7 +50,10 @@ export function Shell({
   const frame = useCurrentFrame();
   const { width } = useVideoConfig();
   const tIn = interpolate(frame, [0, OVERLAP], [0, 1], { ...clamp, easing: easeOut });
-  const tOut = interpolate(frame, [duration, duration + OVERLAP], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
+  const tOut = interpolate(frame, [duration, duration + OVERLAP], [0, 1], {
+    ...clamp,
+    easing: Easing.in(Easing.cubic),
+  });
   const style: CSSProperties = {};
   let blur = 0;
   if (enter === 'whip' && tIn < 1) {
@@ -133,7 +136,14 @@ export function Screen({
           boxShadow: '0 40px 120px -30px rgba(0,0,0,.9)',
         }}
       >
-        <ShotView shot={s} keys={keys} frame={{ x: 0, y: 0, w: box.w, h: box.h }} overlay={overlay} inner={inner} drift={drift} />
+        <ShotView
+          shot={s}
+          keys={keys}
+          frame={{ x: 0, y: 0, w: box.w, h: box.h }}
+          overlay={overlay}
+          inner={inner}
+          drift={drift}
+        />
       </div>
     </div>
   );
@@ -255,7 +265,17 @@ export function Shake({ amount, children }: { amount: number; children: ReactNod
 }
 
 /** A number counting up to `to` between `at` and `at + len`, formatted like the app (`AED 5,816`). */
-export function Count({ to, at, len = 20, prefix = '' }: { to: number; at: number; len?: number; prefix?: string }) {
+export function Count({
+  to,
+  at,
+  len = 20,
+  prefix = '',
+}: {
+  to: number;
+  at: number;
+  len?: number;
+  prefix?: string;
+}) {
   const frame = useCurrentFrame();
   const v = Math.round(to * interpolate(frame, [at, at + len], [0, 1], { ...clamp, easing: easeOut }));
   return (

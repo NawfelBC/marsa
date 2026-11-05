@@ -30,7 +30,11 @@ const PASSWORD = 'video-demo-password-2026';
 const ANCHOR = '2026-10-27';
 const APP_NOW = '2026-10-27T05:46:00.000Z'; // 09:46 Asia/Dubai, the canonical anchor (09 §1.3)
 
-const USERS = { faisal: 'faisal@kanzaracargo.ae', sara: 'sara@kanzaracargo.ae', operator: 'nawfel@marsa.local' };
+const USERS = {
+  faisal: 'faisal@kanzaracargo.ae',
+  sara: 'sara@kanzaracargo.ae',
+  operator: 'nawfel@marsa.local',
+};
 
 // VIDEO_APP_NOW='' leaves the clock unpinned, as demo:check runs it: the demo clock then ticks on from the
 // reset, and scenario 11's recorded AI answers (made a minute or two after it) match.
@@ -158,7 +162,13 @@ async function findBox(page, spec) {
     if (span && !wide) return null;
     const x = wide ? wide.x : r.x;
     const w = wide ? wide.width : r.width;
-    return { x: x + scrollX, y: r.y + scrollY, w, h: r.height, text: el.textContent?.replace(/\s+/g, ' ').trim().slice(0, 240) };
+    return {
+      x: x + scrollX,
+      y: r.y + scrollY,
+      w,
+      h: r.height,
+      text: el.textContent?.replace(/\s+/g, ' ').trim().slice(0, 240),
+    };
   }, spec);
 }
 
@@ -205,7 +215,9 @@ async function shoot(page, kind, name, boxes, { scrollTo, before, wide } = {}) {
   await page.evaluate(() => window.scrollTo(0, 0));
   if (scrollTo) {
     await page.evaluate((text) => {
-      const all = [...document.querySelectorAll('main *')].filter((e) => e.textContent?.includes(text) && e.getBoundingClientRect().width > 0);
+      const all = [...document.querySelectorAll('main *')].filter(
+        (e) => e.textContent?.includes(text) && e.getBoundingClientRect().width > 0,
+      );
       const el = all.find((e) => !all.some((m) => m !== e && e.contains(m)));
       el?.scrollIntoView({ block: 'start' });
     }, scrollTo);
@@ -226,7 +238,14 @@ async function shoot(page, kind, name, boxes, { scrollTo, before, wide } = {}) {
     const id = optional ? key.slice(0, -1) : key;
     const b = await findBox(page, spec);
     // The text lets a scene quote a figure exactly as the screen shows it (launch video).
-    if (b) found[id] = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h), ...(name.startsWith('launch-') ? { text: b.text } : {}) };
+    if (b)
+      found[id] = {
+        x: Math.round(b.x),
+        y: Math.round(b.y),
+        w: Math.round(b.w),
+        h: Math.round(b.h),
+        ...(name.startsWith('launch-') ? { text: b.text } : {}),
+      };
     else if (!optional && !args.has('--lenient'))
       throw new Error(`${file}: no element for box "${id}" (${JSON.stringify(spec)})`);
     else console.warn(`  ${file}: optional box "${id}" not found`);
@@ -279,11 +298,16 @@ async function captureLaunch(app, ops) {
   const desk = app.desktop;
   // The screens the demo video also uses, captured again from the latest app (the demo keeps its own,
   // matched to its boxes).
-  await both(app, 'launch-check', (page) => linkFrom(page, '/app/shipments/KCS-10342', 'Document cross-check'), {
-    'title?': { text: '1 mismatch before the B/L is final' },
-    'weight?': row('Gross weight'),
-    'flag?': { text: 'Digits swapped' },
-  });
+  await both(
+    app,
+    'launch-check',
+    (page) => linkFrom(page, '/app/shipments/KCS-10342', 'Document cross-check'),
+    {
+      'title?': { text: '1 mismatch before the B/L is final' },
+      'weight?': row('Gross weight'),
+      'flag?': { text: 'Digits swapped' },
+    },
+  );
   await both(app, 'launch-invoice', (page) => linkFrom(page, '/app/invoices', 'INV-20931'), {
     'gap?': { text: 'Total is AED 2,150 above' },
     'waiting?': row('Waiting time'),
@@ -311,10 +335,17 @@ async function captureLaunch(app, ops) {
   await desk.goto(`${BASE}${quoteHref}`);
   await settle(desk);
   await desk.locator('main:visible').getByRole('button', { name: 'Approve & send' }).first().click();
-  await desk.getByRole('dialog', { name: 'Approve & send?' }).getByRole('button', { name: 'Approve & send' }).click();
+  await desk
+    .getByRole('dialog', { name: 'Approve & send?' })
+    .getByRole('button', { name: 'Approve & send' })
+    .click();
   await desk.waitForURL((u) => !u.pathname.endsWith(quoteHref.split('/').pop() ?? ''), { timeout: 15_000 });
   await desk.goto(`${BASE}${quoteHref}`);
-  await desk.locator('main:visible').getByText(/^Sent \d\d:\d\d$/).first().waitFor({ timeout: 60_000 });
+  await desk
+    .locator('main:visible')
+    .getByText(/^Sent \d\d:\d\d$/)
+    .first()
+    .waitFor({ timeout: 60_000 });
   await both(app, 'launch-sent', quoteHref, { 'sent?': { text: 'Sent ' } });
 
   await op.goto(`${BASE}/ops/demo`);
@@ -365,7 +396,13 @@ async function captureProcurement(app, ops) {
     'why?': { text: 'Why: Covers NL', closest: 'li, .item, .row, div' },
   });
   // The batch names its quote (Q-…) without linking it: find it through the quotes search.
-  const number = (await desk.locator('main:visible').getByText(/Q-\d{4} · reply by/).first().textContent())?.match(/Q-\d{4}/)?.[0];
+  const number = (
+    await desk
+      .locator('main:visible')
+      .getByText(/Q-\d{4} · reply by/)
+      .first()
+      .textContent()
+  )?.match(/Q-\d{4}/)?.[0];
   if (!number) throw new Error('The batch approval does not name its quote');
   const quoteHref = await linkFrom(desk, `/app/quotes?view=all&q=${number}`, number);
   await both(app, 'launch-rfq', quoteHref, {
@@ -379,7 +416,10 @@ async function captureProcurement(app, ops) {
   await desk.goto(`${BASE}${batchHref}`);
   await settle(desk);
   await desk.locator('main:visible').getByRole('button', { name: 'Approve & send' }).first().click();
-  await desk.getByRole('dialog').getByRole('button', { name: /^Approve/ }).click();
+  await desk
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Approve/ })
+    .click();
   await desk.getByRole('dialog').waitFor({ state: 'detached', timeout: 30_000 });
   console.log('  waiting for the supplier replies');
 
@@ -399,7 +439,10 @@ async function captureProcurement(app, ops) {
   await op.reload();
   const text = await op.getByRole('region', { name: 'Rate procurement' }).locator('pre').textContent();
   // Recording a reply is for the pricing team (Sara), as in demo:check; Faisal only sees the offers.
-  const saraCtx = await desk.context().browser().newContext({ ...VIEWPORTS.desktop, reducedMotion: 'reduce', colorScheme: 'dark' });
+  const saraCtx = await desk
+    .context()
+    .browser()
+    .newContext({ ...VIEWPORTS.desktop, reducedMotion: 'reduce', colorScheme: 'dark' });
   const sara = await saraCtx.newPage();
   await signIn(sara, USERS.sara);
   await sara.goto(`${BASE}${quoteHref}`);
@@ -415,7 +458,11 @@ async function captureProcurement(app, ops) {
   const inCount = async () => {
     await desk.goto(`${BASE}${quoteHref}`);
     await settle(desk);
-    const t = await rates.getByText(/\d+ of 8 in/).first().textContent().catch(() => '');
+    const t = await rates
+      .getByText(/\d+ of 8 in/)
+      .first()
+      .textContent()
+      .catch(() => '');
     return Number(t?.match(/(\d+) of 8 in/)?.[1] ?? 0);
   };
   let last = -1;
@@ -430,7 +477,11 @@ async function captureProcurement(app, ops) {
   console.log(`  comparison (${last} of 8 in)`);
   // The flagged offer with its source open: the supplier's own words beside the flag.
   const openWords = async (page) => {
-    const words = page.locator('main:visible').getByRole('region', { name: 'Supplier rates' }).locator('details summary', { hasText: 'words' }).first();
+    const words = page
+      .locator('main:visible')
+      .getByRole('region', { name: 'Supplier rates' })
+      .locator('details summary', { hasText: 'words' })
+      .first();
     // The phone layout folds the offers differently: there the evidence stays closed.
     if (await words.isVisible().catch(() => false)) await words.click({ timeout: 5_000 }).catch(() => {});
     await page.waitForTimeout(300);
@@ -494,10 +545,17 @@ async function captureProcurement(app, ops) {
   await desk.goto(`${BASE}${draftHref}`);
   await settle(desk);
   await desk.locator('main:visible').getByRole('button', { name: 'Approve & send' }).first().click();
-  await desk.getByRole('dialog', { name: 'Approve & send?' }).getByRole('button', { name: 'Approve & send' }).click();
+  await desk
+    .getByRole('dialog', { name: 'Approve & send?' })
+    .getByRole('button', { name: 'Approve & send' })
+    .click();
   await desk.waitForURL((u) => !u.pathname.endsWith(draftHref.split('/').pop() ?? ''), { timeout: 15_000 });
   await desk.goto(`${BASE}${draftHref}`);
-  await desk.locator('main:visible').getByText(/^Sent \d\d:\d\d$/).first().waitFor({ timeout: 60_000 });
+  await desk
+    .locator('main:visible')
+    .getByText(/^Sent \d\d:\d\d$/)
+    .first()
+    .waitFor({ timeout: 60_000 });
   await both(app, 'launch-draft-sent', draftHref, { 'sent?': { text: 'Sent ' } });
   // launch-followup is the evidence behind scene 8's "Follow-up drafted"; it isn't shown.
 }
@@ -539,7 +597,10 @@ async function main() {
       worker = await startWorker();
       await captureLaunch(app, opsPages);
       // The demo's shots keep the commit they were captured at; the launch shots record their own.
-      writeFileSync(MANIFEST, `${JSON.stringify({ ...previous, launchCommit: commit, ...manifest }, null, 2)}\n`);
+      writeFileSync(
+        MANIFEST,
+        `${JSON.stringify({ ...previous, launchCommit: commit, ...manifest }, null, 2)}\n`,
+      );
       console.log(`Updated ${MANIFEST} (app commit ${commit})`);
       return;
     }
@@ -732,10 +793,7 @@ async function main() {
     worker = await startWorker();
     await captureLaunch(app, opsPages);
 
-    writeFileSync(
-      MANIFEST,
-      `${JSON.stringify({ commit, anchor: APP_NOW, ...manifest }, null, 2)}\n`,
-    );
+    writeFileSync(MANIFEST, `${JSON.stringify({ commit, anchor: APP_NOW, ...manifest }, null, 2)}\n`);
     console.log(`Wrote ${MANIFEST} (app commit ${commit})`);
   } finally {
     await browser.close();

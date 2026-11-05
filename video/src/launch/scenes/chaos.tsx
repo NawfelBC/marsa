@@ -3,7 +3,16 @@ import type { Box } from '../../shots';
 import { clamp, easeOut, Shake, SPRING } from '../motion';
 import { C, T } from '../theme';
 import { LOST_FREEZE } from '../timing';
-import { ChatTile, Desk, InboxScreen, NoticeCard, StressTint, WallClock, type ChatReply, type Notice } from './desk';
+import {
+  ChatTile,
+  Desk,
+  InboxScreen,
+  NoticeCard,
+  StressTint,
+  WallClock,
+  type ChatReply,
+  type Notice,
+} from './desk';
 import { onBeat, wordFrame, type Cue, type SceneDef, type SceneProps } from './types';
 import type { PoseKey } from '../Character';
 
@@ -79,7 +88,10 @@ function Flood({ scene, portrait }: SceneProps) {
   return (
     <AbsoluteFill>
       <Shake amount={build * 0.8}>
-        <WallClock {...(portrait ? { x: 170, y: 330, r: 64 } : { x: 130, y: 220, r: 64 })} hours={8 + build * 1.5} />
+        <WallClock
+          {...(portrait ? { x: 170, y: 330, r: 64 } : { x: 130, y: 220, r: 64 })}
+          hours={8 + build * 1.5}
+        />
         <Desk
           box={stage}
           keys={[
@@ -115,7 +127,14 @@ function Flood({ scene, portrait }: SceneProps) {
         })}
         <StressTint amount={build * 0.6} />
       </Shake>
-      {word >= 0 ? <Slam text={words[word]!} at={slams[word]!} portrait={portrait} gloss={word === 0 ? 'request for quote' : undefined} /> : null}
+      {word >= 0 ? (
+        <Slam
+          text={words[word]!}
+          at={slams[word]!}
+          portrait={portrait}
+          gloss={word === 0 ? 'request for quote' : undefined}
+        />
+      ) : null}
     </AbsoluteFill>
   );
 }
@@ -125,7 +144,17 @@ function slamFrames(scene: SceneProps['scene']): number[] {
   return [2, 4, 6].map((i) => onBeat(scene, wordFrame(scene, i)));
 }
 
-function Slam({ text, at, portrait, gloss }: { text: string; at: number; portrait: boolean; gloss?: string }) {
+function Slam({
+  text,
+  at,
+  portrait,
+  gloss,
+}: {
+  text: string;
+  at: number;
+  portrait: boolean;
+  gloss?: string;
+}) {
   const frame = useCurrentFrame();
   const t = interpolate(frame, [at, at + 5], [0, 1], { ...clamp, easing: easeOut });
   return (
@@ -142,9 +171,28 @@ function Slam({ text, at, portrait, gloss }: { text: string; at: number; portrai
         textShadow: '0 10px 40px rgba(0,0,0,.9)',
       }}
     >
-      <div style={{ fontWeight: 900, fontSize: portrait ? 210 : 190, lineHeight: 0.95, scale: String(1.7 - 0.7 * t), opacity: t }}>{text}</div>
+      <div
+        style={{
+          fontWeight: 900,
+          fontSize: portrait ? 210 : 190,
+          lineHeight: 0.95,
+          scale: String(1.7 - 0.7 * t),
+          opacity: t,
+        }}
+      >
+        {text}
+      </div>
       {gloss ? (
-        <div style={{ fontWeight: 600, fontSize: portrait ? 48 : 40, letterSpacing: '-0.01em', color: T.text2, opacity: t, marginTop: 10 }}>
+        <div
+          style={{
+            fontWeight: 600,
+            fontSize: portrait ? 48 : 40,
+            letterSpacing: '-0.01em',
+            color: T.text2,
+            opacity: t,
+            marginTop: 10,
+          }}
+        >
           {gloss}
         </div>
       ) : null}
@@ -167,7 +215,13 @@ function floodCues(scene: SceneProps['scene']): Cue[] {
 
 // ---- 3. The chase -----------------------------------------------------------------------------
 
-const SUPPLIERS = ['Meridian Container Line', 'Coral Bay Logistics', 'Saltmarsh Shipping', 'Blue Harbour Lines', 'Dhow Point Shipping'];
+const SUPPLIERS = [
+  'Meridian Container Line',
+  'Coral Bay Logistics',
+  'Saltmarsh Shipping',
+  'Blue Harbour Lines',
+  'Dhow Point Shipping',
+];
 
 const REPLIES: ChatReply[][] = [
   [{ kind: 'xlsx', name: 'RATES OCT (2).xlsx', at: 118 }],
@@ -219,7 +273,10 @@ function ChaseWorld({
   const stage: Box = portrait ? { x: -40, y: 280, w: 1160, h: 580 } : { x: -40, y: 220, w: 1080, h: 540 };
   return (
     <>
-      <WallClock {...(portrait ? { x: 170, y: 330, r: 64 } : { x: 130, y: 230, r: 64 })} hours={9.5 + 9.5 * interpolate(frame, [0, 150], [0, 1], { ...clamp, easing: easeOut })} />
+      <WallClock
+        {...(portrait ? { x: 170, y: 330, r: 64 } : { x: 130, y: 230, r: 64 })}
+        hours={9.5 + 9.5 * interpolate(frame, [0, 150], [0, 1], { ...clamp, easing: easeOut })}
+      />
       <Desk
         box={stage}
         keys={keys}
@@ -231,8 +288,24 @@ function ChaseWorld({
       {chaseTiles(portrait).map((b, i) => {
         const t = spring({ frame: frame - i * 3, fps, config: SPRING });
         return (
-          <div key={SUPPLIERS[i]} style={{ position: 'absolute', inset: 0, opacity: Math.min(1, t * 2), translate: `0 ${(1 - t) * 30}px` }}>
-            <ChatTile box={b} supplier={SUPPLIERS[i]!} typeAt={10 + i * 12} reply={REPLIES[i]!} scale={portrait ? 0.92 : 1} dim={dim} frame={frame} />
+          <div
+            key={SUPPLIERS[i]}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              opacity: Math.min(1, t * 2),
+              translate: `0 ${(1 - t) * 30}px`,
+            }}
+          >
+            <ChatTile
+              box={b}
+              supplier={SUPPLIERS[i]!}
+              typeAt={10 + i * 12}
+              reply={REPLIES[i]!}
+              scale={portrait ? 0.92 : 1}
+              dim={dim}
+              frame={frame}
+            />
           </div>
         );
       })}
@@ -265,12 +338,15 @@ function Lost({ portrait }: SceneProps) {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const grey = interpolate(frame, [LOST_FREEZE, LOST_FREEZE + 10], [0, 1], clamp);
-  const zoom = 1 + 0.06 * interpolate(frame, [LOST_FREEZE, LOST_FREEZE + 60], [0, 1], { ...clamp, easing: easeOut });
+  const zoom =
+    1 + 0.06 * interpolate(frame, [LOST_FREEZE, LOST_FREEZE + 60], [0, 1], { ...clamp, easing: easeOut });
   const slam = LOST_FREEZE + 6;
   const t = interpolate(frame, [slam, slam + 5], [0, 1], { ...clamp, easing: easeOut });
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ scale: String(zoom), filter: `grayscale(${grey}) brightness(${1 - 0.35 * grey})` }}>
+      <AbsoluteFill
+        style={{ scale: String(zoom), filter: `grayscale(${grey}) brightness(${1 - 0.35 * grey})` }}
+      >
         <Freeze frame={LOST_FREEZE} active={(f) => f >= LOST_FREEZE}>
           <LostWorld portrait={portrait} fps={fps} />
         </Freeze>
@@ -324,7 +400,9 @@ function LostWorld({ portrait, fps }: { portrait: boolean; fps: number }) {
           fontFamily: 'Geist',
         }}
       >
-        <div style={{ fontSize: portrait ? 30 : 26, fontWeight: 700, color: T.text2, marginBottom: 12 }}>Customer · RFQ Jebel Ali → Hamburg</div>
+        <div style={{ fontSize: portrait ? 30 : 26, fontWeight: 700, color: T.text2, marginBottom: 12 }}>
+          Customer · RFQ Jebel Ali → Hamburg
+        </div>
         <div
           style={{
             background: '#1f2c27',

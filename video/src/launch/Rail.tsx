@@ -70,7 +70,10 @@ export function Rail({ offset }: { offset: number }) {
   };
   const scale = box.w / hud.w;
   const endFrom = launchScene('end').from;
-  const out = interpolate(frame, [endFrom - 8, endFrom], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const out = interpolate(frame, [endFrom - 8, endFrom], [1, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
   const p = progress(frame, fps);
 
   const w = hud.w;
@@ -143,8 +146,28 @@ export function Rail({ offset }: { offset: number }) {
         );
       })}
       {/* The line, dim ahead of the container and lit behind it. */}
-      <div style={{ position: 'absolute', left: xOf(0), width: xOf(8) - xOf(0), top: lineY - 1.5, height: 3, borderRadius: 2, background: T.line2 }} />
-      <div style={{ position: 'absolute', left: xOf(0), width: Math.max(0, px - xOf(0)), top: lineY - 1.5, height: 3, borderRadius: 2, background: T.muted }} />
+      <div
+        style={{
+          position: 'absolute',
+          left: xOf(0),
+          width: xOf(8) - xOf(0),
+          top: lineY - 1.5,
+          height: 3,
+          borderRadius: 2,
+          background: T.line2,
+        }}
+      />
+      <div
+        style={{
+          position: 'absolute',
+          left: xOf(0),
+          width: Math.max(0, px - xOf(0)),
+          top: lineY - 1.5,
+          height: 3,
+          borderRadius: 2,
+          background: T.muted,
+        }}
+      />
       {STEPS.map((s, i) => {
         const appear = spring({ frame: local - 6 - i * 2, fps, config: { damping: 12, stiffness: 160 } });
         const reached = p >= i - 0.35;
@@ -209,7 +232,13 @@ function Container({ x, y, size, visible }: { x: number; y: number; size: number
     >
       <rect x={1} y={1} width={36} height={18} rx={2} style={{ fill: T.accent }} />
       {[7, 13, 19, 25, 31].map((rx) => (
-        <path key={rx} d={`M${rx} 4 V16`} style={{ stroke: T.accentTint }} strokeWidth={1.6} strokeLinecap="round" />
+        <path
+          key={rx}
+          d={`M${rx} 4 V16`}
+          style={{ stroke: T.accentTint }}
+          strokeWidth={1.6}
+          strokeLinecap="round"
+        />
       ))}
     </svg>
   );

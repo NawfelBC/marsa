@@ -20,13 +20,47 @@ export const FLOW: Array<{ at: number; pose: PoseName }> = [
 
 export function CharacterPoses() {
   return (
-    <AbsoluteFill style={{ background: T.bg, fontFamily: 'Geist', padding: 40, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
+    <AbsoluteFill
+      style={{
+        background: T.bg,
+        fontFamily: 'Geist',
+        padding: 40,
+        display: 'grid',
+        gridTemplateColumns: 'repeat(4, 1fr)',
+        gap: 24,
+      }}
+    >
       {ALL.map((pose) => (
-        <div key={pose} style={{ position: 'relative', border: `1px solid ${T.line}`, borderRadius: 16, overflow: 'hidden', background: T.surface }}>
+        <div
+          key={pose}
+          style={{
+            position: 'relative',
+            border: `1px solid ${T.line}`,
+            borderRadius: 16,
+            overflow: 'hidden',
+            background: T.surface,
+          }}
+        >
           <div style={{ position: 'absolute', inset: '0 0 40px 0' }}>
-            <Character keys={[{ at: -999, pose }]} buzz={pose === 'stressed'} stickies={pose === 'headInHands' ? 5 : 0} cups={pose === 'headInHands' ? 4 : 1} />
+            <Character
+              keys={[{ at: -999, pose }]}
+              buzz={pose === 'stressed'}
+              stickies={pose === 'headInHands' ? 5 : 0}
+              cups={pose === 'headInHands' ? 4 : 1}
+            />
           </div>
-          <div style={{ position: 'absolute', left: 20, bottom: 12, color: T.text2, fontSize: 24, fontWeight: 600 }}>{pose}</div>
+          <div
+            style={{
+              position: 'absolute',
+              left: 20,
+              bottom: 12,
+              color: T.text2,
+              fontSize: 24,
+              fontWeight: 600,
+            }}
+          >
+            {pose}
+          </div>
         </div>
       ))}
     </AbsoluteFill>
@@ -46,7 +80,18 @@ export function CharacterFlow() {
           screen={<rect x={20} y={20} width={SCREEN.w - 40} height={14} rx={7} style={{ fill: T.line2 }} />}
         />
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 40, textAlign: 'center', color: T.muted, fontSize: 32, fontWeight: 600 }}>
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 40,
+          textAlign: 'center',
+          color: T.muted,
+          fontSize: 32,
+          fontWeight: 600,
+        }}
+      >
         {current.pose}
       </div>
     </AbsoluteFill>

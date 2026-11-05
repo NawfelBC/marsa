@@ -23,8 +23,20 @@ export interface CrewLayout {
 
 export function crewLayout(portrait: boolean): CrewLayout {
   return portrait
-    ? { screen: { x: 40, y: 330, w: 1000, h: 910 }, intake: [540, 760], settled: [540, 286], badge: 52, chipTop: 1262 }
-    : { screen: { x: 150, y: 196, w: 1620, h: 640 }, intake: [960, 450], settled: [960, 150], badge: 44, chipTop: 852 };
+    ? {
+        screen: { x: 40, y: 330, w: 1000, h: 910 },
+        intake: [540, 760],
+        settled: [540, 286],
+        badge: 52,
+        chipTop: 1262,
+      }
+    : {
+        screen: { x: 150, y: 196, w: 1620, h: 640 },
+        intake: [960, 450],
+        settled: [960, 150],
+        badge: 44,
+        chipTop: 852,
+      };
 }
 
 /** Whether a capture exists (scenario 11's need its AI recordings; README › Launch video). */
@@ -78,7 +90,17 @@ const ICONS: Record<'mail' | 'pdf' | 'xlsx' | 'whatsapp', LucideIcon> = {
 };
 
 /** An email or document, as a card: what flies into a badge. */
-export function JobCard({ kind, title, sub, width = 520 }: { kind: keyof typeof ICONS; title: string; sub?: string; width?: number }) {
+export function JobCard({
+  kind,
+  title,
+  sub,
+  width = 520,
+}: {
+  kind: keyof typeof ICONS;
+  title: string;
+  sub?: string;
+  width?: number;
+}) {
   const Icon = ICONS[kind];
   return (
     <div
@@ -95,19 +117,45 @@ export function JobCard({ kind, title, sub, width = 520 }: { kind: keyof typeof 
         fontFamily: 'Geist',
       }}
     >
-      <span style={{ flex: 'none', width: 56, height: 56, borderRadius: 14, display: 'grid', placeItems: 'center', background: T.subtle, border: `1px solid ${T.line2}`, color: T.text2 }}>
+      <span
+        style={{
+          flex: 'none',
+          width: 56,
+          height: 56,
+          borderRadius: 14,
+          display: 'grid',
+          placeItems: 'center',
+          background: T.subtle,
+          border: `1px solid ${T.line2}`,
+          color: T.text2,
+        }}
+      >
         <Icon size={28} strokeWidth={1.8} />
       </span>
       <span style={{ minWidth: 0 }}>
-        {sub ? <span style={{ display: 'block', fontSize: 20, color: T.muted, fontWeight: 500 }}>{sub}</span> : null}
-        <span style={{ display: 'block', fontSize: 25, color: T.text, fontWeight: 650, lineHeight: 1.2 }}>{title}</span>
+        {sub ? (
+          <span style={{ display: 'block', fontSize: 20, color: T.muted, fontWeight: 500 }}>{sub}</span>
+        ) : null}
+        <span style={{ display: 'block', fontSize: 25, color: T.text, fontWeight: 650, lineHeight: 1.2 }}>
+          {title}
+        </span>
       </span>
     </div>
   );
 }
 
 /** A finding, in the kit's badge style (the tone is the kit's: crit, warn, ok, accent). */
-export function Flag({ tone, text, size = 1, icon }: { tone: 'crit' | 'warn' | 'ok' | 'accent' | 'muted'; text: string; size?: number; icon?: ReactNode }) {
+export function Flag({
+  tone,
+  text,
+  size = 1,
+  icon,
+}: {
+  tone: 'crit' | 'warn' | 'ok' | 'accent' | 'muted';
+  text: string;
+  size?: number;
+  icon?: ReactNode;
+}) {
   return (
     <span
       className={`badge b-${tone}`}
@@ -132,5 +180,10 @@ export function Flag({ tone, text, size = 1, icon }: { tone: 'crit' | 'warn' | '
 export function ScreenPlaceholder({ label, box, from = 0 }: { label: string; box: Box; from?: number }) {
   const frame = useCurrentFrame();
   const t = interpolate(frame, [from, from + 10], [0, 1], { ...clamp, easing: easeOut });
-  return <Placeholder label={label} style={{ left: box.x, top: box.y, width: box.w, height: box.h, fontSize: 30, opacity: t }} />;
+  return (
+    <Placeholder
+      label={label}
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h, fontSize: 30, opacity: t }}
+    />
+  );
 }

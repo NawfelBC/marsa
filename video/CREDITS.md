@@ -23,11 +23,11 @@ To use a Pixabay track instead, replace the file and record it here:
 
 ## Sound effects
 
-| File                    | Source                                      | Licence                    |
-| ----------------------- | ------------------------------------------- | -------------------------- |
-| `public/sfx/click.wav`  | Synthesised with ffmpeg (`scripts/sfx.mjs`) | Ours, no third-party audio |
-| `public/sfx/whoosh.wav` | Synthesised with ffmpeg (`scripts/sfx.mjs`) | Ours, no third-party audio |
-| `public/sfx/chime.wav`  | Synthesised with ffmpeg (`scripts/sfx.mjs`) | Ours, no third-party audio |
+| File                                                          | Source                                           | Licence                    |
+| ------------------------------------------------------------- | ------------------------------------------------ | -------------------------- |
+| `public/sfx/click.wav`                                        | Synthesised with ffmpeg (`scripts/sfx.mjs`)      | Ours, no third-party audio |
+| `public/sfx/whoosh.wav`                                       | Synthesised with ffmpeg (`scripts/sfx.mjs`)      | Ours, no third-party audio |
+| `public/sfx/chime.wav`                                        | Synthesised with ffmpeg (`scripts/sfx.mjs`)      | Ours, no third-party audio |
 | `public/sfx/{ping,typing,buzz,scratch,riser,impact,tick}.wav` | Synthesised sample by sample (`scripts/sfx.mjs`) | Ours, no third-party audio |
 
 ## Screens

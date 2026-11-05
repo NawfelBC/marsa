@@ -102,7 +102,10 @@ const LAUNCH_EFFECTS = {
       const g = 0.6 + 0.4 * Math.abs(noise());
       for (let i = 0; i < 0.03 * SR && i0 + i < n; i++) {
         const u = i / SR;
-        s[i0 + i] += g * (noise() * Math.exp(-u / 0.004) * 0.7 + Math.sin(TAU * (190 + 40 * g) * u) * Math.exp(-u / 0.012) * 0.5);
+        s[i0 + i] +=
+          g *
+          (noise() * Math.exp(-u / 0.004) * 0.7 +
+            Math.sin(TAU * (190 + 40 * g) * u) * Math.exp(-u / 0.012) * 0.5);
       }
       t += 0.055 + 0.05 * Math.abs(noise());
     }
@@ -133,7 +136,11 @@ const LAUNCH_EFFECTS = {
       const saw = (ph % 1) * 2 - 1 + (((ph * 1.5) % 1) * 2 - 1) * 0.6;
       s[i] = (saw * 0.7 + noise() * 0.5) * Math.abs(rate) * 0.4 * Math.exp(-Math.max(0, t - 0.3) / 0.05);
     }
-    return onePole(onePole(s, (t) => 800 + 3500 * Math.abs(Math.sin(TAU * 3.2 * t))), 150, true);
+    return onePole(
+      onePole(s, (t) => 800 + 3500 * Math.abs(Math.sin(TAU * 3.2 * t))),
+      150,
+      true,
+    );
   },
   // A riser into the logo: noise opening up and a tone sweeping up, 1.1 s, cut dead at the end.
   riser: () => {

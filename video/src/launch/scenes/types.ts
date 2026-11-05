@@ -2,7 +2,8 @@ import type { FC } from 'react';
 import type { Transition } from '../motion';
 import type { LaunchScene } from '../timing';
 
-export type Sfx = 'ping' | 'typing' | 'buzz' | 'scratch' | 'riser' | 'impact' | 'whoosh' | 'click' | 'chime' | 'tick';
+export type Sfx =
+  'ping' | 'typing' | 'buzz' | 'scratch' | 'riser' | 'impact' | 'whoosh' | 'click' | 'chime' | 'tick';
 
 /** A sound effect at scene frame `at` (may be negative: a riser that starts in the scene before). */
 export interface Cue {

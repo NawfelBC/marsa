@@ -16,7 +16,6 @@ const VIDEO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LAUNCH = process.argv.includes('--launch');
 const OUT = join(VIDEO, LAUNCH ? 'public/music-launch.mp3' : 'public/music.mp3');
 
-
 const SR = 48000;
 const BPM = 120;
 const BEAT = 60 / BPM;
@@ -179,7 +178,6 @@ if (LAUNCH) arrangeLaunch();
 else arrangeDemo();
 
 function arrangeDemo() {
-
   const totalBeats = Math.ceil(LENGTH / BEAT);
   const lift = (beat) => beat >= LIFT[0] && beat < LIFT[1];
 
@@ -267,7 +265,7 @@ function arrangeLaunch() {
   const last = Math.floor(LAUNCH_END / BEAT);
 
   // Tension: one chord a bar until the chase, then one every two beats.
-  for (let beat = 0; beat * BEAT < stop; ) {
+  for (let beat = 0; beat * BEAT < stop;) {
     const len = beat < chase ? 4 : 2;
     const chord = MINOR[Math.floor(beat < chase ? beat / 4 : chase / 4 + (beat - chase) / 2) % 4];
     const dur = Math.min(len * BEAT, stop - beat * BEAT);

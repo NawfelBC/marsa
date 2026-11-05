@@ -61,7 +61,11 @@ export const LINES: VoLine[] = [
     scene: 13,
     text: 'When a carrier changes the rules, Marsa shows which jobs are hit.',
   },
-  { id: 'bills', scene: 14, text: 'When the bills arrive, it catches overcharges, and costs you forgot to bill.' },
+  {
+    id: 'bills',
+    scene: 14,
+    text: 'When the bills arrive, it catches overcharges, and costs you forgot to bill.',
+  },
   { id: 'brief', scene: 15, text: 'And every morning, the owner gets the day in one message.' },
   {
     id: 'trust',
