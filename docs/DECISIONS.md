@@ -2107,3 +2107,28 @@ extended, not duplicated. Decisions B251+.
   are re-recorded and pass at 100%.
   - To reverse: drop the `language` parameter (English everywhere) and `dayCountsIn`, then regenerate and
     re-record the two suites.
+- **B269 (2026-11-05, offline replay on another day or time of day).** The Nightly failed on its first run
+  with scenario 11 (`SCENARIO_SHIFT_DAYS=28 pnpm demo:check`): two kinds of prompt input changed with the
+  demo's clock, so the recordings made at the canonical anchor (Tue 27 Oct, 09:46) were not found.
+  (1) The scenario emails and supplier replies are rendered from `{{day+N}}` ("Cargo ready: Sun 29 Nov"),
+  and email and document text is hashed as written (a PDF's date does not move with the demo); so is an
+  ISO date inside code's own text (a rate request's cargo, "paint, ready 2026-11-01"). The fake provider
+  now also tries the key with those dates moved back to the canonical day (`shiftWrittenDates`), after
+  the exact, sized and legacy keys, so a fixed document still matches as written and a templated one
+  matches when the demo is reset on another day. An answer found that way moves its evidence quotes and
+  the values they back as well (the source moved), so "Cargo ready: Sun 29 Nov" still grounds 29 Nov;
+  found by the exact key, an evidenced date stays as the document says. A supplier's rate sheet rendered
+  on the reset day ("Valid until {{date+30}}") has other bytes and size, so no key with its sha (or its
+  size, for recordings before B267) matches: as a last resort on a demo day other than the canonical one,
+  a call takes the one recording made on a demo day whose stored input, without sizes, equals the
+  date-moved input (none, or two or more, is a miss). (2) A rate request's
+  deadline is clock words, four business hours after it goes out ("13:47 Dubai time today", or the
+  Arabic form): a run at 15:30, on a shifted day or even a minute later missed every draft. `deadline` is
+  now hashed as `{{deadline}}`; the recording keeps the words it had (`clock`), and the replay puts the
+  current words where the recorded answer quotes them. A recorded answer that does not quote its deadline
+  is not replayed (it would tell suppliers a stale one), so the written request goes out. The 43 recorded
+  drafts with a deadline were re-keyed (their stored input re-hashed to their key first); 8 were the same
+  draft recorded twice a minute apart, and the later one was kept. The 4 recorded before the `RR-n` rule
+  keep their legacy key, which hashes the deadline as written as before.
+  - To reverse: drop `CLOCK_FIELDS` and the `templatedKey` lookup, and re-record `rates.draft_request` at the
+    canonical anchor; the Nightly's shifted runs then fail on scenarios 11 and 12 again.

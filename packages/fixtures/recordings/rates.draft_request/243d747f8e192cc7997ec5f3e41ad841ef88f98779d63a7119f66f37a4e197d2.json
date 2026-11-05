@@ -1,0 +1,91 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "243d747f8e192cc7997ec5f3e41ad841ef88f98779d63a7119f66f37a4e197d2",
+  "inputPreview": "{\"ask\":[\"Air freight per kg, with the weight break\",\"Every surcharge by name (fuel, security, DG, others)\",\"Local charges at both ends (THC, documents)\",\"Currency and validity date\",\"Transit time and routing, with any transshipment port\",\"Which legs your price includes (pickup, customs, freight, del",
+  "response": {
+    "data": {
+      "subject": "[RR-1003] Rate request: Shanghai Pudong airport (PVG) to Dubai, air freight",
+      "body": "Dear Pearl River Pacific Logistics team, Please provide your best offer for the following shipment: - Mode: Air freight - Commodity: mobile phone accessories - Packages: 6 pallets - Gross weight: 1,450 kg - Volume: 7.92 cbm - Dimensions: 6 × 120×100×110 cm - Incoterm: EXW - Cargo ready: Wed 4 Nov - Service: Port to door  Service needed: All-in: customs clearance and door delivery. Deadline: 13:47 Dubai time today.  Please include: - Air freight per kg, with the weight break - Every surcharge by name (fuel, security, DG, others) - Local charges at both ends (THC, documents) - Currency and validity date - Transit time and routing, with any transshipment port - Which legs your price includes (pickup, customs, freight, delivery)  Sara Thomas\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1003] Rate request: Shanghai Pudong airport (PVG) to Dubai, air freight\",\n  \"body\": \"Dear Pearl River Pacific Logistics team, Please provide your best offer for the following shipment: - Mode: Air freight - Commodity: mobile phone accessories - Packages: 6 pallets - Gross weight: 1,450 kg - Volume: 7.92 cbm - Dimensions: 6 × 120×100×110 cm - Incoterm: EXW - Cargo ready: Wed 4 Nov - Service: Port to door  Service needed: All-in: customs clearance and door delivery. Deadline: 13:47 Dubai time today.  Please include: - Air freight per kg, with the weight break - Every surcharge by name (fuel, security, DG, others) - Local charges at both ends (THC, documents) - Currency and validity date - Transit time and routing, with any transshipment port - Which legs your price includes (pickup, customs, freight, delivery)  Sara Thomas\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1189,
+    "outputTokens": 249
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T21:02:37.938Z",
+  "latencyMs": 1396,
+  "input": {
+    "ask": [
+      "Air freight per kg, with the weight break",
+      "Every surcharge by name (fuel, security, DG, others)",
+      "Local charges at both ends (THC, documents)",
+      "Currency and validity date",
+      "Transit time and routing, with any transshipment port",
+      "Which legs your price includes (pickup, customs, freight, delivery)"
+    ],
+    "cargo": "6 pieces, 1450 kg, mobile phone accessories, ready 2026-11-04",
+    "deadline": "{{deadline}}",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Air freight"
+      },
+      {
+        "label": "Commodity",
+        "value": "mobile phone accessories"
+      },
+      {
+        "label": "Packages",
+        "value": "6 pallets"
+      },
+      {
+        "label": "Gross weight",
+        "value": "1,450 kg"
+      },
+      {
+        "label": "Volume",
+        "value": "7.92 cbm"
+      },
+      {
+        "label": "Dimensions",
+        "value": "6 × 120×100×110 cm"
+      },
+      {
+        "label": "Incoterm",
+        "value": "EXW"
+      },
+      {
+        "label": "Cargo ready",
+        "value": "{{day+8}}"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Dubai",
+      "mode": "air freight",
+      "origin": "Shanghai Pudong airport (PVG)",
+      "scope": "port to door"
+    },
+    "partner": {
+      "contactName": null,
+      "language": "en",
+      "name": "Pearl River Pacific Logistics",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "All-in: customs clearance and door delivery",
+    "signature": "Sara Thomas\nKanzara Cargo Services",
+    "styleSample": null
+  },
+  "anchor": "2026-10-27T05:46:00.000Z",
+  "clock": {
+    "deadline": "13:47 Dubai time today"
+  }
+}

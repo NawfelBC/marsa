@@ -1,0 +1,59 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "f88402900c503d431afd2232a80d6ef50a61ea98bcbcc067a200da9d131e073b",
+  "inputPreview": "{\"ask\":[\"Delivery from the port to the door, per shipment\",\"Any DG, waiting or tail-lift charges\",\"Currency and validity date\"],\"cargo\":\"18 pallets, 9,600 kg\",\"deadline\":\"17:00 Dubai time tomorrow\",\"facts\":[{\"label\":\"Mode\",\"value\":\"Road freight\"},{\"label\":\"Service\",\"value\":\"Port to door\"}],\"lane\":{\"",
+  "response": {
+    "data": {
+      "subject": "[RR-1044] Rate request: Batha to Riyadh, road freight",
+      "body": "Dear Mr. Faisal,\n\nPlease provide a rate for the following:\n- Mode: Road freight\n- Service: Port to door\n\nService needed: Saudi customs and delivery.\nDeadline: 17:00 Dubai time tomorrow.\n\nPlease share an all-in offer that shows each item:\n- Delivery from the port to the door, per shipment\n- Any DG, waiting or tail-lift charges\n- Currency and validity date\n\nBest regards,\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1044] Rate request: Batha to Riyadh, road freight\",\n  \"body\": \"Dear Mr. Faisal,\\n\\nPlease provide a rate for the following:\\n- Mode: Road freight\\n- Service: Port to door\\n\\nService needed: Saudi customs and delivery.\\nDeadline: 17:00 Dubai time tomorrow.\\n\\nPlease share an all-in offer that shows each item:\\n- Delivery from the port to the door, per shipment\\n- Any DG, waiting or tail-lift charges\\n- Currency and validity date\\n\\nBest regards,\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 857,
+    "outputTokens": 161
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:23:49.156Z",
+  "latencyMs": 1032,
+  "input": {
+    "ask": [
+      "Delivery from the port to the door, per shipment",
+      "Any DG, waiting or tail-lift charges",
+      "Currency and validity date"
+    ],
+    "cargo": "18 pallets, 9,600 kg",
+    "deadline": "{{deadline}}",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Road freight"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Riyadh",
+      "mode": "road freight",
+      "origin": "Batha",
+      "scope": "border to door"
+    },
+    "partner": {
+      "contactName": "Mr. Faisal",
+      "language": "en",
+      "name": "Najd Transport",
+      "type": "Trucker"
+    },
+    "requestRef": "[RR-n]",
+    "service": "Saudi customs and delivery",
+    "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+    "styleSample": null
+  },
+  "clock": {
+    "deadline": "17:00 Dubai time tomorrow"
+  }
+}

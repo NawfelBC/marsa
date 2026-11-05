@@ -456,8 +456,8 @@ async function draftOne(
     },
     subject: { type: 'quote', id: quoteId },
     memoryScope: { organizationId: info.id },
-    // The deadline is clock time and the reference a counter, so a person's "Get fresh rates" can never
-    // match an offline recording: the written request below goes out instead.
+    // Offline, a request no recording matches (a person's "Get fresh rates" on another lane) is the
+    // written request below; the deadline and the reference alone never cause a miss (B269).
     fallbackWhenNotRecorded: true,
     ...(deps.jobId ? { jobId: deps.jobId } : {}),
   });

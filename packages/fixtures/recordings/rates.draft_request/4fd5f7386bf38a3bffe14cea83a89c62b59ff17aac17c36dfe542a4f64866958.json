@@ -1,0 +1,79 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "4fd5f7386bf38a3bffe14cea83a89c62b59ff17aac17c36dfe542a4f64866958",
+  "inputPreview": "{\"ask\":[\"Base ocean freight per container\",\"Every surcharge by name (BAF, emergency or war-risk, DG, others)\",\"Local charges at both ends (THC, documents)\",\"Currency and validity date\",\"Transit time and routing, with any transshipment port\",\"Free days at destination (before demurrage and detention)\"",
+  "response": {
+    "data": {
+      "subject": "[RR-1001] Rate request: Jebel Ali to Nairobi, sea freight, FCL",
+      "body": "Dear Mombasa Link Cargo team, Please find the details for our upcoming shipment: Mode: Sea freight, FCL. Equipment: 1 × 40HC. Commodity: foodstuff. Gross weight: 18,000 kg. Cargo ready: Mon 2 Nov. Service: Port to door. We need the following service: All-in: customs clearance and door delivery. Please provide an all-in offer that shows each of the following items: - Base ocean freight per container - Every surcharge by name (BAF, emergency or war-risk, DG, others) - Local charges at both ends (THC, documents) - Currency and validity date - Transit time and routing, with any transshipment port - Free days at destination (before demurrage and detention) - Which legs your price includes (pickup, customs, freight, delivery). Please reply by 12:55 Dubai time today. Best regards, Bahar Freight Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1001] Rate request: Jebel Ali to Nairobi, sea freight, FCL\",\n  \"body\": \"Dear Mombasa Link Cargo team, Please find the details for our upcoming shipment: Mode: Sea freight, FCL. Equipment: 1 × 40HC. Commodity: foodstuff. Gross weight: 18,000 kg. Cargo ready: Mon 2 Nov. Service: Port to door. We need the following service: All-in: customs clearance and door delivery. Please provide an all-in offer that shows each of the following items: - Base ocean freight per container - Every surcharge by name (BAF, emergency or war-risk, DG, others) - Local charges at both ends (THC, documents) - Currency and validity date - Transit time and routing, with any transshipment port - Free days at destination (before demurrage and detention) - Which legs your price includes (pickup, customs, freight, delivery). Please reply by 12:55 Dubai time today. Best regards, Bahar Freight Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1045,
+    "outputTokens": 240
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:11:59.921Z",
+  "latencyMs": 1177,
+  "input": {
+    "ask": [
+      "Base ocean freight per container",
+      "Every surcharge by name (BAF, emergency or war-risk, DG, others)",
+      "Local charges at both ends (THC, documents)",
+      "Currency and validity date",
+      "Transit time and routing, with any transshipment port",
+      "Free days at destination (before demurrage and detention)",
+      "Which legs your price includes (pickup, customs, freight, delivery)"
+    ],
+    "cargo": "1 × 40HC, 18000 kg, foodstuff, ready 2026-11-02",
+    "deadline": "{{deadline}}",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Sea freight, FCL"
+      },
+      {
+        "label": "Equipment",
+        "value": "1 × 40HC"
+      },
+      {
+        "label": "Commodity",
+        "value": "foodstuff"
+      },
+      {
+        "label": "Gross weight",
+        "value": "18,000 kg"
+      },
+      {
+        "label": "Cargo ready",
+        "value": "Mon 2 Nov"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Nairobi",
+      "mode": "sea freight, FCL",
+      "origin": "Jebel Ali",
+      "scope": "port to door"
+    },
+    "partner": {
+      "contactName": null,
+      "language": "en",
+      "name": "Mombasa Link Cargo",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "All-in: customs clearance and door delivery",
+    "signature": "Bahar Freight Services",
+    "styleSample": null
+  },
+  "clock": {
+    "deadline": "12:55 Dubai time today"
+  }
+}

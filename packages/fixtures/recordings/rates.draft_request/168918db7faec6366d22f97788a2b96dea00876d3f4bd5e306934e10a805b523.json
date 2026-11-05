@@ -1,0 +1,88 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "168918db7faec6366d22f97788a2b96dea00876d3f4bd5e306934e10a805b523",
+  "inputPreview": "{\"ask\":[\"Delivery from the port to the door, per container\",\"Any DG, waiting or tail-lift charges\",\"Currency and validity date\"],\"cargo\":\"2 × 20ft, 160 pieces, 34800 kg, paint, ready 2026-11-01\",\"deadline\":\"13:47 Dubai time today\",\"facts\":[{\"label\":\"Mode\",\"value\":\"Sea freight, FCL\"},{\"label\":\"Equipm",
+  "response": {
+    "data": {
+      "subject": "[RR-1002] Rate request: Jebel Ali to Rotterdam, sea freight, FCL",
+      "body": "Dear Maas Cargo Partners team, Please provide your best rates for the following shipment: - Mode: Sea freight, FCL - Equipment: 2 × 20ft - Commodity: paint - Packages: 160 drums - Gross weight: 34,800 kg - Dangerous goods: Class 3, UN1263, packing group III - Incoterm: DAP - Cargo ready: Sun 1 Nov - Service: Port to door. Service needed: Delivery from the port of Rotterdam to the consignee's door, after discharge. Deadline: 13:47 Dubai time today. Please provide an all-in offer that shows each item: - Delivery from the port to the door, per container - Any DG, waiting or tail-lift charges - Currency and validity date. Sara Thomas Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1002] Rate request: Jebel Ali to Rotterdam, sea freight, FCL\",\n  \"body\": \"Dear Maas Cargo Partners team, Please provide your best rates for the following shipment: - Mode: Sea freight, FCL - Equipment: 2 × 20ft - Commodity: paint - Packages: 160 drums - Gross weight: 34,800 kg - Dangerous goods: Class 3, UN1263, packing group III - Incoterm: DAP - Cargo ready: Sun 1 Nov - Service: Port to door. Service needed: Delivery from the port of Rotterdam to the consignee's door, after discharge. Deadline: 13:47 Dubai time today. Please provide an all-in offer that shows each item: - Delivery from the port to the door, per container - Any DG, waiting or tail-lift charges - Currency and validity date. Sara Thomas Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1160,
+    "outputTokens": 218
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:59:47.530Z",
+  "latencyMs": 1170,
+  "input": {
+    "ask": [
+      "Delivery from the port to the door, per container",
+      "Any DG, waiting or tail-lift charges",
+      "Currency and validity date"
+    ],
+    "cargo": "2 × 20ft, 160 pieces, 34800 kg, paint, ready 2026-11-01",
+    "deadline": "{{deadline}}",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Sea freight, FCL"
+      },
+      {
+        "label": "Equipment",
+        "value": "2 × 20ft"
+      },
+      {
+        "label": "Commodity",
+        "value": "paint"
+      },
+      {
+        "label": "Packages",
+        "value": "160 drums"
+      },
+      {
+        "label": "Gross weight",
+        "value": "34,800 kg"
+      },
+      {
+        "label": "Dangerous goods",
+        "value": "Class 3, UN1263, packing group III"
+      },
+      {
+        "label": "Incoterm",
+        "value": "DAP"
+      },
+      {
+        "label": "Cargo ready",
+        "value": "{{day+5}}"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Rotterdam",
+      "mode": "sea freight, FCL",
+      "origin": "Jebel Ali",
+      "scope": "port to door"
+    },
+    "partner": {
+      "contactName": null,
+      "language": "en",
+      "name": "Maas Cargo Partners",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "Delivery from the port of Rotterdam to the consignee's door, after discharge",
+    "signature": "Sara Thomas\nKanzara Cargo Services",
+    "styleSample": null
+  },
+  "anchor": "2026-10-27T05:46:00.000Z",
+  "clock": {
+    "deadline": "13:47 Dubai time today"
+  }
+}

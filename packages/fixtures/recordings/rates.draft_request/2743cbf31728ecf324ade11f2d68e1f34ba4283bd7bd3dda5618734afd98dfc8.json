@@ -1,0 +1,59 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "2743cbf31728ecf324ade11f2d68e1f34ba4283bd7bd3dda5618734afd98dfc8",
+  "inputPreview": "{\"ask\":[\"Pickup and export customs, per container or per shipment\",\"Any DG or waiting charges\",\"Currency and validity date\"],\"cargo\":\"8 pallets, 1,200 kg\",\"deadline\":\"10:00 Dubai time tomorrow\",\"facts\":[{\"label\":\"Mode\",\"value\":\"Air freight\"},{\"label\":\"Service\",\"value\":\"Port to door\"}],\"lane\":{\"desti",
+  "response": {
+    "data": {
+      "subject": "[RR-1049] Rate request: Dongguan factory to Shenzhen airport, air freight",
+      "body": "Dear Mr. Wang,\n\nPlease provide rates for the following shipment.\n\nFacts:\n- Mode: Air freight\n- Service: Port to door\n\nCargo: 8 pallets, 1,200 kg\nService needed: pickup and export customs\nDeadline: 10:00 Dubai time tomorrow\n\nPlease provide an all-in offer that shows each item:\n- Pickup and export customs, per container or per shipment\n- Any DG or waiting charges\n- Currency and validity date\n\nBest regards,\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1049] Rate request: Dongguan factory to Shenzhen airport, air freight\",\n  \"body\": \"Dear Mr. Wang,\\n\\nPlease provide rates for the following shipment.\\n\\nFacts:\\n- Mode: Air freight\\n- Service: Port to door\\n\\nCargo: 8 pallets, 1,200 kg\\nService needed: pickup and export customs\\nDeadline: 10:00 Dubai time tomorrow\\n\\nPlease provide an all-in offer that shows each item:\\n- Pickup and export customs, per container or per shipment\\n- Any DG or waiting charges\\n- Currency and validity date\\n\\nBest regards,\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 855,
+    "outputTokens": 179
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:23:56.615Z",
+  "latencyMs": 1272,
+  "input": {
+    "ask": [
+      "Pickup and export customs, per container or per shipment",
+      "Any DG or waiting charges",
+      "Currency and validity date"
+    ],
+    "cargo": "8 pallets, 1,200 kg",
+    "deadline": "{{deadline}}",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Air freight"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Shenzhen airport",
+      "mode": "air freight",
+      "origin": "Dongguan factory",
+      "scope": "door to airport"
+    },
+    "partner": {
+      "contactName": "Mr. Wang",
+      "language": "en",
+      "name": "Sino Bridge Logistics",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "pickup and export customs",
+    "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+    "styleSample": null
+  },
+  "clock": {
+    "deadline": "10:00 Dubai time tomorrow"
+  }
+}

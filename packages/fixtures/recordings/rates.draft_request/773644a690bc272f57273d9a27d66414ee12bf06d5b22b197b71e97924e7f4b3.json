@@ -1,0 +1,59 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "773644a690bc272f57273d9a27d66414ee12bf06d5b22b197b71e97924e7f4b3",
+  "inputPreview": "{\"ask\":[\"Delivery from the airport to the door, per shipment\",\"Any DG, waiting or tail-lift charges\",\"Currency and validity date\"],\"cargo\":\"4 cartons, 60 kg\",\"deadline\":\"13:00 Dubai time today\",\"facts\":[{\"label\":\"Mode\",\"value\":\"Air freight\"},{\"label\":\"Service\",\"value\":\"Port to door\"}],\"lane\":{\"desti",
+  "response": {
+    "data": {
+      "subject": "[RR-1054] Rate request: Tashkent airport to Tashkent city, air freight",
+      "body": "Dear Mr. Rustam,\n\nPlease provide rates for the following shipment:\n- Mode: Air freight\n- Service: Port to door\n\nService needed: customs clearance and delivery.\nDeadline: 13:00 Dubai time today.\n\nPlease provide an all-in offer that shows each item:\n- Delivery from the airport to the door, per shipment\n- Any DG, waiting or tail-lift charges\n- Currency and validity date\n\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1054] Rate request: Tashkent airport to Tashkent city, air freight\",\n  \"body\": \"Dear Mr. Rustam,\\n\\nPlease provide rates for the following shipment:\\n- Mode: Air freight\\n- Service: Port to door\\n\\nService needed: customs clearance and delivery.\\nDeadline: 13:00 Dubai time today.\\n\\nPlease provide an all-in offer that shows each item:\\n- Delivery from the airport to the door, per shipment\\n- Any DG, waiting or tail-lift charges\\n- Currency and validity date\\n\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 860,
+    "outputTokens": 161
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:24:04.096Z",
+  "latencyMs": 1171,
+  "input": {
+    "ask": [
+      "Delivery from the airport to the door, per shipment",
+      "Any DG, waiting or tail-lift charges",
+      "Currency and validity date"
+    ],
+    "cargo": "4 cartons, 60 kg",
+    "deadline": "{{deadline}}",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Air freight"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Tashkent city",
+      "mode": "air freight",
+      "origin": "Tashkent airport",
+      "scope": "airport to door"
+    },
+    "partner": {
+      "contactName": "Mr. Rustam",
+      "language": "en",
+      "name": "Silk Route Cargo Link",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "customs clearance and delivery",
+    "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+    "styleSample": null
+  },
+  "clock": {
+    "deadline": "13:00 Dubai time today"
+  }
+}

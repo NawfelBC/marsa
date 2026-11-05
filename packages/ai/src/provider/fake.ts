@@ -1,6 +1,7 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { fixtureKey, normalizeForFixture, shiftAnswerDates } from '../hash';
+import { CANONICAL_ANCHOR, anchorNow } from '@marsa/core/anchor';
+import { CLOCK_FIELDS, fixtureKey, normalizeForFixture, shiftAnswerDates, shiftWrittenDates } from '../hash';
 import {
   LlmError,
   type EmbedRequest,
@@ -34,6 +35,51 @@ export interface Recording {
   input?: unknown;
   /** The demo anchor the answer was recorded on (since M13): replay moves its dates by the difference. */
   anchor?: string;
+  /** The clock words the input had (`CLOCK_FIELDS`), hashed as placeholders: replay puts the current ones in. */
+  clock?: Record<string, string>;
+}
+
+function clockOf(input: unknown): Record<string, string> {
+  if (!input || typeof input !== 'object') return {};
+  const fields = input as Record<string, unknown>;
+  return Object.fromEntries(
+    CLOCK_FIELDS.flatMap((f) => (typeof fields[f] === 'string' ? [[f, fields[f]]] : [])),
+  );
+}
+
+/** A stored input without attachment sizes: inputs recorded before B267 kept them, and they change with the file. */
+function withoutSizes(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutSizes);
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).flatMap(([k, v]) => (k === 'sizeBytes' ? [] : [[k, withoutSizes(v)]])),
+    );
+  return value;
+}
+
+/** Every string in `value` with `from` replaced by `to`. */
+function replaceText(value: unknown, from: string, to: string): unknown {
+  if (typeof value === 'string') return value.split(from).join(to);
+  if (Array.isArray(value)) return value.map((v) => replaceText(v, from, to));
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, replaceText(v, from, to)]));
+  return value;
+}
+
+/**
+ * The recorded answer with the current clock words where it quotes the recorded ones, or null when it
+ * does not quote one that changed (it would then tell the reader a stale deadline).
+ */
+function withCurrentClock(data: unknown, recorded: Record<string, string>, input: unknown): unknown {
+  const current = clockOf(input);
+  let out = data;
+  for (const [field, then] of Object.entries(recorded)) {
+    const now = current[field];
+    if (now === undefined || now === then) continue;
+    if (!JSON.stringify(out).includes(JSON.stringify(then).slice(1, -1))) return null;
+    out = replaceText(out, then, now);
+  }
+  return out;
 }
 
 export class FixtureMissingError extends Error {
@@ -50,6 +96,8 @@ export class FixtureMissingError extends Error {
 export interface FixtureStore {
   get(promptKey: string, key: string): Promise<Recording | null>;
   put(recording: Recording): Promise<void>;
+  /** Every recording of a prompt: the last resort for a file rendered on the reset day (B269). */
+  list?(promptKey: string): Promise<Recording[]>;
 }
 
 /** Recordings on disk: <dir>/<promptKey>/<key>.json (packages/fixtures/recordings). */
@@ -73,6 +121,27 @@ export class DirectoryFixtureStore implements FixtureStore {
     const path = this.path(recording.promptKey, recording.key);
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, `${JSON.stringify(recording, null, 2)}\n`);
+    this.listed.delete(recording.promptKey);
+  }
+
+  private readonly listed = new Map<string, Promise<Recording[]>>();
+
+  list(promptKey: string): Promise<Recording[]> {
+    const folder = dirname(this.path(promptKey, 'x'));
+    let all = this.listed.get(promptKey);
+    if (!all) {
+      all = readdir(folder)
+        .catch(() => [] as string[])
+        .then((files) =>
+          Promise.all(
+            files
+              .filter((f) => f.endsWith('.json'))
+              .map(async (f) => JSON.parse(await readFile(join(folder, f), 'utf8')) as Recording),
+          ),
+        );
+      this.listed.set(promptKey, all);
+    }
+    return all;
   }
 }
 
@@ -83,6 +152,9 @@ export class MemoryFixtureStore implements FixtureStore {
   }
   async put(recording: Recording) {
     this.recordings.set(`${recording.promptKey}/${recording.key}`, recording);
+  }
+  async list(promptKey: string) {
+    return [...this.recordings.values()].filter((r) => r.promptKey === promptKey);
   }
 }
 
@@ -242,10 +314,52 @@ export class FakeLlmProvider implements LlmProvider {
       anchor: meta.anchor ?? null,
       legacy: true,
     });
-    const stored = async () =>
-      (await this.options.store.get(meta.promptKey, key)) ??
-      (sizedKey !== key ? await this.options.store.get(meta.promptKey, sizedKey) : null) ??
-      (legacyKey !== key ? await this.options.store.get(meta.promptKey, legacyKey) : null);
+    // Recordings are made on the canonical anchor. A demo reset on another day writes its emails and
+    // documents with that day's dates ("Cargo ready: Sun 29 Nov"), which are hashed as written, so the
+    // key with them moved back to the canonical day finds the recording too.
+    const resetDays = meta.anchor
+      ? Math.round((meta.anchor.getTime() - anchorNow(CANONICAL_ANCHOR).getTime()) / 86_400_000)
+      : 0;
+    const templatedKey =
+      resetDays !== 0 && meta.anchor
+        ? fixtureKey({
+            promptKey: meta.promptKey,
+            promptVersion: meta.promptVersion,
+            input: shiftWrittenDates(meta.input, -resetDays, meta.anchor),
+            fileShas: fileShas(req.parts),
+            anchor: meta.anchor,
+          })
+        : key;
+    // `written`: found with the written dates moved, so the answer's quotes of them move too.
+    const keys: Array<[string, boolean]> = [
+      [key, false],
+      [sizedKey, false],
+      [legacyKey, false],
+      [templatedKey, true],
+    ];
+    const stored = async () => {
+      const tried = new Set<string>();
+      for (const [k, written] of keys) {
+        if (tried.has(k)) continue;
+        tried.add(k);
+        const recording = await this.options.store.get(meta.promptKey, k);
+        if (recording) return { recording, written };
+      }
+      // An attachment rendered on the reset day ("Valid until {{date+30}}") has other bytes and size, so no
+      // key with its sha (or its size, for recordings before B267) matches: the one recording made on a
+      // demo day whose input was the same once the dates are moved back, if exactly one.
+      if (resetDays === 0 || !meta.anchor || !this.options.store.list) return null;
+      const moved = JSON.stringify(
+        normalizeForFixture(shiftWrittenDates(meta.input, -resetDays, meta.anchor), meta.anchor),
+      );
+      const same = (await this.options.store.list(meta.promptKey)).filter(
+        (r) =>
+          r.promptVersion === meta.promptVersion &&
+          r.anchor &&
+          JSON.stringify(withoutSizes(r.input)) === moved,
+      );
+      return same.length === 1 ? { recording: same[0]!, written: true } : null;
+    };
     const existing = this.options.mode === 'record' && this.options.onlyMissing ? await stored() : null;
     if (this.options.mode === 'record' && !existing) {
       if (!this.options.delegate) throw new Error('Record mode needs a real provider');
@@ -262,18 +376,29 @@ export class FakeLlmProvider implements LlmProvider {
         latencyMs: result.latencyMs,
         input: normalizeForFixture(meta.input, meta.anchor ?? null),
         ...(meta.anchor ? { anchor: meta.anchor.toISOString() } : {}),
+        ...(Object.keys(clockOf(meta.input)).length ? { clock: clockOf(meta.input) } : {}),
       });
       return result;
     }
 
-    const recording = await stored();
+    const hit = await stored();
+    const found = hit?.recording;
+    const clocked = found?.clock ? withCurrentClock(found.response.data, found.clock, meta.input) : null;
+    const recording = found?.clock && clocked === null ? null : found;
     if (recording) {
       // Recorded on another anchor (a demo reset on another day): its dates move by the days between.
       const days =
         recording.anchor && meta.anchor
           ? Math.round((meta.anchor.getTime() - new Date(recording.anchor).getTime()) / 86_400_000)
           : 0;
-      const data = shiftAnswerDates(recording.response.data, days, new Date(recording.anchor ?? Date.now()));
+      const answer = clocked ?? recording.response.data;
+      const data = shiftAnswerDates(
+        answer,
+        days,
+        new Date(recording.anchor ?? Date.now()),
+        null,
+        hit?.written ?? false,
+      );
       if (this.options.replayPacing) {
         const wait = pacedLatency(recording.latencyMs, this.options.replayPacing);
         await new Promise((r) => setTimeout(r, wait));
@@ -281,7 +406,11 @@ export class FakeLlmProvider implements LlmProvider {
       return {
         data,
         rawText:
-          days === 0 ? recording.response.rawText : typeof data === 'string' ? data : JSON.stringify(data),
+          days === 0 && answer === recording.response.data
+            ? recording.response.rawText
+            : typeof data === 'string'
+              ? data
+              : JSON.stringify(data),
         usage: recording.usage,
         model: `fake:${recording.model}`,
         finishReason: 'STOP',

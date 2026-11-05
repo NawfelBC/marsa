@@ -167,4 +167,188 @@ describe('replay on another demo day (D21)', () => {
     const later = await replay.generateStructured(at('2026-11-26T05:46:00Z', '2026-11-26 (Thursday)'));
     expect(later.data).toMatchObject({ reference: '2026-11-27' });
   });
+
+  it("finds a demo email rendered with the reset day's dates, which are hashed as written", async () => {
+    const store = new MemoryFixtureStore();
+    const recorder = new FakeLlmProvider({ mode: 'record', store, delegate: real });
+    // Received the day before the anchor (a Monday on every anchor used here), as the hash already
+    // writes relative to the anchor: the fallback must not move it again.
+    const email = (anchor: string, bodyText: string) => {
+      const received = new Date(Date.parse(anchor) - 86_400_000).toISOString().slice(0, 10);
+      const input = { bodyText, messageDate: `${received} (Monday)` };
+      return {
+        ...req(input),
+        meta: { promptKey: 'message.classify', promptVersion: 1, input, anchor: new Date(anchor) },
+      };
+    };
+    // Recorded on the canonical anchor (Tue 27 Oct, 09:46 Dubai); the email says "today + 5".
+    await recorder.generateStructured(email('2026-10-27T05:46:00Z', 'Cargo ready: Sun 1 Nov'));
+    await recorder.generateStructured(email('2026-10-27T05:46:00Z', 'Invoice date 27 October 2026'));
+    const replay = new FakeLlmProvider({ mode: 'replay', store });
+    for (const [anchor, body] of [
+      ['2026-11-24T05:46:00Z', 'Cargo ready: Sun 29 Nov'],
+      ['2026-09-29T05:46:00Z', 'Cargo ready: Sun 4 Oct'],
+      // A fixed document's date does not move with the demo and is still found as written.
+      ['2026-11-24T05:46:00Z', 'Invoice date 27 October 2026'],
+    ] as const) {
+      await expect(replay.generateStructured(email(anchor, body))).resolves.toMatchObject({
+        data: realAnswer,
+      });
+    }
+    // Any other date is a different email.
+    await expect(
+      replay.generateStructured(email('2026-11-24T05:46:00Z', 'Cargo ready: Mon 30 Nov')),
+    ).rejects.toBeInstanceOf(FixtureMissingError);
+  });
+
+  it('moves the evidence of a templated email with it: the quote and the value it backs', async () => {
+    const store = new MemoryFixtureStore();
+    const extracted = (quote: string, value: string) => ({
+      readyDate: { value, source: { quote }, confidence: 0.9 },
+    });
+    const extraction = (anchor: string, bodyText: string) => ({
+      ...req({ bodyText }),
+      meta: {
+        promptKey: 'quote.extract_request',
+        promptVersion: 1,
+        input: { bodyText },
+        anchor: new Date(anchor),
+      },
+    });
+    await new FakeLlmProvider({
+      mode: 'record',
+      store,
+      delegate: {
+        ...real,
+        generateStructured: async () => ({
+          ...(await real.generateStructured(req({}))),
+          data: extracted('Cargo ready: Sun 1 Nov', '2026-11-01'),
+        }),
+      },
+    }).generateStructured(extraction('2026-10-27T05:46:00Z', 'Cargo ready: Sun 1 Nov'));
+    const replay = new FakeLlmProvider({ mode: 'replay', store });
+    // Rendered on the shifted day, the email and so its quote say 29 Nov.
+    const later = await replay.generateStructured(
+      extraction('2026-11-24T05:46:00Z', 'Cargo ready: Sun 29 Nov'),
+    );
+    expect(later.data).toEqual(extracted('Cargo ready: Sun 29 Nov', '2026-11-29'));
+    // Found by its exact key, a document's date stays as the source says.
+    const same = await replay.generateStructured(
+      extraction('2026-11-24T05:46:00Z', 'Cargo ready: Sun 1 Nov'),
+    );
+    expect(same.data).toEqual(extracted('Cargo ready: Sun 1 Nov', '2026-11-01'));
+  });
+
+  it('finds the recording of a reply whose attachment was rendered on the reset day (other bytes)', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'marsa-rendered-'));
+    dirs.push(dir);
+    const store = new DirectoryFixtureStore(dir);
+    const withFile = (anchor: string, sha: string, bodyText = 'Please find our rate sheet attached.') => ({
+      ...req({ bodyText }),
+      parts: [
+        { text: 't' },
+        {
+          file: {
+            fileId: 'f',
+            sha256: sha,
+            mimeType: 'application/pdf',
+            bytes: async () => new Uint8Array(),
+          },
+        },
+      ],
+      meta: {
+        promptKey: 'message.classify',
+        promptVersion: 1,
+        input: { bodyText, attachments: [{ filename: 'rates.pdf', sizeBytes: sha.length }] },
+        anchor: new Date(anchor),
+      },
+    });
+    await new FakeLlmProvider({ mode: 'record', store, delegate: real }).generateStructured(
+      withFile('2026-10-27T05:46:00Z', 'sha-canonical'),
+    );
+    // Recorded before B267, the stored input kept the size, which changes with the rendered file.
+    const [recorded] = await store.list('message.classify');
+    const input = recorded!.input as { attachments: Array<Record<string, unknown>> };
+    await store.put({
+      ...recorded!,
+      input: { ...input, attachments: [{ ...input.attachments[0], sizeBytes: 13 }] },
+    });
+    const replay = new FakeLlmProvider({ mode: 'replay', store });
+    await expect(
+      replay.generateStructured(withFile('2026-11-24T05:46:00Z', 'sha-rendered-later')),
+    ).resolves.toMatchObject({ data: realAnswer });
+    // The classification gets no file, only the attachment's name: the old key had its size.
+    const { parts: _parts, ...noFile } = withFile('2026-11-24T05:46:00Z', 'sha-rendered-later');
+    await expect(replay.generateStructured({ ...noFile, parts: [{ text: 't' }] })).resolves.toMatchObject({
+      data: realAnswer,
+    });
+    // On the recordings' own day another file is another file.
+    await expect(
+      replay.generateStructured(withFile('2026-10-27T05:46:00Z', 'sha-other')),
+    ).rejects.toBeInstanceOf(FixtureMissingError);
+    // Another message is not matched, and two recordings of the same message are ambiguous.
+    await expect(
+      replay.generateStructured(withFile('2026-11-24T05:46:00Z', 'sha-x', 'Another reply.')),
+    ).rejects.toBeInstanceOf(FixtureMissingError);
+    await new FakeLlmProvider({ mode: 'record', store, delegate: real }).generateStructured(
+      withFile('2026-10-27T05:46:00Z', 'sha-second-canonical'),
+    );
+    await expect(
+      new FakeLlmProvider({ mode: 'replay', store }).generateStructured(
+        withFile('2026-11-24T05:46:00Z', 'sha-y'),
+      ),
+    ).rejects.toBeInstanceOf(FixtureMissingError);
+  });
+
+  it('puts the current deadline words where the recorded draft quotes the recorded ones', async () => {
+    const store = new MemoryFixtureStore();
+    const draft = (deadline: string) => ({ subject: 'Rate request', body: `Please reply by ${deadline}.` });
+    const drafting = (deadline: string, answer: unknown = draft(deadline)) => ({
+      ...req({ deadline }),
+      meta: {
+        promptKey: 'rates.draft_request',
+        promptVersion: 1,
+        input: { deadline, partner: 'Eastgate' },
+        anchor: new Date('2026-10-27T05:46:00Z'),
+      },
+      answer,
+    });
+    const recordWith = async (deadline: string, answer: unknown) => {
+      const { answer: data, ...request } = drafting(deadline, answer);
+      await new FakeLlmProvider({
+        mode: 'record',
+        store,
+        delegate: {
+          ...real,
+          generateStructured: async () => ({ ...(await real.generateStructured(req({}))), data }),
+        },
+      }).generateStructured(request);
+    };
+    await recordWith('13:47 Dubai time today', draft('13:47 Dubai time today'));
+    const replay = new FakeLlmProvider({ mode: 'replay', store });
+    const { answer: _a, ...later } = drafting('07:31 Dubai time tomorrow');
+    const result = await replay.generateStructured(later);
+    expect(result.data).toEqual(draft('07:31 Dubai time tomorrow'));
+    expect(JSON.parse(result.rawText)).toEqual(draft('07:31 Dubai time tomorrow'));
+    // The Arabic form is one field too: replaced whole.
+    const { answer: _b, ...arabic } = drafting('13:00 بتوقيت دبي غداً');
+    expect((await replay.generateStructured(arabic)).data).toEqual(draft('13:00 بتوقيت دبي غداً'));
+
+    // A recorded draft that does not quote its deadline would tell suppliers a stale one: not replayed.
+    const other = new MemoryFixtureStore();
+    await new FakeLlmProvider({
+      mode: 'record',
+      store: other,
+      delegate: {
+        ...real,
+        generateStructured: async () => ({
+          ...(await real.generateStructured(req({}))),
+          data: { subject: 'Rate request', body: 'Please reply by early afternoon.' },
+        }),
+      },
+    }).generateStructured(drafting('13:47 Dubai time today'));
+    await expect(
+      new FakeLlmProvider({ mode: 'replay', store: other }).generateStructured(later),
+    ).rejects.toBeInstanceOf(FixtureMissingError);
+  });
 });

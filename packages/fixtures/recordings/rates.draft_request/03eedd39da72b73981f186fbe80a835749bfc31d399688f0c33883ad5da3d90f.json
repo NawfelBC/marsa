@@ -1,0 +1,59 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "03eedd39da72b73981f186fbe80a835749bfc31d399688f0c33883ad5da3d90f",
+  "inputPreview": "{\"ask\":[\"Delivery from the airport to the door, per shipment\",\"Any DG, waiting or tail-lift charges\",\"Currency and validity date\"],\"cargo\":\"6 cartons, 140 kg\",\"deadline\":\"12:00 Dubai time Thursday\",\"facts\":[{\"label\":\"Mode\",\"value\":\"Air freight\"},{\"label\":\"Service\",\"value\":\"Port to door\"}],\"lane\":{\"d",
+  "response": {
+    "data": {
+      "subject": "[RR-1046] Rate request: Almaty airport to Almaty city, air freight",
+      "body": "Dear Ms. Aigerim,\n\nCould you please provide a rate for the following:\n- Mode: Air freight\n- Service: Port to door\n\nService needed: customs clearance and delivery\nDeadline: 12:00 Dubai time Thursday\n\nPlease provide an all-in offer that shows each item:\n- Delivery from the airport to the door, per shipment\n- Any DG, waiting or tail-lift charges\n- Currency and validity date\n\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1046] Rate request: Almaty airport to Almaty city, air freight\",\n  \"body\": \"Dear Ms. Aigerim,\\n\\nCould you please provide a rate for the following:\\n- Mode: Air freight\\n- Service: Port to door\\n\\nService needed: customs clearance and delivery\\nDeadline: 12:00 Dubai time Thursday\\n\\nPlease provide an all-in offer that shows each item:\\n- Delivery from the airport to the door, per shipment\\n- Any DG, waiting or tail-lift charges\\n- Currency and validity date\\n\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 859,
+    "outputTokens": 165
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:23:52.266Z",
+  "latencyMs": 1163,
+  "input": {
+    "ask": [
+      "Delivery from the airport to the door, per shipment",
+      "Any DG, waiting or tail-lift charges",
+      "Currency and validity date"
+    ],
+    "cargo": "6 cartons, 140 kg",
+    "deadline": "{{deadline}}",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Air freight"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Almaty city",
+      "mode": "air freight",
+      "origin": "Almaty airport",
+      "scope": "airport to door"
+    },
+    "partner": {
+      "contactName": "Ms. Aigerim",
+      "language": "en",
+      "name": "Steppe Logistics",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "customs clearance and delivery",
+    "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+    "styleSample": null
+  },
+  "clock": {
+    "deadline": "12:00 Dubai time Thursday"
+  }
+}

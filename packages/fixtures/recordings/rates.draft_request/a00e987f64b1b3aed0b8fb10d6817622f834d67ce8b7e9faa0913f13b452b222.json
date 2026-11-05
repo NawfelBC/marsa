@@ -1,0 +1,91 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "a00e987f64b1b3aed0b8fb10d6817622f834d67ce8b7e9faa0913f13b452b222",
+  "inputPreview": "{\"ask\":[\"Base ocean freight per container\",\"Every surcharge by name (BAF, emergency or war-risk, DG, others)\",\"Local charges at both ends (THC, documents)\",\"Currency and validity date\",\"Transit time and routing, with any transshipment port\",\"Free days at destination (before demurrage and detention)\"",
+  "response": {
+    "data": {
+      "subject": "[RR-1001] Rate request: Jebel Ali to Rotterdam, sea freight, FCL",
+      "body": "Dear Blue Harbour Lines team, Please quote for the following shipment: - Mode: Sea freight, FCL - Equipment: 2 × 20ft - Commodity: paint - Packages: 160 drums - Gross weight: 34,800 kg - Dangerous goods: Class 3, UN1263, packing group III - Incoterm: DAP - Cargo ready: Wed 28 Oct - Service: Port to port. Service needed: Sea freight Jebel Ali to Rotterdam, port to port (the rest is arranged separately). Deadline: 12:55 Dubai time today. Please provide an all-in offer that shows each item: - Base ocean freight per container - Every surcharge by name (BAF, emergency or war-risk, DG, others) - Local charges at both ends (THC, documents) - Currency and validity date - Transit time and routing, with any transshipment port - Free days at destination (before demurrage and detention) - Whether you accept this DG class on this routing. Arwa Logistics",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1001] Rate request: Jebel Ali to Rotterdam, sea freight, FCL\",\n  \"body\": \"Dear Blue Harbour Lines team, Please quote for the following shipment: - Mode: Sea freight, FCL - Equipment: 2 × 20ft - Commodity: paint - Packages: 160 drums - Gross weight: 34,800 kg - Dangerous goods: Class 3, UN1263, packing group III - Incoterm: DAP - Cargo ready: Wed 28 Oct - Service: Port to port. Service needed: Sea freight Jebel Ali to Rotterdam, port to port (the rest is arranged separately). Deadline: 12:55 Dubai time today. Please provide an all-in offer that shows each item: - Base ocean freight per container - Every surcharge by name (BAF, emergency or war-risk, DG, others) - Local charges at both ends (THC, documents) - Currency and validity date - Transit time and routing, with any transshipment port - Free days at destination (before demurrage and detention) - Whether you accept this DG class on this routing. Arwa Logistics\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1137,
+    "outputTokens": 263
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-04T20:32:32.034Z",
+  "latencyMs": 1397,
+  "input": {
+    "ask": [
+      "Base ocean freight per container",
+      "Every surcharge by name (BAF, emergency or war-risk, DG, others)",
+      "Local charges at both ends (THC, documents)",
+      "Currency and validity date",
+      "Transit time and routing, with any transshipment port",
+      "Free days at destination (before demurrage and detention)",
+      "Whether you accept this DG class on this routing"
+    ],
+    "cargo": "2 × 20ft, 160 pieces, 34800 kg, paint, ready 2026-10-28",
+    "deadline": "{{deadline}}",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Sea freight, FCL"
+      },
+      {
+        "label": "Equipment",
+        "value": "2 × 20ft"
+      },
+      {
+        "label": "Commodity",
+        "value": "paint"
+      },
+      {
+        "label": "Packages",
+        "value": "160 drums"
+      },
+      {
+        "label": "Gross weight",
+        "value": "34,800 kg"
+      },
+      {
+        "label": "Dangerous goods",
+        "value": "Class 3, UN1263, packing group III"
+      },
+      {
+        "label": "Incoterm",
+        "value": "DAP"
+      },
+      {
+        "label": "Cargo ready",
+        "value": "Wed 28 Oct"
+      },
+      {
+        "label": "Service",
+        "value": "Port to port"
+      }
+    ],
+    "lane": {
+      "destination": "Rotterdam",
+      "mode": "sea freight, FCL",
+      "origin": "Jebel Ali",
+      "scope": "port to port"
+    },
+    "partner": {
+      "contactName": null,
+      "language": "en",
+      "name": "Blue Harbour Lines",
+      "type": "NVOCC"
+    },
+    "requestRef": "[RR-n]",
+    "service": "Sea freight Jebel Ali to Rotterdam, port to port (the rest is arranged separately)",
+    "signature": "Arwa Logistics",
+    "styleSample": null
+  },
+  "clock": {
+    "deadline": "12:55 Dubai time today"
+  }
+}

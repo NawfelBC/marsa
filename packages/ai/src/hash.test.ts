@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { embedFixtureKey } from '@marsa/db';
-import { fixtureKey, normalizeForFixture, shiftAnswerDates } from './hash';
+import { fixtureKey, normalizeForFixture, shiftAnswerDates, shiftWrittenDates } from './hash';
 
 const anchor = new Date('2026-10-27T05:46:00Z');
 
@@ -56,6 +56,52 @@ describe('fixture keys (06 §4, D21)', () => {
       attachmentsText: 'Date 27 October 2026',
     });
     expect(normalizeForFixture(before, anchor, true)).toEqual(before);
+  });
+
+  it('moves only the dates in what a customer or document wrote, for the templated-email key', () => {
+    const input = {
+      bodyText: 'Cargo ready: Sun 29 Nov, valid until 24 December 2026',
+      attachments: [{ pageText: 'Valid until Thu 24 Dec' }],
+      keyDate: 'Sun 29 Nov',
+      ready: '2026-11-29',
+    };
+    expect(shiftWrittenDates(input, -28, new Date('2026-11-24T05:46:00Z'))).toEqual({
+      bodyText: 'Cargo ready: Sun 1 Nov, valid until 26 November 2026',
+      attachments: [{ pageText: 'Valid until Thu 26 Nov' }],
+      keyDate: 'Sun 29 Nov',
+      ready: '2026-11-29',
+    });
+    // ISO dates inside code's text move too; a value that is a date alone is already anchor-relative.
+    expect(
+      shiftWrittenDates(
+        {
+          cargo: '2 × 20ft, paint, ready 2026-11-29',
+          ready: '2026-11-29',
+          messageDate: '2026-11-23 (Monday)',
+        },
+        -28,
+        new Date('2026-11-24T05:46:00Z'),
+      ),
+    ).toEqual({
+      cargo: '2 × 20ft, paint, ready 2026-11-01',
+      ready: '2026-11-29',
+      messageDate: '2026-11-23 (Monday)',
+    });
+    expect(shiftWrittenDates(input, 0, anchor)).toBe(input);
+  });
+
+  it('hashes clock words as a placeholder, so a demo run at another time of day finds the draft', () => {
+    const at = (deadline: string) =>
+      fixtureKey({ promptKey: 'k', promptVersion: 1, input: { deadline, partner: 'x' }, anchor });
+    expect(at('13:47 Dubai time today')).toBe(at('07:31 Dubai time tomorrow'));
+    expect(at('13:47 Dubai time today')).toBe(at('13:00 بتوقيت دبي غداً'));
+    expect(normalizeForFixture({ deadline: '13:47 Dubai time today' }, anchor)).toEqual({
+      deadline: '{{deadline}}',
+    });
+    // Recordings made before keep their key (found by the legacy key).
+    expect(normalizeForFixture({ deadline: '13:47 Dubai time today' }, anchor, true)).toEqual({
+      deadline: '13:47 Dubai time today',
+    });
   });
 
   it('moves the dates of a recorded answer by whole days, leaving everything else', () => {

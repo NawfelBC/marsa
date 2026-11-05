@@ -1,0 +1,59 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "a516ae96ea419fe7706e0f0977e3da2ac74f5c9661739917e1dda78ab3aa6362",
+  "inputPreview": "{\"ask\":[\"Delivery from the port to the door, per shipment\",\"Any DG, waiting or tail-lift charges\",\"Currency and validity date\"],\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg, arriving Mombasa 9 Nov\",\"deadline\":\"14:00 Dubai time today\",\"facts\":[{\"label\":\"Mode\",\"value\":\"Sea freight, FCL\"},{\"label\":\"Service\"",
+  "response": {
+    "data": {
+      "subject": "[RR-1042] Rate request: Mombasa to Nairobi, sea freight, FCL",
+      "body": "Dear Mr. Otieno,\n\nPlease provide a rate for the following:\n- Mode: Sea freight, FCL\n- Service: Port to door\n\nService needed: customs clearance and door delivery\nDeadline: 14:00 Dubai time today\n\nPlease provide an all-in offer that shows each item:\n- Delivery from the port to the door, per shipment\n- Any DG, waiting or tail-lift charges\n- Currency and validity date\n\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1042] Rate request: Mombasa to Nairobi, sea freight, FCL\",\n  \"body\": \"Dear Mr. Otieno,\\n\\nPlease provide a rate for the following:\\n- Mode: Sea freight, FCL\\n- Service: Port to door\\n\\nService needed: customs clearance and door delivery\\nDeadline: 14:00 Dubai time today\\n\\nPlease provide an all-in offer that shows each item:\\n- Delivery from the port to the door, per shipment\\n- Any DG, waiting or tail-lift charges\\n- Currency and validity date\\n\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 880,
+    "outputTokens": 164
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:23:46.305Z",
+  "latencyMs": 1465,
+  "input": {
+    "ask": [
+      "Delivery from the port to the door, per shipment",
+      "Any DG, waiting or tail-lift charges",
+      "Currency and validity date"
+    ],
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg, arriving Mombasa 9 Nov",
+    "deadline": "{{deadline}}",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Sea freight, FCL"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Nairobi",
+      "mode": "sea freight, FCL",
+      "origin": "Mombasa",
+      "scope": "port to door"
+    },
+    "partner": {
+      "contactName": "Mr. Otieno",
+      "language": "en",
+      "name": "Savanna Freight Kenya",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "customs clearance and door delivery",
+    "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+    "styleSample": null
+  },
+  "clock": {
+    "deadline": "14:00 Dubai time today"
+  }
+}

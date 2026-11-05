@@ -49,6 +49,14 @@ function calendarOffset(date: Date, anchor: Date): string {
  * weekday counts as the date alone, so a demo reset on another weekday finds the same recording (D21);
  * `legacy` hashes it as before, to find recordings made before that rule.
  */
+/**
+ * Clock words code puts in a prompt input ("13:47 Dubai time today", "13:00 بتوقيت دبي غداً"): they depend
+ * on the time of day the demo runs, so they are hashed as a placeholder and the replay puts the current
+ * words where the recorded answer quotes them (`Recording.clock`).
+ */
+export const CLOCK_FIELDS = ['deadline'] as const;
+const CLOCK = new Set<string>(CLOCK_FIELDS);
+
 const RR_REF = /\bRR-\d{3,}\b/;
 const RR_REF_ALL = /\bRR-\d{3,}\b/g;
 
@@ -63,6 +71,7 @@ export function normalizeForFixture(
   if (value instanceof Date) return anchor ? anchorOffset(value, anchor, true) : value.toISOString();
   if (Array.isArray(value)) return value.map((v) => normalizeForFixture(v, anchor, legacy, key, keepSizes));
   if (typeof value === 'string') {
+    if (!legacy && key && CLOCK.has(key)) return `{{${key}}}`;
     // A rate request's reference is a counter (B252): "[RR-1002]" after one reset is "[RR-1004]" after
     // another, so a recorded answer must not depend on it.
     if (!legacy && RR_REF.test(value))
@@ -100,9 +109,11 @@ export function shiftAnswerDates(
   days: number,
   near: Date = new Date(),
   key: string | null = null,
+  /** Found by the key with the written dates moved (B269): the source moved too, so its quotes do. */
+  written = false,
 ): unknown {
   if (days === 0) return value;
-  if (Array.isArray(value)) return value.map((v) => shiftAnswerDates(v, days, near, key));
+  if (Array.isArray(value)) return value.map((v) => shiftAnswerDates(v, days, near, key, written));
   if (typeof value === 'string') {
     if (ISO_DATE.test(value)) {
       const d = new Date(`${value}T00:00:00Z`);
@@ -115,14 +126,51 @@ export function shiftAnswerDates(
       return Number.isNaN(d.getTime()) ? value : new Date(d.getTime() + days * DAY).toISOString();
     }
     // An evidence quote stays the source's own words; drafts and notes move with the demo.
-    return key === 'quote' ? value : shiftTextDates(value, days, near);
+    return key === 'quote' && !written ? value : shiftTextDates(value, days, near);
   }
   if (value && typeof value === 'object') {
     // An extracted value whose evidence names a date stays as the source says (a PDF's invoice date does
     // not move with the demo); only values read from relative words ("ready tomorrow") move.
     const source = (value as { source?: { quote?: unknown } }).source;
-    if ('value' in value && typeof source?.quote === 'string' && hasExplicitDate(source.quote)) return value;
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shiftAnswerDates(v, days, near, k)]));
+    if (!written && 'value' in value && typeof source?.quote === 'string' && hasExplicitDate(source.quote))
+      return value;
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, shiftAnswerDates(v, days, near, k, written)]),
+    );
+  }
+  return value;
+}
+
+const ISO_IN_TEXT = /\b\d{4}-\d{2}-\d{2}\b/g;
+
+/**
+ * The dates the hash keeps as written, moved by `days`: in what a customer or a document wrote, and ISO
+ * dates inside code's own text ("paint, ready 2026-11-01"). Hashed as written, they cannot tell a fixed
+ * PDF from a demo email rendered from `{{day+N}}` on the day of the reset; the replay tries the key with
+ * them moved back to the recordings' day as well (D21, B269). A value that is a date alone is already
+ * hashed relative to the anchor and stays.
+ */
+export function shiftWrittenDates(
+  value: unknown,
+  days: number,
+  near: Date,
+  key: string | null = null,
+): unknown {
+  if (days === 0) return value;
+  if (Array.isArray(value)) return value.map((v) => shiftWrittenDates(v, days, near, key));
+  if (typeof value === 'string') {
+    if (ISO_DATETIME.test(value) || ISO_DATE.test(value) || DATE_WITH_WEEKDAY.test(value)) return value;
+    const text = key && VERBATIM.has(key) ? shiftTextDates(value, days, near) : value;
+    return text.replace(ISO_IN_TEXT, (iso) => {
+      const d = Date.parse(`${iso}T00:00:00Z`);
+      return Number.isNaN(d) ? iso : new Date(d + days * DAY).toISOString().slice(0, 10);
+    });
+  }
+  if (value instanceof Date) return value;
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, shiftWrittenDates(v, days, near, k)]),
+    );
   }
   return value;
 }
