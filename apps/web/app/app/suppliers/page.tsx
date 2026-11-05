@@ -95,8 +95,8 @@ export default async function SuppliersPage() {
       }}
       desktop={
         <div className="stack" style={{ gap: 16 }}>
-          <header className="list-head">
-            <div className="list-title">
+          <header className="page-head">
+            <div className="page-head-text">
               <h1 className="h1 sm">Supplier scorecard</h1>
             </div>
           </header>

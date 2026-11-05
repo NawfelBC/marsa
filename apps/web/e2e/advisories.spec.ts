@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { signedIn, uniqueEmail } from './helpers';
 
@@ -182,6 +182,12 @@ for (const scheme of ['light', 'dark'] as const) {
           .getByText(/1 open quote, 1 shipment affected/)
           .first(),
       ).toBeVisible();
+      if (width === 1440) {
+        // The title starts where the line under it does (no second page padding on a padded page).
+        const left = async (l: Locator) => (await l.boundingBox())!.x;
+        const title = main(page).getByRole('heading', { level: 1 });
+        expect(await left(title)).toBeCloseTo(await left(main(page).locator('p.meta').first()), 0);
+      }
       expect(await noSideScroll(page)).toBe(true);
       await axe(page);
       if (scheme === 'light')

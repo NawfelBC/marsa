@@ -7,7 +7,7 @@ import { forTenant, systemContext } from '@marsa/db';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { eq } from 'drizzle-orm';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { signedIn, uniqueEmail } from './helpers';
 
 // Rate procurement on screen (M15, B251–B262), in a company of its own: a DG export priced leg by leg
@@ -399,6 +399,12 @@ for (const scheme of ['light', 'dark'] as const) {
         main(page).getByText('Meridian Container Line').filter({ visible: true }).first(),
       ).toBeVisible();
       await expect(main(page).getByText(/^Not asked yet:/)).toHaveCount(0);
+      if (width === 1440) {
+        // The title starts where the line under it does (no second page padding on a padded page).
+        const left = async (l: Locator) => (await l.boundingBox())!.x;
+        const title = main(page).getByRole('heading', { level: 1 });
+        expect(await left(title)).toBeCloseTo(await left(main(page).locator('p.meta').first()), 0);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(
         true,
       );
