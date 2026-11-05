@@ -200,59 +200,82 @@ export interface RequestCargo {
   readyDay: string | null;
 }
 
-const MODE_WORDS: Record<string, string> = {
-  air: 'Air freight',
-  sea_fcl: 'Sea freight, FCL',
-  sea_lcl: 'Sea freight, LCL',
-  road: 'Road freight',
-};
-
-const kg = (v: number) => `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(v)} kg`;
+export type RequestLanguage = 'en' | 'ar';
+type RequestLeg = 'main' | 'bundle' | 'origin' | 'destination_clearance' | 'destination_delivery';
 
 /**
- * Every cargo fact the supplier needs, in code's words, and the items the offer must show (the all-in
- * ask). The AI words the email around them; the number guard keeps it to these facts.
+ * A rate request's fixed words in the supplier's language. Values from the customer (commodity, UN number,
+ * container types, dates) stay as they are; only code's own words are translated, so the facts stay exact.
  */
-export function rateRequestFacts(
-  c: RequestCargo,
-  leg: 'main' | 'bundle' | 'origin' | 'destination_clearance' | 'destination_delivery' = 'main',
-): {
-  facts: Array<{ label: string; value: string }>;
-  ask: string[];
-} {
-  const facts: Array<{ label: string; value: string }> = [];
-  facts.push({ label: 'Mode', value: MODE_WORDS[c.mode] ?? c.mode });
-  if (c.containers.length)
-    facts.push({ label: 'Equipment', value: c.containers.map((x) => `${x.count} × ${x.type}`).join(' + ') });
-  if (c.commodity) facts.push({ label: 'Commodity', value: c.commodity });
-  if (c.pieces !== null)
-    facts.push({ label: 'Packages', value: `${c.pieces}${c.packageType ? ` ${c.packageType}` : ' pieces'}` });
-  if (c.grossWeightKg !== null) facts.push({ label: 'Gross weight', value: kg(c.grossWeightKg) });
-  if (c.volumeCbm !== null && c.volumeCbm > 0) facts.push({ label: 'Volume', value: `${c.volumeCbm} cbm` });
-  if (c.dimensions.length)
-    facts.push({
-      label: 'Dimensions',
-      value: c.dimensions.map((d) => `${d.qty} × ${d.l}×${d.w}×${d.h} ${d.unit ?? 'cm'}`).join(', '),
-    });
-  if (c.dg)
-    facts.push({
-      label: 'Dangerous goods',
-      value: [
-        c.dg.dgClass ? `Class ${c.dg.dgClass}` : 'class to be confirmed',
-        c.dg.unNumber ?? 'UN number to be confirmed',
-        c.dg.packingGroup ? `packing group ${c.dg.packingGroup}` : null,
-      ]
-        .filter(Boolean)
-        .join(', '),
-    });
-  if (c.temperatureControlled) facts.push({ label: 'Temperature', value: 'Temperature-controlled' });
-  if (c.incoterm) facts.push({ label: 'Incoterm', value: c.incoterm });
-  if (c.readyDay) facts.push({ label: 'Cargo ready', value: c.readyDay });
-  facts.push({ label: 'Service', value: c.scope === 'port to door' ? 'Port to door' : 'Port to port' });
+interface RequestWords {
+  mode: Record<string, string>;
+  label: Record<
+    | 'mode'
+    | 'equipment'
+    | 'commodity'
+    | 'packages'
+    | 'weight'
+    | 'volume'
+    | 'dimensions'
+    | 'dg'
+    | 'temperature'
+    | 'incoterm'
+    | 'ready'
+    | 'service',
+    string
+  >;
+  pieces: string;
+  kg: string;
+  cbm: string;
+  cm: string;
+  dgClass: (v: string | null) => string;
+  unNumber: (v: string | null) => string;
+  packingGroup: (v: string) => string;
+  temperatureControlled: string;
+  /** The service fact: door delivery or not; `hub` is the airport or the port. */
+  scope: (toDoor: boolean, air: boolean) => string;
+  leg: (c: RequestCargo) => Record<'origin' | 'destination_clearance' | 'destination_delivery', string[]>;
+  freight: Record<'sea_fcl' | 'sea_lcl' | 'air' | 'road', string>;
+  surcharges: (sea: boolean, air: boolean) => string;
+  local: string;
+  validity: string;
+  transit: string;
+  freeDays: string;
+  dgAccepted: string;
+  bundle: string;
+}
 
-  const sea = c.mode === 'sea_fcl' || c.mode === 'sea_lcl';
-  // A leg other than the freight (B260): what that leg costs, nothing else.
-  const legAsk: Record<string, string[]> = {
+const EN: RequestWords = {
+  mode: {
+    air: 'Air freight',
+    sea_fcl: 'Sea freight, FCL',
+    sea_lcl: 'Sea freight, LCL',
+    road: 'Road freight',
+  },
+  label: {
+    mode: 'Mode',
+    equipment: 'Equipment',
+    commodity: 'Commodity',
+    packages: 'Packages',
+    weight: 'Gross weight',
+    volume: 'Volume',
+    dimensions: 'Dimensions',
+    dg: 'Dangerous goods',
+    temperature: 'Temperature',
+    incoterm: 'Incoterm',
+    ready: 'Cargo ready',
+    service: 'Service',
+  },
+  pieces: 'pieces',
+  kg: 'kg',
+  cbm: 'cbm',
+  cm: 'cm',
+  dgClass: (v) => (v ? `Class ${v}` : 'class to be confirmed'),
+  unNumber: (v) => v ?? 'UN number to be confirmed',
+  packingGroup: (v) => `packing group ${v}`,
+  temperatureControlled: 'Temperature-controlled',
+  scope: (toDoor) => (toDoor ? 'Port to door' : 'Port to port'),
+  leg: (c) => ({
     origin: [
       'Pickup and export customs, per container or per shipment',
       'Any DG or waiting charges',
@@ -267,23 +290,150 @@ export function rateRequestFacts(
       'Any DG, waiting or tail-lift charges',
       'Currency and validity date',
     ],
-  };
-  if (legAsk[leg]) return { facts, ask: legAsk[leg]! };
+  }),
+  freight: {
+    sea_fcl: 'Base ocean freight per container',
+    sea_lcl: 'Base ocean freight per cbm / W/M',
+    air: 'Air freight per kg, with the weight break',
+    road: 'Trucking per truck',
+  },
+  surcharges: (sea, air) =>
+    `Every surcharge by name${sea ? ' (BAF, emergency or war-risk, DG, others)' : air ? ' (fuel, security, DG, others)' : ''}`,
+  local: 'Local charges at both ends (THC, documents)',
+  validity: 'Currency and validity date',
+  transit: 'Transit time and routing, with any transshipment port',
+  freeDays: 'Free days at destination (before demurrage and detention)',
+  dgAccepted: 'Whether you accept this DG class on this routing',
+  bundle: 'Which legs your price includes (pickup, customs, freight, delivery)',
+};
+
+const AR: RequestWords = {
+  mode: {
+    air: 'شحن جوي',
+    sea_fcl: 'شحن بحري، حاويات كاملة (FCL)',
+    sea_lcl: 'شحن بحري، شحنة جزئية (LCL)',
+    road: 'نقل بري',
+  },
+  label: {
+    mode: 'نوع الشحن',
+    equipment: 'الحاويات',
+    commodity: 'البضاعة',
+    packages: 'عدد الطرود',
+    weight: 'الوزن الإجمالي',
+    volume: 'الحجم',
+    dimensions: 'الأبعاد',
+    dg: 'بضائع خطرة',
+    temperature: 'درجة الحرارة',
+    incoterm: 'شرط التسليم (Incoterm)',
+    ready: 'جاهزية البضاعة',
+    service: 'الخدمة',
+  },
+  pieces: 'قطعة',
+  kg: 'كغ',
+  cbm: 'م³',
+  cm: 'سم',
+  dgClass: (v) => (v ? `الفئة ${v}` : 'الفئة تُؤكَّد لاحقاً'),
+  unNumber: (v) => v ?? 'رقم UN يُؤكَّد لاحقاً',
+  packingGroup: (v) => `مجموعة التعبئة ${v}`,
+  temperatureControlled: 'بدرجة حرارة مضبوطة',
+  scope: (toDoor, air) =>
+    toDoor ? `من ${air ? 'المطار' : 'الميناء'} إلى الباب` : air ? 'من مطار إلى مطار' : 'من ميناء إلى ميناء',
+  leg: (c) => ({
+    origin: [
+      'الاستلام والتخليص الجمركي للتصدير، لكل حاوية أو لكل شحنة',
+      'أي رسوم للبضائع الخطرة أو رسوم انتظار',
+      'العملة وتاريخ صلاحية السعر',
+    ],
+    destination_clearance: [
+      'رسوم التخليص الجمركي (الرسوم الجمركية والضرائب تُدفع بالتكلفة وليست ضمن هذا السعر)',
+      'العملة وتاريخ صلاحية السعر',
+    ],
+    destination_delivery: [
+      `التوصيل من ${c.mode === 'air' ? 'المطار' : 'الميناء'} إلى الباب، لكل ${c.containers.length ? 'حاوية' : 'شحنة'}`,
+      'أي رسوم للبضائع الخطرة أو الانتظار أو الرافعة الخلفية',
+      'العملة وتاريخ صلاحية السعر',
+    ],
+  }),
+  freight: {
+    sea_fcl: 'أجرة الشحن البحري الأساسية لكل حاوية',
+    sea_lcl: 'أجرة الشحن البحري الأساسية لكل متر مكعب / W/M',
+    air: 'أجرة الشحن الجوي لكل كغ، مع فئة الوزن',
+    road: 'أجرة النقل لكل شاحنة',
+  },
+  surcharges: (sea, air) =>
+    `كل رسم إضافي باسمه${sea ? ' (BAF، رسوم الطوارئ أو مخاطر الحرب، البضائع الخطرة، وغيرها)' : air ? ' (الوقود، الأمن، البضائع الخطرة، وغيرها)' : ''}`,
+  local: 'الرسوم المحلية في الطرفين (THC، المستندات)',
+  validity: 'العملة وتاريخ صلاحية السعر',
+  transit: 'مدة العبور والمسار، مع أي ميناء مسافنة',
+  freeDays: 'أيام السماح في الوجهة (قبل غرامات التأخير والاحتجاز)',
+  dgAccepted: 'هل تقبلون هذه الفئة من البضائع الخطرة على هذا المسار',
+  bundle: 'ما يشمله سعركم من المراحل (الاستلام، التخليص، الشحن، التوصيل)',
+};
+
+const amount = (v: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(v);
+
+/**
+ * Every cargo fact the supplier needs, in code's words and the supplier's language, and the items the
+ * offer must show (the all-in ask). The AI words the email around them; the number guard keeps it to
+ * these facts.
+ */
+export function rateRequestFacts(
+  c: RequestCargo,
+  leg: RequestLeg = 'main',
+  language: RequestLanguage = 'en',
+): {
+  facts: Array<{ label: string; value: string }>;
+  ask: string[];
+} {
+  const w = language === 'ar' ? AR : EN;
+  const facts: Array<{ label: string; value: string }> = [];
+  facts.push({ label: w.label.mode, value: w.mode[c.mode] ?? c.mode });
+  if (c.containers.length)
+    facts.push({
+      label: w.label.equipment,
+      value: c.containers.map((x) => `${x.count} × ${x.type}`).join(' + '),
+    });
+  if (c.commodity) facts.push({ label: w.label.commodity, value: c.commodity });
+  if (c.pieces !== null)
+    facts.push({ label: w.label.packages, value: `${c.pieces} ${c.packageType || w.pieces}` });
+  if (c.grossWeightKg !== null)
+    facts.push({ label: w.label.weight, value: `${amount(c.grossWeightKg)} ${w.kg}` });
+  if (c.volumeCbm !== null && c.volumeCbm > 0)
+    facts.push({ label: w.label.volume, value: `${c.volumeCbm} ${w.cbm}` });
+  if (c.dimensions.length)
+    facts.push({
+      label: w.label.dimensions,
+      value: c.dimensions.map((d) => `${d.qty} × ${d.l}×${d.w}×${d.h} ${d.unit ?? w.cm}`).join(', '),
+    });
+  if (c.dg)
+    facts.push({
+      label: w.label.dg,
+      value: [
+        w.dgClass(c.dg.dgClass),
+        w.unNumber(c.dg.unNumber),
+        c.dg.packingGroup ? w.packingGroup(c.dg.packingGroup) : null,
+      ]
+        .filter(Boolean)
+        .join(', '),
+    });
+  if (c.temperatureControlled) facts.push({ label: w.label.temperature, value: w.temperatureControlled });
+  if (c.incoterm) facts.push({ label: w.label.incoterm, value: c.incoterm });
+  if (c.readyDay) facts.push({ label: w.label.ready, value: c.readyDay });
+  facts.push({ label: w.label.service, value: w.scope(c.scope === 'port to door', c.mode === 'air') });
+
+  const sea = c.mode === 'sea_fcl' || c.mode === 'sea_lcl';
+  // A leg other than the freight (B260): what that leg costs, nothing else.
+  if (leg === 'origin' || leg === 'destination_clearance' || leg === 'destination_delivery')
+    return { facts, ask: w.leg(c)[leg] };
   const ask = [
-    c.mode === 'sea_fcl'
-      ? 'Base ocean freight per container'
-      : c.mode === 'sea_lcl'
-        ? 'Base ocean freight per cbm / W/M'
-        : c.mode === 'air'
-          ? 'Air freight per kg, with the weight break'
-          : 'Trucking per truck',
-    `Every surcharge by name${sea ? ' (BAF, emergency or war-risk, DG, others)' : c.mode === 'air' ? ' (fuel, security, DG, others)' : ''}`,
-    'Local charges at both ends (THC, documents)',
-    'Currency and validity date',
-    'Transit time and routing, with any transshipment port',
-    ...(sea ? ['Free days at destination (before demurrage and detention)'] : []),
-    ...(c.dg ? ['Whether you accept this DG class on this routing'] : []),
-    ...(leg === 'bundle' ? ['Which legs your price includes (pickup, customs, freight, delivery)'] : []),
+    w.freight[c.mode as keyof RequestWords['freight']] ?? w.freight.road,
+    w.surcharges(sea, c.mode === 'air'),
+    w.local,
+    w.validity,
+    w.transit,
+    ...(sea ? [w.freeDays] : []),
+    ...(c.dg ? [w.dgAccepted] : []),
+    ...(leg === 'bundle' ? [w.bundle] : []),
   ];
   return { facts, ask };
 }

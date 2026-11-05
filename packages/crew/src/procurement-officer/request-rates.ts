@@ -63,8 +63,14 @@ export type RequestRatesOutcome =
   | { kind: 'handed_to_person'; reason: string }
   | { kind: 'drafted'; rateRequestId: string; ref: string; approvalId: string; partners: number };
 
-/** "14:00 Dubai time today", "10:00 Dubai time tomorrow", "09:00 Dubai time Monday". */
-export function deadlineText(deadline: Date, now: Date, timeZone: string, city = 'Dubai'): string {
+/** "14:00 Dubai time today", "10:00 Dubai time tomorrow", "09:00 Dubai time Monday"; or in Arabic. */
+export function deadlineText(
+  deadline: Date,
+  now: Date,
+  timeZone: string,
+  city = 'Dubai',
+  language: 'en' | 'ar' = 'en',
+): string {
   const time = new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
@@ -74,6 +80,15 @@ export function deadlineText(deadline: Date, now: Date, timeZone: string, city =
   const day = localDateString(deadline, timeZone);
   const today = localDateString(now, timeZone);
   const tomorrow = localDateString(new Date(now.getTime() + 86_400_000), timeZone);
+  if (language === 'ar') {
+    const when =
+      day === today
+        ? 'اليوم'
+        : day === tomorrow
+          ? 'غداً'
+          : new Intl.DateTimeFormat('ar', { weekday: 'long', timeZone }).format(deadline);
+    return `${time} بتوقيت ${city === 'Dubai' ? 'دبي' : city} ${when}`;
+  }
   const when =
     day === today
       ? 'today'
@@ -199,6 +214,7 @@ export async function requestRates(
   for (const supplier of picked.suppliers) {
     const info = candidates.find((c) => c.id === supplier.id)!;
     ctx = await draftContext(deps, {
+      language: draftLanguage(rules, info.preferredLanguage),
       quote,
       lane,
       cargo,
@@ -296,6 +312,8 @@ const toCandidate = (c: Candidate): SupplierCandidate => ({
 });
 
 interface DraftContext {
+  /** The supplier's language: code's own words in the request are in it (facts, ask, service, deadline). */
+  language: 'en' | 'ar';
   lane: { origin: string; destination: string; mode: string };
   cargoText: string;
   scope: string;
@@ -310,6 +328,7 @@ interface DraftContext {
 async function draftContext(
   deps: ProcurementDeps,
   input: {
+    language: 'en' | 'ar';
     quote: { mode: string | null };
     lane: { origin: string; destination: string };
     cargo: Record<string, unknown>;
@@ -326,15 +345,22 @@ async function draftContext(
   const leg = input.leg ?? 'main';
   const portToPort = leg === 'main' && input.multiLeg === true;
   const facts0 = requestCargoOf(cargo, mode);
-  const { facts, ask } = rateRequestFacts(portToPort ? { ...facts0, scope: 'port to port' } : facts0, leg);
+  const { language } = input;
+  const { facts, ask } = rateRequestFacts(
+    portToPort ? { ...facts0, scope: 'port to port' } : facts0,
+    leg,
+    language,
+  );
+  const scope = portToPort ? 'port to port' : scopeText(cargo);
   return {
-    lane: { ...input.lane, mode: MODE_WORDS[mode] ?? mode },
+    language,
+    lane: { ...input.lane, mode: (language === 'ar' ? MODE_WORDS_AR : MODE_WORDS)[mode] ?? mode },
     cargoText: cargoSummary(cargo),
-    scope: portToPort ? 'port to port' : scopeText(cargo),
-    service: legService(leg, cargo, input.lane, mode, portToPort),
+    scope: language === 'ar' ? (SCOPE_AR[scope] ?? scope) : scope,
+    service: legService(leg, cargo, input.lane, mode, portToPort, language),
     facts,
     ask,
-    deadlineWords: deadlineText(input.deadline, deps.now, deps.timeZone),
+    deadlineWords: deadlineText(input.deadline, deps.now, deps.timeZone, 'Dubai', language),
     tag: `[${input.ref}]`,
     signature: await procurementSignature(deps.scope, deps.rules, tenant.name),
   };
@@ -396,7 +422,7 @@ async function draftOne(
   aiCallId: string | null;
 }> {
   const { scope } = deps;
-  const language = draftLanguage(deps.rules, info.preferredLanguage);
+  const { language } = ctx;
   const styleSample = await rateRequestsRepo.styleSampleFor(scope, info.emails);
   const drafted = await callAi(deps.ai, {
     ctx: {
@@ -437,7 +463,9 @@ async function draftOne(
   });
   const subject = drafted.ok
     ? drafted.data.subject
-    : `${ctx.tag} Rate request: ${ctx.lane.origin} to ${ctx.lane.destination}`;
+    : ctx.language === 'ar'
+      ? `${ctx.tag} طلب سعر: ${ctx.lane.origin} إلى ${ctx.lane.destination}`
+      : `${ctx.tag} Rate request: ${ctx.lane.origin} to ${ctx.lane.destination}`;
   const body = drafted.ok ? drafted.data.body : writtenRequest(info.name, ctx);
   return {
     aiCallId: drafted.ok ? drafted.aiCallId : null,
@@ -458,8 +486,24 @@ async function draftOne(
 /** The request in code's words when the AI is not available (offline, or its draft failed the checks). */
 export function writtenRequest(
   name: string,
-  ctx: Pick<DraftContext, 'lane' | 'facts' | 'ask' | 'deadlineWords' | 'signature'>,
+  ctx: Pick<DraftContext, 'lane' | 'facts' | 'ask' | 'deadlineWords' | 'signature'> & {
+    language?: 'en' | 'ar';
+  },
 ): string {
+  if (ctx.language === 'ar')
+    return [
+      `السادة فريق ${name} المحترمين،`,
+      '',
+      `نرجو تزويدنا بعرض سعر من ${ctx.lane.origin} إلى ${ctx.lane.destination}:`,
+      ...ctx.facts.map((f) => `- ${f.label}: ${f.value}`),
+      '',
+      'نرجو إرسال عرض شامل يوضح:',
+      ...ctx.ask.map((a) => `- ${a}`),
+      '',
+      `نرجو الرد قبل ${ctx.deadlineWords}.`,
+      '',
+      ctx.signature,
+    ].join('\n');
   return [
     `Dear ${name} team,`,
     '',
@@ -506,6 +550,7 @@ export async function addSupplierToBatch(
   const plan = request.legs as unknown as LegPlan | null;
   const leg: LegKey = plan?.legs.find((l) => l.key === 'bundle' || l.key === 'main')?.key ?? 'main';
   const ctx = await draftContext(deps, {
+    language: draftLanguage(deps.rules, info.preferredLanguage),
     quote,
     lane,
     cargo: request.cargo,
@@ -554,6 +599,17 @@ const MODE_WORDS: Record<string, string> = {
   sea_fcl: 'sea freight, FCL',
   sea_lcl: 'sea freight, LCL',
   road: 'road freight',
+};
+
+const MODE_WORDS_AR: Record<string, string> = {
+  air: 'شحن جوي',
+  sea_fcl: 'شحن بحري، حاويات كاملة (FCL)',
+  sea_lcl: 'شحن بحري، شحنة جزئية (LCL)',
+  road: 'نقل بري',
+};
+const SCOPE_AR: Record<string, string> = {
+  'port to door': 'من الميناء إلى الباب',
+  'port to port': 'من ميناء إلى ميناء',
 };
 
 const scopeText = (cargo: Record<string, unknown>) =>
@@ -639,7 +695,9 @@ function legService(
   lane: { origin: string; destination: string },
   mode: string,
   portToPort: boolean,
+  language: 'en' | 'ar' = 'en',
 ): string {
+  if (language === 'ar') return legServiceAr(leg, cargo, lane, mode, portToPort);
   const at =
     typeof cargo.deliveryAddress === 'string' && cargo.deliveryAddress ? ` at ${cargo.deliveryAddress}` : '';
   const hub = mode === 'air' ? 'airport' : 'port';
@@ -656,6 +714,34 @@ function legService(
       return `All-in: ${serviceText(cargo)}`;
     default:
       return serviceText(cargo);
+  }
+}
+
+function legServiceAr(
+  leg: LegKey,
+  cargo: Record<string, unknown>,
+  lane: { origin: string; destination: string },
+  mode: string,
+  portToPort: boolean,
+): string {
+  const air = mode === 'air';
+  const at =
+    typeof cargo.deliveryAddress === 'string' && cargo.deliveryAddress ? ` في ${cargo.deliveryAddress}` : '';
+  const service =
+    scopeText(cargo) === 'port to door' ? 'التخليص الجمركي والتوصيل إلى الباب' : 'الشحن والمناولة في الوجهة';
+  if (portToPort)
+    return `${air ? 'شحن جوي' : 'شحن بحري'} من ${lane.origin} إلى ${lane.destination}، من ${air ? 'مطار إلى مطار' : 'ميناء إلى ميناء'} (باقي المراحل تُرتَّب بشكل منفصل)`;
+  switch (leg) {
+    case 'origin':
+      return `الاستلام من الشاحن في ${lane.origin} والتخليص الجمركي للتصدير، حتى ${air ? 'المطار' : 'الميناء'}`;
+    case 'destination_clearance':
+      return `التخليص الجمركي للاستيراد في ${lane.destination}`;
+    case 'destination_delivery':
+      return `التوصيل من ${air ? 'مطار' : 'ميناء'} ${lane.destination} إلى باب المرسل إليه${at}، بعد ${air ? 'الوصول' : 'التفريغ'}`;
+    case 'bundle':
+      return `شامل: ${service}`;
+    default:
+      return service;
   }
 }
 

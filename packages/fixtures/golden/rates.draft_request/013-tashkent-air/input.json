@@ -2,16 +2,34 @@
   "partner": {
     "name": "Silk Route Cargo Link",
     "contactName": "Mr. Rustam",
-    "language": "en"
+    "language": "en",
+    "type": "Overseas agent"
   },
   "lane": {
     "origin": "Tashkent airport",
     "destination": "Tashkent city",
-    "scope": "airport to door"
+    "scope": "airport to door",
+    "mode": "air freight"
   },
   "cargo": "4 cartons, 60 kg",
   "service": "customs clearance and delivery",
+  "facts": [
+    {
+      "label": "Mode",
+      "value": "Air freight"
+    },
+    {
+      "label": "Service",
+      "value": "Port to door"
+    }
+  ],
+  "ask": [
+    "Delivery from the airport to the door, per shipment",
+    "Any DG, waiting or tail-lift charges",
+    "Currency and validity date"
+  ],
   "deadline": "13:00 Dubai time today",
   "requestRef": "[RR-1054]",
-  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services"
+  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+  "styleSample": null
 }

@@ -133,6 +133,55 @@ export function valueInQuote(value: unknown, quote: string, options: { kilograms
   return true;
 }
 
+// Day counts written as words ("two days", "يومان", "ثلاثة أيام"): only for a count of days, never an amount.
+const DAY_WORDS: Record<string, number> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  واحد: 1,
+  يومان: 2,
+  يومين: 2,
+  ثلاثة: 3,
+  ثلاث: 3,
+  أربعة: 4,
+  أربع: 4,
+  خمسة: 5,
+  خمس: 5,
+  ستة: 6,
+  ست: 6,
+  سبعة: 7,
+  سبع: 7,
+  ثمانية: 8,
+  ثماني: 8,
+  تسعة: 9,
+  تسع: 9,
+  عشرة: 10,
+  عشر: 10,
+};
+
+/** The day counts a quote writes as words, in English or Arabic ("transit two days", "مدة النقل يومان"). */
+export function dayCountsIn(quote: string): number[] {
+  return quote
+    .toLowerCase()
+    .split(/[^\p{L}]+/u)
+    .flatMap((w) => {
+      const n = DAY_WORDS[w] ?? (w.startsWith('و') ? DAY_WORDS[w.slice(1)] : undefined);
+      return n === undefined ? [] : [n];
+    });
+}
+
 export type Validator = 'container' | 'awb' | 'trn' | 'date';
 
 const TWO_YEARS = 2 * 365 * 86_400_000;

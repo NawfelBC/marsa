@@ -4,10 +4,12 @@
     "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
     "cargo": "1 × 40HC, foodstuff, 18,000 kg"
   },
+  "channel": "email",
   "reply": {
     "from": "otieno@savannafreight.ke",
     "subject": "RE: [RR-1049] Revised",
     "bodyText": "Correction to our earlier offer: the all-in rate is now USD 2,760 instead of USD 2,840. Validity unchanged (30 Nov 2026)."
   },
-  "attachmentsText": null
+  "attachmentsText": null,
+  "hasImage": false
 }

@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { rateRequestFacts, SUPPLIER_TYPE_LABEL, type RequestCargo } from '@marsa/core/freight';
 import { aiRefKind } from '@marsa/core/linking';
 import { extractReferences, stripQuotedHistory } from '@marsa/core/ref-extract';
 import { CLASSIFY_EMAILS } from '../src/golden/classify';
@@ -59,6 +60,36 @@ import { caseAttachmentsText, RATE_MEMORY_CASES } from '../src/rate-memory/cases
 
 const GOLDEN = new URL('../golden/', import.meta.url).pathname;
 const FIRST_GENERATED = 14;
+
+// As the Procurement Officer words a request (request-rates.ts), in the supplier's language: the lane's
+// mode, and the cargo facts of a job with nothing more than its mode (the cargo line carries the rest).
+const LANE_MODE: Record<string, string> = {
+  air: 'air freight',
+  sea_fcl: 'sea freight, FCL',
+  sea_lcl: 'sea freight, LCL',
+  road: 'road freight',
+};
+const LANE_MODE_AR: Record<string, string> = {
+  air: 'شحن جوي',
+  sea_fcl: 'شحن بحري، حاويات كاملة (FCL)',
+  sea_lcl: 'شحن بحري، شحنة جزئية (LCL)',
+  road: 'نقل بري',
+};
+const requestCargo = (mode: string): RequestCargo => ({
+  mode,
+  scope: 'port to door',
+  incoterm: null,
+  commodity: null,
+  pieces: null,
+  packageType: null,
+  grossWeightKg: null,
+  volumeCbm: null,
+  dimensions: [],
+  containers: [],
+  dg: null,
+  temperatureControlled: false,
+  readyDay: null,
+});
 
 const write = (path: string, value: unknown) => writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 
@@ -403,13 +434,15 @@ function quotes() {
     RATE_REQUEST_CASES.map((c) => ({
       slug: c.slug,
       input: {
-        partner: c.partner,
-        lane: c.lane,
+        partner: { ...c.partner, type: SUPPLIER_TYPE_LABEL[c.supplierType] },
+        lane: { ...c.lane, mode: (c.partner.language === 'ar' ? LANE_MODE_AR : LANE_MODE)[c.mode] },
         cargo: c.cargo,
         service: c.service,
+        ...rateRequestFacts(requestCargo(c.mode), c.leg, c.partner.language),
         deadline: c.deadline,
         requestRef: c.requestRef,
         signature: PROCUREMENT_SIGNATURE,
+        styleSample: null,
       },
       fields: {
         'subject#ref': { value: [c.requestRef], scorer: 'contains', critical: true },
@@ -439,8 +472,10 @@ function quotes() {
         slug: c.slug,
         input: {
           originalRequest: { ref: c.ref, lane: RATE_REPLY_LANE, cargo: '1 × 40HC, foodstuff, 18,000 kg' },
+          channel: 'email',
           reply: { from: c.from, subject: c.subject, bodyText: c.body },
           attachmentsText: c.attachmentsText ?? null,
+          hasImage: false,
         },
         fields,
         tags: [e.quoted ? 'quoted' : 'not_quoted'],

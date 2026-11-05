@@ -1,0 +1,105 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "01596f38ff4e64acb87ccc66ace32ed2b825bd34b922deabdd75f95fe8d1ce4f",
+  "inputPreview": "{\"attachmentsText\":\"RIFT VALLEY LOGISTICS — QUOTATION Ref RR-n Mombasa to Nairobi door delivery 1x40HC TOTAL: USD 2,915.00 Valid until: 25/11/2026 Transit time: 4 days\",\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × ",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [],
+      "total": {
+        "value": 2915,
+        "confidence": 1,
+        "source": {
+          "quote": "TOTAL: USD 2,915.00",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "TOTAL: USD 2,915.00",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-25",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid until: 25/11/2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 4,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit time: 4 days",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [],\n  \"total\": {\n    \"value\": 2915,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"TOTAL: USD 2,915.00\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"TOTAL: USD 2,915.00\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-25\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Valid until: 25/11/2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 4,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit time: 4 days\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1312,
+    "outputTokens": 498
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:24:42.604Z",
+  "latencyMs": 1949,
+  "input": {
+    "attachmentsText": "RIFT VALLEY LOGISTICS — QUOTATION Ref RR-n Mombasa to Nairobi door delivery 1x40HC TOTAL: USD 2,915.00 Valid until: 25/11/2026 Transit time: 4 days",
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "1 × 40HC, foodstuff, 18,000 kg",
+      "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+      "ref": "[RR-n]"
+    },
+    "reply": {
+      "bodyText": "Please see attached our offer.",
+      "from": "quotes@riftvalley.ke",
+      "subject": "RE: [RR-n] Rate request"
+    }
+  }
+}

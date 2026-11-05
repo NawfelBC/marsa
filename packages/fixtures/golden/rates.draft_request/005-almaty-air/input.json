@@ -2,16 +2,34 @@
   "partner": {
     "name": "Steppe Logistics",
     "contactName": "Ms. Aigerim",
-    "language": "en"
+    "language": "en",
+    "type": "Overseas agent"
   },
   "lane": {
     "origin": "Almaty airport",
     "destination": "Almaty city",
-    "scope": "airport to door"
+    "scope": "airport to door",
+    "mode": "air freight"
   },
   "cargo": "6 cartons, 140 kg",
   "service": "customs clearance and delivery",
+  "facts": [
+    {
+      "label": "Mode",
+      "value": "Air freight"
+    },
+    {
+      "label": "Service",
+      "value": "Port to door"
+    }
+  ],
+  "ask": [
+    "Delivery from the airport to the door, per shipment",
+    "Any DG, waiting or tail-lift charges",
+    "Currency and validity date"
+  ],
   "deadline": "12:00 Dubai time Thursday",
   "requestRef": "[RR-1046]",
-  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services"
+  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+  "styleSample": null
 }

@@ -2090,3 +2090,20 @@ extended, not duplicated. Decisions B251+.
   sheet in a reply to our request is no longer sent to document identification (B252: it is read with the
   reply), which saves an AI call per attachment.
   - To reverse: drop the `keepSizes` branch and re-record the classifications with attachments.
+- **B268 (2026-11-05, rate requests in Arabic; reply golden set on the v4 contract).** `pnpm verify` failed
+  on the eval runner: the `rates.draft_request` and `rates.parse_reply` golden cases still had the v1/v3
+  inputs (no supplier type, lane mode, facts, ask, style sample, channel or `hasImage`). The generator now
+  builds them as the Procurement Officer does (`rateRequestFacts` for each case's mode and leg). That
+  showed a real gap: a supplier who writes in Arabic got an email that was mostly English, because the
+  facts, the ask, the lane mode, the service and the deadline are code's words and were English only. Code
+  now writes them in the supplier's language (`rateRequestFacts(…, language)`, `deadlineText(…, language)`,
+  an Arabic leg service and code-written fallback). Values from the customer (commodity, UN number,
+  container types, dates) stay as written, so the facts stay exact. English requests are unchanged byte
+  for byte, so no prompt bump and every English recording (the demo's) still replays. Two reply cases
+  also changed: a transit time written as a word ("يومان", "two days") was nulled by the grounding check
+  because no digit was in the quote; `dayCountsIn` now reads day words (English one to fifteen, Arabic one
+  to ten, with the dual), for transit and free days only, never amounts. And case 013 ("SAR 2,600 per
+  truck") expects no written total: since v4 a per-unit price is a line that code totals. Both suites
+  are re-recorded and pass at 100%.
+  - To reverse: drop the `language` parameter (English everywhere) and `dayCountsIn`, then regenerate and
+    re-record the two suites.

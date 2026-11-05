@@ -4,10 +4,12 @@
     "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
     "cargo": "1 × 40HC, foodstuff, 18,000 kg"
   },
+  "channel": "email",
   "reply": {
     "from": "info@jordanship.jo",
     "subject": "رد: [RR-1056]",
     "bodyText": "نعتذر، لا نقدم خدمة النقل المبرد حالياً."
   },
-  "attachmentsText": null
+  "attachmentsText": null,
+  "hasImage": false
 }

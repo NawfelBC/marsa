@@ -1138,6 +1138,10 @@ export const QUESTION_CASES: GoldenQuestion[] = [
 
 export interface GoldenRateRequest {
   slug: string;
+  /** Who is asked and for which leg of which job (B251, B260): the facts and the ask come from code. */
+  supplierType: 'carrier' | 'airline' | 'nvocc' | 'agent' | 'trucker';
+  mode: 'air' | 'sea_fcl' | 'sea_lcl' | 'road';
+  leg: 'main' | 'bundle' | 'origin' | 'destination_clearance' | 'destination_delivery';
   partner: { name: string; contactName: string | null; language: 'en' | 'ar' };
   lane: { origin: string; destination: string; scope: string };
   cargo: string;
@@ -1150,6 +1154,9 @@ export interface GoldenRateRequest {
 export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   {
     slug: 'nairobi-door-1',
+    supplierType: 'agent',
+    mode: 'sea_fcl',
+    leg: 'destination_delivery',
     partner: { name: 'Savanna Freight Kenya', contactName: 'Mr. Otieno', language: 'en' },
     lane: { origin: 'Mombasa', destination: 'Nairobi', scope: 'port to door' },
     cargo: '1 × 40HC, foodstuff, 18,000 kg, arriving Mombasa 9 Nov',
@@ -1160,6 +1167,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'nairobi-door-2',
+    supplierType: 'agent',
+    mode: 'sea_fcl',
+    leg: 'destination_delivery',
     partner: { name: 'Rift Valley Logistics', contactName: null, language: 'en' },
     lane: { origin: 'Mombasa', destination: 'Nairobi', scope: 'port to door' },
     cargo: '1 × 40HC, foodstuff, 18,000 kg',
@@ -1170,6 +1180,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'riyadh-trucking',
+    supplierType: 'trucker',
+    mode: 'road',
+    leg: 'destination_delivery',
     partner: { name: 'Najd Transport', contactName: 'Mr. Faisal', language: 'en' },
     lane: { origin: 'Batha', destination: 'Riyadh', scope: 'border to door' },
     cargo: '18 pallets, 9,600 kg',
@@ -1180,6 +1193,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'arabic-dammam',
+    supplierType: 'agent',
+    mode: 'sea_fcl',
+    leg: 'destination_delivery',
     partner: { name: 'شركة الشرقية للنقل', contactName: 'الأستاذ سعد', language: 'ar' },
     lane: { origin: 'الدمام', destination: 'الجبيل', scope: 'ميناء إلى باب' },
     cargo: 'حاوية 40 قدم، مواد بناء',
@@ -1190,6 +1206,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'almaty-air',
+    supplierType: 'agent',
+    mode: 'air',
+    leg: 'destination_delivery',
     partner: { name: 'Steppe Logistics', contactName: 'Ms. Aigerim', language: 'en' },
     lane: { origin: 'Almaty airport', destination: 'Almaty city', scope: 'airport to door' },
     cargo: '6 cartons, 140 kg',
@@ -1200,6 +1219,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'mundra-origin',
+    supplierType: 'agent',
+    mode: 'sea_fcl',
+    leg: 'origin',
     partner: { name: 'Gujarat Forwarders', contactName: 'Mr. Shah', language: 'en' },
     lane: { origin: 'Ahmedabad', destination: 'Mundra port', scope: 'door to port' },
     cargo: '3 × 20GP steel pipes, 75,000 kg',
@@ -1210,6 +1232,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'kampala-transit',
+    supplierType: 'trucker',
+    mode: 'sea_fcl',
+    leg: 'destination_delivery',
     partner: { name: 'Lake Victoria Cargo', contactName: null, language: 'en' },
     lane: { origin: 'Mombasa', destination: 'Kampala', scope: 'port to door' },
     cargo: '1 × 20GP, machinery, 14,000 kg',
@@ -1220,6 +1245,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'shenzhen-pickup',
+    supplierType: 'agent',
+    mode: 'air',
+    leg: 'origin',
     partner: { name: 'Sino Bridge Logistics', contactName: 'Mr. Wang', language: 'en' },
     lane: { origin: 'Dongguan factory', destination: 'Shenzhen airport', scope: 'door to airport' },
     cargo: '8 pallets, 1,200 kg',
@@ -1230,6 +1258,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'arabic-amman',
+    supplierType: 'agent',
+    mode: 'air',
+    leg: 'destination_delivery',
     partner: { name: 'الأردنية للشحن', contactName: null, language: 'ar' },
     lane: { origin: 'مطار عمان', destination: 'عمان', scope: 'مطار إلى باب' },
     cargo: 'صندوقان، 30 كغ، لقاحات مبردة',
@@ -1240,6 +1271,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'dar-door',
+    supplierType: 'agent',
+    mode: 'sea_fcl',
+    leg: 'destination_delivery',
     partner: { name: 'Coastal Tanzania Freight', contactName: 'Mr. Juma', language: 'en' },
     lane: { origin: 'Dar es Salaam', destination: 'Arusha', scope: 'port to door' },
     cargo: '1 × 40HC, tiles, 24,000 kg',
@@ -1250,6 +1284,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'mombasa-port',
+    supplierType: 'agent',
+    mode: 'sea_fcl',
+    leg: 'destination_delivery',
     partner: { name: 'Mombasa Link Cargo', contactName: 'Ms. Wanjiru', language: 'en' },
     lane: { origin: 'Mombasa port', destination: 'Mombasa warehouse', scope: 'port to door' },
     cargo: '1 × 20GP, spare parts, 9,000 kg',
@@ -1260,6 +1297,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'arabic-riyadh',
+    supplierType: 'trucker',
+    mode: 'road',
+    leg: 'destination_delivery',
     partner: { name: 'نجد إكسبريس', contactName: null, language: 'ar' },
     lane: { origin: 'البطحاء', destination: 'الرياض', scope: 'حدود إلى باب' },
     cargo: '18 طبلية، 9,600 كغ',
@@ -1270,6 +1310,9 @@ export const RATE_REQUEST_CASES: GoldenRateRequest[] = [
   },
   {
     slug: 'tashkent-air',
+    supplierType: 'agent',
+    mode: 'air',
+    leg: 'destination_delivery',
     partner: { name: 'Silk Route Cargo Link', contactName: 'Mr. Rustam', language: 'en' },
     lane: { origin: 'Tashkent airport', destination: 'Tashkent city', scope: 'airport to door' },
     cargo: '4 cartons, 60 kg',
@@ -1406,7 +1449,8 @@ export const RATE_REPLY_CASES: GoldenRateReply[] = [
     from: 'ops@najdtransport.sa',
     subject: 'RE: [RR-1054] Riyadh',
     body: 'Our price is SAR 2,600 per truck from Batha to Riyadh, excluding duties and taxes, subject to truck availability. Valid until 15/11/2026.',
-    expect: { quoted: true, total: 2600, currency: 'SAR', validUntil: '2026-11-15' },
+    // A price per truck is a line, not a written total: code totals it (rates.parse_reply v4, B252).
+    expect: { quoted: true, total: null, currency: 'SAR', validUntil: '2026-11-15' },
   },
   {
     slug: 'aed-total',

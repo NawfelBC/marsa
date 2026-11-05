@@ -1,0 +1,141 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "a70302ec76da4943ae90f5c62f53000e00979113c3b5ebe7eb6213f8763a9ea3",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-n]\"},\"reply\":{\"bodyText\":\"My colleague asked me to answer: all-in USD 2,990 per 40HC, transit 4 days, valid 30 Nov 202",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "all-in",
+            "confidence": 0.9,
+            "source": {
+              "quote": "all-in USD 2,990 per 40HC",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 2990,
+            "confidence": 1,
+            "source": {
+              "quote": "all-in USD 2,990 per 40HC",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "all-in USD 2,990 per 40HC",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "all-in USD 2,990 per 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 2990,
+        "confidence": 1,
+        "source": {
+          "quote": "all-in USD 2,990 per 40HC",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "all-in USD 2,990 per 40HC",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": true,
+        "confidence": 0.8,
+        "source": {
+          "quote": "all-in USD 2,990 per 40HC",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-30",
+        "confidence": 1,
+        "source": {
+          "quote": "valid 30 Nov 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 4,
+        "confidence": 1,
+        "source": {
+          "quote": "transit 4 days",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"all-in\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"all-in USD 2,990 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2990,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"all-in USD 2,990 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"all-in USD 2,990 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"all-in USD 2,990 per 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2990,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"all-in USD 2,990 per 40HC\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"all-in USD 2,990 per 40HC\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": true,\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"all-in USD 2,990 per 40HC\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"valid 30 Nov 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 4,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"transit 4 days\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1276,
+    "outputTokens": 789
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:25:01.543Z",
+  "latencyMs": 2311,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "1 × 40HC, foodstuff, 18,000 kg",
+      "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+      "ref": "[RR-n]"
+    },
+    "reply": {
+      "bodyText": "My colleague asked me to answer: all-in USD 2,990 per 40HC, transit 4 days, valid 30 Nov 2026.",
+      "from": "mary@riftvalley.ke",
+      "subject": "FW: [RR-n] Rate request"
+    }
+  }
+}

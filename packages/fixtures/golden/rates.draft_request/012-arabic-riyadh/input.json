@@ -2,16 +2,34 @@
   "partner": {
     "name": "نجد إكسبريس",
     "contactName": null,
-    "language": "ar"
+    "language": "ar",
+    "type": "Trucker"
   },
   "lane": {
     "origin": "البطحاء",
     "destination": "الرياض",
-    "scope": "حدود إلى باب"
+    "scope": "حدود إلى باب",
+    "mode": "نقل بري"
   },
   "cargo": "18 طبلية، 9,600 كغ",
   "service": "تخليص سعودي وتوصيل",
+  "facts": [
+    {
+      "label": "نوع الشحن",
+      "value": "نقل بري"
+    },
+    {
+      "label": "الخدمة",
+      "value": "من الميناء إلى الباب"
+    }
+  ],
+  "ask": [
+    "التوصيل من الميناء إلى الباب، لكل شحنة",
+    "أي رسوم للبضائع الخطرة أو الانتظار أو الرافعة الخلفية",
+    "العملة وتاريخ صلاحية السعر"
+  ],
   "deadline": "16:00 بتوقيت دبي اليوم",
   "requestRef": "[RR-1053]",
-  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services"
+  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+  "styleSample": null
 }

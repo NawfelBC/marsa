@@ -4,10 +4,12 @@
     "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
     "cargo": "1 × 40HC, foodstuff, 18,000 kg"
   },
+  "channel": "email",
   "reply": {
     "from": "ops@najdtransport.sa",
     "subject": "RE: [RR-1054] Riyadh",
     "bodyText": "Our price is SAR 2,600 per truck from Batha to Riyadh, excluding duties and taxes, subject to truck availability. Valid until 15/11/2026."
   },
-  "attachmentsText": null
+  "attachmentsText": null,
+  "hasImage": false
 }

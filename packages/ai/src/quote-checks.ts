@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { AdvisoryExtraction, AdvisoryExtractInput } from './schemas/advisory';
 import { fieldsAt } from './document-checks';
-import { checkField, numbersIn, overallConfidence, quoteFound } from './evidence';
+import { checkField, dayCountsIn, numbersIn, overallConfidence, quoteFound } from './evidence';
 import type {
   QuestionDraft,
   QuestionInput,
@@ -254,11 +254,16 @@ export function checkRateReply(
       if (f.value !== null) f.confidence = checkField(f, { sourceText, now }).confidence;
     }
   }
-  // A transit time or free days the reply does not show is "not stated", never a guess (B252).
+  // A transit time or free days the reply does not show is "not stated", never a guess (B252). Days
+  // written as a word ("يومان", "two days") are shown: the quote holds that count.
   for (const key of ['transitDays', 'freeDays'] as const) {
     const f = copy[key];
-    if (f.value !== null && checkField(f, { sourceText, now }).flags.length > 0)
-      copy[key] = { value: null, confidence: 0, source: { quote: null, page: null } };
+    if (f.value === null) continue;
+    const flags = checkField(f, { sourceText, now }).flags.filter(
+      (flag) =>
+        flag !== 'value_not_in_quote' || !dayCountsIn(f.source.quote ?? '').includes(f.value as number),
+    );
+    if (flags.length > 0) copy[key] = { value: null, confidence: 0, source: { quote: null, page: null } };
   }
   // A validity caps how long our quote may stay valid: one the reply does not show is "not stated".
   if (copy.validUntil.value !== null) {

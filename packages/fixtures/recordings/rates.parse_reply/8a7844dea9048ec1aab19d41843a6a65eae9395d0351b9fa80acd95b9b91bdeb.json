@@ -1,0 +1,141 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "8a7844dea9048ec1aab19d41843a6a65eae9395d0351b9fa80acd95b9b91bdeb",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-n]\"},\"reply\":{\"bodyText\":\"Delivery within Nairobi KES 45,000 all inclusive, valid 14 days.\",\"from\":\"ops@nairobiexpress",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "destination_charge",
+          "description": {
+            "value": "Delivery within Nairobi",
+            "confidence": 1,
+            "source": {
+              "quote": "Delivery within Nairobi",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 45000,
+            "confidence": 1,
+            "source": {
+              "quote": "KES 45,000",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "KES",
+            "confidence": 1,
+            "source": {
+              "quote": "KES 45,000",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_shipment",
+            "confidence": 0.8,
+            "source": {
+              "quote": "Delivery within Nairobi KES 45,000",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 45000,
+        "confidence": 1,
+        "source": {
+          "quote": "KES 45,000",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "KES",
+        "confidence": 1,
+        "source": {
+          "quote": "KES 45,000",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"destination_charge\",\n      \"description\": {\n        \"value\": \"Delivery within Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Delivery within Nairobi\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 45000,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"KES 45,000\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"KES\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"KES 45,000\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_shipment\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Delivery within Nairobi KES 45,000\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 45000,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"KES 45,000\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"KES\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"KES 45,000\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1257,
+    "outputTokens": 708
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:25:11.561Z",
+  "latencyMs": 2271,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "1 × 40HC, foodstuff, 18,000 kg",
+      "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+      "ref": "[RR-n]"
+    },
+    "reply": {
+      "bodyText": "Delivery within Nairobi KES 45,000 all inclusive, valid 14 days.",
+      "from": "ops@nairobiexpress.ke",
+      "subject": "RE: [RR-n]"
+    }
+  }
+}

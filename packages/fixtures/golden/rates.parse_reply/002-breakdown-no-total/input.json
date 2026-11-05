@@ -4,10 +4,12 @@
     "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
     "cargo": "1 × 40HC, foodstuff, 18,000 kg"
   },
+  "channel": "email",
   "reply": {
     "from": "quotes@riftvalley.ke",
     "subject": "RE: [RR-1043] Rate request",
     "bodyText": "Hello,\nClearance USD 450\nTrucking Mombasa-Nairobi USD 2,100\nPort charges USD 380\nValidity: 15 Nov 2026. Transit 4 days."
   },
-  "attachmentsText": null
+  "attachmentsText": null,
+  "hasImage": false
 }

@@ -4,10 +4,12 @@
     "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
     "cargo": "1 × 40HC, foodstuff, 18,000 kg"
   },
+  "channel": "email",
   "reply": {
     "from": "ops@kilimanjaro.tz",
     "subject": "RE: [RR-1051]",
     "bodyText": "All-in USD 3,050, transit 5-6 days, valid 2 weeks."
   },
-  "attachmentsText": null
+  "attachmentsText": null,
+  "hasImage": false
 }

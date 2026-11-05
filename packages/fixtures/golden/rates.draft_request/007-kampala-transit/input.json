@@ -2,16 +2,34 @@
   "partner": {
     "name": "Lake Victoria Cargo",
     "contactName": null,
-    "language": "en"
+    "language": "en",
+    "type": "Trucker"
   },
   "lane": {
     "origin": "Mombasa",
     "destination": "Kampala",
-    "scope": "port to door"
+    "scope": "port to door",
+    "mode": "sea freight, FCL"
   },
   "cargo": "1 × 20GP, machinery, 14,000 kg",
   "service": "transit trucking to Uganda",
+  "facts": [
+    {
+      "label": "Mode",
+      "value": "Sea freight, FCL"
+    },
+    {
+      "label": "Service",
+      "value": "Port to door"
+    }
+  ],
+  "ask": [
+    "Delivery from the port to the door, per shipment",
+    "Any DG, waiting or tail-lift charges",
+    "Currency and validity date"
+  ],
   "deadline": "14:00 Dubai time tomorrow",
   "requestRef": "[RR-1048]",
-  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services"
+  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+  "styleSample": null
 }

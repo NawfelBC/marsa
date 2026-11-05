@@ -1,0 +1,141 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "ef528b22716f053ef8d7efac1ae02382f99fe4637f8987225dced291e6e462aa",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-n]\"},\"reply\":{\"bodyText\":\"Total AED 1,180 for pickup and delivery, valid till end of November 2026.\",\"from\":\"rates@emi",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "other",
+          "description": {
+            "value": "pickup and delivery",
+            "confidence": 1,
+            "source": {
+              "quote": "pickup and delivery",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 1180,
+            "confidence": 1,
+            "source": {
+              "quote": "1,180",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "AED",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "unknown",
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 1180,
+        "confidence": 1,
+        "source": {
+          "quote": "Total AED 1,180",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 1,
+        "source": {
+          "quote": "AED",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-30",
+        "confidence": 1,
+        "source": {
+          "quote": "end of November 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"other\",\n      \"description\": {\n        \"value\": \"pickup and delivery\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"pickup and delivery\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 1180,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1,180\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 1180,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Total AED 1,180\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"AED\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"end of November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1259,
+    "outputTokens": 688
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:24:56.762Z",
+  "latencyMs": 2254,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "1 × 40HC, foodstuff, 18,000 kg",
+      "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+      "ref": "[RR-n]"
+    },
+    "reply": {
+      "bodyText": "Total AED 1,180 for pickup and delivery, valid till end of November 2026.",
+      "from": "rates@emirateslink.ae",
+      "subject": "RE: [RR-n]"
+    }
+  }
+}

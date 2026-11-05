@@ -4,10 +4,12 @@
     "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
     "cargo": "1 × 40HC, foodstuff, 18,000 kg"
   },
+  "channel": "email",
   "reply": {
     "from": "rates@emirateslink.ae",
     "subject": "RE: [RR-1055]",
     "bodyText": "Total AED 1,180 for pickup and delivery, valid till end of November 2026."
   },
-  "attachmentsText": null
+  "attachmentsText": null,
+  "hasImage": false
 }

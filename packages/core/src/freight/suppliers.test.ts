@@ -257,6 +257,56 @@ describe('rate request facts for every mode and leg (B252, B260)', () => {
   });
 });
 
+describe('rate request facts in Arabic, for a supplier who writes in Arabic', () => {
+  const dg = {
+    mode: 'sea_fcl',
+    scope: 'port to door' as const,
+    incoterm: 'DAP',
+    commodity: 'Paint',
+    pieces: 40,
+    packageType: '',
+    grossWeightKg: 18000,
+    volumeCbm: null,
+    dimensions: [],
+    containers: [{ type: '20GP', count: 2 }],
+    dg: { unNumber: 'UN1263', dgClass: '3', packingGroup: 'II' },
+    temperatureControlled: false,
+    readyDay: 'Mon 9 Nov',
+  };
+  it('translates code’s words and keeps the customer’s values exactly', () => {
+    const r = rateRequestFacts(dg, 'main', 'ar');
+    expect(r.facts).toEqual([
+      { label: 'نوع الشحن', value: 'شحن بحري، حاويات كاملة (FCL)' },
+      { label: 'الحاويات', value: '2 × 20GP' },
+      { label: 'البضاعة', value: 'Paint' },
+      { label: 'عدد الطرود', value: '40 قطعة' },
+      { label: 'الوزن الإجمالي', value: '18,000 كغ' },
+      { label: 'بضائع خطرة', value: 'الفئة 3, UN1263, مجموعة التعبئة II' },
+      { label: 'شرط التسليم (Incoterm)', value: 'DAP' },
+      { label: 'جاهزية البضاعة', value: 'Mon 9 Nov' },
+      { label: 'الخدمة', value: 'من الميناء إلى الباب' },
+    ]);
+    expect(r.ask).toHaveLength(7);
+    expect(r.ask.at(-1)).toBe('هل تقبلون هذه الفئة من البضائع الخطرة على هذا المسار');
+  });
+  it('the same facts in English by default, the same count either way', () => {
+    const en = rateRequestFacts(dg);
+    expect(en.facts.map((f) => f.label)[0]).toBe('Mode');
+    expect(en.facts.find((f) => f.label === 'Packages')?.value).toBe('40 pieces');
+    expect(en.ask).toHaveLength(rateRequestFacts(dg, 'main', 'ar').ask.length);
+  });
+  it.each(['origin', 'destination_clearance', 'destination_delivery', 'bundle'] as const)(
+    'the %s leg asks in Arabic as many items as in English',
+    (leg) => {
+      const ar = rateRequestFacts({ ...dg, mode: 'air', containers: [] }, leg, 'ar');
+      const en = rateRequestFacts({ ...dg, mode: 'air', containers: [] }, leg);
+      expect(ar.ask).toHaveLength(en.ask.length);
+      expect(ar.ask.every((a) => /\p{Script=Arabic}/u.test(a))).toBe(true);
+      expect(ar.facts.at(-1)?.value).toBe('من المطار إلى الباب');
+    },
+  );
+});
+
 describe('ranking reasons (B251)', () => {
   it('replies in minutes, and a supplier asked once', () => {
     const r = rankSuppliers(

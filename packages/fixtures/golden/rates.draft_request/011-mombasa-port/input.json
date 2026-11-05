@@ -2,16 +2,34 @@
   "partner": {
     "name": "Mombasa Link Cargo",
     "contactName": "Ms. Wanjiru",
-    "language": "en"
+    "language": "en",
+    "type": "Overseas agent"
   },
   "lane": {
     "origin": "Mombasa port",
     "destination": "Mombasa warehouse",
-    "scope": "port to door"
+    "scope": "port to door",
+    "mode": "sea freight, FCL"
   },
   "cargo": "1 × 20GP, spare parts, 9,000 kg",
   "service": "clearance and local delivery",
+  "facts": [
+    {
+      "label": "Mode",
+      "value": "Sea freight, FCL"
+    },
+    {
+      "label": "Service",
+      "value": "Port to door"
+    }
+  ],
+  "ask": [
+    "Delivery from the port to the door, per shipment",
+    "Any DG, waiting or tail-lift charges",
+    "Currency and validity date"
+  ],
   "deadline": "11:00 Dubai time tomorrow",
   "requestRef": "[RR-1052]",
-  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services"
+  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+  "styleSample": null
 }

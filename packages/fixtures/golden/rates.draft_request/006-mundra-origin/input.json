@@ -2,16 +2,34 @@
   "partner": {
     "name": "Gujarat Forwarders",
     "contactName": "Mr. Shah",
-    "language": "en"
+    "language": "en",
+    "type": "Overseas agent"
   },
   "lane": {
     "origin": "Ahmedabad",
     "destination": "Mundra port",
-    "scope": "door to port"
+    "scope": "door to port",
+    "mode": "sea freight, FCL"
   },
   "cargo": "3 × 20GP steel pipes, 75,000 kg",
   "service": "pickup and export clearance",
+  "facts": [
+    {
+      "label": "Mode",
+      "value": "Sea freight, FCL"
+    },
+    {
+      "label": "Service",
+      "value": "Port to door"
+    }
+  ],
+  "ask": [
+    "Pickup and export customs, per container or per shipment",
+    "Any DG or waiting charges",
+    "Currency and validity date"
+  ],
   "deadline": "16:00 Dubai time today",
   "requestRef": "[RR-1047]",
-  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services"
+  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+  "styleSample": null
 }

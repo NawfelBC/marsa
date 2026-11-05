@@ -4,10 +4,12 @@
     "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
     "cargo": "1 × 40HC, foodstuff, 18,000 kg"
   },
+  "channel": "email",
   "reply": {
     "from": "wang@sinobridge.cn",
     "subject": "RE: [RR-1060]",
     "bodyText": "Thank you, well noted. We will check with the trucker and revert by tomorrow."
   },
-  "attachmentsText": null
+  "attachmentsText": null,
+  "hasImage": false
 }

@@ -1,0 +1,56 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "fd0c283973aaa68db88ff78f12d4681a0ef041d499b16990efcdb4624b778a40",
+  "inputPreview": "{\"ask\":[\"Pickup and export customs, per container or per shipment\",\"Any DG or waiting charges\",\"Currency and validity date\"],\"cargo\":\"3 × 20GP steel pipes, 75,000 kg\",\"deadline\":\"16:00 Dubai time today\",\"facts\":[{\"label\":\"Mode\",\"value\":\"Sea freight, FCL\"},{\"label\":\"Service\",\"value\":\"Port to door\"}],",
+  "response": {
+    "data": {
+      "subject": "[RR-1047] Rate request: Ahmedabad to Mundra port, sea freight, FCL",
+      "body": "Dear Mr. Shah,\n\nPlease provide rates for the following:\n- Mode: Sea freight, FCL\n- Service: Port to door\n\nService needed: pickup and export clearance\nDeadline: 16:00 Dubai time today\n\nPlease provide an all-in offer that shows each item:\n- Pickup and export customs, per container or per shipment\n- Any DG or waiting charges\n- Currency and validity date\n\nBest regards,\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1047] Rate request: Ahmedabad to Mundra port, sea freight, FCL\",\n  \"body\": \"Dear Mr. Shah,\\n\\nPlease provide rates for the following:\\n- Mode: Sea freight, FCL\\n- Service: Port to door\\n\\nService needed: pickup and export clearance\\nDeadline: 16:00 Dubai time today\\n\\nPlease provide an all-in offer that shows each item:\\n- Pickup and export customs, per container or per shipment\\n- Any DG or waiting charges\\n- Currency and validity date\\n\\nBest regards,\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 866,
+    "outputTokens": 163
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:23:53.653Z",
+  "latencyMs": 1069,
+  "input": {
+    "ask": [
+      "Pickup and export customs, per container or per shipment",
+      "Any DG or waiting charges",
+      "Currency and validity date"
+    ],
+    "cargo": "3 × 20GP steel pipes, 75,000 kg",
+    "deadline": "16:00 Dubai time today",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Sea freight, FCL"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Mundra port",
+      "mode": "sea freight, FCL",
+      "origin": "Ahmedabad",
+      "scope": "door to port"
+    },
+    "partner": {
+      "contactName": "Mr. Shah",
+      "language": "en",
+      "name": "Gujarat Forwarders",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "pickup and export clearance",
+    "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+    "styleSample": null
+  }
+}

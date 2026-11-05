@@ -305,6 +305,32 @@ describe('rate reply post-check', () => {
     expect(r.data.transitDays.value).toBeNull();
   });
 
+  it.each([
+    ['السعر 4,200 ريال سعودي، مدة النقل يومان.', 'مدة النقل يومان', 2],
+    ['السعر 4,200 ريال، مدة النقل ثلاثة أيام', 'مدة النقل ثلاثة أيام', 3],
+    ['Trucking USD 2,100, transit two days.', 'transit two days', 2],
+  ])('a transit time written in words is read: %s', (bodyText, quote, days) => {
+    const r = checkRateReply(
+      parse({ transitDays: f(days, quote) }),
+      { ...replyIn, reply: { ...replyIn.reply, bodyText } },
+      now,
+    );
+    expect(r.data.transitDays.value).toBe(days);
+  });
+
+  it('a day word that is another number, or not in the reply, is still "not stated"', () => {
+    const body = {
+      ...replyIn,
+      reply: { ...replyIn.reply, bodyText: 'Trucking USD 2,100, transit two days.' },
+    };
+    expect(
+      checkRateReply(parse({ transitDays: f(3, 'transit two days') }), body, now).data.transitDays.value,
+    ).toBeNull();
+    expect(
+      checkRateReply(parse({ transitDays: f(2, 'مدة النقل يومان') }), body, now).data.transitDays.value,
+    ).toBeNull();
+  });
+
   it('a validity or "local charges included" the reply does not say is "not stated" (B252)', () => {
     const r = checkRateReply(
       parse({

@@ -1,0 +1,141 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 4,
+  "key": "7ff1b94fe09a78e39a53eef4cd2c7f9e95314b914aa46edfbb421c38abc22b54",
+  "inputPreview": "{\"attachmentsText\":null,\"channel\":\"email\",\"hasImage\":false,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-n]\"},\"reply\":{\"bodyText\":\"Mombasa to Kampala transit trucking 1x20GP: USD 3,400 all-in. Transit 7 days. Validity 10 De",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "kind": "freight",
+          "description": {
+            "value": "Mombasa to Kampala transit trucking 1x20GP",
+            "confidence": 0.9,
+            "source": {
+              "quote": "Mombasa to Kampala transit trucking 1x20GP: USD 3,400 all-in.",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 3400,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,400",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 0.8,
+            "source": {
+              "quote": "1x20GP",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 3400,
+        "confidence": 1,
+        "source": {
+          "quote": "USD 3,400 all-in.",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "USD 3,400",
+          "page": null
+        }
+      },
+      "localChargesIncluded": {
+        "value": true,
+        "confidence": 0.9,
+        "source": {
+          "quote": "all-in",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-12-10",
+        "confidence": 1,
+        "source": {
+          "quote": "Validity 10 Dec 2026.",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 7,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit 7 days.",
+          "page": null
+        }
+      },
+      "transshipmentPort": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "truckingLeg": {
+        "value": "Mombasa to Kampala",
+        "confidence": 0.9,
+        "source": {
+          "quote": "Mombasa to Kampala transit trucking",
+          "page": null
+        }
+      },
+      "freeDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 0.95
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"kind\": \"freight\",\n      \"description\": {\n        \"value\": \"Mombasa to Kampala transit trucking 1x20GP\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"Mombasa to Kampala transit trucking 1x20GP: USD 3,400 all-in.\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 3400,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,400\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"1x20GP\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 3400,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 3,400 all-in.\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 3,400\",\n      \"page\": null\n    }\n  },\n  \"localChargesIncluded\": {\n    \"value\": true,\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"all-in\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-12-10\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Validity 10 Dec 2026.\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 7,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit 7 days.\",\n      \"page\": null\n    }\n  },\n  \"transshipmentPort\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"truckingLeg\": {\n    \"value\": \"Mombasa to Kampala\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"Mombasa to Kampala transit trucking\",\n      \"page\": null\n    }\n  },\n  \"freeDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.95\n}"
+  },
+  "usage": {
+    "inputTokens": 1276,
+    "outputTokens": 766
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:25:04.250Z",
+  "latencyMs": 2391,
+  "input": {
+    "attachmentsText": null,
+    "channel": "email",
+    "hasImage": false,
+    "originalRequest": {
+      "cargo": "1 × 40HC, foodstuff, 18,000 kg",
+      "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+      "ref": "[RR-n]"
+    },
+    "reply": {
+      "bodyText": "Mombasa to Kampala transit trucking 1x20GP: USD 3,400 all-in. Transit 7 days. Validity 10 Dec 2026.",
+      "from": "ops@lakevictoria.ug",
+      "subject": "RE: [RR-n] Kampala"
+    }
+  }
+}

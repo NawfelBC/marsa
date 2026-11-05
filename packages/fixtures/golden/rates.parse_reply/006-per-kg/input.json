@@ -4,10 +4,12 @@
     "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
     "cargo": "1 × 40HC, foodstuff, 18,000 kg"
   },
+  "channel": "email",
   "reply": {
     "from": "aigerim@steppe.kz",
     "subject": "RE: [RR-1047] Almaty delivery",
     "bodyText": "Rate: USD 0.85 per kg, minimum USD 120. Valid 30 days. Transit 1 day."
   },
-  "attachmentsText": null
+  "attachmentsText": null,
+  "hasImage": false
 }

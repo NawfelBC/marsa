@@ -2,16 +2,34 @@
   "partner": {
     "name": "Sino Bridge Logistics",
     "contactName": "Mr. Wang",
-    "language": "en"
+    "language": "en",
+    "type": "Overseas agent"
   },
   "lane": {
     "origin": "Dongguan factory",
     "destination": "Shenzhen airport",
-    "scope": "door to airport"
+    "scope": "door to airport",
+    "mode": "air freight"
   },
   "cargo": "8 pallets, 1,200 kg",
   "service": "pickup and export customs",
+  "facts": [
+    {
+      "label": "Mode",
+      "value": "Air freight"
+    },
+    {
+      "label": "Service",
+      "value": "Port to door"
+    }
+  ],
+  "ask": [
+    "Pickup and export customs, per container or per shipment",
+    "Any DG or waiting charges",
+    "Currency and validity date"
+  ],
   "deadline": "10:00 Dubai time tomorrow",
   "requestRef": "[RR-1049]",
-  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services"
+  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+  "styleSample": null
 }

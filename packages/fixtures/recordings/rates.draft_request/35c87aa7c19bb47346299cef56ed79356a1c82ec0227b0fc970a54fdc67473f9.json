@@ -1,0 +1,56 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 2,
+  "key": "35c87aa7c19bb47346299cef56ed79356a1c82ec0227b0fc970a54fdc67473f9",
+  "inputPreview": "{\"ask\":[\"Delivery from the port to the door, per shipment\",\"Any DG, waiting or tail-lift charges\",\"Currency and validity date\"],\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"deadline\":\"14:00 Dubai time today\",\"facts\":[{\"label\":\"Mode\",\"value\":\"Sea freight, FCL\"},{\"label\":\"Service\",\"value\":\"Port to door\"}",
+  "response": {
+    "data": {
+      "subject": "[RR-1043] Rate request: Mombasa to Nairobi, sea freight, FCL",
+      "body": "Dear Rift Valley Logistics team,\n\nPlease provide your best rates for the following request:\n- Mode: Sea freight, FCL\n- Service: Port to door\n\nCargo details: 1 × 40HC, foodstuff, 18,000 kg.\n\nKindly include the following in your offer:\n- Delivery from the port to the door, per shipment\n- Any DG, waiting or tail-lift charges\n- Currency and validity date\n\nPlease submit your offer by 14:00 Dubai time today.\n\nBest regards,\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1043] Rate request: Mombasa to Nairobi, sea freight, FCL\",\n  \"body\": \"Dear Rift Valley Logistics team,\\n\\nPlease provide your best rates for the following request:\\n- Mode: Sea freight, FCL\\n- Service: Port to door\\n\\nCargo details: 1 × 40HC, foodstuff, 18,000 kg.\\n\\nKindly include the following in your offer:\\n- Delivery from the port to the door, per shipment\\n- Any DG, waiting or tail-lift charges\\n- Currency and validity date\\n\\nPlease submit your offer by 14:00 Dubai time today.\\n\\nBest regards,\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 866,
+    "outputTokens": 186
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-05T06:23:47.814Z",
+  "latencyMs": 1190,
+  "input": {
+    "ask": [
+      "Delivery from the port to the door, per shipment",
+      "Any DG, waiting or tail-lift charges",
+      "Currency and validity date"
+    ],
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg",
+    "deadline": "14:00 Dubai time today",
+    "facts": [
+      {
+        "label": "Mode",
+        "value": "Sea freight, FCL"
+      },
+      {
+        "label": "Service",
+        "value": "Port to door"
+      }
+    ],
+    "lane": {
+      "destination": "Nairobi",
+      "mode": "sea freight, FCL",
+      "origin": "Mombasa",
+      "scope": "port to door"
+    },
+    "partner": {
+      "contactName": null,
+      "language": "en",
+      "name": "Rift Valley Logistics",
+      "type": "Overseas agent"
+    },
+    "requestRef": "[RR-n]",
+    "service": "door delivery",
+    "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+    "styleSample": null
+  }
+}

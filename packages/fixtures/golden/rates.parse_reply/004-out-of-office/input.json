@@ -4,10 +4,12 @@
     "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
     "cargo": "1 × 40HC, foodstuff, 18,000 kg"
   },
+  "channel": "email",
   "reply": {
     "from": "juma@coastaltz.co.tz",
     "subject": "Automatic reply: [RR-1045] Rate request",
     "bodyText": "I am out of the office until 3 November with limited access to email. For urgent matters contact ops@coastaltz.co.tz."
   },
-  "attachmentsText": null
+  "attachmentsText": null,
+  "hasImage": false
 }

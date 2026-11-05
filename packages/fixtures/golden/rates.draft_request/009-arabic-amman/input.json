@@ -2,16 +2,34 @@
   "partner": {
     "name": "الأردنية للشحن",
     "contactName": null,
-    "language": "ar"
+    "language": "ar",
+    "type": "Overseas agent"
   },
   "lane": {
     "origin": "مطار عمان",
     "destination": "عمان",
-    "scope": "مطار إلى باب"
+    "scope": "مطار إلى باب",
+    "mode": "شحن جوي"
   },
   "cargo": "صندوقان، 30 كغ، لقاحات مبردة",
   "service": "تخليص وتوصيل مبرد",
+  "facts": [
+    {
+      "label": "نوع الشحن",
+      "value": "شحن جوي"
+    },
+    {
+      "label": "الخدمة",
+      "value": "من المطار إلى الباب"
+    }
+  ],
+  "ask": [
+    "التوصيل من المطار إلى الباب، لكل شحنة",
+    "أي رسوم للبضائع الخطرة أو الانتظار أو الرافعة الخلفية",
+    "العملة وتاريخ صلاحية السعر"
+  ],
   "deadline": "13:00 بتوقيت دبي غداً",
   "requestRef": "[RR-1050]",
-  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services"
+  "signature": "Reema Haddad\nProcurement, Kanzara Cargo Services",
+  "styleSample": null
 }

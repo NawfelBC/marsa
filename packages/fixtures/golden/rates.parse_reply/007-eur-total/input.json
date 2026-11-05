@@ -4,10 +4,12 @@
     "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
     "cargo": "1 × 40HC, foodstuff, 18,000 kg"
   },
+  "channel": "email",
   "reply": {
     "from": "rates@balticline.eu",
     "subject": "RE: [RR-1048] Hamburg pickup",
     "bodyText": "Total EUR 1,350 all in, pickup and export customs. Offer valid until 20.11.2026."
   },
-  "attachmentsText": null
+  "attachmentsText": null,
+  "hasImage": false
 }
