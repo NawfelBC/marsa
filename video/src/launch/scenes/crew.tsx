@@ -4,7 +4,6 @@ import { Cursor, Ring } from '../../overlays';
 import { phoneShot, shot, type Box } from '../../shots';
 import { RoleBadge } from '../Badge';
 import { Character } from '../Character';
-import { LogoMark } from '../Logo';
 import { clamp, easeOut, Pop, Screen } from '../motion';
 import { T } from '../theme';
 import { captured, crewLayout, Flag, Intake, JobCard, ScreenPlaceholder } from './kit';
@@ -683,57 +682,67 @@ const docsCues = (scene: SceneProps['scene']): Cue[] => [
   { at: wordFrame(scene, 6), sound: 'tick', volume: 0.5 },
 ];
 
-// ---- 13. Disruption Watch (M16: placeholder until it is built) ----------------------------------------
+// ---- 13. Disruption Watch ----------------------------------------------------------------------------
+
+// Scenario 13 (launch-advisory): Meridian's war risk surcharge, read by the Shipment Controller and matched
+// against the open quotes and shipments on Meridian. Measured on launch-advisory-desktop (1440 × 810 CSS px).
+// 9:16 uses the 390 px phone layout (launch-advisory-phone), where each job lists its AED impact.
+const A = {
+  head: { x: 260, y: 40, w: 1150, h: 340 },
+  affects: { x: 269, y: 135, w: 1130, h: 230 },
+  phoneHead: { x: 0, y: 60, w: 390, h: 330 },
+  // The page width sets the zoom (no side margins), so ~355 px of the page show: just the four rows.
+  phoneAffects: { x: 0, y: 198, w: 390, h: 364 },
+};
 
 function Watch({ scene, portrait }: SceneProps) {
   const L = crewLayout(portrait);
-  const land = 4;
+  // "Marsa shows which jobs are hit": the camera goes to the jobs as it is said.
+  const hit = wordFrame(scene, 7);
+  if (!captured('launch-advisory')) {
+    return (
+      <AbsoluteFill>
+        <ScreenPlaceholder label="Disruption Watch: advisory impact card (scenario 13)" box={L.screen} from={hit} />
+      </AbsoluteFill>
+    );
+  }
+  const affects = bx('launch-advisory', 'affects', A.affects);
+  // The card's own count ("2 open quotes, 2 shipments affected"), as the screen shows it.
+  const headline = shot('landscape', 'launch-advisory').boxes.headline?.text ?? 'Open quotes and shipments affected';
   return (
     <AbsoluteFill>
-      <ScreenPlaceholder
-        label="Disruption Watch: advisory impact card (M16, not built yet)"
+      <Screen
+        name="launch-advisory"
         box={L.screen}
-        from={wordFrame(scene, 6)}
+        from={26}
+        swing={{ x: 16, y: 24 }}
+        capture={portrait ? 'phone' : 'desktop'}
+        keys={
+          portrait
+            ? [key(0, A.phoneHead, 12, 0.5), key(hit - 10, A.phoneAffects, 0, 0.5)]
+            : [key(0, A.head, 20, 0.45), key(hit - 10, A.affects, 16, 0.5)]
+        }
+        // In 9:16 the rows fill the screen edge to edge: the chip names them, no ring.
+        overlay={(project) => (portrait ? null : <Ring project={project} b={affects} from={hit} pad={8} />)}
       />
-      <Pop
-        at={land}
-        until={wordFrame(scene, 6)}
-        style={{ left: L.intake[0], top: L.intake[1], translate: '-50% -50%' }}
-      >
-        <JobCard
-          kind="mail"
-          sub="Carrier advisory"
-          title="New surcharge on Red Sea routings"
-          width={portrait ? 760 : 640}
-        />
+      <Intake
+        role="shipment"
+        portrait={portrait}
+        settle={28}
+        cards={[{ at: 2, node: <JobCard kind="mail" sub="Carrier advisory · Meridian Container Line" title="War Risk Surcharge, Arabian Gulf" width={portrait ? 760 : 640} /> }]}
+      />
+      <Pop at={hit + 4} style={{ left: 0, right: 0, top: L.chipTop, display: 'flex', justifyContent: 'center' }}>
+        <Flag tone="warn" text={headline} size={portrait ? 1.1 : 1} />
       </Pop>
-      <div
-        style={{
-          position: 'absolute',
-          left: L.settled[0],
-          top: L.settled[1],
-          translate: '-50% -50%',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 14,
-          fontFamily: 'Geist',
-          fontWeight: 600,
-          fontSize: portrait ? 30 : 26,
-          color: T.text,
-          padding: '10px 22px',
-          borderRadius: 999,
-          background: T.surface,
-          border: `1px solid ${T.accent}`,
-        }}
-      >
-        <LogoMark size={portrait ? 34 : 30} />
-        Disruption Watch
-      </div>
     </AbsoluteFill>
   );
 }
 
-const watchCues = (): Cue[] => [{ at: 4, sound: 'ping', volume: 0.3 }];
+const watchCues = (scene: SceneProps['scene']): Cue[] => [
+  { at: 2, sound: 'ping', volume: 0.3 },
+  { at: 4, sound: 'whoosh', volume: 0.25 },
+  { at: wordFrame(scene, 7), sound: 'tick', volume: 0.5 },
+];
 
 // ---- 14. Get paid -------------------------------------------------------------------------------------
 

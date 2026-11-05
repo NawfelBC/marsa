@@ -67,6 +67,7 @@ pnpm launch:music     # rewrite public/music-launch.mp3 for the current timeline
 pnpm launch:stills    # one still per scene, both formats, contact sheets in .capture/launch/
 pnpm launch:render    # out/marsa-launch-16x9.mp4 and -9x16.mp4 (−14 LUFS, each under 20 MB)
 TZ=UTC VIDEO_APP_NOW= VIDEO_SMTP_PORT=1026 node scripts/capture.mjs --launch-only   # the launch-* screens
+TZ=UTC VIDEO_APP_NOW= VIDEO_SMTP_PORT=1026 node scripts/capture.mjs --advisory-only  # only scene 13's advisory
 ```
 
 | File | What |
@@ -108,6 +109,14 @@ TZ=UTC VIDEO_APP_NOW= VIDEO_SMTP_PORT=1026 node scripts/capture.mjs --launch-onl
 - **Replies vary:** 6 or 7 of the 8 suppliers answer in a capture. The Saltmarsh PDF's recording doesn't match yet; Dhow Point is silent by script.
 - **Figures in chips are quoted from the capture's own box text:** the recommended supplier and its AED all-in (`launch-compare` › `recommended`).
 
+**Real, from demo scenario 13** (`launch-advisory`, scene 13, Disruption Watch):
+
+- Meridian's "Customer Advisory: War Risk Surcharge, Arabian Gulf" as the Shipment Controller read it.
+- The card's own count ("2 open quotes, 2 shipments affected") with the AED impact on each.
+- The notices and revised quotes drafted to Approvals.
+- The chip quotes the card's heading from the capture (`launch-advisory` › `headline`).
+- The capture runs the scenario from `/ops/demo` and waits for the drafts. It records its app commit as `advisoryCommit` in the manifest.
+
 **Diagrams (allowed, and not imitations of a screen):**
 
 - the whole chaos section, a dramatisation
@@ -117,13 +126,12 @@ TZ=UTC VIDEO_APP_NOW= VIDEO_SMTP_PORT=1026 node scripts/capture.mjs --launch-onl
 
 **Placeholders:**
 
-- **Scene 13, Disruption Watch:** M16 isn't built yet.
-- **Scenes 8 and 9:** until scenario 11 is captured.
+- None in the current render.
+- **Fallbacks:** scenes 8 and 9 fall back to labelled placeholders if scenario 11 isn't captured, and scene 13 does the same if scenario 13 isn't.
 
 ## Re-capture when
 
-- **The scenario 11 recordings are committed:** run `capture.mjs --launch-only`. Scenes 7–9 then use the DG job.
-- **M16 lands:** add `/app/advisories` to `captureLaunch` in `capture.mjs`, then swap the placeholder in `Watch` (`scenes/crew.tsx`) for a `Screen`.
+- **Scenario 11 or 13 changes in the app:** run `--launch-only` for all the launch screens, or `--advisory-only` for scene 13 alone. The advisory framing is measured (`A` in `crew.tsx`), so check those stills.
 - **The app's design changes:** run `--launch-only` again. The boxes the scenes zoom to come from the manifest; the Q-1194 boxes are measured (`Q` in `crew.tsx`), so check those stills.
 
 ## Seen while capturing (app, not video)

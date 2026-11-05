@@ -1,16 +1,17 @@
-import { ArrowLeftRight, Briefcase, DollarSign, FileText, Receipt, Tag, type LucideIcon } from 'lucide-react';
+import { ArrowLeftRight, Briefcase, DollarSign, FileText, Receipt, Send, Tag, type LucideIcon } from 'lucide-react';
 import { spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { T } from './theme';
 
 // A crew member as the app shows one: its Lucide icon (packages/ui/src/icons.tsx, stroke 1.8) and its
 // job title. Never a name or a face. It "clocks in" at `from`: the tile lights up in the accent.
 
-export type Role = 'pricing' | 'procurement' | 'documentation' | 'payables' | 'cost' | 'chief';
+export type Role = 'pricing' | 'procurement' | 'documentation' | 'shipment' | 'payables' | 'cost' | 'chief';
 
 export const ROLES: Record<Role, { title: string; icon: LucideIcon }> = {
   pricing: { title: 'Pricing Officer', icon: Tag },
   procurement: { title: 'Procurement Officer', icon: ArrowLeftRight },
   documentation: { title: 'Documentation Officer', icon: FileText },
+  shipment: { title: 'Shipment Controller', icon: Send },
   payables: { title: 'Accounts Payable Officer', icon: Receipt },
   cost: { title: 'Cost Controller', icon: DollarSign },
   chief: { title: 'Chief of Staff', icon: Briefcase },

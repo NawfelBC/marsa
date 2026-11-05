@@ -837,6 +837,63 @@
           "text": "Follow up Dhow Point Shipping on RR-1002"
         }
       }
+    },
+    "launch-advisory": {
+      "file": "launch-advisory-desktop.png",
+      "width": 1440,
+      "height": 810,
+      "dpr": 2,
+      "boxes": {
+        "title": {
+          "x": 269,
+          "y": 63,
+          "w": 540,
+          "h": 32,
+          "text": "Customer Advisory: War Risk Surcharge, Arabian Gulf"
+        },
+        "meta": {
+          "x": 269,
+          "y": 100,
+          "w": 540,
+          "h": 18,
+          "text": "Meridian Container Line · Added Tuesday, 27 October · Email from Meridian Container Line"
+        },
+        "affects": {
+          "x": 269,
+          "y": 135,
+          "w": 1130,
+          "h": 230,
+          "text": "2 open quotes, 2 shipments affectedWhat it affectsWhatReferenceCustomerWhyImpact (AED)Open quoteQ-1185Crescent Auto PartsWar Risk Surcharge (WRS) USD 75 per container from 30 OctAED 550.88Open quoteQ-1193Jumeirah InteriorsWar Risk Surcharge"
+        },
+        "headline": {
+          "x": 269,
+          "y": 135,
+          "w": 257,
+          "h": 22,
+          "text": "2 open quotes, 2 shipments affected"
+        },
+        "drafted": {
+          "x": 269,
+          "y": 381,
+          "w": 1130,
+          "h": 20,
+          "text": "Notices to the customers and revised quotes were drafted on Tuesday, 27 October. They wait in Approvals: nothing goes out until someone approves."
+        },
+        "changes": {
+          "x": 269,
+          "y": 416,
+          "w": 1130,
+          "h": 174,
+          "text": "What it changes2What it changesChangeWhatAmountWhereCargoFromThe carrier’s wordsSurchargeWar Risk Surcharge (WRS)USD 75 per containerUnited Arab EmiratesAll cargo30 Oct 2026“WRS: USD 75 per container (20ft and 40ft).”Bookings suspendedReefe"
+        },
+        "words": {
+          "x": 1127,
+          "y": 486,
+          "w": 271,
+          "h": 52,
+          "text": "“WRS: USD 75 per container (20ft and 40ft).”"
+        }
+      }
     }
   },
   "phone": {
@@ -1572,6 +1629,50 @@
           "text": "Follow up Dhow Point Shipping on RR-1002"
         }
       }
+    },
+    "launch-advisory": {
+      "file": "launch-advisory-phone.png",
+      "width": 390,
+      "height": 999,
+      "dpr": 3,
+      "boxes": {
+        "title": {
+          "x": 16,
+          "y": 72,
+          "w": 358,
+          "h": 44,
+          "text": "Customer Advisory: War Risk Surcharge, Arabian Gulf"
+        },
+        "meta": {
+          "x": 16,
+          "y": 120,
+          "w": 358,
+          "h": 39,
+          "text": "Meridian Container Line · Added Tuesday, 27 October · Email from Meridian Container Line"
+        },
+        "headline": {
+          "x": 16,
+          "y": 173,
+          "w": 257,
+          "h": 22,
+          "text": "2 open quotes, 2 shipments affected"
+        },
+        "drafted": {
+          "x": 16,
+          "y": 574,
+          "w": 358,
+          "h": 59,
+          "text": "Notices to the customers and revised quotes were drafted on Tuesday, 27 October. They wait in Approvals: nothing goes out until someone approves."
+        },
+        "words": {
+          "x": 17,
+          "y": 680,
+          "w": 356,
+          "h": 103,
+          "text": "Surcharge: War Risk Surcharge (WRS)USD 75 per container · United Arab Emirates · from 30 Oct 2026 · “WRS: USD 75 per container (20ft and 40ft).”"
+        }
+      }
     }
-  }
+  },
+  "advisoryCommit": "642538cc"
 }

@@ -201,7 +201,7 @@ function Slam({
 }
 
 function floodCues(scene: SceneProps['scene']): Cue[] {
-  const cues: Cue[] = [{ at: 0, sound: 'typing', volume: 0.5 }];
+  const cues: Cue[] = [{ at: 0, sound: 'typing', volume: 0.18 }];
   let last = -99;
   for (const t of floodTimes(scene.duration - 10)) {
     if (t - last < 5) continue;
@@ -324,8 +324,8 @@ function Chase({ portrait }: SceneProps) {
 }
 
 const chaseCues = (): Cue[] => [
-  { at: 10, sound: 'typing', volume: 0.5 },
-  { at: 40, sound: 'typing', volume: 0.45 },
+  { at: 10, sound: 'typing', volume: 0.18 },
+  { at: 40, sound: 'typing', volume: 0.16 },
   { at: 62, sound: 'buzz', volume: 0.4 },
   ...REPLIES.flat()
     .filter((r) => r.kind !== 'none')

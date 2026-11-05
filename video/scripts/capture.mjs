@@ -1,6 +1,7 @@
 // Captures every screen the video uses from the real app, on the seeded demo tenant, and records the
 // boxes the scenes zoom to. Usage (from video/): node scripts/capture.mjs [--skip-build] [--keep-server]
-// [--launch-only] (only the launch video's shots, merged into the existing manifest).
+// [--launch-only] (only the launch video's shots, merged into the existing manifest) [--advisory-only] (only
+// scene 13's advisory, merged the same way).
 //
 // 1. Builds the committed app (HEAD) in its own git worktree, so a half-edited working tree or another
 //    build running in apps/web cannot leak into the screenshots.
@@ -360,6 +361,7 @@ async function captureLaunch(app, ops) {
     'approve?': btn('Approve & bill'),
   });
 
+  await captureAdvisory(app, ops);
   try {
     await captureProcurement(app, ops);
   } catch (err) {
@@ -367,6 +369,58 @@ async function captureLaunch(app, ops) {
     // labelled placeholders (README › Launch video).
     console.warn(`  Scenario 11 did not run, its screens are not captured: ${err.message.split('\n')[0]}`);
   }
+}
+
+/**
+ * Demo scenario 13, Meridian's war risk surcharge advisory (scene 13, Disruption Watch): the Shipment
+ * Controller reads it, the card shows what it touches, and the notices and revised quotes are drafted.
+ */
+async function captureAdvisory(app, ops) {
+  console.log('Launch: scenario 13, carrier advisory');
+  const op = ops.desktop;
+  const desk = app.desktop;
+  await op.goto(`${BASE}/ops/demo`);
+  await settle(op);
+  const scenario = op.locator('tr[data-scenario="carrier_advisory"]');
+  await scenario.getByRole('button', { name: /^Run( again)?:/ }).click();
+  await scenario.getByText(/^Done/).waitFor({ timeout: 180_000 });
+  // The list links each row from its first cell (the date), not from the title.
+  await desk.goto(`${BASE}/app/advisories`);
+  await settle(desk);
+  const href = await desk
+    .locator('main:visible')
+    .getByRole('row', { name: /War Risk Surcharge/ })
+    .getByRole('link')
+    .first()
+    .getAttribute('href');
+  if (!href) throw new Error('No War Risk advisory on /app/advisories');
+  // The drafts come a moment after the read: shoot the card once it says so.
+  const drafted = Date.now() + 2 * 60_000;
+  for (;;) {
+    await desk.goto(`${BASE}${href}`);
+    await settle(desk);
+    if (
+      (await desk
+        .locator('main:visible')
+        .getByText(/were drafted on/)
+        .count()) > 0
+    )
+      break;
+    if (Date.now() > drafted) {
+      console.warn('  the notices were not drafted in 2 minutes: shooting the card as it is');
+      break;
+    }
+    await desk.waitForTimeout(5_000);
+  }
+  await both(app, 'launch-advisory', href, {
+    'title?': { text: 'War Risk', closest: 'h1, h2' },
+    'meta?': { text: 'Email from', closest: 'span, p' },
+    'affects?': { text: `Impact (`, closest: 'section' },
+    'headline?': { text: 'affected', closest: 'h2, h3' },
+    'drafted?': { text: 'were drafted on', closest: 'p' },
+    'changes?': { text: 'carrier’s words', closest: 'section' },
+    'words?': { text: '“WRS: USD 75', closest: 'td, li, div' },
+  });
 }
 
 /**
@@ -589,6 +643,19 @@ async function main() {
       });
       opsPages[kind] = await c.newPage();
       await signIn(opsPages[kind], USERS.operator);
+    }
+    if (args.has('--advisory-only')) {
+      const previous = JSON.parse(readFileSync(MANIFEST, 'utf8'));
+      manifest.desktop = previous.desktop;
+      manifest.phone = previous.phone;
+      worker = await startWorker();
+      await captureAdvisory(app, opsPages);
+      writeFileSync(
+        MANIFEST,
+        `${JSON.stringify({ ...previous, advisoryCommit: commit, ...manifest }, null, 2)}\n`,
+      );
+      console.log(`Updated ${MANIFEST} (app commit ${commit})`);
+      return;
     }
     if (args.has('--launch-only')) {
       const previous = JSON.parse(readFileSync(MANIFEST, 'utf8'));
