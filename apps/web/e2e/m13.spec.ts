@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, testDb } from '@marsa/db/testing';
+import { DEMO_SCENARIOS } from '@marsa/fixtures';
 import { expect, test, type Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
 import { confirmDialog, DEMO, signedIn } from './helpers';
@@ -54,7 +55,7 @@ test.describe('Demo controls (M13)', () => {
     await expect(controls.getByRole('status')).toContainText(/Moved \d days/);
   });
 
-  test('scenarios list the ten with their status; a copy without the demo mailbox says so', async ({
+  test('scenarios list every one with its status; a copy without the demo mailbox says so', async ({
     page,
   }) => {
     const db = testDb();
@@ -66,7 +67,7 @@ test.describe('Demo controls (M13)', () => {
     }
     await signedIn(page, DEMO.operator, `/ops/demo?tenant=${tenantId}`);
     const scenarios = main(page).getByRole('region', { name: 'Scenarios' });
-    await expect(scenarios.locator('tr[data-scenario]')).toHaveCount(10);
+    await expect(scenarios.locator('tr[data-scenario]')).toHaveCount(DEMO_SCENARIOS.length);
     const first = scenarios.locator('tr[data-scenario="quote_request"]');
     await expect(first).toContainText('New quote request from Al Majid');
     await expect(first).toContainText('Idle');

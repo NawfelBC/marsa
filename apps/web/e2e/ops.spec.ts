@@ -1,4 +1,5 @@
 import { SMOKE_CASES } from '@marsa/ai';
+import { DEMO_SCENARIOS } from '@marsa/fixtures';
 import { newTraceId, traceShortCode } from '@marsa/core/trace';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, testDb } from '@marsa/db/testing';
@@ -157,7 +158,9 @@ test.describe('Operator console', () => {
     await expect(kanzara).toContainText('Demo');
     await expect(kanzara.getByRole('cell').last()).toHaveText(/\S/);
     await expect(page.getByRole('region', { name: 'Demo controls' })).toBeVisible();
-    await expect(page.getByRole('list', { name: 'Scenarios' }).getByRole('listitem')).toHaveCount(10);
+    await expect(page.getByRole('list', { name: 'Scenarios' }).getByRole('listitem')).toHaveCount(
+      DEMO_SCENARIOS.length,
+    );
     await expect(page.getByRole('region', { name: 'Job queues' })).toBeVisible();
     const problems = page.getByRole('region', { name: 'Recent problems' });
     await expect(problems).toContainText('e2e ops failure');
