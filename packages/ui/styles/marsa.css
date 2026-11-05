@@ -10929,6 +10929,12 @@ a.ops-ob:hover {
   .site-tools-row {
     padding-top: 48px;
   }
+  /* The design has one row; on a phone the line takes its own row and the names sit together below it,
+     never one name alone. */
+  .site-tools > span:first-child {
+    flex-basis: 100%;
+    text-align: center;
+  }
   .site-sec,
   .site-evidence,
   .site-visit {

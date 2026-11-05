@@ -723,6 +723,11 @@ test.describe('Landing page (M12)', () => {
       'Document and invoice checks',
     ]);
     await expect(page.getByText('Works alongside your tools. They stay as they are')).toBeVisible();
+    // The tool names share one line at every width: on a phone none is left alone beside the label.
+    const tops = await page
+      .locator('.site-tools b')
+      .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(1);
     await expect(page.locator('main')).not.toContainText(/CargoWise|Logi-Sys|hours, not weeks/);
     for (const id of ['work', 'crew', 'how', 'packages', 'security', 'visit'])
       await expect(page.locator(`#${id}`)).toHaveCount(1);
