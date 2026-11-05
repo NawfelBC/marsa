@@ -10366,6 +10366,16 @@ a.ops-ob:hover {
   font-size: 15px;
   color: var(--text-2);
 }
+/* A cell's last word never sits alone on a line ("…checked by eye"). */
+.site-cell h3 {
+  text-wrap: balance;
+}
+.site-cell p {
+  text-wrap: pretty;
+}
+.site-cell p + .site-cks {
+  margin-top: 16px;
+}
 .site-crew {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
