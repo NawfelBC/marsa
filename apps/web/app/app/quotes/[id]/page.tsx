@@ -9,6 +9,7 @@ import {
   cardState,
   customerAskedFrom,
   modeWord,
+  revisionNote,
   routeText,
   weightText,
 } from '@marsa/core/pipeline';
@@ -99,10 +100,13 @@ export default async function QuotePage({
   const quote = await quotesRepo.getQuoteDetail(scope, id);
   if (!quote) notFound();
   const tz = tenant.timezone;
-  const [activity, rateRequest] = await Promise.all([
+  const [activity, rateRequest, revisions, parent] = await Promise.all([
     quotesRepo.quoteActivity(scope, quote.id, quote.requestMessageId),
     rateRequestsRepo.requestForQuote(scope, quote.id),
+    quotesRepo.latestRevisionsOf(scope, [quote.id]),
+    quote.parentQuoteId ? quotesRepo.getQuoteDetail(scope, quote.parentQuoteId) : null,
   ]);
+  const revision = revisions.get(quote.id) ?? null;
   const [recipients, responses] = rateRequest
     ? await Promise.all([
         rateRequestsRepo.requestByRef(scope, rateRequest.ref).then((r) => r?.recipients ?? []),
@@ -264,6 +268,38 @@ export default async function QuotePage({
           </div>
         ) : null}
       </section>
+    ) : null;
+
+  // A sent quote stays as the customer has it; a revision (a carrier's new surcharge, a better price) is a
+  // quote of its own, so each page points to the other.
+  const note = revision ? revisionNote(quote, revision) : null;
+  const revisionLine =
+    revision && note ? (
+      <p role="status" className="ap-note">
+        <StatusDot tone={revision.approvalId ? 'warn' : 'info'}>
+          Revised as{' '}
+          <a href={`/app/quotes/${revision.id}`} className="lnk mono">
+            {revision.number}
+          </a>
+          {note.price ? `: ${note.price}${note.change ? `, ${note.change}` : ''}` : ''}, {note.state}.
+          {revision.approvalId ? (
+            <>
+              {' '}
+              <a href={`/app/approvals/${revision.approvalId}`} className="lnk">
+                Review it
+              </a>
+            </>
+          ) : null}
+        </StatusDot>
+      </p>
+    ) : parent ? (
+      <p className="ap-note meta">
+        Revises{' '}
+        <a href={`/app/quotes/${parent.id}`} className="lnk mono">
+          {parent.number}
+        </a>
+        , which the customer has as sent.
+      </p>
     ) : null;
 
   const facts = (
@@ -578,6 +614,7 @@ export default async function QuotePage({
             <SuggestionNote quoteId={quote.id} suggestion={suggestion} actingAs={actingAs} />
           ) : null}
           {nextStep}
+          {revisionLine}
           {facts}
           <div className="detail-cols">
             <div className="detail-main">

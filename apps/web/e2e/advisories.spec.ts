@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { expect, test, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { signedIn, uniqueEmail } from './helpers';
 
 // Disruption Watch on screen (M16, B264), in a company of its own: a Meridian advisory already read (an
@@ -13,7 +14,7 @@ const main = (page: Page) => page.locator('main:visible');
 const SCREENSHOTS = new URL('../../../docs/screenshots/', import.meta.url).pathname;
 const password = 'advisory-password-123';
 
-let ctx: { owner: string; advisoryId: string };
+let ctx: { owner: string; advisoryId: string; tenantId: string };
 
 test.beforeAll(async () => {
   const db = testDb();
@@ -109,7 +110,7 @@ test.beforeAll(async () => {
         ],
       })
       .returning({ id: schema.advisories.id });
-    ctx = { owner: owner.email, advisoryId: advisory!.id };
+    ctx = { owner: owner.email, advisoryId: advisory!.id, tenantId: t.id };
   } finally {
     await db.close();
   }
@@ -203,4 +204,73 @@ test('a pasted advisory goes to the Shipment Controller to read', async ({ page 
   await expect(page).toHaveURL(/\/app\/advisories\/[0-9a-f-]{36}$/);
   await expect(main(page).getByText('The Shipment Controller is reading it.')).toBeVisible();
   await expect(main(page).getByText(/Pasted text/)).toBeVisible();
+});
+
+// A sent quote stays as the customer has it; its revision is a quote of its own. Each page points to the
+// other, and the parent says what the revision costs and that it waits for approval (on another carrier,
+// so the advisory above does not count it).
+test('a sent quote points to its revision waiting for approval, and back', async ({ page }, testInfo) => {
+  const db = testDb();
+  let parentId = '';
+  let childId = '';
+  let approvalId = '';
+  try {
+    const option = (totalMinor: number) => ({
+      id: 'A',
+      label: 'Option A',
+      carrier: 'Gulfstar Lines',
+      totalMinor,
+      currency: 'AED',
+      recommended: true,
+    });
+    const quote = async (values: Record<string, unknown>) =>
+      (
+        await rawDb(db)
+          .insert(schema.quotes)
+          .values({ tenantId: ctx.tenantId, currency: 'AED', mode: 'sea_fcl', ...values } as never)
+          .returning({ id: schema.quotes.id })
+      )[0]!.id;
+    const suffix = testInfo.project.name === 'desktop' ? '1' : '2';
+    parentId = await quote({ number: `Q-30${suffix}0`, status: 'sent', options: [option(1_019_100)] });
+    childId = await quote({
+      number: `Q-30${suffix}1`,
+      status: 'pending_approval',
+      parentQuoteId: parentId,
+      options: [option(1_074_188)],
+    });
+    approvalId = (
+      await rawDb(db)
+        .insert(schema.approvals)
+        .values({
+          tenantId: ctx.tenantId,
+          crewRoleKey: 'pricing_officer',
+          kind: 'send_quote',
+          title: 'Revised quote',
+          payload: {},
+          originalPayload: {},
+          evidence: {},
+          subjectType: 'quote',
+          subjectId: childId,
+          idempotencyKey: randomUUID(),
+          traceId: randomUUID(),
+        })
+        .returning({ id: schema.approvals.id })
+    )[0]!.id;
+  } finally {
+    await db.close();
+  }
+  const suffix = testInfo.project.name === 'desktop' ? '1' : '2';
+  await signedIn(page, ctx.owner, `/app/quotes/${parentId}`, password);
+  const note = main(page).getByRole('status').filter({ hasText: 'Revised as' });
+  await expect(note).toContainText(
+    `Revised as Q-30${suffix}1: AED 10,741.88, AED 550.88 more, waiting for approval.`,
+  );
+  await expect(note.getByRole('link', { name: 'Review it' })).toHaveAttribute(
+    'href',
+    `/app/approvals/${approvalId}`,
+  );
+  await note.getByRole('link', { name: `Q-30${suffix}1` }).click();
+  await expect(page).toHaveURL(new RegExp(`/app/quotes/${childId}$`));
+  await expect(main(page).getByText(`Revises Q-30${suffix}0`)).toBeVisible();
+  expect(await noSideScroll(page)).toBe(true);
 });

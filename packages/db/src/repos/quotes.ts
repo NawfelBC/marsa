@@ -1,7 +1,7 @@
 import type { Mode, QuoteStatus, ShipmentDirection } from '@marsa/core/enums';
 import { usuallyPicks, type UsualPick } from '@marsa/core/quotes';
 import { localParts, zonedTime } from '@marsa/core/time';
-import { and, asc, eq, gte, inArray, lt, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lt, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import { MANUAL_REQUEST_PREFIX } from './manual-request';
@@ -155,6 +155,50 @@ export async function openRevisionOf(scope: TenantDb, parentQuoteId: string) {
     .orderBy(asc(quotes.createdAt))
     .limit(1);
   return row ?? null;
+}
+
+/**
+ * The latest revision of each of these quotes, whatever its state, with the approval waiting on it: the
+ * parent's page and the advisory's table point to it.
+ */
+export async function latestRevisionsOf(scope: TenantDb, parentQuoteIds: string[]) {
+  if (parentQuoteIds.length === 0) return new Map<string, Revision>();
+  const rows = await unwrap(scope)
+    .select({
+      parentQuoteId: quotes.parentQuoteId,
+      id: quotes.id,
+      number: quotes.number,
+      status: quotes.status,
+      options: quotes.options,
+      selectedOptionIndex: quotes.selectedOptionIndex,
+      approvalId: approvals.id,
+    })
+    .from(quotes)
+    .leftJoin(
+      approvals,
+      and(
+        eq(approvals.tenantId, quotes.tenantId),
+        eq(approvals.subjectType, 'quote'),
+        eq(approvals.subjectId, quotes.id),
+        eq(approvals.kind, 'send_quote'),
+        eq(approvals.status, 'pending'),
+      ),
+    )
+    .where(tenantWhere(scope, quotes.tenantId, inArray(quotes.parentQuoteId, parentQuoteIds)))
+    .orderBy(desc(quotes.createdAt), desc(quotes.number));
+  const latest = new Map<string, Revision>();
+  for (const { parentQuoteId, ...r } of rows)
+    if (parentQuoteId && !latest.has(parentQuoteId)) latest.set(parentQuoteId, r);
+  return latest;
+}
+
+export interface Revision {
+  id: string;
+  number: string;
+  status: QuoteStatus;
+  options: Array<Record<string, unknown>>;
+  selectedOptionIndex: number | null;
+  approvalId: string | null;
 }
 
 /** Every quote made from one request (several routes in one email make one quote each). */

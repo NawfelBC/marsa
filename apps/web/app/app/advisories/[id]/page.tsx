@@ -4,7 +4,7 @@ import { formatMoney } from '@marsa/core/format';
 import { FREIGHT_TERMS } from '@marsa/core/freight';
 import { locodeName } from '@marsa/core/locodes';
 import { longDate } from '@marsa/core/metrics';
-import { advisoriesRepo, filesRepo, inboxRepo, tenantsRepo } from '@marsa/db';
+import { advisoriesRepo, filesRepo, inboxRepo, quotesRepo, tenantsRepo } from '@marsa/db';
 import { Breadcrumbs, DataTable, MobileList, MobileListItem, Section, StatusDot, Term } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -101,6 +101,11 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
     .filter(Boolean)
     .join(' · ');
   const impacts = impact?.impacts ?? [];
+  // The revised quote drafted for a sent one, so the row leads to the price with the surcharge in it.
+  const revisions = await quotesRepo.latestRevisionsOf(
+    scope,
+    impacts.filter((i) => i.subjectType === 'quote').map((i) => i.subjectId),
+  );
   const money = (v: number | null) =>
     v === null ? 'Not known' : v === 0 ? '—' : formatMoney(v, impact?.currency ?? tenant.currency);
   const linkOf = (i: Impact) =>
@@ -158,6 +163,7 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
     kind: SUBJECT_WORD[i.subjectType],
     label: i.label,
     href: linkOf(i),
+    revision: i.subjectType === 'quote' ? (revisions.get(i.subjectId) ?? null) : null,
     customer: i.customerName ?? '—',
     why: i.reasons.join('; '),
     impact: money(i.impactMinor),
@@ -214,6 +220,7 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
                         {...(r.href ? { href: r.href } : {})}
                         title={`${r.kind} ${r.label}`}
                         meta={[
+                          r.revision ? `revised as ${r.revision.number}` : null,
                           r.customer !== '—' ? r.customer : null,
                           r.why,
                           r.impact !== '—' ? r.impact : null,
@@ -277,14 +284,29 @@ export default async function AdvisoryPage({ params }: { params: Promise<{ id: s
                         key: 'label',
                         header: 'Reference',
                         strong: true,
-                        render: (r) =>
-                          r.href ? (
-                            <a href={r.href} className="lnk mono">
-                              {r.label}
-                            </a>
-                          ) : (
-                            <span className="mono">{r.label}</span>
-                          ),
+                        render: (r) => (
+                          <>
+                            {r.href ? (
+                              <a href={r.href} className="lnk mono">
+                                {r.label}
+                              </a>
+                            ) : (
+                              <span className="mono">{r.label}</span>
+                            )}
+                            {r.revision ? (
+                              <>
+                                {' '}
+                                <span className="meta" aria-hidden>
+                                  →
+                                </span>
+                                <span className="sr-only">revised as</span>{' '}
+                                <a href={`/app/quotes/${r.revision.id}`} className="lnk mono">
+                                  {r.revision.number}
+                                </a>
+                              </>
+                            ) : null}
+                          </>
+                        ),
                       },
                       { key: 'customer', header: 'Customer', render: (r) => r.customer },
                       {

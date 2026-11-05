@@ -220,12 +220,56 @@ export function amountText(
   options: Array<Record<string, unknown>>,
   selectedIndex: number | null,
 ): string | null {
+  const price = priceOf(options, selectedIndex);
+  return price ? formatMoney(price.totalMinor, price.currency) : null;
+}
+
+/** The price a quote stands at: the selected option, else the recommended one, else the first. */
+function priceOf(
+  options: Array<Record<string, unknown>>,
+  selectedIndex: number | null,
+): { totalMinor: number; currency: string } | null {
   const option =
     (selectedIndex !== null ? options[selectedIndex] : undefined) ??
     options.find((o) => o.recommended === true) ??
     options[0];
   if (!option || typeof option.totalMinor !== 'number' || typeof option.currency !== 'string') return null;
-  return formatMoney(option.totalMinor, option.currency);
+  return { totalMinor: option.totalMinor, currency: option.currency };
+}
+
+const REVISION_STATE: Record<QuoteStatus, string> = {
+  extracting: 'being prepared',
+  pricing: 'being prepared',
+  needs_rates: 'being prepared',
+  draft: 'being prepared',
+  pending_approval: 'waiting for approval',
+  sent: 'sent',
+  won: 'won',
+  lost: 'lost',
+  expired: 'expired',
+  cancelled: 'cancelled',
+};
+
+/**
+ * A sent quote revised as another (a carrier's new surcharge, "can you do better?"): the parent stays as the
+ * customer has it, so its page says what the revision costs and where it stands.
+ */
+export function revisionNote(
+  parent: { options: Array<Record<string, unknown>>; selectedOptionIndex: number | null },
+  child: { options: Array<Record<string, unknown>>; selectedOptionIndex: number | null; status: QuoteStatus },
+): { state: string; price: string | null; change: string | null } {
+  const before = priceOf(parent.options, parent.selectedOptionIndex);
+  const after = priceOf(child.options, child.selectedOptionIndex);
+  const delta =
+    before && after && before.currency === after.currency ? after.totalMinor - before.totalMinor : 0;
+  return {
+    state: REVISION_STATE[child.status],
+    price: after ? formatMoney(after.totalMinor, after.currency) : null,
+    change:
+      delta === 0 || !after
+        ? null
+        : `${formatMoney(Math.abs(delta), after.currency)} ${delta > 0 ? 'more' : 'less'}`,
+  };
 }
 
 export interface DecidedQuote {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   customerAskedFrom,
   amountText,
+  revisionNote,
   cardState,
   laneText,
   lostSummary,
@@ -320,6 +321,70 @@ describe('lane, weight and amount text', () => {
     expect(amountText([{ totalMinor: 496_000, currency: 'USD' }], null)).toBe('USD 4,960');
     expect(amountText([], null)).toBeNull();
     expect(amountText([{ label: 'no total' }], null)).toBeNull();
+  });
+});
+
+describe('a quote revised as another', () => {
+  const parent = [{ totalMinor: 1_019_100, currency: 'AED', recommended: true }];
+  const child = [{ totalMinor: 1_074_188, currency: 'AED', recommended: true }];
+
+  it.each([
+    ['pending_approval', 'waiting for approval'],
+    ['draft', 'being prepared'],
+    ['pricing', 'being prepared'],
+    ['sent', 'sent'],
+    ['won', 'won'],
+    ['lost', 'lost'],
+    ['expired', 'expired'],
+    ['cancelled', 'cancelled'],
+  ] as const)('%s reads "%s"', (status, words) => {
+    expect(
+      revisionNote(
+        { options: parent, selectedOptionIndex: null },
+        { options: child, selectedOptionIndex: null, status },
+      ).state,
+    ).toBe(words);
+  });
+
+  it('the new price and what it adds, in the same currency', () => {
+    expect(
+      revisionNote(
+        { options: parent, selectedOptionIndex: null },
+        { options: child, selectedOptionIndex: null, status: 'pending_approval' },
+      ),
+    ).toMatchObject({ price: 'AED 10,741.88', change: 'AED 550.88 more' });
+  });
+
+  it('a lower price says less; the same price says nothing', () => {
+    const lower = [{ totalMinor: 1_000_000, currency: 'AED' }];
+    expect(
+      revisionNote(
+        { options: parent, selectedOptionIndex: null },
+        { options: lower, selectedOptionIndex: null, status: 'sent' },
+      ).change,
+    ).toBe('AED 191 less');
+    expect(
+      revisionNote(
+        { options: parent, selectedOptionIndex: null },
+        { options: parent, selectedOptionIndex: null, status: 'sent' },
+      ).change,
+    ).toBeNull();
+  });
+
+  it('no change when the currencies differ or a price is missing', () => {
+    const usd = [{ totalMinor: 300_000, currency: 'USD' }];
+    expect(
+      revisionNote(
+        { options: parent, selectedOptionIndex: null },
+        { options: usd, selectedOptionIndex: null, status: 'sent' },
+      ),
+    ).toMatchObject({ price: 'USD 3,000', change: null });
+    expect(
+      revisionNote(
+        { options: [], selectedOptionIndex: null },
+        { options: [], selectedOptionIndex: null, status: 'pricing' },
+      ),
+    ).toMatchObject({ price: null, change: null });
   });
 });
 

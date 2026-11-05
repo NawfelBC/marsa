@@ -274,8 +274,16 @@ describe('Disruption Watch (M16)', () => {
       kind: 'send_quote',
     });
     expect(pending).not.toBeNull();
-    // The parent is unchanged.
+    // The parent is unchanged, and points to its revision and the approval waiting on it.
     expect((await quotesRepo.getQuoteDetail(scope, quoteId))!.status).toBe('sent');
+    const revisions = await quotesRepo.latestRevisionsOf(scope, [quoteId]);
+    expect(revisions.get(quoteId)).toMatchObject({
+      id: child[0]!.id,
+      number: child[0]!.number,
+      status: 'pending_approval',
+      approvalId: pending!.id,
+    });
+    expect((await quotesRepo.latestRevisionsOf(scope, [])).size).toBe(0);
   });
 
   it('the button and the automatic run at once: one drafts, the other finds it claimed', async () => {
