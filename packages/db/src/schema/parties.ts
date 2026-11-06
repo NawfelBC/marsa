@@ -14,6 +14,8 @@ export interface OrganizationFlags {
   paymentPromisedUntil?: string;
   /** The Credit Controller handed the overdue account to a person after the final reminder (ISO time). */
   collectionsEscalatedAt?: string;
+  /** A supplier (B271): how many contacts to ask per leg, best first; 1 (the top match) when not set. */
+  contactsPerLeg?: number;
 }
 
 /** Customers and counterparties; `kind` is the primary role, `roles` lists all roles it plays. */
@@ -90,8 +92,21 @@ export const contacts = pgTable(
     phone: text(),
     whatsappPhone: text(),
     roleTitle: text(),
+    /** The default contact: a customer's main person; a supplier's fallback when no contact fits a leg. */
     isPrimary: boolean().notNull().default(false),
     optedOutAt: ts(),
+    // A supplier's contact (B271): routing by leg, mode, lane and cargo. Unused for customers' contacts.
+    /** Deactivated contacts are kept (their past requests and replies) but never asked again. */
+    active: boolean().notNull().default(true),
+    /** 1 is the first choice among contacts covering the same lane. */
+    priority: integer().notNull().default(1),
+    notes: text(),
+    /** `ContactCoverage`: modes, service legs, lanes, cargo types; an empty list means any. */
+    coverage: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    /** Tags suggested from past emails, waiting for a person to confirm, edit or dismiss them. */
+    suggestedCoverage: jsonb().$type<Record<string, unknown>>(),
+    /** How the contact came to be: person, seed, rate_memory, migration (0039), migration_default. */
+    addedBy: text(),
     createdAt: createdAt(),
   },
   (t) => [

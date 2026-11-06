@@ -33,6 +33,7 @@ export * as payablesSystemRepo from './payables-system';
 export * as chasesRepo from './chases';
 export * as pricingRepo from './pricing';
 export * as rateRequestsRepo from './rate-requests';
+export * as supplierContactsRepo from './supplier-contacts';
 export * as crewSystemRepo from './crew-system';
 export * as briefsRepo from './briefs';
 export * as reportsRepo from './reports';

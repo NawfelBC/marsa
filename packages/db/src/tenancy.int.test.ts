@@ -235,7 +235,143 @@ async function aRequestWithPartner(tag: string) {
   return { r, partner: p!.id };
 }
 
+/** A supplier of tenant A with one contact (B271). */
+async function aSupplierContact(tag: string) {
+  const [p] = await unwrap(db)
+    .insert(organizations)
+    .values({
+      tenantId: a.id,
+      name: `A supplier ${tag} ${crypto.randomUUID().slice(0, 6)}`,
+      nameNormalized: `a supplier ${tag} ${crypto.randomUUID()}`,
+      kind: 'partner_agent',
+      emails: [],
+    })
+    .returning({ id: organizations.id });
+  const added = await repos.supplierContactsRepo.addSupplierContact(a.scope, p!.id, {
+    name: `Desk ${tag}`,
+    email: `${tag}@supplier-a.example`,
+    phone: null,
+    roleTitle: null,
+    notes: null,
+    priority: 1,
+    coverage: { modes: [], legs: ['main'], lanes: [], cargo: [] },
+  });
+  if (!added.ok) throw new Error('contact not added');
+  return { orgId: p!.id, contactId: added.id };
+}
+
 const CASES: Record<string, Record<string, Case>> = {
+  supplierContactsRepo: {
+    getSupplier: async () => {
+      const s = await aSupplierContact('get');
+      expect(await repos.supplierContactsRepo.getSupplier(a.scope, s.orgId)).not.toBeNull();
+      expect(await repos.supplierContactsRepo.getSupplier(b.scope, s.orgId)).toBeNull();
+    },
+    listSupplierContacts: async () => {
+      const s = await aSupplierContact('list');
+      expect(await repos.supplierContactsRepo.listSupplierContacts(a.scope, s.orgId)).toHaveLength(1);
+      expect(await repos.supplierContactsRepo.listSupplierContacts(b.scope, s.orgId)).toEqual([]);
+    },
+    routableContacts: async () => {
+      const s = await aSupplierContact('route');
+      expect((await repos.supplierContactsRepo.routableContacts(a.scope, [s.orgId])).size).toBe(1);
+      expect((await repos.supplierContactsRepo.routableContacts(b.scope, [s.orgId])).size).toBe(0);
+    },
+    addSupplierContact: async () => {
+      const s = await aSupplierContact('add');
+      const r = await repos.supplierContactsRepo.addSupplierContact(b.scope, s.orgId, {
+        name: 'B person',
+        email: 'b@b.example',
+        phone: null,
+        roleTitle: null,
+        notes: null,
+        priority: 1,
+        coverage: { modes: [], legs: [], lanes: [], cargo: [] },
+      });
+      expect(r).toEqual({ ok: false, reason: 'not_found' });
+      expect(await repos.supplierContactsRepo.listSupplierContacts(a.scope, s.orgId)).toHaveLength(1);
+    },
+    updateSupplierContact: async () => {
+      const s = await aSupplierContact('upd');
+      const r = await repos.supplierContactsRepo.updateSupplierContact(b.scope, s.contactId, {
+        name: 'Taken',
+        email: 'taken@b.example',
+        phone: null,
+        roleTitle: null,
+        notes: null,
+        priority: 1,
+        coverage: { modes: [], legs: [], lanes: [], cargo: [] },
+      });
+      expect(r).toEqual({ ok: false, reason: 'not_found' });
+      const [c] = await repos.supplierContactsRepo.listSupplierContacts(a.scope, s.orgId);
+      expect(c!.name).toBe('Desk upd');
+    },
+    setContactActive: async () => {
+      const s = await aSupplierContact('act');
+      expect(await repos.supplierContactsRepo.setContactActive(b.scope, s.contactId, false)).toEqual({
+        ok: false,
+        reason: 'not_found',
+      });
+      const [c] = await repos.supplierContactsRepo.listSupplierContacts(a.scope, s.orgId);
+      expect(c!.active).toBe(true);
+    },
+    setDefaultContact: async () => {
+      const s = await aSupplierContact('def');
+      expect((await repos.supplierContactsRepo.setDefaultContact(b.scope, s.contactId)).ok).toBe(false);
+    },
+    setContactsPerLeg: async () => {
+      const s = await aSupplierContact('per');
+      expect(await repos.supplierContactsRepo.setContactsPerLeg(b.scope, s.orgId, 3)).toBe(false);
+      expect((await repos.supplierContactsRepo.getSupplier(a.scope, s.orgId))!.contactsPerLeg).toBe(1);
+    },
+    decideSuggestion: async () => {
+      const s = await aSupplierContact('sug');
+      await repos.supplierContactsRepo.suggestContact(a.scope, s.orgId, {
+        email: 'past@supplier-a.example',
+        name: 'Past sender',
+        coverage: { modes: ['air'], legs: ['main'], lanes: [], cargo: [] },
+      });
+      const past = (await repos.supplierContactsRepo.listSupplierContacts(a.scope, s.orgId)).find(
+        (c) => c.email === 'past@supplier-a.example',
+      )!;
+      expect(
+        (await repos.supplierContactsRepo.decideSuggestion(b.scope, past.id, { confirm: true })).ok,
+      ).toBe(false);
+    },
+    syncContactsWithEmails: async () => {
+      const s = await aSupplierContact('sync');
+      await inTransaction(b.scope, (tx) =>
+        repos.supplierContactsRepo.syncContactsWithEmails(tx, s.orgId, {
+          name: 'B',
+          emails: ['b-sync@b.example'],
+          removed: ['sync@supplier-a.example'],
+        }),
+      );
+      const list = await repos.supplierContactsRepo.listSupplierContacts(a.scope, s.orgId);
+      expect(list.map((c) => [c.email, c.active])).toEqual([['sync@supplier-a.example', true]]);
+    },
+    suggestContact: async () => {
+      const s = await aSupplierContact('sc');
+      expect(
+        await repos.supplierContactsRepo.suggestContact(b.scope, s.orgId, {
+          email: 'x@b.example',
+          name: null,
+          coverage: { modes: [], legs: ['main'], lanes: [], cargo: [] },
+        }),
+      ).toBe('unchanged');
+      expect(await repos.supplierContactsRepo.listSupplierContacts(a.scope, s.orgId)).toHaveLength(1);
+    },
+    suggestionCounts: async () => {
+      const s = await aSupplierContact('cnt');
+      await repos.supplierContactsRepo.suggestContact(a.scope, s.orgId, {
+        email: 'cnt-past@supplier-a.example',
+        name: null,
+        coverage: { modes: ['air'], legs: ['main'], lanes: [], cargo: [] },
+      });
+      expect((await repos.supplierContactsRepo.suggestionCounts(a.scope)).get(s.orgId)).toBe(1);
+      expect((await repos.supplierContactsRepo.suggestionCounts(b.scope)).has(s.orgId)).toBe(false);
+    },
+  },
   tenantsRepo: {
     setCrewMode: async () => {
       const summary = 'B paused its Operations Coordinator';
@@ -5748,6 +5884,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'supplierContactsRepo',
   'advisoriesRepo',
   'rateMemoryRepo',
   'trackingRepo',

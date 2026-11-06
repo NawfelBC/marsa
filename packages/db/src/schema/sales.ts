@@ -340,6 +340,10 @@ export const rateRequestRecipients = pgTable(
     repliedAt: ts(),
     /** Still silent after the follow-up: a person was told (B253). */
     flaggedAt: ts(),
+    /** The contact the request goes to (B271), the first when several are asked; null before 0039. */
+    contactId: uuid().references(() => contacts.id),
+    /** `ContactRouting`: the contacts picked for this leg, each with its reason, or the fallback flag. */
+    routing: jsonb().$type<Record<string, unknown>>(),
   },
   (t) => [
     uniqueIndex('rate_request_recipients_uq').on(t.tenantId, t.rateRequestId, t.partnerId),
@@ -380,6 +384,8 @@ export const rateResponses = pgTable(
     late: boolean().notNull().default(false),
     /** The leg it prices, as its supplier was asked (B260). */
     leg: text().notNull().default('main'),
+    /** The supplier's contact who sent it, when their address is on file (B271). */
+    contactId: uuid().references(() => contacts.id),
     createdAt: createdAt(),
   },
   (t) => [

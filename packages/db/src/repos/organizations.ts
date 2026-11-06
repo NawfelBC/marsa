@@ -5,6 +5,7 @@ import { partnerFromTags, partnerTags, type PartnerInput } from '@marsa/core/par
 import { asc, eq, isNull, sql } from 'drizzle-orm';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import { contacts, organizations, type OrganizationFlags } from '../schema';
+import { syncContactsWithEmails } from './supplier-contacts';
 
 export type Organization = typeof organizations.$inferSelect;
 
@@ -172,6 +173,13 @@ async function writePartner(
       updatedAt: sql`now()`,
     })
     .where(tenantWhere(scope, organizations.tenantId, eq(organizations.id, row.id)));
+  // Its contacts follow the list (B271): a new address is a contact, one taken off is deactivated.
+  await syncContactsWithEmails(scope, row.id, {
+    name: p.name.trim(),
+    emails,
+    removed: row.emails.filter((e) => !emails.includes(e.trim().toLowerCase())),
+    added: emails.filter((e) => !row.emails.some((x) => x.trim().toLowerCase() === e)),
+  });
 }
 
 /**
@@ -234,6 +242,7 @@ async function savePartnerLocked(
     preferredLanguage: p.language,
     tags: partnerTags(p),
   });
+  await syncContactsWithEmails(scope, created.id, { name: created.name, emails: created.emails });
   return { ok: true, id: created.id, created: true };
 }
 
