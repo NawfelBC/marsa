@@ -240,7 +240,7 @@ export function PerLegForm(props: { supplierId: string; value: number; actingAs:
     error: null,
   });
   return (
-    <form action={action} className="cluster" style={{ gap: 8, alignItems: 'flex-end' }}>
+    <form action={action} className="stack" style={{ gap: 8, maxWidth: 360 }}>
       <input type="hidden" name="supplierId" value={props.supplierId} />
       <Label label="Ask for each leg" help="The best match first, by lane, then priority">
         <Select
@@ -253,19 +253,21 @@ export function PerLegForm(props: { supplierId: string; value: number; actingAs:
           ]}
         />
       </Label>
-      <ActingAs actingAs={props.actingAs} />
-      <Button type="submit" variant="secondary" size="sm" loading={pending}>
-        Save
-      </Button>
-      {state.error ? (
-        <span className="err" role="alert">
-          {state.error}
-        </span>
-      ) : state.done ? (
-        <span role="status">
-          <Badge tone="ok">{state.done}</Badge>
-        </span>
-      ) : null}
+      <div className="cluster" style={{ gap: 8 }}>
+        <ActingAs actingAs={props.actingAs} />
+        <Button type="submit" variant="secondary" size="sm" loading={pending}>
+          Save
+        </Button>
+        {state.error ? (
+          <span className="err" role="alert">
+            {state.error}
+          </span>
+        ) : state.done ? (
+          <span role="status">
+            <Badge tone="ok">{state.done}</Badge>
+          </span>
+        ) : null}
+      </div>
     </form>
   );
 }

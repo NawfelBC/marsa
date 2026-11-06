@@ -246,8 +246,8 @@ export function SupplierRates(p: SupplierRatesProps) {
             // The legs as a wrapping line beside the dot: a long list never runs off a phone screen.
             <span className="cluster" style={{ gap: 6 }}>
               <StatusDot tone="warn">No price yet</StatusDot>
-              <span>
-                for{' '}
+              <span className="meta">
+                Still missing:{' '}
                 {(p.request.recommendation?.missing ?? p.plan.legs.map((l) => l.key))
                   .map((k) => (legName[k] ?? k).toLowerCase())
                   .join(', ')}

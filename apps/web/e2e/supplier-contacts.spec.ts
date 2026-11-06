@@ -260,8 +260,12 @@ for (const scheme of ['light', 'dark'] as const) {
       );
 
       // The preview: an LCL export door to door to Dammam, DAP.
-      const table = m.getByRole('table', { name: 'Routing preview: Jebel Ali → Dammam' });
-      const row = (leg: string) => table.getByRole('row').filter({ hasText: leg });
+      const result =
+        width === 1440
+          ? m.getByRole('table', { name: 'Routing preview: Jebel Ali → Dammam' })
+          : m.getByRole('list', { name: 'Routing preview: Jebel Ali → Dammam' });
+      const row = (leg: string) =>
+        result.getByRole(width === 1440 ? 'row' : 'listitem').filter({ hasText: leg });
       await expect(row('Main freight')).toContainText('Rashid Al Marri');
       await expect(row('Main freight')).toContainText(
         'Sea LCL · Main leg · Jebel Ali · General cargo · priority 1',
@@ -307,7 +311,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(entry('Your own tariff')).toContainText('AED 350');
       // The job total says which legs still have no price.
       await expect(m.getByText('No price yet', { exact: true }).first()).toBeVisible();
-      await expect(m.getByText(/^for .*main freight/).first()).toBeVisible();
+      await expect(m.getByText(/^Still missing: .*main freight/).first()).toBeVisible();
       await noSideScroll(page);
       await axe(page);
       if (scheme === 'light')

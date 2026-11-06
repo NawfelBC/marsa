@@ -443,38 +443,55 @@ export default async function SupplierPage({
             {!to ? `“${sp.to ?? ''}” is not a place Marsa knows.` : ''}
           </p>
         ) : null}
-        {preview ? (
-          <div className="panel tbl-wrap" tabIndex={0}>
-            <table className="tbl compact" aria-label={`Routing preview: ${from!.label} → ${to!.label}`}>
-              <thead>
-                <tr>
-                  <th scope="col">Leg</th>
-                  <th scope="col">Would be asked</th>
-                </tr>
-              </thead>
-              <tbody>
-                {preview.map((row) => (
-                  <tr key={row.key}>
-                    <td>
-                      <div className="stack" style={{ gap: 2 }}>
-                        <strong>{row.label}</strong>
-                        {row.own ? (
-                          <span className="meta">Priced from your own tariff: suppliers are not asked</span>
-                        ) : !row.usual ? (
-                          <span className="meta">
-                            A {SUPPLIER_TYPE_LABEL[supplier.type].toLowerCase()} is not usually asked for this
-                            leg
-                          </span>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td>{routingCell(row.routing)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
+        {preview
+          ? (() => {
+              const legNote = (row: (typeof preview)[number]) =>
+                row.own ? (
+                  <span className="meta">Priced from your own tariff: suppliers are not asked</span>
+                ) : !row.usual ? (
+                  <span className="meta">
+                    A {SUPPLIER_TYPE_LABEL[supplier.type].toLowerCase()} is not usually asked for this leg
+                  </span>
+                ) : null;
+              const label = `Routing preview: ${from!.label} → ${to!.label}`;
+              // On a phone, one leg per row of the list: a two-column table would clip the reasons.
+              return layout === 'm' ? (
+                <ul className="group plain-list" aria-label={label}>
+                  {preview.map((row) => (
+                    <li key={row.key} className="item stack" style={{ alignItems: 'stretch', gap: 6 }}>
+                      <strong>{row.label}</strong>
+                      {legNote(row)}
+                      {routingCell(row.routing)}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="panel tbl-wrap" tabIndex={0}>
+                  <table className="tbl compact" aria-label={label}>
+                    <thead>
+                      <tr>
+                        <th scope="col">Leg</th>
+                        <th scope="col">Would be asked</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {preview.map((row) => (
+                        <tr key={row.key}>
+                          <td>
+                            <div className="stack" style={{ gap: 2 }}>
+                              <strong>{row.label}</strong>
+                              {legNote(row)}
+                            </div>
+                          </td>
+                          <td>{routingCell(row.routing)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()
+          : null}
       </Section>
     </div>
   );
