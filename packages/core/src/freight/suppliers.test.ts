@@ -44,6 +44,19 @@ describe('supplier type from tags (B251)', () => {
 });
 
 describe('ranking suppliers for one request (02 §3.7 step 1, B251)', () => {
+  it('a supplier with a contact set up for this leg ranks up, and the reason says so (B271)', () => {
+    const r = rankSuppliers(
+      [s('Generalist', { asked: 2, answered: 2 }), s('With a desk')],
+      seaToRotterdam,
+      4,
+      lane,
+      (c) => c.id === 'With a desk',
+    );
+    expect(r.suppliers.map((x) => x.name)).toEqual(['With a desk', 'Generalist']);
+    expect(r.suppliers[0]!.reason).toBe('Has a contact for this leg; covers NL, no reply history yet');
+    expect(r.suppliers[1]!.reason).toBe('Covers NL, answered 100% of requests');
+  });
+
   it('the lane quoted before ranks first, with the history as its reason', () => {
     const r = rankSuppliers(
       [

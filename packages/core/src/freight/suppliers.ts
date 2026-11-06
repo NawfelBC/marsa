@@ -129,6 +129,8 @@ export function rankSuppliers(
   need: SupplierNeed,
   count: number,
   names: { lane: string } = { lane: `${need.originCode ?? ''} → ${need.destinationCode}` },
+  /** A supplier with a contact tagged for this leg and lane (B271): ranked up, and said in the reason. */
+  hasContactForLeg: (c: SupplierCandidate) => boolean = () => false,
 ): { suppliers: RankedSupplier[]; handToPerson: string | null } {
   const ranked: RankedSupplier[] = [];
   for (const c of candidates) {
@@ -144,7 +146,15 @@ export function rankSuppliers(
       (replyRate ?? 0.5) * 4 +
       (c.medianReplyHours === null ? 1 : Math.max(0, 2 - c.medianReplyHours / 6)) +
       (cheapShare ?? 0.2) * 3;
-    ranked.push({ ...c, score, reason: reasonFor(c, f, need, names.lane, replyRate) });
+    const desk = hasContactForLeg(c);
+    const reason = reasonFor(c, f, need, names.lane, replyRate);
+    ranked.push({
+      ...c,
+      score: score + (desk ? 3 : 0),
+      reason: desk
+        ? `Has a contact for this leg; ${reason.charAt(0).toLowerCase()}${reason.slice(1)}`
+        : reason,
+    });
   }
   ranked.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   const suppliers = ranked.slice(0, count);

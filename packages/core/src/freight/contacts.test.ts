@@ -8,9 +8,12 @@ import {
   laneTagFrom,
   laneTagLabel,
   laneTagsText,
+  hasContactForLeg,
   NEEDS_PICK_NOTE,
+  NO_CONTACTS_NOTE,
   parseLaneTags,
   routeContacts,
+  routeSupplier,
   serviceLegsOf,
   suggestCoverage,
   supplierOfSender,
@@ -452,5 +455,39 @@ describe('suggestions from past emails', () => {
     ['a free-mail domain never groups by domain', { email: 'y@gmail.com', signatureCompany: 'ab' }, null],
   ])('supplierOfSender: %s', (_name, sender, id) => {
     expect(supplierOfSender(sender, suppliers)).toBe(id);
+  });
+});
+
+describe('a supplier’s routing', () => {
+  it('no contacts at all: the company address, flagged', () => {
+    expect(routeSupplier({ name: 'Old Line', emails: ['rates@old.example'] }, [], need())).toEqual({
+      kind: 'fallback',
+      picks: [{ id: null, name: 'Old Line', email: 'rates@old.example', reason: NO_CONTACTS_NOTE }],
+      note: NO_CONTACTS_NOTE,
+    });
+  });
+
+  it('no contacts and no address: a person picks', () => {
+    expect(routeSupplier({ name: 'Old Line', emails: [] }, undefined, need()).kind).toBe('needs_pick');
+  });
+
+  it('its setting asks the top N', () => {
+    const contacts = [contact('a'), contact('b', {}, { priority: 2 })];
+    expect(
+      routeSupplier({ name: 'X', emails: [], contactsPerLeg: 2 }, contacts, need()).picks.map((p) => p.id),
+    ).toEqual(['a', 'b']);
+  });
+
+  it('a contact set up for the leg: tagged, matching; an untagged contact is not one', () => {
+    expect(hasContactForLeg([contact('any')], need())).toBe(false);
+    expect(hasContactForLeg([contact('main', { legs: ['main'] })], need())).toBe(true);
+    expect(hasContactForLeg([contact('air', { modes: ['air'], legs: ['main'] })], need())).toBe(false);
+    expect(
+      hasContactForLeg(
+        [contact('ksa', { lanes: [{ side: 'destination', level: 'country', code: 'SA' }] })],
+        need(),
+      ),
+    ).toBe(true);
+    expect(hasContactForLeg(undefined, need())).toBe(false);
   });
 });

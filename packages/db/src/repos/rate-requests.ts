@@ -6,6 +6,7 @@ import { MANUAL_REPLY_PREFIX } from './manual-request';
 import { importConnection } from './rate-memory';
 import {
   approvals,
+  contacts,
   files,
   mailboxes,
   messages,
@@ -35,6 +36,10 @@ export async function createRateRequest(
     /** The leg plan (B260) and the leg each supplier is asked for. */
     legs?: Record<string, unknown>;
     legOf?: Record<string, string>;
+    /** The contact each supplier is asked through and how it was picked (B271); `needs_pick` is not asked. */
+    contactOf?: Record<string, string | null>;
+    routingOf?: Record<string, Record<string, unknown>>;
+    needsPick?: string[];
     now: Date;
   },
 ): Promise<{ id: string; ref: string }> {
@@ -64,6 +69,9 @@ export async function createRateRequest(
           partnerId,
           reason: input.reasons?.[partnerId] ?? null,
           leg: input.legOf?.[partnerId] ?? 'main',
+          contactId: input.contactOf?.[partnerId] ?? null,
+          routing: input.routingOf?.[partnerId] ?? null,
+          status: input.needsPick?.includes(partnerId) ? ('needs_pick' as const) : ('pending' as const),
         })),
       );
   }
@@ -109,6 +117,10 @@ export async function requestByRef(scope: TenantDb, ref: string) {
       leg: rateRequestRecipients.leg,
       repliedAt: rateRequestRecipients.repliedAt,
       flaggedAt: rateRequestRecipients.flaggedAt,
+      contactId: rateRequestRecipients.contactId,
+      routing: rateRequestRecipients.routing,
+      contactName: contacts.name,
+      contactEmail: contacts.email,
       name: organizations.name,
       emails: organizations.emails,
       emailDomains: organizations.emailDomains,
@@ -120,6 +132,13 @@ export async function requestByRef(scope: TenantDb, ref: string) {
       and(
         eq(organizations.id, rateRequestRecipients.partnerId),
         eq(organizations.tenantId, rateRequestRecipients.tenantId),
+      ),
+    )
+    .leftJoin(
+      contacts,
+      and(
+        eq(contacts.id, rateRequestRecipients.contactId),
+        eq(contacts.tenantId, rateRequestRecipients.tenantId),
       ),
     )
     .where(
@@ -152,6 +171,8 @@ export async function recordResponse(
     source?: RateResponseSource;
     late?: boolean;
     leg?: string;
+    /** The supplier's contact who sent it, when their address is on file (B271). */
+    contactId?: string | null;
     now: Date;
   },
 ): Promise<{
@@ -191,6 +212,7 @@ export async function recordResponse(
         source: input.source ?? 'email',
         late: input.late ?? false,
         leg: input.leg ?? 'main',
+        contactId: input.contactId ?? null,
         createdAt: input.now,
       })
       .returning({ id: rateResponses.id });
@@ -233,7 +255,7 @@ export async function recordResponse(
 }
 
 async function recipientCounts(scope: TenantDb, rateRequestId: string) {
-  const rows = await unwrap(scope)
+  const all = await unwrap(scope)
     .select({ status: rateRequestRecipients.status, leg: rateRequestRecipients.leg })
     .from(rateRequestRecipients)
     .where(
@@ -244,8 +266,10 @@ async function recipientCounts(scope: TenantDb, rateRequestId: string) {
       ),
     );
   // The freight leg's suppliers decide when there are enough offers to price (B260); a trucker's reply
-  // is not a second freight quote.
-  const freight = rows.filter((r) => r.leg === 'main' || r.leg === 'bundle');
+  // is not a second freight quote. A supplier waiting for a person to pick a contact was not asked (B271).
+  const asked = all.filter((r) => r.status !== 'needs_pick');
+  const freight = asked.filter((r) => r.leg === 'main' || r.leg === 'bundle');
+  const rows = asked;
   return {
     total: rows.length,
     replied: rows.filter((r) => r.status === 'replied').length,
@@ -603,8 +627,10 @@ export async function supplierCandidates(scope: TenantDb) {
     emails: string[];
     email_domains: string[];
     preferred_language: string | null;
+    contacts_per_leg: number | null;
   }>(sql`
-    select o.id, o.name, o.kind, o.country, o.tags, o.emails, o.email_domains, o.preferred_language
+    select o.id, o.name, o.kind, o.country, o.tags, o.emails, o.email_domains, o.preferred_language,
+      case when jsonb_typeof(o.flags->'contactsPerLeg') = 'number' then (o.flags->>'contactsPerLeg')::numeric::int end as contacts_per_leg
     from organizations o
     where o.tenant_id = ${t} and o.archived_at is null
       and (o.kind = 'partner_agent'
@@ -677,6 +703,7 @@ export async function supplierCandidates(scope: TenantDb) {
       emails: o.emails ?? [],
       emailDomains: o.email_domains ?? [],
       preferredLanguage: o.preferred_language,
+      contactsPerLeg: Math.max(1, Math.min(5, o.contacts_per_leg ?? 1)),
       lanes: lanes.rows
         .filter((l) => l.org === o.id)
         .map((l) => ({ mode: l.mode, originCode: l.origin, destinationCode: l.destination, count: l.n })),
@@ -704,6 +731,8 @@ export async function addToPendingBatch(
     partnerId: string;
     reason: string | null;
     leg?: string;
+    contactId?: string | null;
+    routing?: Record<string, unknown> | null;
     request: Record<string, unknown>;
     now: Date;
   },
@@ -744,8 +773,85 @@ export async function addToPendingBatch(
         partnerId: input.partnerId,
         reason: input.reason,
         leg: input.leg ?? 'main',
+        contactId: input.contactId ?? null,
+        routing: input.routing ?? null,
       })
       .onConflictDoNothing();
+    return true;
+  });
+}
+
+/**
+ * A person changes who at a supplier gets the request, or picks one for a supplier no contact fitted
+ * (B271), while the batch waits for approval: that supplier's drafted request replaces theirs in the
+ * approval (or joins it) and the recipient takes the contact. Refused once the approval is decided, or
+ * for a supplier not in this request.
+ */
+export async function setRecipientContact(
+  scope: TenantDb,
+  input: {
+    approvalId: string;
+    rateRequestId: string;
+    partnerId: string;
+    contactId: string;
+    routing: Record<string, unknown>;
+    request: { partnerOrganizationId: string; message: Record<string, unknown> };
+    now: Date;
+  },
+): Promise<boolean> {
+  return inTransaction(scope, async (tx) => {
+    const [row] = await unwrap(tx)
+      .select({ id: approvals.id, payload: approvals.payload, originalPayload: approvals.originalPayload })
+      .from(approvals)
+      .where(
+        tenantWhere(
+          tx,
+          approvals.tenantId,
+          eq(approvals.id, input.approvalId),
+          eq(approvals.status, 'pending'),
+          eq(approvals.kind, 'send_rate_requests'),
+          eq(approvals.subjectId, input.rateRequestId),
+        ),
+      )
+      .for('update')
+      .limit(1);
+    if (!row) return false;
+    const [recipient] = await unwrap(tx)
+      .select({ id: rateRequestRecipients.id })
+      .from(rateRequestRecipients)
+      .where(
+        tenantWhere(
+          tx,
+          rateRequestRecipients.tenantId,
+          eq(rateRequestRecipients.rateRequestId, input.rateRequestId),
+          eq(rateRequestRecipients.partnerId, input.partnerId),
+        ),
+      )
+      .limit(1);
+    if (!recipient) return false;
+    const swap = (payload: Record<string, unknown> | null) => {
+      const requests = Array.isArray(payload?.requests)
+        ? (payload.requests as Array<{ partnerOrganizationId?: string }>)
+        : [];
+      const kept = requests.filter((r) => r.partnerOrganizationId !== input.partnerId);
+      // In the batch's order: the changed supplier where it was, a picked one at the end.
+      const at = requests.findIndex((r) => r.partnerOrganizationId === input.partnerId);
+      const next = [...kept];
+      next.splice(at < 0 ? next.length : at, 0, input.request);
+      return { ...(payload ?? {}), requests: next };
+    };
+    await unwrap(tx)
+      .update(approvals)
+      .set({
+        payload: swap(row.payload as Record<string, unknown>),
+        originalPayload: swap(row.originalPayload as Record<string, unknown> | null),
+        updatedAt: input.now,
+      })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, input.approvalId)));
+    await unwrap(tx)
+      .update(rateRequestRecipients)
+      .set({ contactId: input.contactId, routing: input.routing, status: 'pending' })
+      .where(tenantWhere(tx, rateRequestRecipients.tenantId, eq(rateRequestRecipients.id, recipient.id)));
     return true;
   });
 }

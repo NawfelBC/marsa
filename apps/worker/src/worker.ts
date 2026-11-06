@@ -84,9 +84,11 @@ import {
   RATES_REPLY_JOB,
   RATES_USE_OFFER_JOB,
   RATES_ADD_SUPPLIER_JOB,
+  RATES_CHANGE_CONTACT_JOB,
   RATES_REPLAN_JOB,
   ratesUseOfferJob,
   ratesAddSupplierJob,
+  ratesChangeContactJob,
   ratesReplanJob,
   RATES_REQUEST_JOB,
   ratesDeadlineJob,
@@ -521,6 +523,12 @@ export function createWorker(options: WorkerOptions): Worker {
           runner,
           { retryLimit: JOBS[RATES_ADD_SUPPLIER_JOB].retryLimit },
           ratesAddSupplierJob(invoices),
+        );
+        handlers[RATES_CHANGE_CONTACT_JOB] = wrapHandler(
+          RATES_CHANGE_CONTACT_JOB,
+          runner,
+          { retryLimit: JOBS[RATES_CHANGE_CONTACT_JOB].retryLimit },
+          ratesChangeContactJob(invoices),
         );
         const demoReplies = {
           db,

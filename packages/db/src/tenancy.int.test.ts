@@ -3109,6 +3109,30 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(own.some((c) => c.name.startsWith('A partner cand'))).toBe(true);
       expect(other.some((c) => c.name.startsWith('A partner cand'))).toBe(false);
     },
+    setRecipientContact: async () => {
+      const { r, partner } = await aRequestWithPartner('contact');
+      const contact = await repos.supplierContactsRepo.addSupplierContact(a.scope, partner, {
+        name: 'A desk',
+        email: 'desk@partner-a.example',
+        phone: null,
+        roleTitle: null,
+        notes: null,
+        priority: 1,
+        coverage: { modes: [], legs: [], lanes: [], cargo: [] },
+      });
+      if (!contact.ok) throw new Error('no contact');
+      expect(
+        await repos.rateRequestsRepo.setRecipientContact(b.scope, {
+          approvalId: crypto.randomUUID(),
+          rateRequestId: r.id,
+          partnerId: partner,
+          contactId: contact.id,
+          routing: { kind: 'override' },
+          request: { partnerOrganizationId: partner, message: {} },
+          now: new Date(),
+        }),
+      ).toBe(false);
+    },
     addToPendingBatch: async () => {
       const { r, partner } = await aRequestWithPartner('batch');
       const [ap] = await unwrap(db)

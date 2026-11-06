@@ -9,6 +9,7 @@ import {
   priceFromPartnerRates,
   requestRates,
   addSupplierToBatch,
+  changeRecipientContact,
   replanRates,
   useOffer,
 } from '@marsa/crew';
@@ -39,6 +40,7 @@ export const RATES_DEADLINE_JOB = 'rates.deadline_check' satisfies JobName;
 export const RATES_USE_OFFER_JOB = 'rates.use_offer' satisfies JobName;
 export const RATES_ADD_SUPPLIER_JOB = 'rates.add_supplier' satisfies JobName;
 export const RATES_REPLAN_JOB = 'rates.replan' satisfies JobName;
+export const RATES_CHANGE_CONTACT_JOB = 'rates.change_contact' satisfies JobName;
 
 export interface RatesJobDeps {
   db: Db;
@@ -264,6 +266,38 @@ export function ratesAddSupplierJob(deps: RatesJobDeps) {
       { approvalId: data.approvalId, partnerId: data.partnerId },
     );
     deps.log.info({ event: 'rates.supplier_added', approvalId: data.approvalId, ...outcome });
+  };
+}
+
+const ChangeContactPayload = z.object({
+  tenantId: z.uuid(),
+  traceId: z.string(),
+  approvalId: z.uuid(),
+  partnerId: z.uuid(),
+  contactId: z.uuid(),
+  by: z.string().max(120),
+});
+
+/** "Change contact" on a batch waiting for approval (B271): that supplier's request drafted again for them. */
+export function ratesChangeContactJob(deps: RatesJobDeps) {
+  return async (job: Job<unknown>): Promise<void> => {
+    const data = ChangeContactPayload.parse(job.data);
+    const s = await setup(deps, data.tenantId, data.traceId, 'procurement_officer');
+    if (s.off) return;
+    const outcome = await changeRecipientContact(
+      {
+        scope: s.scope,
+        ai: deps.ai,
+        notifier: deps.notifier,
+        rules: s.rules,
+        now: s.now,
+        timeZone: s.timeZone,
+        jobId: job.id,
+        log: deps.log,
+      },
+      { approvalId: data.approvalId, partnerId: data.partnerId, contactId: data.contactId, by: data.by },
+    );
+    deps.log.info({ event: 'rates.contact_changed', approvalId: data.approvalId, ...outcome });
   };
 }
 

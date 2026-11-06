@@ -12,6 +12,7 @@ import {
   quotesRepo,
   rateMemoryRepo,
   rateRequestsRepo,
+  supplierContactsRepo,
   tenantsRepo,
   writeAudit,
 } from '@marsa/db';
@@ -70,7 +71,10 @@ export async function parseRateReply(
   const domain = sender.split('@')[1] ?? '';
   const partner = input.partnerId
     ? request.recipients.find((r) => r.partnerId === input.partnerId)
-    : (request.recipients.find(
+    : // The contact the request went to (B271), then the organisation the message is linked to, then any
+      // address or domain of the supplier.
+      (request.recipients.find((r) => r.contactEmail !== null && r.contactEmail.toLowerCase() === sender) ??
+      request.recipients.find(
         (r) => message.organizationId !== null && r.partnerId === message.organizationId,
       ) ??
       request.recipients.find(
@@ -143,9 +147,14 @@ export async function parseRateReply(
     request.status === 'closed' ||
     (quote !== null && ['sent', 'won', 'lost', 'expired', 'cancelled'].includes(quote.status));
   const currency = offer?.currency ?? null;
+  // Which of the supplier's people answered (B271): their reply rate ranks them next time.
+  const replier = (await supplierContactsRepo.routableContacts(scope, [partner.partnerId]))
+    .get(partner.partnerId)
+    ?.find((c) => c.email !== null && c.email.toLowerCase() === sender);
   const recorded = await rateRequestsRepo.recordResponse(scope, {
     rateRequestId: request.id,
     partnerId: partner.partnerId,
+    contactId: replier?.id ?? null,
     messageId: message.id,
     declined,
     priceLines: (offer?.lines ?? []).map((l) => ({

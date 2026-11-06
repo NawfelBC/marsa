@@ -67,6 +67,8 @@ export {
   replanRates,
   pickForLegs,
   addSupplierToBatch,
+  changeRecipientContact,
+  routeBaseOf,
   requestCargoOf,
   writtenRequest,
   deadlineText,

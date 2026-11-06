@@ -4,6 +4,8 @@ import { callAi, type AiRuntime } from '@marsa/ai';
 import type { Mode } from '@marsa/core/enums';
 import {
   addBusinessHours,
+  cargoTypesOf,
+  hasContactForLeg,
   LEG_LABEL,
   legPlanText,
   planLegs,
@@ -17,9 +19,13 @@ import {
   type LegPlan,
   type LegPlanChoice,
   type RankedSupplier,
+  type ContactRouting,
+  type PlannedLeg,
   type RequestCargo,
+  type RouteNeed,
   type ServiceTag,
   type SupplierCandidate,
+  routeSupplier,
 } from '@marsa/core/freight';
 import type { Rules } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
@@ -27,6 +33,7 @@ import {
   approvalsRepo,
   quotesRepo,
   rateRequestsRepo,
+  supplierContactsRepo,
   tenantsRepo,
   usersRepo,
   writeAudit,
@@ -147,6 +154,14 @@ export async function requestRates(
   const destinationName = placeName(quote.destinationCode, quote.destinationName);
   const laneName = `${originName} → ${destinationName}`;
   const candidates = (await rateRequestsRepo.supplierCandidates(scope)).filter((c) => c.emails.length > 0);
+  // Each supplier's people (B271): a supplier with a contact set up for a leg ranks up for it, and each
+  // picked supplier's leg goes to the contact(s) that fit it, with the reason.
+  const contactsOf = await supplierContactsRepo.routableContacts(
+    scope,
+    candidates.map((c) => c.id),
+  );
+  const routeBase = routeBaseOf(quote, cargoIn, tenantRow.country);
+  const needFor = (leg: PlannedLeg): RouteNeed => ({ ...routeBase, leg: leg.key, covers: leg.covers });
   const picked = pickForLegs(plan, candidates.map(toCandidate), {
     mode: quote.mode,
     originCode: quote.originCode,
@@ -154,6 +169,7 @@ export async function requestRates(
     cargo: cargoIn,
     perRequest: rules.procurement.partnersPerRequest,
     laneName,
+    hasContactForLeg: (id, leg) => hasContactForLeg(contactsOf.get(id), needFor(leg)),
   });
   if (picked.handToPerson) {
     await quotesRepo.setQuoteStatus(scope, quote.id, {
@@ -169,6 +185,27 @@ export async function requestRates(
       feed: true,
     });
     return { kind: 'handed_to_person', reason: picked.handToPerson };
+  }
+  const routing = new Map<string, ContactRouting>(
+    picked.suppliers.map((p) => {
+      const info = candidates.find((c) => c.id === p.id)!;
+      const leg = plan.legs.find((l) => l.key === p.leg)!;
+      return [p.id, routeSupplier(info, contactsOf.get(p.id), needFor(leg))];
+    }),
+  );
+  // A supplier no contact fits (and with no default) is kept for a person to pick, not asked (B271).
+  const askable = picked.suppliers.filter((p) => routing.get(p.id)!.kind !== 'needs_pick');
+  if (askable.length === 0) {
+    const reason = 'No contact to ask: every supplier picked needs a person to choose the contact';
+    await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'draft', handedToPersonReason: reason, now });
+    await writeAudit(scope, {
+      action: 'quote.handed_to_person',
+      summary: `Procurement Officer handed ${quote.number} to a person: ${reason}`,
+      subjectType: 'quote',
+      subjectId: quote.id,
+      feed: true,
+    });
+    return { kind: 'handed_to_person', reason };
   }
   const planText = legPlanText(plan, quote.mode, tenantRow.country);
 
@@ -200,6 +237,13 @@ export async function requestRates(
       reasons: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.reason])),
       legs: plan as unknown as Record<string, unknown>,
       legOf: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.leg])),
+      contactOf: Object.fromEntries(
+        picked.suppliers.map((p) => [p.id, routing.get(p.id)!.picks[0]?.id ?? null]),
+      ),
+      routingOf: Object.fromEntries(
+        picked.suppliers.map((p) => [p.id, routing.get(p.id)! as unknown as Record<string, unknown>]),
+      ),
+      needsPick: picked.suppliers.filter((p) => routing.get(p.id)!.kind === 'needs_pick').map((p) => p.id),
       now,
     });
   } catch (e) {
@@ -211,7 +255,7 @@ export async function requestRates(
   const requests = [];
   let firstAiCall: string | null = null;
   let ctx: DraftContext | null = null;
-  for (const supplier of picked.suppliers) {
+  for (const supplier of askable) {
     const info = candidates.find((c) => c.id === supplier.id)!;
     ctx = await draftContext(deps, {
       language: draftLanguage(rules, info.preferredLanguage),
@@ -223,7 +267,7 @@ export async function requestRates(
       leg: supplier.leg,
       multiLeg: plan.legs.length > 1,
     });
-    const drafted = await draftOne(deps, ctx, info, quote.id);
+    const drafted = await draftOne(deps, ctx, info, quote.id, routing.get(supplier.id)!);
     firstAiCall ??= drafted.aiCallId;
     requests.push(drafted.request);
   }
@@ -241,6 +285,7 @@ export async function requestRates(
         partners: picked.suppliers.map((p) => p.name),
         reasons: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.reason])),
         legOf: Object.fromEntries(picked.suppliers.map((p) => [p.id, p.leg])),
+        contacts: Object.fromEntries(picked.suppliers.map((p) => [p.id, routing.get(p.id)!])),
         plan,
         planText,
         why: input.why ?? null,
@@ -270,6 +315,7 @@ export async function requestRates(
           stage: 'rule',
         },
         { label: planText, stage: 'rule' },
+        { label: contactsText(picked.suppliers, routing), stage: 'rule' },
         { label: `${requests.length} rate requests drafted · reply by ${deadlineWords}`, stage: 'draft' },
       ],
       summary: 'Waiting for your approval to send',
@@ -310,6 +356,49 @@ const toCandidate = (c: Candidate): SupplierCandidate => ({
   compared: c.compared,
   cheapest: c.cheapest,
 });
+
+/** Where the lane starts and ends for routing: a port or city code, else the home country on its side. */
+export function routeBaseOf(
+  quote: {
+    mode: Mode | null;
+    originCode: string | null;
+    destinationCode: string | null;
+    direction?: string | null;
+  },
+  cargo: Record<string, unknown>,
+  homeCountry: string,
+): Omit<RouteNeed, 'leg' | 'covers'> {
+  const country = (code: string | null, home: boolean) => code?.slice(0, 2) ?? (home ? homeCountry : null);
+  const exportFromHome = (quote.direction ?? 'export') === 'export';
+  return {
+    mode: quote.mode ?? 'sea_fcl',
+    origin: { code: quote.originCode, country: country(quote.originCode, exportFromHome) },
+    destination: { code: quote.destinationCode, country: country(quote.destinationCode, !exportFromHome) },
+    cargo: cargoTypesOf(cargo),
+  };
+}
+
+/** "Contacts: Gulfstream → Rashid Al Marri; Creek → Export desk; 1 needs a person to pick". */
+function contactsText(
+  suppliers: Array<{ id: string; name: string }>,
+  routing: Map<string, ContactRouting>,
+): string {
+  const parts = suppliers.flatMap((s) => {
+    const r = routing.get(s.id);
+    if (!r || r.kind === 'needs_pick') return [];
+    const who = r.picks.map((p) => p.name).join(' and ');
+    return who === s.name ? [] : [`${s.name} → ${who}${r.kind === 'fallback' ? ' (fallback)' : ''}`];
+  });
+  const picks = suppliers.filter((s) => routing.get(s.id)?.kind === 'needs_pick').length;
+  const shown = parts.slice(0, 4).join('; ') + (parts.length > 4 ? `; ${parts.length - 4} more` : '');
+  const text = [
+    parts.length ? `Contacts: ${shown}` : 'Each supplier’s default contact',
+    picks ? `${picks} need${picks === 1 ? 's' : ''} a person to pick the contact` : null,
+  ]
+    .filter(Boolean)
+    .join('; ');
+  return text;
+}
 
 interface DraftContext {
   /** The supplier's language: code's own words in the request are in it (facts, ask, service, deadline). */
@@ -417,12 +506,16 @@ async function draftOne(
   ctx: DraftContext,
   info: Candidate,
   quoteId: string,
+  routing: ContactRouting,
 ): Promise<{
   request: { partnerOrganizationId: string; message: Record<string, unknown> };
   aiCallId: string | null;
 }> {
   const { scope } = deps;
   const { language } = ctx;
+  // A named person is greeted by name; a company mailbox (a contact named after the company) is not.
+  const person =
+    routing.picks.length === 1 && routing.picks[0]!.name !== info.name ? routing.picks[0]!.name : null;
   const styleSample = await rateRequestsRepo.styleSampleFor(scope, info.emails);
   const drafted = await callAi(deps.ai, {
     ctx: {
@@ -435,7 +528,7 @@ async function draftOne(
     input: {
       partner: {
         name: info.name,
-        contactName: null,
+        contactName: person,
         language,
         type: SUPPLIER_TYPE_LABEL[supplierTypeOf(info.tags, info.kind)],
       },
@@ -466,7 +559,7 @@ async function draftOne(
     : ctx.language === 'ar'
       ? `${ctx.tag} طلب سعر: ${ctx.lane.origin} إلى ${ctx.lane.destination}`
       : `${ctx.tag} Rate request: ${ctx.lane.origin} to ${ctx.lane.destination}`;
-  const body = drafted.ok ? drafted.data.body : writtenRequest(info.name, ctx);
+  const body = drafted.ok ? drafted.data.body : writtenRequest(info.name, { ...ctx, contactName: person });
   return {
     aiCallId: drafted.ok ? drafted.aiCallId : null,
     request: {
@@ -474,7 +567,7 @@ async function draftOne(
       message: {
         channel: 'email' as const,
         fromMailboxId: null,
-        to: [{ email: info.emails[0]!, name: info.name, contactId: null }],
+        to: routing.picks.map((p) => ({ email: p.email, name: p.name, contactId: p.id })),
         subject: subject.includes(ctx.tag) ? subject : `${ctx.tag} ${subject}`,
         body,
         language,
@@ -488,6 +581,8 @@ export function writtenRequest(
   name: string,
   ctx: Pick<DraftContext, 'lane' | 'facts' | 'ask' | 'deadlineWords' | 'signature'> & {
     language?: 'en' | 'ar';
+    /** A named contact (B271): "Dear Rashid Al Marri," instead of the team. */
+    contactName?: string | null;
   },
 ): string {
   if (ctx.language === 'ar')
@@ -505,7 +600,7 @@ export function writtenRequest(
       ctx.signature,
     ].join('\n');
   return [
-    `Dear ${name} team,`,
+    ctx.contactName ? `Dear ${ctx.contactName},` : `Dear ${name} team,`,
     '',
     `Please quote ${ctx.lane.origin} to ${ctx.lane.destination}:`,
     ...ctx.facts.map((f) => `- ${f.label}: ${f.value}`),
@@ -548,7 +643,19 @@ export async function addSupplierToBatch(
   };
   // A supplier added by hand prices the freight: the main leg, or the all-in bundle (B260).
   const plan = request.legs as unknown as LegPlan | null;
-  const leg: LegKey = plan?.legs.find((l) => l.key === 'bundle' || l.key === 'main')?.key ?? 'main';
+  const planned = plan?.legs.find((l) => l.key === 'bundle' || l.key === 'main');
+  const leg: LegKey = planned?.key ?? 'main';
+  const tenantRow = await tenantsRepo.getTenant(scope);
+  const routing = routeSupplier(
+    info,
+    (await supplierContactsRepo.routableContacts(scope, [info.id])).get(info.id),
+    { ...routeBaseOf(quote, request.cargo, tenantRow.country), leg, covers: planned?.covers ?? ['main'] },
+  );
+  if (routing.kind === 'needs_pick')
+    return {
+      ok: false,
+      reason: `${info.name} has no active contact for this leg: set one on its supplier page`,
+    };
   const ctx = await draftContext(deps, {
     language: draftLanguage(deps.rules, info.preferredLanguage),
     quote,
@@ -559,13 +666,15 @@ export async function addSupplierToBatch(
     leg,
     multiLeg: (plan?.legs.length ?? 1) > 1,
   });
-  const drafted = await draftOne(deps, ctx, info, quote.id);
+  const drafted = await draftOne(deps, ctx, info, quote.id, routing);
   const added = await rateRequestsRepo.addToPendingBatch(scope, {
     approvalId: approval.id,
     rateRequestId: request.id,
     partnerId: info.id,
     reason: 'Added by a person',
     leg,
+    contactId: routing.picks[0]?.id ?? null,
+    routing: routing as unknown as Record<string, unknown>,
     request: drafted.request,
     now,
   });
@@ -576,6 +685,82 @@ export async function addSupplierToBatch(
     subjectType: 'rate_request',
     subjectId: request.id,
     details: { partnerId: info.id, approvalId: approval.id },
+  });
+  return { ok: true };
+}
+
+/**
+ * "Change contact" on a batch waiting for approval (B271): a person sends a supplier's request to another
+ * of its contacts, or picks one for a supplier no contact fitted. That supplier's request is drafted again
+ * for the new person (the greeting names them) and replaces theirs in the approval; nothing is sent until
+ * the batch is approved. Refused for a contact of another supplier, an inactive one or one without email.
+ */
+export async function changeRecipientContact(
+  deps: ProcurementDeps,
+  input: { approvalId: string; partnerId: string; contactId: string; by: string },
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const { scope, now } = deps;
+  const approval = await approvalsRepo.getApproval(scope, input.approvalId);
+  if (
+    !approval ||
+    approval.kind !== 'send_rate_requests' ||
+    approval.status !== 'pending' ||
+    !approval.subjectId
+  )
+    return { ok: false, reason: 'This batch is no longer waiting for approval' };
+  const request = await rateRequestsRepo.requestByIdWithQuote(scope, approval.subjectId);
+  if (!request?.quoteId) return { ok: false, reason: 'The rate request was not found' };
+  const withRecipients = await rateRequestsRepo.requestByRef(scope, request.ref);
+  const recipient = withRecipients?.recipients.find((r) => r.partnerId === input.partnerId);
+  if (!recipient) return { ok: false, reason: 'This supplier is not in this request' };
+  const info = (await rateRequestsRepo.supplierCandidates(scope)).find((c) => c.id === input.partnerId);
+  const contact = (await supplierContactsRepo.routableContacts(scope, [input.partnerId]))
+    .get(input.partnerId)
+    ?.find((c) => c.id === input.contactId);
+  if (!info || !contact) return { ok: false, reason: 'That contact does not work for this supplier' };
+  if (!contact.active || !contact.email)
+    return { ok: false, reason: `${contact.name} is not active or has no email` };
+  const quote = await quotesRepo.getQuoteDetail(scope, request.quoteId);
+  if (!quote) return { ok: false, reason: 'The quote was not found' };
+  const plan = request.legs as unknown as LegPlan | null;
+  const leg = recipient.leg as LegKey;
+  const routing: ContactRouting = {
+    kind: 'override',
+    picks: [{ id: contact.id, name: contact.name, email: contact.email, reason: `Picked by ${input.by}` }],
+    note: null,
+  };
+  const ctx = await draftContext(deps, {
+    language: draftLanguage(deps.rules, info.preferredLanguage),
+    quote,
+    lane: { origin: String(request.lane.origin ?? ''), destination: String(request.lane.destination ?? '') },
+    cargo: request.cargo,
+    ref: request.ref,
+    deadline: request.deadlineAt ?? now,
+    leg,
+    multiLeg: (plan?.legs.length ?? 1) > 1,
+  });
+  const drafted = await draftOne(deps, ctx, info, quote.id, routing);
+  const changed = await rateRequestsRepo.setRecipientContact(scope, {
+    approvalId: approval.id,
+    rateRequestId: request.id,
+    partnerId: info.id,
+    contactId: contact.id,
+    routing: routing as unknown as Record<string, unknown>,
+    request: drafted.request as { partnerOrganizationId: string; message: Record<string, unknown> },
+    now,
+  });
+  if (!changed) return { ok: false, reason: 'This batch was decided meanwhile' };
+  await writeAudit(scope, {
+    action: 'rate_request.contact_changed',
+    summary: `${input.by} sent ${info.name}'s request in ${request.ref} to ${contact.name}`,
+    subjectType: 'rate_request',
+    subjectId: request.id,
+    details: {
+      partnerId: info.id,
+      contactId: contact.id,
+      previousContactId: recipient.contactId,
+      approvalId: approval.id,
+    },
   });
   return { ok: true };
 }
@@ -642,6 +827,8 @@ export function pickForLegs(
     cargo: Record<string, unknown>;
     perRequest: number;
     laneName: string;
+    /** A supplier with a contact set up for this leg (B271). */
+    hasContactForLeg?: (supplierId: string, leg: PlannedLeg) => boolean;
   },
 ): { suppliers: Array<RankedSupplier & { leg: LegKey }>; handToPerson: string | null } {
   const order = [...plan.legs].sort(
@@ -675,6 +862,7 @@ export function pickForLegs(
       },
       freight ? input.perRequest : Math.min(3, input.perRequest),
       { lane: input.laneName },
+      (c) => input.hasContactForLeg?.(c.id, leg) ?? false,
     );
     if (freight && ranked.handToPerson) return { suppliers: [], handToPerson: ranked.handToPerson };
     if (!freight && ranked.suppliers.length === 0)

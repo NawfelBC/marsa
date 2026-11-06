@@ -242,6 +242,13 @@ export const JOBS = {
     expireInSeconds: 600,
     crewRoleKey: 'procurement_officer',
   },
+  // B271: a person sends a supplier's request to another of its contacts before the batch is approved.
+  'rates.change_contact': {
+    retryLimit: 2,
+    retryDelay: 30,
+    expireInSeconds: 600,
+    crewRoleKey: 'procurement_officer',
+  },
   // M16 (B264): a carrier advisory read, then its customer notices and revised quotes drafted once.
   'advisory.read': {
     retryLimit: 3,

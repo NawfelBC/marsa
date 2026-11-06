@@ -1186,6 +1186,32 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
           ),
         );
     }
+    // Each recipient's contact is the one the approved email went to (B271): the approver may have
+    // changed the address; one no contact holds is the company's, not a contact's.
+    if (sent.length)
+      for (const r of Array.isArray(p.requests) ? p.requests : []) {
+        const req = r as { partnerOrganizationId?: unknown; message?: { to?: unknown } };
+        if (typeof req.partnerOrganizationId !== 'string') continue;
+        const to = Array.isArray(req.message?.to)
+          ? (req.message.to as Array<{ contactId?: unknown; email?: unknown }>)
+          : [];
+        const first = to.find((x) => typeof x.contactId === 'string' && typeof x.email === 'string');
+        await unwrap(tx)
+          .update(rateRequestRecipients)
+          .set({
+            contactId: first
+              ? sql`(select c.id from contacts c where c.tenant_id = ${tx.tenantId} and c.id = ${first.contactId as string}::uuid and lower(trim(c.email)) = ${String(first.email).trim().toLowerCase()})`
+              : null,
+          })
+          .where(
+            tenantWhere(
+              tx,
+              rateRequestRecipients.tenantId,
+              eq(rateRequestRecipients.rateRequestId, id(p.rateRequestId)!),
+              eq(rateRequestRecipients.partnerId, req.partnerOrganizationId),
+            ),
+          );
+      }
   }
   if (a.kind === 'resolve_mismatch' && Array.isArray(p.checkIds) && p.checkIds.length > 0) {
     // Asked for a correction: the mismatch stays open until the corrected document arrives (B54).

@@ -333,21 +333,26 @@ function reasonOf(m: Match, need: RouteNeed): string {
 }
 
 export interface RoutedContact {
-  id: string;
+  /** Null for a supplier with no contacts at all: its company address is used. */
+  id: string | null;
   name: string;
   email: string;
   reason: string;
 }
 
 export interface ContactRouting {
-  /** `matched`: tagged (or untagged) contacts fit; `fallback`: none did, the default is used; `needs_pick`. */
-  kind: 'matched' | 'fallback' | 'needs_pick';
+  /**
+   * `matched`: tagged (or untagged) contacts fit; `fallback`: none did, the default is used; `needs_pick`:
+   * nobody to ask; `override`: a person chose the contact.
+   */
+  kind: 'matched' | 'fallback' | 'needs_pick' | 'override';
   picks: RoutedContact[];
   /** The flag shown with a fallback or a missing contact, else null. */
   note: string | null;
 }
 
 export const FALLBACK_NOTE = 'Fallback: no contact tagged for this leg';
+export const NO_CONTACTS_NOTE = 'No contacts set up: the company address';
 export const NEEDS_PICK_NOTE = 'Needs a human pick: no contact tagged for this leg and no default contact';
 
 /**
@@ -544,4 +549,36 @@ export function supplierOfSender(
   if (company.length < 3) return null;
   const named = suppliers.filter((s) => normalizeOrganizationName(s.name) === company);
   return named.length === 1 ? named[0]!.id : null;
+}
+
+/**
+ * The routing for one supplier's leg (B271), as the Procurement Officer uses it: its contacts routed, or,
+ * for a supplier with no contacts at all (one added before contacts existed, by a path that adds none),
+ * its first company address, flagged.
+ */
+export function routeSupplier(
+  supplier: { name: string; emails: readonly string[]; contactsPerLeg?: number },
+  contacts: readonly RoutableContact[] | undefined,
+  need: RouteNeed,
+): ContactRouting {
+  if ((!contacts || contacts.length === 0) && supplier.emails[0])
+    return {
+      kind: 'fallback',
+      picks: [{ id: null, name: supplier.name, email: supplier.emails[0], reason: NO_CONTACTS_NOTE }],
+      note: NO_CONTACTS_NOTE,
+    };
+  return routeContacts(contacts ?? [], need, { top: supplier.contactsPerLeg ?? 1 });
+}
+
+/** A contact set up for this very leg: a match through its own leg or lane tags, not an untagged one. */
+export function hasContactForLeg(contacts: readonly RoutableContact[] | undefined, need: RouteNeed): boolean {
+  if (!contacts?.length) return false;
+  const r = routeContacts(contacts, need, { top: 5 });
+  return (
+    r.kind === 'matched' &&
+    r.picks.some((p) => {
+      const c = contacts.find((x) => x.id === p.id);
+      return Boolean(c && (c.coverage.legs.length > 0 || c.coverage.lanes.length > 0));
+    })
+  );
 }
