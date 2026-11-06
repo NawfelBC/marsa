@@ -42,6 +42,7 @@ const TYPES = [
   { value: 'nvocc', label: 'NVOCC' },
   { value: 'airline', label: 'Airline' },
   { value: 'trucker', label: 'Trucker' },
+  { value: 'customs_broker', label: 'Customs broker' },
 ];
 
 const SERVICES = [
@@ -89,7 +90,7 @@ export function PartnerForm({ partner, actingAs }: { partner: PartnerValues; act
           <Label
             label="Type"
             error={err('type')}
-            help="Shipping lines, NVOCCs and airlines are asked by lane; agents and truckers by country"
+            help="Shipping lines, NVOCCs and airlines are asked by lane; agents, truckers and customs brokers by country"
           >
             <Select name="type" defaultValue={v.type} options={TYPES} />
           </Label>

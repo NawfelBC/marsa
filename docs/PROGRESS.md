@@ -2,6 +2,37 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Per-leg supplier contacts (started 2026-11-06, decisions B271–B279)
+
+Nawfel's brief (2026-11-06): a prospect said Marsa treats a supplier as one email address. A supplier company
+has several people, each for a leg, mode and lane; Marsa must ask the right one. Build contacts with
+coverage tags, route each leg to the right contact with a reason, let a person override before sending,
+link requests and replies to the contact, suggest contacts and tags from past emails, a supplier page with
+a routing preview, a per-leg table on the quote, demo data, tests. Nothing sent without approval.
+
+Plan (tasks → files → tests):
+1. [ ] Core `freight/contacts.ts`: coverage tags (modes, service legs, lanes at port/city/country/region,
+   cargo types), `routeContacts` (specificity → leg coverage → priority → reply rate → speed; inactive
+   never; fallback to default; needs a human pick; top N), reasons, contact input validation, tag
+   suggestions from quoted lanes → `contacts.test.ts` (table-driven).
+2. [ ] Schema + migration 0039: routing columns on `contacts` (active, priority, notes, coverage,
+   suggested coverage, added_by); recipients get `contact_id` + `routing`; status `needs_pick`; each
+   supplier email becomes a contact (first one default); down script → `supplier-contacts-migration.int.test.ts`
+   (up on a pre-feature copy, down restores it, up again) + a run on a copy of the local dev database.
+3. [ ] Repo `supplier-contacts.ts`: list, add, edit, deactivate, set default, priority, per-supplier
+   "ask top N"; contact reply stats; tenancy cases.
+4. [ ] Procurement: route contacts per (leg, supplier) in `requestRates` and "Add a supplier"; recipients
+   carry contact + reason; needs-pick suppliers kept out of the batch; "Change contact" on a waiting batch;
+   the executor syncs the contact from the approved payload; replies record the contact → crew int tests.
+5. [ ] Rate memory: senders grouped under their supplier (domain, then the signature's company name),
+   contacts created as suggestions with mode/leg/lane tags; confirm, edit or dismiss → repo int test.
+6. [ ] UI: `/app/suppliers/[id]` (contacts grouped by leg with tag chips, add/edit/deactivate/default/
+   priority, ask setting, suggestions, routing preview); links from Suppliers and Settings › Partners;
+   quote "Legs and contacts" table (leg, contact, status, rate, change) → e2e at 1440/390, both themes.
+7. [ ] Demo: 4 suppliers (shipping line agent, trucker, customs broker, KSA partner agent) and one
+   door-to-door RFQ whose 3 legs route to 3 contacts; scenarios 11–13 unchanged (`TZ=UTC demo:check`).
+8. [ ] Review ritual: all checks, independent reviewer, browser walk-through, PROGRESS updated.
+
 ## Rate procurement, Disruption Watch, landing, demo prep (M15–M18, started 2026-11-04)
 
 Nawfel's brief (2026-11-04): Peeraj and Royal Cargo demos on Tue 10 Nov. Getting buy rates from the

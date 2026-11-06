@@ -9,3 +9,4 @@ export * from './offers';
 export * from './terms';
 export * from './legs';
 export * from './rate-words';
+export * from './contacts';

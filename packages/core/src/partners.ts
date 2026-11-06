@@ -215,7 +215,7 @@ export function validatePartner(
       : null;
   if (!lang) errors.language = 'English or Arabic';
   const type = supplierTypeFrom(f.type ?? '');
-  if (!type) errors.type = 'Shipping line, airline, NVOCC, agent or trucker';
+  if (!type) errors.type = 'Shipping line, airline, NVOCC, agent, trucker or customs broker';
   if (Object.keys(errors).length > 0 || !country || !covers.ok || !lang || !type)
     return { ok: false, errors };
   return {
@@ -250,6 +250,9 @@ export function supplierTypeFrom(text: string): SupplierType | null {
     trucker: 'trucker',
     trucking: 'trucker',
     transporter: 'trucker',
+    'customs broker': 'customs_broker',
+    broker: 'customs_broker',
+    'clearing agent': 'customs_broker',
   };
   return (SUPPLIER_TYPES as readonly string[]).includes(t) ? (t as SupplierType) : (words[t] ?? null);
 }

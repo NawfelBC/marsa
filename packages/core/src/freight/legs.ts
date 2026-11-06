@@ -178,12 +178,16 @@ export function planLegs(
       covers: [leg],
       country: countryOf(leg),
       source: useOwn ? 'own_tariff' : 'suppliers',
+      // Customs brokers for the legs with customs in them (B271): export customs at the origin, import
+      // clearance at the destination.
       supplierTypes:
         leg === 'main'
           ? MAIN_TYPES[family]
-          : leg === 'destination_delivery' || (leg === 'origin' && home(leg))
+          : leg === 'destination_delivery'
             ? ['trucker', 'agent']
-            : ['agent'],
+            : leg === 'origin' && home(leg)
+              ? ['trucker', 'customs_broker', 'agent']
+              : ['agent', 'customs_broker'],
       own: useOwn ? own : null,
     });
   }

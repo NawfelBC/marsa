@@ -92,7 +92,7 @@ describe('who prices each leg (B260)', () => {
     const plan = planLegs({ ...scope({ incoterm: 'DAP', serviceScope: 'port_to_door' }), ...where });
     expect(plan.bundled).toBe(false);
     expect(plan.legs.map((l) => [l.key, l.source, l.country, l.supplierTypes])).toEqual([
-      ['origin', 'own_tariff', 'AE', ['trucker', 'agent']],
+      ['origin', 'own_tariff', 'AE', ['trucker', 'customs_broker', 'agent']],
       ['main', 'suppliers', 'NL', ['carrier', 'nvocc', 'agent']],
       ['destination_delivery', 'suppliers', 'NL', ['trucker', 'agent']],
     ]);
@@ -153,7 +153,11 @@ describe('who prices each leg (B260)', () => {
   it('no own tariff for a leg: suppliers price it', () => {
     const plan = planLegs({ ...scope({ incoterm: 'FOB' }), ...where, ownTariff: [] });
     expect(plan.legs).toEqual([
-      expect.objectContaining({ key: 'origin', source: 'suppliers', supplierTypes: ['trucker', 'agent'] }),
+      expect.objectContaining({
+        key: 'origin',
+        source: 'suppliers',
+        supplierTypes: ['trucker', 'customs_broker', 'agent'],
+      }),
     ]);
   });
 });

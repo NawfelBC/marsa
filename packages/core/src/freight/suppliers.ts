@@ -5,7 +5,7 @@ import { REGIONS_OF_COUNTRY, SERVICE_TAGS, type ServiceTag } from './procurement
 // NVOCCs, overseas agents, truckers), ranked for one request by what they have quoted before, how cheap
 // they were, how fast and how often they answer. Each pick carries one plain reason a person can check.
 
-export const SUPPLIER_TYPES = ['carrier', 'airline', 'nvocc', 'agent', 'trucker'] as const;
+export const SUPPLIER_TYPES = ['carrier', 'airline', 'nvocc', 'agent', 'trucker', 'customs_broker'] as const;
 export type SupplierType = (typeof SUPPLIER_TYPES)[number];
 
 export const SUPPLIER_TYPE_LABEL: Record<SupplierType, string> = {
@@ -14,6 +14,7 @@ export const SUPPLIER_TYPE_LABEL: Record<SupplierType, string> = {
   nvocc: 'NVOCC',
   agent: 'Overseas agent',
   trucker: 'Trucker',
+  customs_broker: 'Customs broker',
 };
 
 /** The modes a supplier type works in; an agent does all. */
@@ -23,6 +24,7 @@ const MODES_OF_TYPE: Record<SupplierType, Array<'air' | 'sea' | 'road'>> = {
   nvocc: ['sea'],
   agent: ['air', 'sea', 'road'],
   trucker: ['road'],
+  customs_broker: ['air', 'sea', 'road'],
 };
 
 /** The supplier type stored as a tag on the organisation ("nvocc"), else an agent. */
