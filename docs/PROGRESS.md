@@ -27,9 +27,29 @@ Plan (tasks → files → tests):
    contact; links from the scorecard and Settings › Partners; authz matrix entries.
 7. [x] Demo (B275): Tidewell, Rimal, Dunecrest, Tuwaiq (+ Konkan's origin desk); Q-1170 / RR-994 routed to
    Anil Deshmukh, Priya Nair, Sameer Khan with reasons; `seed:verify` green (Drafted now 3, documented).
-8. [ ] Review ritual: e2e `supplier-contacts.spec.ts` at 1440/390 both themes, touched specs (m9,
-   rate-procurement, approvals), `TZ=UTC pnpm demo:check` (scenarios 11–13 unchanged), independent
-   reviewer, full checks, browser walk-through.
+8. [x] Review ritual (B277): independent reviewer (17 findings: 13 fixed, 4 recorded as known limits),
+   two screenshot reviews (fixed what showed at 390 and the duplicated words), `demo:check` caught two
+   recording misses (a new supplier name in `invoice.extract`'s list; a company-address contact named
+   "MSC" in `chase.draft`) and one batch change (Tidewell in scenario 11), all fixed (B275, B277).
+
+State (2026-11-06, `a36f6975` + this file), verified locally:
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (web 430, core incl. 75 contact cases), `pnpm test:integration`
+  (db incl. migration up/down/up and tenancy, crew incl. `contacts.int.test.ts` 8, worker).
+- `pnpm seed:verify` green; `TZ=UTC pnpm demo:check` 9/9 offline (scenarios 1–13 unchanged).
+- e2e: `supplier-contacts.spec.ts` 11/11 (1440 and 390, light and dark, axe, no side scroll, the change
+  flows incl. "Change contact" through the worker), `m9`, `rate-procurement`, `approvals-batch` green.
+  Not run here: the full e2e suite; `m12` Outlook add-in needs Mailpit on 127.0.0.1:1025 (known, unrelated).
+- Screenshots: `docs/screenshots/b271-*.png`.
+
+Needs Nawfel (per-leg contacts):
+- Deploy when you say so: migrations 0039 and 0040 run on deploy (additive; down scripts in
+  `packages/db/migrations/down/`). On the live demo, every supplier email becomes a contact named after the
+  company; nothing about scenarios 11–13 changes (checked offline).
+- Decide whether to split the origin leg into pickup and export customs (B271 says how), and whether one
+  supplier may be asked for two legs of one job (B277 known limits).
+- One canonical number changed: Quotes › Drafted is 3 (Q-1170), the mockup shows 2 (B275).
+
+Next concrete step: none for this task. Good point to start a fresh session.
 
 ## Rate procurement, Disruption Watch, landing, demo prep (M15–M18, started 2026-11-04)
 
