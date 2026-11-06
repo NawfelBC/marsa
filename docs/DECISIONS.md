@@ -2140,3 +2140,81 @@ extended, not duplicated. Decisions B251+.
   is and "Data stored in the UAE".
   - To reverse: put the old line back in `apps/web/app/page.tsx` (heading and `openGraph.description`) and
     in the two landing e2e specs.
+- **B271 (2026-11-06, per-leg supplier contacts).** Nawfel's brief: a prospect said Marsa treats a supplier as
+  one email address. A supplier stays the company (an `organizations` row); its people are its `contacts`
+  rows (not a new table: `messages.contact_id` and the approval recipients' `contactId` already point there,
+  so one address book). Migration 0039 adds to `contacts`: `active`, `priority` (1 first), `notes`,
+  `coverage` (`ContactCoverage`: modes, service legs, lanes, cargo types; an empty list means any),
+  `suggested_coverage` and `added_by`; `is_primary` is the supplier's default contact. Recipients get
+  `contact_id` and `routing` (the picks with their reasons, or the fallback flag), replies `contact_id`, and
+  a recipient status `needs_pick`. Each supplier email became a contact named after the company (the first
+  the default); `migrations/down/0039_supplier_contacts.down.sql` reverses exactly that (`pnpm --filter
+  @marsa/db migrate:down 0039`), tested up → down → up on a pre-0039 copy and run on a copy of the local
+  database (138 suppliers, 138 contacts, contacts identical after the reversal). The supplier's address list
+  (`organizations.emails`) keeps every contact's address, so replies and inbound mail still find the company
+  everywhere; the partner form's list and the contacts stay in step (a new address is an untagged contact,
+  one taken off deactivates its contact, one put back reactivates it).
+  - Routing (`core/freight/contacts.ts`, `routeContacts`, `routeSupplier`): for each supplier the
+    Procurement Officer picks for a leg (B251, B260 unchanged), its active contacts with an email that match
+    the mode, leg, lane and cargo, ranked by the most specific lane (port or airport 4, city 3, country 2,
+    region 1, untagged 0; a lane tag has a side: from, to or either), then a contact covering the whole leg
+    before one covering part of it (export customs only, for pickup and export customs), then priority,
+    then reply rate and median reply time where known, then name. None matching: the default contact,
+    flagged "Fallback: no contact tagged for this leg"; no active default either: `needs_pick`, kept out of
+    the batch for a person to pick. A supplier with no contacts at all (added later by a path that adds
+    none) is asked at its first address, flagged. Per supplier, "ask the top contact" or the top 2–3
+    (`flags.contactsPerLeg`); several contacts get one email together. A supplier with a contact tagged for
+    the leg ranks up (+3, "Has a contact for this leg") among the suppliers of that leg. Every pick carries
+    its reason ("Sea LCL · Main leg · Jebel Ali · General cargo · priority 1").
+  - Legs: contacts are tagged with six service legs (origin pickup, origin customs, main leg, destination
+    customs, destination delivery, warehousing); the priced legs stay B260's four (the origin leg is pickup
+    and export customs together). A priced leg matches a contact covering any of its service legs.
+    Warehousing is a tag only: no leg plan asks for it yet. Reason: offers, own tariff, comparisons and the
+    offline recordings are built on B260's legs, four days before two demos. To split the origin leg later:
+    add `origin_pickup` and `origin_customs` to `LEGS`/`neededLegs`, map them in `serviceLegsOf`, and give
+    the own tariff and `legService` the two keys.
+  - The person stays in control: the quote's "Legs and contacts" table shows each leg's supplier, contact,
+    reason, status (planned, needs a human pick, sent, awaiting after a follow-up, replied, declined, rate
+    received) and rate; "Change contact" (or "Pick this contact") re-drafts that supplier's request for the
+    new person in the waiting batch (`rates.change_contact`). The batch approval names each contact and why.
+    When the batch is sent, each recipient's contact is the one the approved email went to (an address the
+    approver typed in is the company's). Nothing is sent without the approval (D4 unchanged).
+  - Replies find their recipient by the routed contact's address first; the reply records the contact who
+    sent it, and each contact's reply rate and speed rank it next time.
+  - To reverse: the down migration; `request-rates.ts` back to `info.emails[0]`.
+- **B272 (2026-11-06, a named contact is greeted by name).** A rate request to one named person says "Dear
+  Rashid Al Marri," (the AI gets `contactName`); a contact named after the company (every migrated or seeded
+  mailbox) is not a person and keeps "Dear … team" and `contactName: null`, so the offline recordings of
+  scenarios 11–13 still match.
+- **B273 (2026-11-06, customs brokers).** A sixth supplier type, "Customs broker", asked for the legs with
+  customs in them (export customs at home, import clearance abroad) beside agents and truckers. "broker",
+  "customs broker" and "clearing agent" read as it in a partner CSV.
+- **B274 (2026-11-06, contacts from past emails).** After an imported or received email's prices are stored,
+  its sender (of a bought price) is grouped under a supplier: the organisation code linked the price to, else
+  their address on file, else their company's email domain (never a free-mail one), else the company named in
+  their signature (exact normalised name, one supplier only). Code never guesses beyond that. A new sender
+  becomes an inactive contact with suggested tags (the modes they quoted, the main leg, their three most
+  quoted ports each side); an untagged known contact gets the suggestion beside it; a tagged one is never
+  second-guessed. The supplier page shows "Suggested from past emails" with Confirm, Edit (saving confirms as
+  edited) and Dismiss; only a confirmed contact is asked. Senders matching no supplier are counted, not
+  added.
+- **B275 (2026-11-06, the demo's per-leg contacts).** Four fictional suppliers (B92): Tidewell Line Agencies
+  (Jebel Ali export, import and reefer desks), Barq Overland Transport (UAE local; UAE–KSA cross-border),
+  Dunecrest Customs Brokers (export and import desks), Tuwaiq Logistics (KSA destination customs and
+  delivery); Konkan Coast Agencies gains an origin desk. Every other seeded supplier has its address as an
+  untagged default contact, as 0039 makes them. Q-1170 (Palm Furniture Gallery, 18 crates from Bhiwandi to
+  Al Quoz, LCL, EXW, door to door) was entered by a person (so October's 386 requests stay), its RR-994
+  went to Anil Deshmukh (Konkan, origin), Priya Nair (Tidewell import desk, sea) and Sameer Khan (Barq,
+  delivery) with reasons computed by `routeSupplier` from the seeded contacts; clearance is the own tariff;
+  Konkan answered USD 420, the two others were followed up. RR-994 takes the place of a background open
+  request (same three partners and first reply after 165 min), so the Procurement Officer's 6 open requests,
+  19 partners and 2 h 40 min stay as the Crew mockup shows them. The one canonical change: Drafted 3 (the
+  Quotes mockup shows 2); a quote's number from the free range below Q-1194 keeps scenarios at Q-1195+.
+  - To reverse: drop `contactRfq` from the dataset, keep RR-994 in `backgroundRateRequests`, Drafted back to 2.
+- **B276 (2026-11-06, the supplier page).** `/app/suppliers/[id]` (no mockup: built from the scorecard and
+  Settings › Partners with the kit, no new styles): contacts grouped by the leg they handle (a contact in
+  every group it is tagged for; untagged under "Any leg"), tag badges, default, priority, reply history;
+  add, edit, deactivate, reactivate, make default; how many to ask per leg; suggestions; and a routing
+  preview (from, to, mode, scope, incoterm, cargo → each planned leg and who would be asked, own-tariff
+  legs and legs the supplier's type is not usually asked for said so). Rights as Settings › Partners.
+  Reached from the scorecard (names link), "Not asked yet" and Settings › Partners ("Contacts").
