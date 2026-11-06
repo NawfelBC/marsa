@@ -20,7 +20,15 @@ import {
 import { stripForwardPrefixes } from '@marsa/core/forwarding';
 import { aiThresholds } from '@marsa/core/thresholds';
 import { addDays, localDateString } from '@marsa/core/time';
-import { filesRepo, inboxRepo, pricingRepo, rateMemoryRepo, tenantsRepo, type TenantDb } from '@marsa/db';
+import {
+  filesRepo,
+  inboxRepo,
+  pricingRepo,
+  rateMemoryRepo,
+  supplierContactsRepo,
+  tenantsRepo,
+  type TenantDb,
+} from '@marsa/db';
 import { headerRowIndex, readTables, type FileStorage } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { attachmentText } from '../shared/attachments';
@@ -299,6 +307,14 @@ export async function observeRates(deps: ObserveDeps, messageId: string): Promis
     );
   }
   const stored = await rateMemoryRepo.insertObservations(scope, rows);
+  // Who sent a supplier's price (B271): suggested as a contact of that supplier, with what they quoted,
+  // for a person to confirm. Never in the way of the prices themselves.
+  if (!outbound && m.fromAddress && rows.some((r) => r.kind === 'bought'))
+    await supplierContactsRepo
+      .suggestFromRateMemory(scope, { email: m.fromAddress })
+      .catch((e: unknown) =>
+        deps.log?.warn({ event: 'rates.contact_suggestion_failed', messageId: m.id, err: e }),
+      );
   const quoteSent = outbound && rows.some((r) => r.kind === 'sold' && r.confidence >= thresholds.review);
   if (quoteSent) await rateMemoryRepo.markQuoteSent(scope, m.id);
   if (m.importId) await rateMemoryRepo.refreshImportRates(scope, m.importId);

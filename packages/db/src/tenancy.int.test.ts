@@ -361,6 +361,14 @@ const CASES: Record<string, Record<string, Case>> = {
       ).toBe('unchanged');
       expect(await repos.supplierContactsRepo.listSupplierContacts(a.scope, s.orgId)).toHaveLength(1);
     },
+    suggestFromRateMemory: async () => {
+      const s = await aSupplierContact('mem');
+      expect(await repos.supplierContactsRepo.suggestFromRateMemory(b.scope)).toMatchObject({
+        added: 0,
+        suggested: 0,
+      });
+      expect(await repos.supplierContactsRepo.listSupplierContacts(a.scope, s.orgId)).toHaveLength(1);
+    },
     suggestionCounts: async () => {
       const s = await aSupplierContact('cnt');
       await repos.supplierContactsRepo.suggestContact(a.scope, s.orgId, {

@@ -3,7 +3,14 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, testDb, type TestTenant } from '../test/factories';
 import { organizationsRepo, rateRequestsRepo, supplierContactsRepo as repo } from './repos';
 import { unwrap } from './scope';
-import { contacts, organizations, rateRequestRecipients } from './schema';
+import {
+  connections,
+  contacts,
+  messages,
+  organizations,
+  rateObservations,
+  rateRequestRecipients,
+} from './schema';
 import { and, eq } from 'drizzle-orm';
 
 // A supplier's contacts (B271): add, edit, deactivate, default, priority, the per-leg setting, the
@@ -276,5 +283,100 @@ describe('supplier contacts (B271)', () => {
       .values({ tenantId: t.id, organizationId: id, name: 'Li Wei', email: 'li@zenith.example' });
     const [c] = await unwrap(db).select().from(contacts).where(eq(contacts.organizationId, id));
     expect(await repo.setContactActive(t.scope, c!.id, false)).toEqual({ ok: false, reason: 'not_found' });
+  });
+
+  it('rate memory: senders grouped under their supplier, suggested with what they quoted', async () => {
+    const line = await supplier('carrier', ['rates@seaways.example']);
+    await unwrap(db)
+      .update(organizations)
+      .set({ name: 'Seaways Shipping LLC', emailDomains: ['seaways.example'] })
+      .where(eq(organizations.id, line));
+    const [conn] = await unwrap(db)
+      .insert(connections)
+      .values({ tenantId: t.id, kind: 'mail_import', displayName: 'Import' })
+      .returning({ id: connections.id });
+    let n = 0;
+    const quoted = async (
+      from: string,
+      fromName: string,
+      lane: { mode: 'sea_fcl' | 'air'; o: string; d: string },
+      partyName: string | null = null,
+      organizationId: string | null = null,
+    ) => {
+      n++;
+      const [m] = await unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: t.id,
+          connectionId: conn!.id,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: `hist-${n}-${crypto.randomUUID()}`,
+          fromAddress: from,
+          fromName,
+        })
+        .returning({ id: messages.id });
+      await unwrap(db)
+        .insert(rateObservations)
+        .values({
+          tenantId: t.id,
+          kind: 'bought',
+          mode: lane.mode,
+          originCode: lane.o,
+          originText: lane.o,
+          destinationCode: lane.d,
+          destinationText: lane.d,
+          unit: lane.mode === 'air' ? 'per_kg' : 'per_20',
+          priceMinor: 100_000,
+          currency: 'USD',
+          observedAt: new Date(),
+          sourceMessageId: m!.id,
+          sourceKind: 'partner_reply',
+          confidence: 0.9,
+          organizationId,
+          evidence: { fields: {}, partyName },
+          dedupeKey: crypto.randomUUID(),
+        });
+    };
+    // Two people at the line (by its domain), one on Gmail who signs with the line's name, one unknown.
+    await quoted('Rashid@Seaways.example', 'Rashid Al Marri', { mode: 'sea_fcl', o: 'AEJEA', d: 'NLRTM' });
+    await quoted('rashid@seaways.example', 'Rashid Al Marri', { mode: 'sea_fcl', o: 'AEJEA', d: 'DEHAM' });
+    await quoted(
+      'priya.n@gmail.com',
+      'Priya N',
+      { mode: 'sea_fcl', o: 'CNSHA', d: 'AEJEA' },
+      'Seaways Shipping',
+    );
+    await quoted('someone@gmail.com', 'Someone', { mode: 'air', o: 'CNPVG', d: 'AEDXB' }, null);
+    const out = await repo.suggestFromRateMemory(t.scope);
+    expect(out.added).toBe(2);
+    expect(out.unmatched).toBeGreaterThanOrEqual(1);
+    const list = await repo.listSupplierContacts(t.scope, line);
+    const rashid = list.find((c) => c.email === 'rashid@seaways.example')!;
+    expect(rashid).toMatchObject({ name: 'Rashid Al Marri', active: false, addedBy: 'rate_memory' });
+    expect(rashid.suggestedCoverage).toEqual({
+      modes: ['sea_fcl'],
+      legs: ['main'],
+      lanes: [
+        { side: 'origin', level: 'port', code: 'AEJEA' },
+        { side: 'destination', level: 'port', code: 'DEHAM' },
+        { side: 'destination', level: 'port', code: 'NLRTM' },
+      ],
+      cargo: [],
+    });
+    expect(list.find((c) => c.email === 'priya.n@gmail.com')?.suggestedCoverage?.lanes).toEqual([
+      { side: 'origin', level: 'port', code: 'CNSHA' },
+      { side: 'destination', level: 'port', code: 'AEJEA' },
+    ]);
+    // Their addresses now find the company; the unknown Gmail sender was not given to anyone.
+    expect((await orgOf(line)).emails).toEqual(
+      expect.arrayContaining(['rates@seaways.example', 'rashid@seaways.example', 'priya.n@gmail.com']),
+    );
+    expect((await orgOf(line)).emails).not.toContain('someone@gmail.com');
+    // Run again (another email read): nothing new.
+    expect(await repo.suggestFromRateMemory(t.scope, { email: 'rashid@seaways.example' })).toMatchObject({
+      added: 0,
+      suggested: 0,
+    });
   });
 });

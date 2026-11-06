@@ -1,13 +1,15 @@
 import {
   coverageOf,
   hasTags,
+  suggestCoverage,
+  supplierOfSender,
   supplierTypeOf,
   type ContactCoverage,
   type ContactInput,
   type RoutableContact,
   type SupplierType,
 } from '@marsa/core/freight';
-import type { OrganizationKind } from '@marsa/core/enums';
+import type { Mode, OrganizationKind } from '@marsa/core/enums';
 import { emailDomain, isFreeMailDomain } from '@marsa/core/names';
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
@@ -631,4 +633,77 @@ export async function suggestionCounts(scope: TenantDb): Promise<Map<string, num
     .where(tenantWhere(scope, contacts.tenantId, sql`${contacts.suggestedCoverage} is not null`))
     .groupBy(contacts.organizationId);
   return new Map(rows.map((r) => [r.org, r.n]));
+}
+
+/**
+ * Contacts and tags suggested from rate memory (B271): every sender of past prices (bought, not dismissed)
+ * is grouped under their supplier company (the organisation code linked the price to, else their address,
+ * company domain or the company in their signature, see `supplierOfSender`) and suggested with the modes,
+ * main leg and ports they quoted. A person confirms or edits each suggestion. `email` limits it to one
+ * sender (after their email is read).
+ */
+export async function suggestFromRateMemory(
+  scope: TenantDb,
+  only: { email?: string } = {},
+): Promise<{ added: number; suggested: number; unmatched: number }> {
+  const email = only.email?.trim().toLowerCase() ?? null;
+  const rows = await unwrap(scope).execute<{
+    sender: string;
+    sender_name: string | null;
+    organization_id: string | null;
+    party_name: string | null;
+    mode: Mode;
+    origin_code: string | null;
+    destination_code: string | null;
+  }>(sql`
+    select lower(trim(m.from_address)) as sender, m.from_name as sender_name, o.organization_id,
+      o.evidence->>'partyName' as party_name, o.mode, o.origin_code, o.destination_code
+    from rate_observations o
+    join messages m on m.id = o.source_message_id and m.tenant_id = o.tenant_id
+    where o.tenant_id = ${scope.tenantId} and o.kind = 'bought' and o.status <> 'dismissed'
+      and m.from_address is not null and m.direction = 'inbound'
+      ${email ? sql`and lower(trim(m.from_address)) = ${email}` : sql``}
+    order by o.observed_at`);
+  if (rows.rows.length === 0) return { added: 0, suggested: 0, unmatched: 0 };
+  const suppliers = (
+    await unwrap(scope)
+      .select({
+        id: organizations.id,
+        name: organizations.name,
+        kind: organizations.kind,
+        roles: organizations.roles,
+        emails: organizations.emails,
+        emailDomains: organizations.emailDomains,
+      })
+      .from(organizations)
+      .where(tenantWhere(scope, organizations.tenantId, isNull(organizations.archivedAt)))
+  ).filter(isSupplier);
+  const bySender = new Map<string, typeof rows.rows>();
+  for (const r of rows.rows) bySender.set(r.sender, [...(bySender.get(r.sender) ?? []), r]);
+  let added = 0;
+  let suggested = 0;
+  let unmatched = 0;
+  for (const [sender, quoted] of bySender) {
+    const linked = quoted
+      .map((q) => q.organization_id)
+      .find((id) => id && suppliers.some((s) => s.id === id));
+    const organizationId =
+      linked ??
+      supplierOfSender(
+        { email: sender, signatureCompany: quoted.map((q) => q.party_name).find(Boolean) ?? null },
+        suppliers,
+      );
+    const coverage = suggestCoverage(
+      quoted.map((q) => ({ mode: q.mode, originCode: q.origin_code, destinationCode: q.destination_code })),
+    );
+    if (!organizationId || !coverage) {
+      unmatched++;
+      continue;
+    }
+    const name = quoted.map((q) => q.sender_name?.trim()).find((n) => n && !n.includes('@')) ?? null;
+    const out = await suggestContact(scope, organizationId, { email: sender, name, coverage });
+    if (out === 'added') added++;
+    else if (out === 'suggested') suggested++;
+  }
+  return { added, suggested, unmatched };
 }
