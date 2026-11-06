@@ -11,6 +11,7 @@ import {
   laneTagsText,
   declinesWork,
   hasContactForLeg,
+  hasTags,
   NEEDS_PICK_NOTE,
   NO_CONTACTS_NOTE,
   parseLaneTags,
@@ -530,5 +531,119 @@ describe('a person’s input', () => {
     const r = ContactInput.safeParse({ name: 'Rashid', email: '  Rashid@Line.example ' });
     expect(r.success && r.data.email).toBe('rashid@line.example');
     expect(ContactInput.safeParse({ name: 'Rashid', email: 'not an email' }).success).toBe(false);
+  });
+});
+
+describe('the edges', () => {
+  it('tags present or not', () => {
+    expect(hasTags(EMPTY_COVERAGE)).toBe(false);
+    expect(hasTags({ ...EMPTY_COVERAGE, cargo: ['reefer'] })).toBe(true);
+  });
+
+  it.each<[string, Parameters<typeof laneTagFrom>[0], unknown]>([
+    ['an unknown three-letter code', { side: 'any', code: 'QQQ' }, null],
+    [
+      'a code-shaped port the table does not list',
+      { side: 'origin', code: 'zzabc' },
+      { side: 'origin', level: 'port', code: 'ZZABC' },
+    ],
+    [
+      'a known code as a city',
+      { side: 'any', code: 'AEDWC', city: true },
+      { side: 'any', level: 'city', code: 'AEDXB' },
+    ],
+    ['nothing a place could be', { side: 'any', code: 'hello world' }, null],
+  ])('laneTagFrom: %s', (_name, input, tag) => {
+    expect(laneTagFrom(input)).toEqual(tag);
+  });
+
+  it('labels and texts for every level and side', () => {
+    expect(laneTagLabel({ side: 'any', level: 'city', code: 'AEDXB' })).toBe('Dubai');
+    expect(laneTagLabel({ side: 'any', level: 'city', code: 'ZZABC' })).toBe('ZZABC');
+    expect(laneTagLabel({ side: 'any', level: 'port', code: 'ZZABC' })).toBe('ZZABC');
+    expect(laneTagLabel({ side: 'any', level: 'region', code: 'mars' })).toBe('mars');
+    expect(laneTagLabel({ side: 'any', level: 'country', code: 'SA' })).toBe('KSA');
+    expect(
+      laneTagsText([
+        { side: 'destination', level: 'city', code: 'AEDXB' },
+        { side: 'any', level: 'region', code: 'gcc' },
+      ]),
+    ).toBe('to city AEDXB, gcc');
+    expect(parseLaneTags('origin AEJEA; destination SA').tags).toEqual([
+      { side: 'origin', level: 'port', code: 'AEJEA' },
+      { side: 'destination', level: 'country', code: 'SA' },
+    ]);
+  });
+
+  it('places without a code or a country match only what they can', () => {
+    const contacts = [
+      contact('city', { lanes: [{ side: 'any', level: 'city', code: 'AEDXB' }] }),
+      contact('region', { lanes: [{ side: 'any', level: 'region', code: 'gcc' }] }),
+    ];
+    const unknown = need({
+      origin: { code: null, country: null },
+      destination: { code: null, country: null },
+    });
+    expect(routeContacts(contacts, unknown).kind).toBe('needs_pick');
+    // A country read from the code when the country is missing.
+    const fromCode = need({
+      origin: { code: 'AEJEA', country: null },
+      destination: { code: null, country: null },
+    });
+    expect(ids(routeContacts(contacts, fromCode))).toEqual(['city']);
+  });
+
+  it('a bundle without its legs, and cargo kinds by name', () => {
+    expect(serviceLegsOf('bundle')).toEqual([]);
+    expect(cargoTypesOf({ special: { kind: 'project' }, isHazardous: true })).toEqual([
+      'dangerous_goods',
+      'out_of_gauge',
+    ]);
+    expect(cargoTypesOf({ special: { kind: 7 } })).toEqual(['general']);
+  });
+
+  it('reasons for general cargo and for a lane matched on both ends', () => {
+    const c = contact('x', {
+      cargo: ['general'],
+      lanes: [
+        { side: 'origin', level: 'country', code: 'AE' },
+        { side: 'destination', level: 'country', code: 'SA' },
+      ],
+    });
+    expect(routeContacts([c], need()).picks[0]!.reason).toBe('UAE · General cargo · priority 1');
+  });
+
+  it('suggestions skip unknown ports; senders by a domain only in their addresses', () => {
+    expect(suggestCoverage([{ mode: 'road', originCode: null, destinationCode: null }])).toEqual({
+      modes: ['road'],
+      legs: ['main'],
+      lanes: [],
+      cargo: [],
+    });
+    expect(
+      supplierOfSender({ email: 'x@line.example', signatureCompany: null }, [
+        { id: 'l', name: 'Line', emails: ['rates@line.example'], emailDomains: [] },
+      ]),
+    ).toBe('l');
+    expect(supplierOfSender({ email: 'nodomain', signatureCompany: null }, [])).toBeNull();
+  });
+
+  it('a person’s input: empty optional fields are nothing, priority read from text', () => {
+    const r = ContactInput.safeParse({
+      name: 'Rashid',
+      email: 'r@line.example',
+      phone: '  ',
+      roleTitle: ' Export desk ',
+      notes: '',
+      priority: '2',
+    });
+    expect(r.success && r.data).toMatchObject({
+      phone: null,
+      roleTitle: 'Export desk',
+      notes: null,
+      priority: 2,
+    });
+    expect(ContactInput.safeParse({ name: 'R', email: 'r@x.example', priority: 0 }).success).toBe(false);
+    expect(ContactInput.safeParse({ name: ' ', email: 'r@x.example' }).success).toBe(false);
   });
 });
