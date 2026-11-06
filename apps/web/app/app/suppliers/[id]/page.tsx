@@ -6,6 +6,7 @@ import {
   CONTACT_MODE_LABEL,
   EMPTY_COVERAGE,
   LEG_LABEL,
+  laneTagLabel,
   laneTagsText,
   laneTagText,
   planLegs,
@@ -287,7 +288,10 @@ export default async function SupplierPage({
     <div className="stack" style={{ gap: 16 }}>
       <p className="meta" style={{ margin: 0 }}>
         {SUPPLIER_TYPE_LABEL[supplier.type]}
-        {supplier.country ? ` · ${coverLabel(supplier.country)}` : ''} · {contacts.length} contact
+        {supplier.country
+          ? ` · ${laneTagLabel({ side: 'any', level: 'country', code: supplier.country })}`
+          : ''}{' '}
+        · {contacts.length} contact
         {contacts.length === 1 ? '' : 's'}.{' '}
         <a href="/app/suppliers" className="lnk">
           Supplier scorecard
@@ -394,7 +398,7 @@ export default async function SupplierPage({
 
       <Section title="Routing preview">
         <p className="meta" style={{ margin: 0 }}>
-          Pick a lane, mode and scope to see which of {name}’s contacts would be asked for each leg.
+          Pick a lane, mode and scope to see which contact at {name} would be asked for each leg.
         </p>
         <form method="get" action={href} className="set-inset" aria-label="Routing preview">
           <div className="set-inset-fields">

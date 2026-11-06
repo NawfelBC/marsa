@@ -107,6 +107,8 @@ export const contacts = pgTable(
     suggestedCoverage: jsonb().$type<Record<string, unknown>>(),
     /** How the contact came to be: person, seed, rate_memory, migration (0039), migration_default. */
     addedBy: text(),
+    /** A person dismissed the tags suggested from past emails (B274): not suggested again. */
+    suggestionDismissedAt: ts(),
     createdAt: createdAt(),
   },
   (t) => [

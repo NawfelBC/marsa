@@ -236,6 +236,10 @@ describe('supplier contacts (B271)', () => {
     );
     const rates = list.find((c) => c.email === 'rates@line.example')!;
     expect((await repo.decideSuggestion(t.scope, rates.id, { confirm: false })).ok).toBe(true);
+    // Dismissed stays dismissed.
+    expect(
+      await repo.suggestContact(t.scope, id, { email: 'rates@line.example', name: null, coverage }),
+    ).toBe('unchanged');
     list = await repo.listSupplierContacts(t.scope, id);
     expect(list.find((c) => c.id === omar.id)).toMatchObject({
       active: true,
@@ -368,15 +372,70 @@ describe('supplier contacts (B271)', () => {
       { side: 'origin', level: 'port', code: 'CNSHA' },
       { side: 'destination', level: 'port', code: 'AEJEA' },
     ]);
-    // Their addresses now find the company; the unknown Gmail sender was not given to anyone.
-    expect((await orgOf(line)).emails).toEqual(
-      expect.arrayContaining(['rates@seaways.example', 'rashid@seaways.example', 'priya.n@gmail.com']),
-    );
-    expect((await orgOf(line)).emails).not.toContain('someone@gmail.com');
+    // Suggestions only: no address joins the company before a person confirms; the unknown Gmail sender
+    // was given to nobody.
+    expect((await orgOf(line)).emails).toEqual(['rates@seaways.example']);
+    expect((await repo.decideSuggestion(t.scope, rashid.id, { confirm: true })).ok).toBe(true);
+    expect((await orgOf(line)).emails).toEqual(['rates@seaways.example', 'rashid@seaways.example']);
     // Run again (another email read): nothing new.
     expect(await repo.suggestFromRateMemory(t.scope, { email: 'rashid@seaways.example' })).toMatchObject({
       added: 0,
       suggested: 0,
+    });
+  });
+
+  it('review fixes: tagged desks survive the address list, a reactivated sole contact is the default, one supplier at a time', async () => {
+    const saved = await organizationsRepo.savePartner(t.scope, null, {
+      name: `Tuwaiq ${crypto.randomUUID().slice(0, 6)}`,
+      country: 'SA',
+      emails: ['rates@tuwaiq.example'],
+      covers: [],
+      services: [],
+      preferred: false,
+      language: 'en',
+      type: 'agent',
+    });
+    if (!saved.ok) throw new Error('not saved');
+    const desk = await repo.addSupplierContact(
+      t.scope,
+      saved.id,
+      input({
+        name: 'Turki',
+        email: 'turki@tuwaiq.example',
+        coverage: { modes: [], legs: ['destination_delivery'], lanes: [], cargo: [] },
+      }),
+    );
+    if (!desk.ok) throw new Error('no desk');
+    // A CSV or the form saved with only the mailbox: the tagged desk stays, and so does its address.
+    const org = await orgOf(saved.id);
+    await organizationsRepo.savePartner(t.scope, saved.id, {
+      name: org.name,
+      country: 'SA',
+      emails: ['rates@tuwaiq.example'],
+      covers: [],
+      services: [],
+      preferred: false,
+      language: 'en',
+      type: 'agent',
+    });
+    const list = await repo.listSupplierContacts(t.scope, saved.id);
+    expect(list.find((c) => c.id === desk.id)?.active).toBe(true);
+    expect((await orgOf(saved.id)).emails).toContain('turki@tuwaiq.example');
+    // Another supplier's page cannot change this contact.
+    const other = await supplier();
+    expect(await repo.setContactActive(t.scope, desk.id, false, { supplierId: other })).toEqual({
+      ok: false,
+      reason: 'not_found',
+    });
+    // The only contact deactivated, then back: the default again.
+    const solo = await supplier();
+    const c = await repo.addSupplierContact(t.scope, solo, input({ email: 'solo@x.example' }));
+    if (!c.ok) throw new Error('no contact');
+    await repo.setContactActive(t.scope, c.id, false);
+    await repo.setContactActive(t.scope, c.id, true);
+    expect((await repo.listSupplierContacts(t.scope, solo))[0]).toMatchObject({
+      active: true,
+      isDefault: true,
     });
   });
 });

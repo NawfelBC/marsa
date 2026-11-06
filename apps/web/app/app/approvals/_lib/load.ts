@@ -363,7 +363,9 @@ async function rateBatchOf(
   const candidates = await rateRequestsRepo.supplierCandidates(scope);
   const nameOf = (id: string) => candidates.find((c) => c.id === id)?.name ?? 'Supplier';
   // Who at each supplier gets it and why (B271), as it stands now (a person may have changed it).
-  const recipients = request ? ((await rateRequestsRepo.requestByRef(scope, request.ref))?.recipients ?? []) : [];
+  const recipients = request
+    ? ((await rateRequestsRepo.requestByRef(scope, request.ref))?.recipients ?? [])
+    : [];
   const legLabelOf = (leg: string) =>
     plan.legs.length > 1
       ? (legRows(plan, mode, ctx.tenant.country, []).find((x) => x.key === leg)?.label ?? null)
@@ -409,7 +411,13 @@ async function rateBatchOf(
       .filter((x) => x.status === 'needs_pick')
       .map((x) => ({ name: displayOrganizationName(x.name), legLabel: legLabelOf(x.leg) })),
     addable: candidates
-      .filter((c) => c.emails.length > 0 && !requests.some((r) => r.partnerOrganizationId === c.id))
+      // Not a supplier already on the request: one waiting for a contact is picked on the quote (B271).
+      .filter(
+        (c) =>
+          c.emails.length > 0 &&
+          !requests.some((r) => r.partnerOrganizationId === c.id) &&
+          !recipients.some((r) => r.partnerId === c.id),
+      )
       .map((c) => ({ id: c.id, name: displayOrganizationName(c.name) })),
   };
 }

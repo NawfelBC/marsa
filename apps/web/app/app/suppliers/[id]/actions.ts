@@ -114,6 +114,7 @@ export const saveContactAction = tracedAction(
     const saved = contactId.success
       ? await supplierContactsRepo.updateSupplierContact(e.scope, contactId.data, parsed.data, {
           by: e.user.name,
+          supplierId: e.supplier.id,
         })
       : await supplierContactsRepo.addSupplierContact(e.scope, supplierId.data, parsed.data, {
           by: e.user.name,
@@ -132,7 +133,7 @@ export const saveContactAction = tracedAction(
         e.scope,
         contactId.data,
         { confirm: true, coverage: parsed.data.coverage },
-        { by: e.user.name },
+        { by: e.user.name, supplierId: e.supplier.id },
       );
     revalidatePath(`/app/suppliers/${supplierId.data}`);
     return {
@@ -157,9 +158,7 @@ export const setContactActiveAction = tracedAction(async (formData: FormData): P
     e.scope,
     ids.data.contactId,
     formData.get('active') === 'true',
-    {
-      by: e.user.name,
-    },
+    { by: e.user.name, supplierId: e.supplier.id },
   );
   revalidatePath(`/app/suppliers/${ids.data.supplierId}`);
 });
@@ -173,7 +172,10 @@ export const setDefaultContactAction = tracedAction(async (formData: FormData): 
   if (!ids.success) return;
   const e = await editor(ids.data.supplierId, formData);
   if (e.denied) return;
-  await supplierContactsRepo.setDefaultContact(e.scope, ids.data.contactId, { by: e.user.name });
+  await supplierContactsRepo.setDefaultContact(e.scope, ids.data.contactId, {
+    by: e.user.name,
+    supplierId: e.supplier.id,
+  });
   revalidatePath(`/app/suppliers/${ids.data.supplierId}`);
 });
 
@@ -210,7 +212,7 @@ export const decideSuggestionAction = tracedAction(async (formData: FormData): P
     e.scope,
     ids.data.contactId,
     confirm ? { confirm: true } : { confirm: false },
-    { by: e.user.name },
+    { by: e.user.name, supplierId: e.supplier.id },
   );
   revalidatePath(`/app/suppliers/${ids.data.supplierId}`);
 });

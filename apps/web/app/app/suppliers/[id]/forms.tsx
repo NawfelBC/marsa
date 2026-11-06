@@ -192,14 +192,16 @@ export function ContactActions(props: {
   );
   return (
     <div className="cluster" style={{ gap: 4 }}>
-      <Button href={props.editHref} variant="ghost" size="sm" aria-label={`Edit ${props.name}`}>
+      <Button href={props.editHref} variant="ghost" size="sm">
         Edit
+        <span className="sr-only"> ({props.name})</span>
       </Button>
       {props.active && !props.isDefault ? (
         <form action={setDefaultContactAction}>
           {hidden}
-          <Button type="submit" variant="ghost" size="sm" aria-label={`Make ${props.name} the default`}>
+          <Button type="submit" variant="ghost" size="sm">
             Make default
+            <span className="sr-only"> ({props.name})</span>
           </Button>
         </form>
       ) : null}
@@ -210,8 +212,8 @@ export function ContactActions(props: {
           <ConfirmButton
             variant="ghost"
             size="sm"
-            aria-label={`Deactivate ${props.name}`}
             title={`Deactivate ${props.name}?`}
+            confirmLabel="Deactivate"
             description={
               props.isDefault
                 ? 'They are no longer asked for rates, and the supplier has no default contact until you set another one. Past requests and replies keep their name.'
@@ -219,10 +221,12 @@ export function ContactActions(props: {
             }
           >
             Deactivate
+            <span className="sr-only"> ({props.name})</span>
           </ConfirmButton>
         ) : (
-          <Button type="submit" variant="ghost" size="sm" aria-label={`Reactivate ${props.name}`}>
+          <Button type="submit" variant="ghost" size="sm">
             Reactivate
+            <span className="sr-only"> ({props.name})</span>
           </Button>
         )}
       </form>
@@ -286,23 +290,21 @@ export function SuggestionActions(props: {
       <form action={decideSuggestionAction}>
         {hidden}
         <input type="hidden" name="decision" value="confirm" />
-        <Button type="submit" variant="secondary" size="sm" aria-label={`Confirm the tags for ${props.name}`}>
+        <Button type="submit" variant="secondary" size="sm">
           Confirm
+          <span className="sr-only"> ({props.name})</span>
         </Button>
       </form>
-      <Button href={props.editHref} variant="ghost" size="sm" aria-label={`Edit the tags for ${props.name}`}>
+      <Button href={props.editHref} variant="ghost" size="sm">
         Edit
+        <span className="sr-only"> ({props.name})</span>
       </Button>
       <form action={decideSuggestionAction}>
         {hidden}
         <input type="hidden" name="decision" value="dismiss" />
-        <Button
-          type="submit"
-          variant="ghost"
-          size="sm"
-          aria-label={`Dismiss the suggestion for ${props.name}`}
-        >
+        <Button type="submit" variant="ghost" size="sm">
           Dismiss
+          <span className="sr-only"> ({props.name})</span>
         </Button>
       </form>
     </div>

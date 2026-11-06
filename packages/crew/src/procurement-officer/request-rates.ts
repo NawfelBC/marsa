@@ -5,6 +5,7 @@ import type { Mode } from '@marsa/core/enums';
 import {
   addBusinessHours,
   cargoTypesOf,
+  declinesWork,
   hasContactForLeg,
   LEG_LABEL,
   legPlanText,
@@ -170,6 +171,7 @@ export async function requestRates(
     perRequest: rules.procurement.partnersPerRequest,
     laneName,
     hasContactForLeg: (id, leg) => hasContactForLeg(contactsOf.get(id), needFor(leg)),
+    declines: (id, leg) => declinesWork(contactsOf.get(id), needFor(leg)),
   });
   if (picked.handToPerson) {
     await quotesRepo.setQuoteStatus(scope, quote.id, {
@@ -829,6 +831,8 @@ export function pickForLegs(
     laneName: string;
     /** A supplier with a contact set up for this leg (B271). */
     hasContactForLeg?: (supplierId: string, leg: PlannedLeg) => boolean;
+    /** A supplier whose people all take other cargo or modes (B275): not picked for this leg. */
+    declines?: (supplierId: string, leg: PlannedLeg) => boolean;
   },
 ): { suppliers: Array<RankedSupplier & { leg: LegKey }>; handToPerson: string | null } {
   const order = [...plan.legs].sort(
@@ -848,7 +852,10 @@ export function pickForLegs(
             ? ['door_delivery']
             : [];
     const pool = candidates.filter(
-      (c) => leg.supplierTypes.includes(c.type) && !chosen.some((x) => x.id === c.id),
+      (c) =>
+        leg.supplierTypes.includes(c.type) &&
+        !chosen.some((x) => x.id === c.id) &&
+        !(input.declines?.(c.id, leg) ?? false),
     );
     const ranked = rankSuppliers(
       pool,

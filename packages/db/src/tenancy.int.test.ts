@@ -3159,12 +3159,24 @@ const CASES: Record<string, Record<string, Case>> = {
           traceId: newTraceId(),
         })
         .returning({ id: approvals.id });
+      // A supplier not on the request yet (one already on it is picked on the quote, B271).
+      void partner;
+      const [added] = await unwrap(db)
+        .insert(organizations)
+        .values({
+          tenantId: a.id,
+          name: `A added ${crypto.randomUUID().slice(0, 6)}`,
+          nameNormalized: `a added ${crypto.randomUUID()}`,
+          kind: 'partner_agent',
+          emails: ['added@partner-a.example'],
+        })
+        .returning({ id: organizations.id });
       const input = {
         approvalId: ap!.id,
         rateRequestId: r.id,
-        partnerId: partner,
+        partnerId: added!.id,
         reason: null,
-        request: { partnerOrganizationId: partner, message: {} },
+        request: { partnerOrganizationId: added!.id, message: {} },
         now: new Date(),
       };
       expect(await repos.rateRequestsRepo.addToPendingBatch(b.scope, input)).toBe(false);

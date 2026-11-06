@@ -281,6 +281,13 @@
       "when": 1793961744744,
       "tag": "0039_supplier_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1793964896440,
+      "tag": "0040_contact_suggestion_dismissed",
+      "breakpoints": true
     }
   ]
 }

@@ -439,6 +439,8 @@ export async function awaitingReplies(scope: TenantDb, _now: Date) {
       emails: organizations.emails,
       preferredLanguage: organizations.preferredLanguage,
       chasedAt: rateRequestRecipients.chasedAt,
+      /** Who the request went to (B271): the follow-up goes to them. */
+      routing: rateRequestRecipients.routing,
     })
     .from(rateRequests)
     .innerJoin(
@@ -756,6 +758,20 @@ export async function addToPendingBatch(
     if (!row) return false;
     const requests = (row.payload as { requests?: Array<{ partnerOrganizationId?: string }> }).requests ?? [];
     if (requests.some((r) => r.partnerOrganizationId === input.partnerId)) return false;
+    // Already on the request, e.g. waiting for a person to pick its contact (B271): picked there instead.
+    const [onRequest] = await unwrap(tx)
+      .select({ id: rateRequestRecipients.id })
+      .from(rateRequestRecipients)
+      .where(
+        tenantWhere(
+          tx,
+          rateRequestRecipients.tenantId,
+          eq(rateRequestRecipients.rateRequestId, input.rateRequestId),
+          eq(rateRequestRecipients.partnerId, input.partnerId),
+        ),
+      )
+      .limit(1);
+    if (onRequest) return false;
     const add = JSON.stringify([input.request]);
     await unwrap(tx)
       .update(approvals)
@@ -893,13 +909,20 @@ export async function createManualReply(
       .where(tenantWhere(tx, rateRequests.tenantId, eq(rateRequests.id, input.rateRequestId)))
       .limit(1);
     const [recipient] = await db
-      .select({ name: organizations.name, emails: organizations.emails })
+      .select({ name: organizations.name, emails: organizations.emails, contactEmail: contacts.email })
       .from(rateRequestRecipients)
       .innerJoin(
         organizations,
         and(
           eq(organizations.id, rateRequestRecipients.partnerId),
           eq(organizations.tenantId, rateRequestRecipients.tenantId),
+        ),
+      )
+      .leftJoin(
+        contacts,
+        and(
+          eq(contacts.id, rateRequestRecipients.contactId),
+          eq(contacts.tenantId, rateRequestRecipients.tenantId),
         ),
       )
       .where(
@@ -930,7 +953,8 @@ export async function createManualReply(
         connectionId,
         externalId,
         fromName: recipient.name,
-        fromAddress: recipient.emails[0] ?? null,
+        // From the contact the request went to (B271): their reply counts for them.
+        fromAddress: recipient.contactEmail ?? recipient.emails[0] ?? null,
         subject: `[${request.ref}] Reply added by hand`,
         bodyText: input.text,
         receivedAt: input.now,

@@ -294,21 +294,31 @@ function matchOf(contact: RoutableContact, need: RouteNeed): Match | null {
   return { contact, lane, legs, fullLeg: legs.length === wanted.length };
 }
 
+/** How many of mode, leg and cargo a contact is tagged for (each matched, or it would not be here). */
+const tagged = (c: RoutableContact) =>
+  Number(c.coverage.modes.length > 0) +
+  Number(c.coverage.legs.length > 0) +
+  Number(c.coverage.cargo.length > 0);
+
 const replyRate = (c: RoutableContact) =>
   c.stats && c.stats.asked > 0 ? c.stats.answered / c.stats.asked : 0.5;
 const replyHours = (c: RoutableContact) => c.stats?.medianReplyHours ?? 12;
 
 /**
- * Best first (B271): the most specific lane (port or airport, city, country, region, untagged), then a
- * contact covering the whole leg before one covering part of it (export customs only, for pickup and
- * export customs), then priority (1 first), then reply rate and speed where known, then name.
+ * Best first (B271): the most specific lane (port or airport, city, country, region, untagged), then the
+ * contact tagged for more of mode, leg and cargo (a desk set up for the work before the company mailbox),
+ * then a contact covering the whole leg before one covering part of it (export customs only, for pickup
+ * and export customs), then priority (1 first), then the default contact, then reply rate and speed where
+ * known, then name.
  */
 function compare(a: Match, b: Match): number {
   return (
     b.lane.score - a.lane.score ||
     b.lane.matched - a.lane.matched ||
+    tagged(b.contact) - tagged(a.contact) ||
     Number(b.fullLeg) - Number(a.fullLeg) ||
     a.contact.priority - b.contact.priority ||
+    Number(b.contact.isDefault) - Number(a.contact.isDefault) ||
     replyRate(b.contact) - replyRate(a.contact) ||
     replyHours(a.contact) - replyHours(b.contact) ||
     a.contact.name.localeCompare(b.contact.name)
@@ -403,7 +413,7 @@ export function routeContacts(
 
 export const ContactInput = z.strictObject({
   name: z.string().trim().min(1, 'Add a name').max(200),
-  email: z.email('Not an email address').trim().toLowerCase().max(320),
+  email: z.string().trim().toLowerCase().max(320).pipe(z.email('Not an email address')),
   phone: z
     .string()
     .trim()
@@ -446,7 +456,7 @@ export function parseLaneTags(text: string): { tags: LaneTag[]; unknown: string[
     .split(/[\n,;]+/)
     .map((s) => s.trim())
     .filter(Boolean)) {
-    const m = /^(from|to|origin|destination)?\s*(city)?\s*(.+)$/i.exec(part);
+    const m = /^(?:(from|to|origin|destination)\s+)?(?:(city)\s+)?(.+)$/i.exec(part);
     const sideWord = m?.[1]?.toLowerCase();
     const side: LaneSide =
       sideWord === 'from' || sideWord === 'origin'
@@ -581,4 +591,19 @@ export function hasContactForLeg(contacts: readonly RoutableContact[] | undefine
       return Boolean(c && (c.coverage.legs.length > 0 || c.coverage.lanes.length > 0));
     })
   );
+}
+
+/**
+ * A supplier that does not do this work (B275): every active contact is tagged for cargo (or modes) and
+ * none takes this cargo (or mode), e.g. a line whose desks are general and reefer, for dangerous goods.
+ * It is not picked for the leg; a person can still add it. A supplier with an untagged contact does it all.
+ */
+export function declinesWork(contacts: readonly RoutableContact[] | undefined, need: RouteNeed): boolean {
+  const active = (contacts ?? []).filter((c) => c.active && c.email);
+  if (active.length === 0) return false;
+  const noCargo = active.every(
+    (c) => c.coverage.cargo.length > 0 && !need.cargo.every((t) => c.coverage.cargo.includes(t)),
+  );
+  const noMode = active.every((c) => c.coverage.modes.length > 0 && !c.coverage.modes.includes(need.mode));
+  return noCargo || noMode;
 }

@@ -25,6 +25,7 @@ import { createTestTenant, testDb, type TestTenant } from '@marsa/db/testing';
 import type { Notifier } from '@marsa/integrations';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { chaseSlowPartners } from './deadlines';
 import { parseRateReply } from './parse-reply';
 import {
   addSupplierToBatch,
@@ -306,12 +307,34 @@ beforeAll(async () => {
     [{ key: 'dpGone', name: 'Left the company', email: 'gone@dhowpoint.example', coverage: cov({}) }],
   );
   await supplierContactsRepo.setContactActive(scope, contactIds.dpGone!, false);
-  // A line whose only person handles air: the default, flagged, for sea.
+  // A line whose only person is tagged for another leg.
   await supplier(
     'Saltmarsh Shipping',
     'AE',
     ['carrier'],
-    [{ key: 'smAir', name: 'Air desk', email: 'air@saltmarsh.example', coverage: cov({ modes: ['air'] }) }],
+    // Its only person is tagged for another leg: the default, flagged, for the main leg.
+    [
+      {
+        key: 'smOther',
+        name: 'Delivery desk',
+        email: 'delivery@saltmarsh.example',
+        coverage: cov({ legs: ['destination_delivery'] }),
+      },
+    ],
+  );
+  // A line whose only desk takes reefer cargo does not do general cargo or DG (B275): never picked.
+  await supplier(
+    'Frost Line',
+    'AE',
+    ['carrier'],
+    [
+      {
+        key: 'flReefer',
+        name: 'Reefer desk',
+        email: 'reefer@frostline.example',
+        coverage: cov({ cargo: ['reefer'] }),
+      },
+    ],
   );
 });
 
@@ -347,7 +370,9 @@ describe('per-leg supplier contacts (B271)', () => {
     });
     expect(routing('Creek Customs Brokers').picks[0]!.reason).toBe('Origin customs only · UAE · priority 1');
     expect(routing('Najd Gate Logistics').picks[0]!.reason).toBe('Destination delivery · KSA · priority 1');
-    // The air-only line is asked through its default, flagged.
+    // The reefer-only line is not asked for general cargo.
+    expect(rows.some((r) => r.partnerId === ids['Frost Line'])).toBe(false);
+    // The line whose desk handles another leg is asked through its default, flagged.
     expect(routing('Saltmarsh Shipping')).toMatchObject({
       kind: 'fallback',
       note: 'Fallback: no contact tagged for this leg',
@@ -521,5 +546,19 @@ describe('per-leg supplier contacts (B271)', () => {
       .where(and(eq(schema.rateResponses.rateRequestId, rateRequestId)));
     expect(responses).toEqual([]);
     expect(calls).toContain('rates.parse_reply');
+  });
+
+  it('the follow-up goes to the contact the request went to, by name', async () => {
+    const later = new Date(now.getTime() + 2 * 86_400_000);
+    const drafted = await chaseSlowPartners({ ...deps(), now: later });
+    expect(drafted).toBeGreaterThan(0);
+    const chases = await rawDb(db)
+      .select({ payload: schema.approvals.payload, title: schema.approvals.title })
+      .from(schema.approvals)
+      .where(and(eq(schema.approvals.tenantId, t.id), eq(schema.approvals.kind, 'send_email')));
+    const najd = chases.find((c) => c.title.includes('Najd Gate Logistics'))!;
+    const message = (najd.payload as { message: { to: Array<{ email: string }>; body: string } }).message;
+    expect(message.to.map((x) => x.email)).toEqual(['faisal@najdgate.example']);
+    expect(message.body).toMatch(/^Dear Faisal Al Otaibi,/);
   });
 });

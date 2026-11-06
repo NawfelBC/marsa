@@ -91,8 +91,8 @@ export const CONTACT_SUPPLIERS: DemoOrganization[] = [
     },
   ]),
   supplier(
-    'sp_barq',
-    'Barq Overland Transport',
+    'sp_rimal',
+    'Rimal Overland Transport',
     'trucker',
     'AE',
     'Dubai',
@@ -100,7 +100,7 @@ export const CONTACT_SUPPLIERS: DemoOrganization[] = [
       {
         name: 'Sameer Khan',
         roleTitle: 'UAE local delivery',
-        email: 'local@barq-overland.example',
+        email: 'local@rimal-overland.example',
         phone: '+971 50 418 2290',
         isDefault: true,
         coverage: cov({
@@ -111,7 +111,7 @@ export const CONTACT_SUPPLIERS: DemoOrganization[] = [
       {
         name: 'Yousef Haddad',
         roleTitle: 'UAE–KSA cross-border',
-        email: 'crossborder@barq-overland.example',
+        email: 'crossborder@rimal-overland.example',
         phone: '+971 50 418 2291',
         notes: 'Batha border: 1–2 days clearance',
         coverage: cov({
@@ -383,10 +383,10 @@ export function contactRfq(orgs: DemoOrganization[]): SeedContactRfq {
         chased: when(-1, '09:30'),
       },
       {
-        supplier: 'sp_barq',
+        supplier: 'sp_rimal',
         leg: 'destination_delivery',
         reason: 'Has a contact for this leg; covers AE, no reply history yet',
-        routing: ask('sp_barq', 'destination_delivery'),
+        routing: ask('sp_rimal', 'destination_delivery'),
         status: 'pending',
         chased: when(-1, '09:30'),
       },

@@ -240,6 +240,8 @@ export const changeContactAction = tracedAction(
     if (!parsed.success) return { error: 'Choose a contact.' };
     const r = await seller(parsed.data.quoteId, formData);
     if ('denied' in r) return { error: r.denied ?? null };
+    if ((await tenantsRepo.crewMode(r.scope, 'procurement_officer')) !== 'normal')
+      return { error: 'The Procurement Officer is not switched on for this company.' };
     const open = await rateRequestsRepo.requestForQuote(r.scope, parsed.data.quoteId);
     if (!open || open.status !== 'drafted') return { error: 'The requests already went out.' };
     const pending = await approvalsRepo.pendingForSubject(r.scope, {

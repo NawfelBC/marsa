@@ -1,0 +1,1 @@
+ALTER TABLE "contacts" ADD COLUMN "suggestion_dismissed_at" timestamp with time zone;

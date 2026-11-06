@@ -146,7 +146,7 @@ describe('migration 0039: supplier contacts (B271)', () => {
     await admin.end();
   });
 
-  const expectMigrated = async () => {
+  const expectMigrated = async (roundTrip = false) => {
     const rows = await q<{
       organization_id: string;
       name: string;
@@ -159,12 +159,18 @@ describe('migration 0039: supplier contacts (B271)', () => {
     }>(`select organization_id, name, email, is_primary, active, priority, coverage, added_by from contacts`);
     const of = (id: string) =>
       rows
-        .filter((r) => r.organization_id === id && r.added_by !== 'person' && r.name !== 'Faisal Otaibi')
+        .filter(
+          (r) =>
+            r.organization_id === id &&
+            r.added_by !== 'person' &&
+            !['Faisal Otaibi', 'Ops desk'].includes(r.name),
+        )
         .map((r) => [r.email.trim().toLowerCase(), r.is_primary, r.added_by])
         .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
     // Two addresses (the third is the first again, spelled differently): two contacts, the first default.
+    // After the round trip ops@ is the edited contact, kept as a person's (not added again).
     expect(of(org.agent)).toEqual([
-      ['ops@najd.example', false, 'migration'],
+      ...(roundTrip ? [] : [['ops@najd.example', false, 'migration']]),
       ['rates@najd.example', true, 'migration'],
     ]);
     expect(of(org.carrier)).toEqual([
@@ -232,14 +238,25 @@ describe('migration 0039: supplier contacts (B271)', () => {
       [T, rr!.id, org.agent, najdDefault!.id, org.carrier],
     );
 
+    // A contact 0039 made that a person then changed is theirs now: kept as a plain contact.
+    await q(
+      `update contacts set name = 'Ops desk', phone = '+971 4 000 0000' where organization_id = $1 and email = 'ops@najd.example'`,
+      [org.agent],
+    );
+    await runDownMigration(url, '0040');
     await runDownMigration(url, '0039');
 
     const after = await contactsNow();
     const added = after.filter((c) => c.id === '20000000-0000-4000-8000-000000000009');
     expect(added).toHaveLength(1);
-    expect(after.filter((c) => c.id !== '20000000-0000-4000-8000-000000000009')).toEqual(before);
+    const edited = after.filter((c) => c.name === 'Ops desk');
+    expect(edited).toHaveLength(1);
+    expect(
+      after.filter((c) => c.id !== '20000000-0000-4000-8000-000000000009' && c.name !== 'Ops desk'),
+    ).toEqual(before);
     expect(await columnsOf('contacts')).not.toContain('coverage');
     expect(await columnsOf('contacts')).not.toContain('added_by');
+    expect(await columnsOf('contacts')).not.toContain('suggestion_dismissed_at');
     expect(await columnsOf('rate_request_recipients')).not.toContain('contact_id');
     expect(await columnsOf('rate_responses')).not.toContain('contact_id');
     const [message] = await q<{ contact_id: string | null }>(`select contact_id from messages`);
@@ -255,7 +272,7 @@ describe('migration 0039: supplier contacts (B271)', () => {
 
   it('applies again after the reversal, without duplicating anyone', async () => {
     await runMigrations(url);
-    await expectMigrated();
+    await expectMigrated(true);
     // The contact a person added survived the round trip once (no tags any more: the old schema had none).
     const faisal = await q<{ email: string }>(`select email from contacts where name = 'Faisal Otaibi'`);
     expect(faisal).toEqual([{ email: 'faisal@najd.example' }]);

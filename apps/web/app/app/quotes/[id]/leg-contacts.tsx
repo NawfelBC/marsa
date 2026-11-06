@@ -29,6 +29,8 @@ interface Props {
   /** Each supplier's active contacts with an email, for "Change contact"; null when it cannot be changed. */
   contactOptions: Record<string, Array<{ id: string; name: string; email: string }>> | null;
   actingAs: string | null;
+  /** Legs the company prices itself (B260): shown in their place, with the price from its tariff. */
+  ownTariff: Array<{ leg: string; label: string; rate: string }>;
 }
 
 const status = (
@@ -37,7 +39,8 @@ const status = (
   reply: { replied: boolean; rate: string | null },
 ) =>
   r.status === 'needs_pick'
-    ? { tone: 'warn' as Tone, label: 'Needs a human pick' }
+    ? // Once the batch went out without them, they were not asked.
+      { tone: 'warn' as Tone, label: notSent ? 'Needs a human pick' : 'Not asked: no contact fits' }
     : notSent
       ? { tone: 'muted' as Tone, label: 'Planned' }
       : reply.rate
@@ -47,7 +50,7 @@ const status = (
           : reply.replied || r.status === 'replied'
             ? { tone: 'info' as Tone, label: 'Replied' }
             : r.chasedAt || r.flaggedAt || r.status === 'no_reply'
-              ? { tone: 'warn' as Tone, label: 'Awaiting' }
+              ? { tone: 'warn' as Tone, label: 'Awaiting, followed up' }
               : { tone: 'info' as Tone, label: 'Sent' };
 
 const routingOf = (raw: unknown): ContactRouting | null => {
@@ -72,7 +75,12 @@ export function LegContacts(p: Props) {
         r,
         routing,
         who: routing?.picks.map((x) => x.name).join(', ') || null,
-        reason: routing?.kind === 'needs_pick' ? routing.note : (routing?.picks[0]?.reason ?? null),
+        // "priority 1" stays on one line.
+        reason:
+          (routing?.kind === 'needs_pick' ? routing.note : (routing?.picks[0]?.reason ?? null))?.replace(
+            /priority (\d+)/,
+            'priority\u00a0$1',
+          ) ?? null,
         fallback: routing?.kind === 'fallback',
         st: status(r, p.notSent, reply),
         rate: reply.rate,
@@ -83,6 +91,7 @@ export function LegContacts(p: Props) {
       };
     });
   if (rows.length === 0) return null;
+  const own = p.ownTariff.filter((o) => order.has(o.leg));
   const legOf = (key: string) => p.legName[key] ?? 'Main freight';
   const change = (x: (typeof rows)[number]) =>
     x.options ? (
@@ -143,6 +152,22 @@ export function LegContacts(p: Props) {
                   {p.contactOptions ? <td>{change(x)}</td> : null}
                 </tr>
               ))}
+              {own.map((o) => (
+                <tr key={`own-${o.leg}`}>
+                  <td>{legOf(o.leg)}</td>
+                  <td>
+                    <div className="stack" style={{ gap: 2 }}>
+                      <strong>Your own tariff</strong>
+                      <span className="meta">{o.label}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <Badge tone="muted">Not asked</Badge>
+                  </td>
+                  <td className="r num">{o.rate}</td>
+                  {p.contactOptions ? <td /> : null}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -158,6 +183,19 @@ export function LegContacts(p: Props) {
                 {x.rate ? <strong className="num">{x.rate}</strong> : null}
               </span>
               {change(x)}
+            </li>
+          ))}
+          {own.map((o) => (
+            <li key={`own-${o.leg}`} className="item stack" style={{ alignItems: 'stretch', gap: 6 }}>
+              <span className="meta">{legOf(o.leg)}</span>
+              <div className="stack" style={{ gap: 2 }}>
+                <strong>Your own tariff</strong>
+                <span className="meta">{o.label}</span>
+              </div>
+              <span className="cluster" style={{ gap: 8, justifyContent: 'space-between' }}>
+                <Badge tone="muted">Not asked</Badge>
+                <strong className="num">{o.rate}</strong>
+              </span>
             </li>
           ))}
         </ul>

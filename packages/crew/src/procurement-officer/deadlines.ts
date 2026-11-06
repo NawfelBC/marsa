@@ -52,8 +52,18 @@ export async function chaseSlowPartners(deps: ProcurementDeps): Promise<number> 
         await rateRequestsRepo.markFlagged(scope, request.id, [p.partnerId], now);
         continue;
       }
-      const email = p.emails[0];
-      if (step !== 'follow_up' || !email) continue;
+      // To the people the request went to (B271), else the company's first address.
+      const picks = (
+        (p.routing as { picks?: Array<{ id: string | null; name: string; email: string }> } | null)?.picks ??
+        []
+      ).filter((x) => typeof x.email === 'string' && x.email.includes('@'));
+      const to = picks.length
+        ? picks.map((x) => ({ email: x.email, name: x.name, contactId: x.id }))
+        : p.emails[0]
+          ? [{ email: p.emails[0], name: p.partnerName, contactId: null }]
+          : [];
+      if (step !== 'follow_up' || to.length === 0) continue;
+      const person = to.length === 1 && to[0]!.name !== p.partnerName ? to[0]!.name : null;
       await proposeApproval(
         {
           scope,
@@ -74,10 +84,10 @@ export async function chaseSlowPartners(deps: ProcurementDeps): Promise<number> 
             message: {
               channel: 'email',
               fromMailboxId: null,
-              to: [{ email, name: p.partnerName, contactId: null }],
+              to,
               subject: `RE: [${request.ref}] Rate request: ${lane}`,
               body: [
-                `Dear ${p.partnerName} team,`,
+                person ? `Dear ${person},` : `Dear ${p.partnerName} team,`,
                 '',
                 `Just following up on our rate request ${request.ref} (${lane}). Could you send your offer when you can? If you cannot quote this one, a short "no" helps us too.`,
                 '',

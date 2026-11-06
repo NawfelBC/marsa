@@ -25,7 +25,7 @@ Plan (tasks → files → tests):
 5. [x] Rate memory suggestions (`suggestFromRateMemory`, hooked after an email's prices are stored) → repo test.
 6. [x] UI: `/app/suppliers/[id]`, quote "Legs and contacts" with "Change contact", batch approval names the
    contact; links from the scorecard and Settings › Partners; authz matrix entries.
-7. [x] Demo (B275): Tidewell, Barq, Dunecrest, Tuwaiq (+ Konkan's origin desk); Q-1170 / RR-994 routed to
+7. [x] Demo (B275): Tidewell, Rimal, Dunecrest, Tuwaiq (+ Konkan's origin desk); Q-1170 / RR-994 routed to
    Anil Deshmukh, Priya Nair, Sameer Khan with reasons; `seed:verify` green (Drafted now 3, documented).
 8. [ ] Review ritual: e2e `supplier-contacts.spec.ts` at 1440/390 both themes, touched specs (m9,
    rate-procurement, approvals), `TZ=UTC pnpm demo:check` (scenarios 11–13 unchanged), independent

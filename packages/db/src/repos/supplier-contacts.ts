@@ -184,7 +184,8 @@ export async function routableContacts(
   const rows = await unwrap(scope)
     .select()
     .from(contacts)
-    .where(tenantWhere(scope, contacts.tenantId, inArray(contacts.organizationId, organizationIds)));
+    .where(tenantWhere(scope, contacts.tenantId, inArray(contacts.organizationId, organizationIds)))
+    .orderBy(asc(contacts.priority), asc(contacts.createdAt), asc(contacts.id));
   const stats = await statsFor(
     scope,
     rows.map((r) => r.id),
@@ -236,13 +237,14 @@ async function supplierIn(tx: TenantDb, organizationId: string) {
   return o && isSupplier(o) ? o : null;
 }
 
-async function contactIn(tx: TenantDb, contactId: string) {
+/** A contact of a supplier of this tenant; of that very supplier when the caller names it. */
+async function contactIn(tx: TenantDb, contactId: string, supplierId?: string) {
   const [c] = await unwrap(tx)
     .select()
     .from(contacts)
     .where(tenantWhere(tx, contacts.tenantId, eq(contacts.id, contactId)))
     .limit(1);
-  if (!c) return null;
+  if (!c || (supplierId && c.organizationId !== supplierId)) return null;
   return (await supplierIn(tx, c.organizationId)) ? c : null;
 }
 
@@ -343,10 +345,10 @@ export async function updateSupplierContact(
   scope: TenantDb,
   contactId: string,
   input: ContactInput,
-  options: { by?: string } = {},
+  options: { by?: string; supplierId?: string } = {},
 ): Promise<ContactResult> {
   return inTransaction(scope, async (tx) => {
-    const found = await contactIn(tx, contactId);
+    const found = await contactIn(tx, contactId, options.supplierId);
     if (!found) return { ok: false, reason: 'not_found' };
     await lockSupplier(tx, found.organizationId);
     if (await emailTaken(tx, found.organizationId, input.email, contactId))
@@ -383,14 +385,21 @@ export async function setContactActive(
   scope: TenantDb,
   contactId: string,
   active: boolean,
-  options: { by?: string } = {},
+  options: { by?: string; supplierId?: string } = {},
 ): Promise<ContactResult> {
   return inTransaction(scope, async (tx) => {
-    const found = await contactIn(tx, contactId);
+    const found = await contactIn(tx, contactId, options.supplierId);
     if (!found) return { ok: false, reason: 'not_found' };
+    await lockSupplier(tx, found.organizationId);
+    // Back on with no default left: it is the default again (else every untagged leg needs a pick).
+    const makeDefault = active && !(await hasDefault(tx, found.organizationId));
     await unwrap(tx)
       .update(contacts)
-      .set(active ? { active: true } : { active: false, isPrimary: false })
+      .set(
+        active
+          ? { active: true, ...(makeDefault ? { isPrimary: true } : {}) }
+          : { active: false, isPrimary: false },
+      )
       .where(tenantWhere(tx, contacts.tenantId, eq(contacts.id, contactId)));
     await writeAudit(tx, {
       action: active ? 'supplier_contact.activated' : 'supplier_contact.deactivated',
@@ -407,10 +416,10 @@ export async function setContactActive(
 export async function setDefaultContact(
   scope: TenantDb,
   contactId: string,
-  options: { by?: string } = {},
+  options: { by?: string; supplierId?: string } = {},
 ): Promise<ContactResult> {
   return inTransaction(scope, async (tx) => {
-    const found = await contactIn(tx, contactId);
+    const found = await contactIn(tx, contactId, options.supplierId);
     if (!found) return { ok: false, reason: 'not_found' };
     if (!found.active) return { ok: false, reason: 'inactive' };
     await lockSupplier(tx, found.organizationId);
@@ -457,11 +466,12 @@ export async function decideSuggestion(
   scope: TenantDb,
   contactId: string,
   decision: { confirm: true; coverage?: ContactCoverage } | { confirm: false },
-  options: { by?: string } = {},
+  options: { by?: string; supplierId?: string } = {},
 ): Promise<ContactResult> {
   return inTransaction(scope, async (tx) => {
-    const found = await contactIn(tx, contactId);
+    const found = await contactIn(tx, contactId, options.supplierId);
     if (!found || !found.suggestedCoverage) return { ok: false, reason: 'not_found' };
+    await lockSupplier(tx, found.organizationId);
     const coverage = decision.confirm ? (decision.coverage ?? coverageOf(found.suggestedCoverage)) : null;
     await unwrap(tx)
       .update(contacts)
@@ -472,9 +482,11 @@ export async function decideSuggestion(
               suggestedCoverage: null,
               active: true,
             }
-          : { suggestedCoverage: null },
+          : { suggestedCoverage: null, suggestionDismissedAt: sql`now()` },
       )
       .where(tenantWhere(tx, contacts.tenantId, eq(contacts.id, contactId)));
+    // Confirmed: their address now finds the company (until then it was only a suggestion).
+    if (coverage && found.email) await addAddress(tx, found.organizationId, found.email);
     if (coverage && !(await hasDefault(tx, found.organizationId)))
       await unwrap(tx)
         .update(contacts)
@@ -519,6 +531,8 @@ export async function syncContactsWithEmails(
           contacts.tenantId,
           eq(contacts.organizationId, organizationId),
           inArray(sql`lower(trim(${contacts.email}))`, removed),
+          // A desk set up on the supplier page (tagged) is managed there, not by the address list.
+          sql`${contacts.coverage} = '{}'::jsonb`,
         ),
       );
   // An address put back on the list brings its deactivated contact back.
@@ -558,6 +572,20 @@ export async function syncContactsWithEmails(
     });
     needsDefault = false;
   }
+  // Every active contact's address stays on the company's list, so their replies still find it.
+  const active = await unwrap(scope)
+    .select({ email: contacts.email })
+    .from(contacts)
+    .where(
+      tenantWhere(
+        scope,
+        contacts.tenantId,
+        eq(contacts.organizationId, organizationId),
+        eq(contacts.active, true),
+      ),
+    );
+  for (const c of active)
+    if (c.email && !kept.has(c.email.trim().toLowerCase())) await addAddress(scope, organizationId, c.email);
 }
 
 /**
@@ -591,6 +619,8 @@ export async function suggestContact(
     if (known) {
       // A person's tags are never second-guessed; the same suggestion twice is no news.
       if (hasTags(coverageOf(known.coverage))) return 'unchanged';
+      // A dismissed suggestion is not made again, nor a contact someone deactivated brought back.
+      if (known.suggestionDismissedAt || !known.active) return 'unchanged';
       if (
         known.suggestedCoverage &&
         JSON.stringify(coverageOf(known.suggestedCoverage)) === JSON.stringify(coverageOf(input.coverage))
@@ -620,7 +650,7 @@ export async function suggestContact(
         suggestedCoverage: suggested,
         addedBy: 'rate_memory',
       });
-    await addAddress(tx, organizationId, email);
+    // Their address joins the company's only when a person confirms them.
     return 'added';
   });
 }

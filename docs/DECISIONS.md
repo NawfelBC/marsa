@@ -2199,17 +2199,20 @@ extended, not duplicated. Decisions B251+.
   edited) and Dismiss; only a confirmed contact is asked. Senders matching no supplier are counted, not
   added.
 - **B275 (2026-11-06, the demo's per-leg contacts).** Four fictional suppliers (B92): Tidewell Line Agencies
-  (Jebel Ali export, import and reefer desks), Barq Overland Transport (UAE local; UAE–KSA cross-border),
+  (Jebel Ali export, import and reefer desks), Rimal Overland Transport (UAE local; UAE–KSA cross-border),
   Dunecrest Customs Brokers (export and import desks), Tuwaiq Logistics (KSA destination customs and
   delivery); Konkan Coast Agencies gains an origin desk. Every other seeded supplier has its address as an
   untagged default contact, as 0039 makes them. Q-1170 (Palm Furniture Gallery, 18 crates from Bhiwandi to
   Al Quoz, LCL, EXW, door to door) was entered by a person (so October's 386 requests stay), its RR-994
-  went to Anil Deshmukh (Konkan, origin), Priya Nair (Tidewell import desk, sea) and Sameer Khan (Barq,
+  went to Anil Deshmukh (Konkan, origin), Priya Nair (Tidewell import desk, sea) and Sameer Khan (Rimal,
   delivery) with reasons computed by `routeSupplier` from the seeded contacts; clearance is the own tariff;
   Konkan answered USD 420, the two others were followed up. RR-994 takes the place of a background open
   request (same three partners and first reply after 165 min), so the Procurement Officer's 6 open requests,
   19 partners and 2 h 40 min stay as the Crew mockup shows them. The one canonical change: Drafted 3 (the
   Quotes mockup shows 2); a quote's number from the free range below Q-1194 keeps scenarios at Q-1195+.
+  - The new names sort after the first 20 suppliers alphabetically: `invoice.extract` sends the first 20 known
+    suppliers, so a name among them changes scenario 2's input and misses its offline recording (a first name,
+    "Barq Overland Transport", did exactly that in `demo:check`). Keep it so for any new demo supplier.
   - To reverse: drop `contactRfq` from the dataset, keep RR-994 in `backgroundRateRequests`, Drafted back to 2.
 - **B276 (2026-11-06, the supplier page).** `/app/suppliers/[id]` (no mockup: built from the scorecard and
   Settings › Partners with the kit, no new styles): contacts grouped by the leg they handle (a contact in
@@ -2218,3 +2221,44 @@ extended, not duplicated. Decisions B251+.
   preview (from, to, mode, scope, incoterm, cargo → each planned leg and who would be asked, own-tariff
   legs and legs the supplier's type is not usually asked for said so). Rights as Settings › Partners.
   Reached from the scorecard (names link), "Not asked yet" and Settings › Partners ("Contacts").
+- **B277 (2026-11-06, review of per-leg contacts).** An independent reviewer read the brief and the diff (17
+  findings); a screenshot check read the quote at 1440 and 390; `demo:check` ran the scenarios offline.
+  Fixed:
+  - Ranking: a contact tagged for more of mode, leg and cargo ranks before the untagged company mailbox
+    (after lane specificity), and between equals the default contact wins, so a supplier with several
+    migrated addresses is still asked at its first one, not whichever row came first; rows read in a fixed
+    order.
+  - A supplier whose active contacts all take other cargo (or modes) does not do the work and is not picked
+    (`declinesWork`): Tidewell's desks are general and reefer, so the DG export of scenario 11 is unchanged
+    (it had joined that batch through its default and missed the recording).
+  - Follow-ups, "Add reply" and the demo's simulated replies use the contact the request went to (a named
+    person is greeted by name), so reply history credits the right person.
+  - A supplier waiting for a pick is not offered under "Add supplier" (it is picked on the quote), and an
+    approved batch keeps it listed as "Not asked: no contact fits" instead of deleting it.
+  - The partner form or a CSV re-import only deactivates untagged contacts it no longer lists; a desk set up
+    on the supplier page stays, and every active contact's address stays on the company's list.
+  - Suggestions from past emails change nothing until confirmed (the address joins the company then); a
+    dismissed one is not made again (`contacts.suggestion_dismissed_at`, migration 0040 with its down
+    script), nor is a contact someone deactivated brought back.
+  - The supplier page's actions only touch contacts of that supplier; the executor's contact sync checks the
+    supplier too; a reactivated contact with no default left becomes the default; contact writes take the
+    supplier's lock; "Change contact" checks the Procurement Officer is on.
+  - A pasted address with spaces is trimmed before it is checked; "Tokyo" is a place, not "to kyo".
+  - The down script keeps a migrated contact a person has since edited (as a plain contact).
+  - The quote: own-tariff legs appear in "Legs and contacts" ("Not asked", with the price), a long "No price
+    yet for …" wraps on a phone, "priority 1" does not break, "Shipping line · Shipping line…" says it once.
+  - A document chase to a supplier (`chaseContact`) treats a contact made from the company's address
+    (named after the company, made by 0039, the seed or the partner list) as the organisation's address,
+    not a person: the last writer about the shipment still comes first and the draft is not addressed to
+    "MSC" as a name (it had changed the chase prompt and missed scenario 6's "Advance time" recording).
+  - The trucker was renamed (see B275): a new demo supplier's name must not sort into the first 20 known
+    suppliers that `invoice.extract` is given.
+  Known limits, not changed:
+  - One supplier is asked for one leg per request (B260): a company whose desks cover two legs of the same
+    job (Tuwaiq: KSA customs and delivery) gets one of them; the recipient key is (request, supplier). To
+    lift it: key recipients by (request, supplier, leg) and match replies by the contact's address, then leg.
+  - A change to a waiting batch ("Change contact", as "Add a supplier" since B251) is not versioned: an
+    approver whose page was open before it approves the new batch, and an edit from that page restores the
+    old recipient. To fix: a payload revision the approve form posts and `approveApproval` checks.
+  - With "ask the top N", reply history is kept for the first contact of each request.
+  - Warehousing is a tag only (B271).

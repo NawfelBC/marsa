@@ -162,22 +162,32 @@ export function SupplierRates(p: SupplierRatesProps) {
       }
     >
       <LegPlanPanel planText={p.planText} rows={p.legRows} edit={notSent ? p.legEdit : null} />
-      <LegContacts
-        quoteId={p.quote.id}
-        plan={p.plan}
-        legName={legName}
-        recipients={p.recipients}
-        rateOf={(partnerId) => {
-          const reply = latest.get(partnerId);
-          return {
-            replied: reply !== undefined,
-            rate: reply && (reply.allInMinor !== null || reply.totalMinor !== null) ? allIn(reply) : null,
-          };
-        }}
-        notSent={notSent}
-        contactOptions={notSent && p.canAct ? p.contactOptions : null}
-        actingAs={p.actingAs}
-      />
+      {/* Requests from before per-leg contacts (B271) have no routing: their offers table says it all. */}
+      {p.recipients.some((r) => r.routing) ? (
+        <LegContacts
+          quoteId={p.quote.id}
+          plan={p.plan}
+          legName={legName}
+          recipients={p.recipients}
+          rateOf={(partnerId) => {
+            const reply = latest.get(partnerId);
+            return {
+              replied: reply !== undefined,
+              rate: reply && (reply.allInMinor !== null || reply.totalMinor !== null) ? allIn(reply) : null,
+            };
+          }}
+          notSent={notSent}
+          contactOptions={notSent && p.canAct ? p.contactOptions : null}
+          ownTariff={p.plan.legs
+            .filter((l) => l.source === 'own_tariff' && l.own)
+            .map((l) => ({
+              leg: l.key,
+              label: l.own!.label,
+              rate: `${formatMoney(l.own!.amountMinor, l.own!.currency)} ${BASIS[l.own!.basis] ?? ''}`.trim(),
+            }))}
+          actingAs={p.actingAs}
+        />
+      ) : null}
       {notSent ? (
         <p className="meta" style={{ margin: 0 }}>
           The Procurement Officer drafted this request to {asked.length} supplier
@@ -233,12 +243,16 @@ export function SupplierRates(p: SupplierRatesProps) {
           {p.request.recommendation?.totalMinor != null ? (
             <strong className="num">{money(p.request.recommendation.totalMinor)}</strong>
           ) : (
-            <StatusDot tone="warn">
-              No price yet for{' '}
-              {(p.request.recommendation?.missing ?? p.plan.legs.map((l) => l.key))
-                .map((k) => (legName[k] ?? k).toLowerCase())
-                .join(', ')}
-            </StatusDot>
+            // The legs as a wrapping line beside the dot: a long list never runs off a phone screen.
+            <span className="cluster" style={{ gap: 6 }}>
+              <StatusDot tone="warn">No price yet</StatusDot>
+              <span>
+                for{' '}
+                {(p.request.recommendation?.missing ?? p.plan.legs.map((l) => l.key))
+                  .map((k) => (legName[k] ?? k).toLowerCase())
+                  .join(', ')}
+              </span>
+            </span>
           )}
         </div>
       ) : null}
@@ -287,8 +301,10 @@ export function SupplierRates(p: SupplierRatesProps) {
                             <div className="stack" style={{ gap: 2 }}>
                               <strong>{displayOrganizationName(r.name)}</strong>
                               <span className="meta">
-                                {type}
-                                {r.reason ? ` · ${r.reason}` : ''}
+                                {/* "Shipping line, not asked on this lane before" already says the type. */}
+                                {r.reason?.startsWith(type)
+                                  ? r.reason
+                                  : `${type}${r.reason ? ` · ${r.reason}` : ''}`}
                               </span>
                               {reply?.source === 'simulated' ? (
                                 <span className="meta">Simulated reply</span>

@@ -288,7 +288,11 @@ export async function deliverSupplierReply(
       externalId: `demo-supplier-reply:${request.id}:${supplier.partnerId}`,
       internetMessageId: `<reply-${request.id}-${supplier.partnerId}@demo.marsa.local>`,
       threadExternalId: null,
-      from: { address: supplier.emails[0], name: supplier.name },
+      // From the contact the request went to (B271); the company address when none.
+      from: {
+        address: supplier.contactEmail ?? supplier.emails[0],
+        name: supplier.contactName ?? supplier.name,
+      },
       to: [input.to],
       cc: [],
       subject: `RE: [${request.ref}] Rate request: ${lane}`,

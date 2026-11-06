@@ -1183,6 +1183,8 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
             rateRequestRecipients.tenantId,
             eq(rateRequestRecipients.rateRequestId, id(p.rateRequestId)!),
             notInArray(rateRequestRecipients.partnerId, asked),
+            // A supplier no contact fitted stays listed, not asked (B271).
+            ne(rateRequestRecipients.status, 'needs_pick'),
           ),
         );
     }
@@ -1200,7 +1202,7 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
           .update(rateRequestRecipients)
           .set({
             contactId: first
-              ? sql`(select c.id from contacts c where c.tenant_id = ${tx.tenantId} and c.id = ${first.contactId as string}::uuid and lower(trim(c.email)) = ${String(first.email).trim().toLowerCase()})`
+              ? sql`(select c.id from contacts c where c.tenant_id = ${tx.tenantId} and c.id = ${first.contactId as string}::uuid and c.organization_id = ${req.partnerOrganizationId}::uuid and lower(trim(c.email)) = ${String(first.email).trim().toLowerCase()})`
               : null,
           })
           .where(

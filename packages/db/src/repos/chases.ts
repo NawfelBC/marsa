@@ -183,7 +183,7 @@ export async function chaseContact(
     .where(tenantWhere(scope, organizations.tenantId, eq(organizations.id, input.organizationId)))
     .limit(1);
   if (!org) return null;
-  const people = await database
+  const everyone = await database
     .select()
     .from(contacts)
     .where(
@@ -195,6 +195,12 @@ export async function chaseContact(
         or(isNotNull(contacts.email), isNotNull(contacts.whatsappPhone)),
       ),
     );
+  // A supplier's company address made a contact by 0039 or the partner list (B271, named after the
+  // company) is the organisation's own address, not a person: the last writer about the shipment still
+  // comes first, and the draft is not addressed to "MSC" as if it were someone's name.
+  const people = everyone.filter(
+    (p) => !(p.addedBy !== null && p.name.trim().toLowerCase() === org.name.trim().toLowerCase()),
+  );
   const domains = (org.emails ?? []).map((e) => e.split('@')[1]?.toLowerCase()).filter(Boolean);
   const recent = await database
     .select({ id: messages.id, from: messages.fromAddress, mailboxId: messages.mailboxId })

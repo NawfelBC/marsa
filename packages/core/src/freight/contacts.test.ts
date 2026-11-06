@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   cargoTypesOf,
+  ContactInput,
   coverageOf,
   coverageText,
   EMPTY_COVERAGE,
@@ -8,6 +9,7 @@ import {
   laneTagFrom,
   laneTagLabel,
   laneTagsText,
+  declinesWork,
   hasContactForLeg,
   NEEDS_PICK_NOTE,
   NO_CONTACTS_NOTE,
@@ -211,6 +213,35 @@ describe('routing a leg to a contact (B271)', () => {
     expect(ids(r)).toEqual(expected);
   });
 
+  it.each<[string, RoutableContact[], string[]]>([
+    [
+      'a desk tagged for the work beats the untagged mailbox, even with a better reply record',
+      [
+        contact('mailbox', {}, { isDefault: true, stats: { asked: 10, answered: 10, medianReplyHours: 1 } }),
+        contact('desk', { modes: ['sea_lcl'], legs: ['main'] }),
+      ],
+      ['desk'],
+    ],
+    [
+      'two untagged addresses of one company: the default, not whichever row came first',
+      [contact('accounts'), contact('rates', {}, { isDefault: true })],
+      ['rates'],
+    ],
+  ])('%s', (_name, contacts, expected) => {
+    expect(ids(routeContacts(contacts, need()))).toEqual(expected);
+  });
+
+  it('a supplier whose desks all take other cargo or modes does not do this work', () => {
+    const line = [contact('general', { cargo: ['general'] }), contact('reefer', { cargo: ['reefer'] })];
+    expect(declinesWork(line, need({ cargo: ['dangerous_goods'] }))).toBe(true);
+    expect(declinesWork(line, need())).toBe(false);
+    expect(declinesWork([...line, contact('any')], need({ cargo: ['dangerous_goods'] }))).toBe(false);
+    expect(declinesWork([contact('air', { modes: ['air'] })], need())).toBe(true);
+    // Inactive desks do not count; no contacts at all is no answer.
+    expect(declinesWork([contact('x', { cargo: ['reefer'] }, { active: false })], need())).toBe(false);
+    expect(declinesWork(undefined, need())).toBe(false);
+  });
+
   it('asks the top N when the supplier is set to more than one', () => {
     const contacts = [
       contact('c', { lanes: [{ side: 'origin', level: 'country', code: 'AE' }] }),
@@ -353,6 +384,8 @@ describe('lane tags', () => {
   });
 
   it('reads and writes the text form', () => {
+    // "Tokyo" is a place, not "to kyo".
+    expect(parseLaneTags('Tokyo').tags).toEqual([{ side: 'any', level: 'port', code: 'JPTYO' }]);
     const { tags, unknown } = parseLaneTags('from AEJEA, to KSA\ncity Dubai; gcc, nowhere-land');
     expect(tags).toEqual([
       { side: 'origin', level: 'port', code: 'AEJEA' },
@@ -489,5 +522,13 @@ describe('a supplier’s routing', () => {
       ),
     ).toBe(true);
     expect(hasContactForLeg(undefined, need())).toBe(false);
+  });
+});
+
+describe('a person’s input', () => {
+  it('a pasted address with spaces is trimmed and lowercased, not refused', () => {
+    const r = ContactInput.safeParse({ name: 'Rashid', email: '  Rashid@Line.example ' });
+    expect(r.success && r.data.email).toBe('rashid@line.example');
+    expect(ContactInput.safeParse({ name: 'Rashid', email: 'not an email' }).success).toBe(false);
   });
 });
