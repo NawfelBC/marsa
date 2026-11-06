@@ -213,5 +213,11 @@ export function backgroundRateRequests(): SeedRateRequest[] {
       }),
     };
   });
-  return [...open, ...answered];
+  // RR-994 (Jebel Ali → Nhava Sheva) gives its place to the per-leg contacts request (B271, `contactRfq`):
+  // the same ref, three partners and first reply after 165 min, so the Procurement Officer's figures
+  // (6 open requests to 19 partners, median reply 2 h 40 min) stay as designed.
+  return [...open.filter((r) => r.ref !== 'RR-994'), ...answered];
 }
+
+/** When RR-994 was sent and when its first reply came: kept by the request that takes its place (B271). */
+export const RR_994_SLOT = { created: when(-2, '10:30'), firstReplyMinutes: 165, deadline: when(0, '16:00') };

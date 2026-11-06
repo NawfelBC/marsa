@@ -1,4 +1,5 @@
 import type { DemoOrganization } from './identity';
+import { CONTACT_SUPPLIERS, KONKAN_CONTACTS } from './supplier-contacts';
 import type { DemoObservation } from './rate-memory';
 import type { ScenarioEmail } from './scenarios';
 
@@ -44,7 +45,13 @@ export const PROCUREMENT_SUPPLIERS: DemoOrganization[] = [
   ]),
   fictional('sp_levant', 'Levant Gate Logistics', 'agent', 'JO', 'Amman', 'levantgate', ['middle_east']),
   fictional('sp_bosphorus', 'Bosphorus Link Cargo', 'agent', 'TR', 'Istanbul', 'bosphoruslink', ['TR']),
-  fictional('sp_konkan', 'Konkan Coast Agencies', 'agent', 'IN', 'Mumbai', 'konkancoast', ['india']),
+  {
+    ...fictional('sp_konkan', 'Konkan Coast Agencies', 'agent', 'IN', 'Mumbai', 'konkancoast', ['india']),
+    emails: KONKAN_CONTACTS.map((c) => c.email!),
+    contacts: KONKAN_CONTACTS,
+  },
+  // Per-leg contacts (B271): four suppliers whose people each handle a part of a shipment.
+  ...CONTACT_SUPPLIERS,
 ];
 
 export const PROCUREMENT_SUPPLIER_KEYS = PROCUREMENT_SUPPLIERS.map((s) => s.key);

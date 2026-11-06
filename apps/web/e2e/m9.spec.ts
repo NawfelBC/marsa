@@ -529,13 +529,13 @@ test.describe('Quotes (M9)', () => {
     await expect(figures.getByRole('img', { name: 'Over 2 h: 11% won' })).toBeVisible();
 
     const views = m.getByRole('navigation', { name: 'Views' });
-    await expect(views.getByRole('link', { name: 'Waiting for approval 2' })).toBeVisible();
+    await expect(views.getByRole('link', { name: 'Waiting for approval 3' })).toBeVisible();
     await expect(views.getByRole('link', { name: 'Won in October 104' })).toBeVisible();
     await expect(views.getByRole('link', { name: 'Lost in October 41' })).toBeVisible();
     const table = m.getByRole('table', { name: 'Quotes' });
 
     await views.getByRole('link', { name: /^Waiting for approval/ }).click();
-    await expect(table.getByRole('row')).toHaveCount(3);
+    await expect(table.getByRole('row')).toHaveCount(4);
     const alMajid = table.getByRole('row', { name: /Al Majid Trading/ });
     for (const text of ['Q-1194 · 480 kg', 'Dubai → Frankfurt · Air', 'AED 5,816', 'Waiting for approval'])
       await expect(alMajid).toContainText(text);
@@ -585,7 +585,7 @@ test.describe('Quotes (M9)', () => {
     await expect(m.getByRole('definition').nth(1)).toHaveText('14 min');
     await expect(m.getByRole('definition').nth(2)).toHaveText('27%');
     const stages = m.getByRole('navigation', { name: 'Quote status' });
-    await expect(stages.getByRole('link', { name: 'Waiting 2' })).toHaveAttribute('aria-current', 'page');
+    await expect(stages.getByRole('link', { name: 'Waiting 3' })).toHaveAttribute('aria-current', 'page');
     await expect(m.getByRole('link', { name: /Al Majid Trading/ }).first()).toContainText('AED 5,816');
     await expect(m.getByRole('region', { name: 'Needs a follow-up' })).toContainText('Follow-up drafted');
     await expect(m.getByRole('region', { name: 'Customers gone quiet' })).toContainText(

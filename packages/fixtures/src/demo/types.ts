@@ -1,3 +1,4 @@
+import type { SeedContactRfq } from './supplier-contacts';
 import type { FieldLocations } from '@marsa/core/xray';
 import type { SeedFreeTimeAlert, SeedMilestone } from './tracking';
 import type { SeedTrace } from './traces';
@@ -388,6 +389,8 @@ export interface DemoDataset {
   approvals: SeedApproval[];
   quotes: SeedQuote[];
   rateRequests: SeedRateRequest[];
+  /** Per-leg contacts (B271): the door-to-door request whose legs went to three people. */
+  contactRfq: SeedContactRfq;
   invoices: SeedInvoice[];
   checks: SeedCheck[];
   /** Crew task and activity audit rows. */

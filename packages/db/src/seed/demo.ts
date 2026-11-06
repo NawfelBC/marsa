@@ -11,6 +11,7 @@ import {
   DEMO_TENANT,
   DEMO_USERS,
   DEMO_BASELINE,
+  DEMO_OWN_TARIFF,
 } from '@marsa/fixtures';
 import { eq, sql } from 'drizzle-orm';
 import type { Database } from '../client';
@@ -175,35 +176,7 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
             partnersPerRequest: 7,
             minResponsesToProceed: 5,
             // The legs the demo company does itself, at its own prices (B260).
-            ownTariff: [
-              {
-                leg: 'origin',
-                modes: ['sea_fcl'],
-                label: 'Export customs and trucking to Jebel Ali',
-                amountMinor: 65_000,
-                currency: 'AED',
-                basis: 'per_container',
-                vatCategory: 'zero',
-              },
-              {
-                leg: 'destination_clearance',
-                modes: [],
-                label: 'Import customs clearance in Dubai',
-                amountMinor: 35_000,
-                currency: 'AED',
-                basis: 'per_shipment',
-                vatCategory: 'standard',
-              },
-              {
-                leg: 'destination_delivery',
-                modes: ['air'],
-                label: 'Delivery in Dubai',
-                amountMinor: 30_000,
-                currency: 'AED',
-                basis: 'per_shipment',
-                vatCategory: 'zero',
-              },
-            ],
+            ownTariff: DEMO_OWN_TARIFF,
           },
         },
       })

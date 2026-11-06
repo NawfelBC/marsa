@@ -67,6 +67,10 @@ export async function insertDataset(
   const organizations: Record<string, string> = {};
   const contacts: Record<string, string> = {};
   const contactByPhone = new Map<string, string>();
+  /** A contact by its organisation and email (B271): the seeded rate request's recipients point at them. */
+  const contactByEmail = new Map<string, string>();
+  const isSupplier = (o: (typeof organizationsList)[number]) =>
+    ['partner_agent', 'carrier', 'supplier'].includes(o.kind) || (o.roles ?? []).includes('supplier');
   for (const o of organizationsList) {
     const emails = (o.emails ?? []).map((e) => e.toLowerCase());
     const [row] = await tx
@@ -89,6 +93,7 @@ export async function insertDataset(
       })
       .returning({ id: s.organizations.id });
     organizations[o.key] = row!.id;
+    const hasDefault = (o.contacts ?? []).some((c) => c.isDefault);
     for (const [index, c] of (o.contacts ?? []).entries()) {
       const [contact] = await tx
         .insert(s.contacts)
@@ -98,14 +103,34 @@ export async function insertDataset(
           name: c.name,
           salutation: c.salutation ?? null,
           email: c.email ?? null,
+          phone: c.phone ?? null,
           whatsappPhone: c.whatsappPhone ?? null,
           roleTitle: c.roleTitle ?? null,
-          isPrimary: index === 0,
+          isPrimary: hasDefault ? c.isDefault === true : index === 0,
+          notes: c.notes ?? null,
+          priority: c.priority ?? 1,
+          coverage: (c.coverage ?? {}) as Record<string, unknown>,
+          addedBy: isSupplier(o) ? 'seed' : null,
         })
         .returning({ id: s.contacts.id });
       if (index === 0) contacts[o.key] = contact!.id;
       if (c.whatsappPhone) contactByPhone.set(c.whatsappPhone, contact!.id);
+      if (c.email) contactByEmail.set(`${o.key}|${c.email.toLowerCase()}`, contact!.id);
     }
+    // A supplier with addresses but no people listed: each address is a contact named after the company,
+    // the first the default, as migration 0039 makes them (B271). Not in `contacts`: nothing else seeded
+    // points at them.
+    if (isSupplier(o) && !(o.contacts ?? []).length && emails.length)
+      await tx.insert(s.contacts).values(
+        emails.map((email, i) => ({
+          tenantId,
+          organizationId: row!.id,
+          name: o.name,
+          email,
+          isPrimary: i === 0,
+          addedBy: 'seed',
+        })),
+      );
   }
   const org = (key: string | undefined) => (key ? (organizations[key] ?? null) : null);
   const quoteThread = (number: string) => `demo-quote-${number}`;
@@ -462,6 +487,91 @@ export async function insertDataset(
         conditions: r.reply.conditions,
         confidence: 0.95,
         isBest: r.reply.isBest,
+        createdAt: t(r.reply.message.received),
+      });
+    }
+  }
+
+  // ---- per-leg contacts (B271): Q-1170, door to door from Mumbai, three legs to three people ----
+  {
+    const rfq = data.contactRfq;
+    const [quote] = await tx
+      .insert(s.quotes)
+      .values({
+        tenantId,
+        number: rfq.quote.number,
+        customerId: org(rfq.quote.customer),
+        contactId: contacts[rfq.quote.customer] ?? null,
+        mode: rfq.quote.mode,
+        direction: rfq.quote.direction,
+        originCode: rfq.quote.origin[0],
+        originName: rfq.quote.origin[1],
+        destinationCode: rfq.quote.destination[0],
+        destinationName: rfq.quote.destination[1],
+        cargo: rfq.quote.cargo,
+        status: 'needs_rates',
+        currency: 'AED',
+        // Entered by a person, not from a customer's email: outside October's request figures.
+        sourceChannel: 'manual',
+        requestReceivedAt: t(rfq.quote.received),
+        createdAt: t(rfq.quote.received),
+        updatedAt: t(rfq.request.created),
+      })
+      .returning({ id: s.quotes.id });
+    const [request] = await tx
+      .insert(s.rateRequests)
+      .values({
+        tenantId,
+        ref: rfq.request.ref,
+        quoteId: quote!.id,
+        lane: rfq.request.lane,
+        cargo: rfq.quote.cargo,
+        status: 'partially_answered',
+        deadlineAt: t(rfq.request.deadline),
+        legs: rfq.request.plan as unknown as Record<string, unknown>,
+        createdAt: t(rfq.request.created),
+        updatedAt: t(rfq.request.created),
+      })
+      .returning({ id: s.rateRequests.id });
+    for (const r of rfq.recipients) {
+      const partnerId = org(r.supplier)!;
+      // The routing names contacts by email in the fixtures: here, by their rows.
+      const contactOf = (email: string) => contactByEmail.get(`${r.supplier}|${email.toLowerCase()}`) ?? null;
+      const routing = {
+        ...r.routing,
+        picks: r.routing.picks.map((p) => ({ ...p, id: contactOf(p.email) })),
+      };
+      const contactId = routing.picks[0]?.id ?? null;
+      await tx.insert(s.rateRequestRecipients).values({
+        tenantId,
+        rateRequestId: request!.id,
+        partnerId,
+        status: r.status,
+        reason: r.reason,
+        leg: r.leg,
+        contactId,
+        routing: routing as unknown as Record<string, unknown>,
+        repliedAt: r.reply ? t(r.reply.message.received) : null,
+        chasedAt: r.chased ? t(r.chased) : null,
+      });
+      if (!r.reply) continue;
+      const [message] = await tx
+        .insert(s.messages)
+        .values(messageValues(r.reply.message, null, `demo-rr-${rfq.request.ref}-${r.supplier}`))
+        .returning({ id: s.messages.id });
+      await tx.insert(s.rateResponses).values({
+        tenantId,
+        rateRequestId: request!.id,
+        partnerId,
+        messageId: message!.id,
+        priceLines: r.reply.lines,
+        totalMinor: r.reply.totalMinor,
+        currency: r.reply.currency,
+        validUntil: localDateString(t({ days: r.reply.validUntilDay }), ctx.timeZone),
+        transitDays: r.reply.transitDays,
+        confidence: 0.95,
+        leg: r.leg,
+        contactId,
         createdAt: t(r.reply.message.received),
       });
     }

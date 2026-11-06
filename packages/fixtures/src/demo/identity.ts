@@ -1,3 +1,4 @@
+import type { ContactCoverage } from '@marsa/core/freight';
 import type { Department, OrganizationKind, Role } from '@marsa/core/enums';
 
 // The demo company and its people (09-demo §1.1–1.2). Every name and domain here is fictional. Before
@@ -112,6 +113,13 @@ export interface DemoOrganization {
     email?: string;
     whatsappPhone?: string;
     roleTitle?: string;
+    /** A supplier's contact (B271): the legs, modes, lanes and cargo they handle; none means any. */
+    coverage?: ContactCoverage;
+    priority?: number;
+    phone?: string;
+    notes?: string;
+    /** The supplier's default contact; else the first one is. */
+    isDefault?: boolean;
   }>;
 }
 

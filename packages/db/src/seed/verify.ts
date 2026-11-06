@@ -379,7 +379,8 @@ export async function verifyDemoSeed(
   check('quotes: won in October', 104, wonOct.total);
   check('quotes: won in October (tab)', 104, counts.won);
   check('quotes: lost in October (tab)', 41, counts.lost);
-  check('quotes: drafted', 2, counts.waiting);
+  // Al Majid's and Horizon's, and Q-1170 waiting for its per-leg supplier rates (B271, B275).
+  check('quotes: drafted', 3, counts.waiting);
   check(
     'quotes: Al Majid card',
     ['drafted', 'Waiting for approval', 'Air · DXB → FRA · 480 kg', 'AED 5,816'],

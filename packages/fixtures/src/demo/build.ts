@@ -15,6 +15,8 @@ import {
   todaysQuotes,
   todaysTasks,
 } from './activity';
+import { ALL_DEMO_ORGANIZATIONS } from './organizations';
+import { contactRfq } from './supplier-contacts';
 import { approvalHistory } from './approval-history';
 import { backgroundShipments } from './background';
 import { addTracking } from './tracking';
@@ -409,6 +411,7 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     approvals: [...approvals, ...history],
     quotes,
     rateRequests: [horizonRateRequest(), ...backgroundRateRequests()],
+    contactRfq: contactRfq(ALL_DEMO_ORGANIZATIONS),
     invoices,
     checks,
     tasks,
