@@ -36,7 +36,7 @@ export default async function SuppliersPage() {
     }))
     .sort((a, b) => b.asked - a.asked || b.lanes - a.lanes || a.name.localeCompare(b.name));
   const askedRows = rows.filter((r) => r.asked > 0);
-  const notAsked = rows.filter((r) => r.asked === 0).map((r) => r.name);
+  const notAsked = rows.filter((r) => r.asked === 0);
   const intro = (
     <p className="meta" style={{ margin: 0 }}>
       How your suppliers answer rate requests. “Cheapest” counts requests where two or more offers were
@@ -46,7 +46,16 @@ export default async function SuppliersPage() {
   const notAskedLine =
     notAsked.length > 0 ? (
       <p className="meta" style={{ margin: 0 }}>
-        Not asked yet: {notAsked.join(', ')}.{' '}
+        Not asked yet:{' '}
+        {notAsked.map((r, i) => (
+          <span key={r.id}>
+            {i > 0 ? ', ' : ''}
+            <a href={`/app/suppliers/${r.id}`} className="lnk">
+              {r.name}
+            </a>
+          </span>
+        ))}
+        .{' '}
         <a href="/app/settings/partners" className="lnk">
           Manage suppliers
         </a>
@@ -75,6 +84,7 @@ export default async function SuppliersPage() {
                 {askedRows.map((r) => (
                   <MobileListItem
                     key={r.id}
+                    href={`/app/suppliers/${r.id}`}
                     title={r.name}
                     meta={[
                       r.type,
@@ -111,7 +121,16 @@ export default async function SuppliersPage() {
                 rows={askedRows}
                 rowKey={(r) => r.id}
                 columns={[
-                  { key: 'name', header: 'Supplier', strong: true, render: (r) => r.name },
+                  {
+                    key: 'name',
+                    header: 'Supplier',
+                    strong: true,
+                    render: (r) => (
+                      <a className="lnk" href={`/app/suppliers/${r.id}`}>
+                        {r.name}
+                      </a>
+                    ),
+                  },
                   { key: 'type', header: 'Type', muted: true, render: (r) => r.type },
                   { key: 'asked', header: 'Asked', align: 'right', render: (r) => String(r.asked) },
                   { key: 'reply', header: 'Reply rate', align: 'right', render: (r) => r.replyRate },

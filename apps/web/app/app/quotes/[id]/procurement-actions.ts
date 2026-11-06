@@ -2,7 +2,7 @@
 
 import { createHash, randomUUID } from 'node:crypto';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
-import { filesRepo, quotesRepo, rateRequestsRepo, tenantsRepo, writeAudit } from '@marsa/db';
+import { approvalsRepo, filesRepo, quotesRepo, rateRequestsRepo, tenantsRepo, writeAudit } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { queue } from '@/lib/queue';
@@ -220,5 +220,49 @@ export const replanAction = tracedAction(
     );
     revalidatePath(`/app/quotes/${parsed.data.quoteId}`);
     return { error: null, done: 'The Procurement Officer is drafting the requests again from this plan.' };
+  },
+);
+
+const ChangeContact = z.object({ quoteId: z.uuid(), partnerId: z.uuid(), contactId: z.uuid() });
+
+/**
+ * "Change contact" (B271): before the batch is approved, a supplier's request goes to another of its
+ * people, or to the one a person picks when no contact fitted the leg. The crew drafts it again for them;
+ * nothing is sent until the batch is approved.
+ */
+export const changeContactAction = tracedAction(
+  async (_prev: ProcurementState, formData: FormData): Promise<ProcurementState> => {
+    const parsed = ChangeContact.safeParse({
+      quoteId: formData.get('quoteId'),
+      partnerId: formData.get('partnerId'),
+      contactId: formData.get('contactId'),
+    });
+    if (!parsed.success) return { error: 'Choose a contact.' };
+    const r = await seller(parsed.data.quoteId, formData);
+    if ('denied' in r) return { error: r.denied ?? null };
+    const open = await rateRequestsRepo.requestForQuote(r.scope, parsed.data.quoteId);
+    if (!open || open.status !== 'drafted') return { error: 'The requests already went out.' };
+    const pending = await approvalsRepo.pendingForSubject(r.scope, {
+      subjectType: 'rate_request',
+      subjectId: open.id,
+      kind: 'send_rate_requests',
+    });
+    if (!pending) return { error: 'The batch is no longer waiting for approval.' };
+    await queue().send(
+      'rates.change_contact',
+      {
+        approvalId: pending.id,
+        partnerId: parsed.data.partnerId,
+        contactId: parsed.data.contactId,
+        by: r.user.name,
+      },
+      // A double-click is one job.
+      {
+        singletonKey: `change-contact:${pending.id}:${parsed.data.partnerId}:${parsed.data.contactId}`,
+        singletonSeconds: 30,
+      },
+    );
+    revalidatePath(`/app/quotes/${parsed.data.quoteId}`);
+    return { error: null, done: 'The Procurement Officer is drafting it again for them.' };
   },
 );

@@ -258,6 +258,7 @@ export function ApprovalDetail({
         // A batch shows each supplier's email in its own list (M15), not one draft.
         message={detail.rateBatch ? null : detail.message}
         rateBatch={detail.rateBatch?.suppliers}
+        rateBatchNeedsPick={detail.rateBatch?.needsPick}
         rateBatchAdd={
           detail.rateBatch && detail.decidable ? (
             <AddSupplier

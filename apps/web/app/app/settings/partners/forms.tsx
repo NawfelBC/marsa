@@ -104,7 +104,11 @@ export function PartnerForm({ partner, actingAs }: { partner: PartnerValues; act
           >
             <Input name="covers" defaultValue={v.covers} placeholder="East Africa, TZ" />
           </Label>
-          <Label label="Emails" error={err('emails')} help="The first one is asked">
+          <Label
+            label="Emails"
+            error={err('emails')}
+            help="Each address is a contact; set who handles which leg on the supplier's page"
+          >
             <Input
               name="emails"
               defaultValue={v.emails}

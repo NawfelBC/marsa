@@ -22,6 +22,7 @@ export {
 } from './passwords';
 export * from './repos';
 export type { CrewHold } from './repos/crew-system';
+export type { SupplierContactRow } from './repos/supplier-contacts';
 export { embedFixtureKey } from './seed/knowledge';
 export * as metrics from './metrics';
 export {

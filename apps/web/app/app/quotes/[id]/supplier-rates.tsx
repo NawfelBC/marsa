@@ -9,6 +9,7 @@ import type { LegPlan } from '@marsa/core/freight';
 import { LegPlanPanel, type LegRow } from '../../_components/leg-plan';
 
 type LegPlanEdit = NonNullable<Parameters<typeof LegPlanPanel>[0]['edit']>;
+import { LegContacts, type LegContactRecipient } from './leg-contacts';
 import { AddReplyForm, GetFreshRatesButton, UseOfferButton } from './supplier-forms';
 
 // The quote's supplier rates (M15, 02 §3.7): who was asked and why, each offer all-in in the company
@@ -36,16 +37,14 @@ export interface SupplierRatesProps {
   planText: string;
   legRows: LegRow[];
   legEdit: LegPlanEdit | null;
-  recipients: Array<{
-    partnerId: string;
-    name: string;
-    status: string;
-    reason: string | null;
-    chasedAt: Date | null;
-    flaggedAt: Date | null;
-    leg: string;
-    tags?: string[];
-  }>;
+  recipients: Array<
+    LegContactRecipient & {
+      reason: string | null;
+      tags?: string[];
+    }
+  >;
+  /** Each supplier's active contacts, for "Change contact" while the batch waits (B271); else null. */
+  contactOptions: Record<string, Array<{ id: string; name: string; email: string }>> | null;
   responses: Array<{
     id: string;
     partnerId: string;
@@ -110,8 +109,10 @@ export function SupplierRates(p: SupplierRatesProps) {
         : '—';
   const day = (iso: string) => shortDate(new Date(`${iso}T12:00:00Z`), p.timeZone);
   const open = ['needs_rates', 'draft', 'pending_approval'].includes(p.quote.status);
-  const replied = p.recipients.filter((r) => r.status === 'replied').length;
-  const rows = p.recipients.map((r) => {
+  // A supplier waiting for a person to pick a contact is not asked (B271): not counted, no offer row.
+  const asked = p.recipients.filter((r) => r.status !== 'needs_pick');
+  const replied = asked.filter((r) => r.status === 'replied').length;
+  const rows = asked.map((r) => {
     const reply = latest.get(r.partnerId);
     const offer = reply ? offerOfResponse(reply) : null;
     const flags = (reply?.flags ?? []) as unknown as OfferFlag[];
@@ -146,7 +147,7 @@ export function SupplierRates(p: SupplierRatesProps) {
   const fxLine = Object.entries(p.fx.rates)
     .map(([c, v]) => `${c} ${v}`)
     .join(' · ');
-  const pending = p.recipients.filter((r) => !latest.has(r.partnerId) && r.status === 'pending');
+  const pending = asked.filter((r) => !latest.has(r.partnerId) && r.status === 'pending');
 
   return (
     <Section
@@ -156,15 +157,31 @@ export function SupplierRates(p: SupplierRatesProps) {
           <span className="mono">{p.request.ref}</span> ·{' '}
           {notSent
             ? 'not sent yet'
-            : `${replied} of ${p.recipients.length} in${p.request.deadlineAt && p.request.status !== 'closed' ? ` · reply by ${shortDate(p.request.deadlineAt, p.timeZone)}` : ''}`}
+            : `${replied} of ${asked.length} in${p.request.deadlineAt && p.request.status !== 'closed' ? ` · reply by ${shortDate(p.request.deadlineAt, p.timeZone)}` : ''}`}
         </span>
       }
     >
       <LegPlanPanel planText={p.planText} rows={p.legRows} edit={notSent ? p.legEdit : null} />
+      <LegContacts
+        quoteId={p.quote.id}
+        plan={p.plan}
+        legName={legName}
+        recipients={p.recipients}
+        rateOf={(partnerId) => {
+          const reply = latest.get(partnerId);
+          return {
+            replied: reply !== undefined,
+            rate: reply && (reply.allInMinor !== null || reply.totalMinor !== null) ? allIn(reply) : null,
+          };
+        }}
+        notSent={notSent}
+        contactOptions={notSent && p.canAct ? p.contactOptions : null}
+        actingAs={p.actingAs}
+      />
       {notSent ? (
         <p className="meta" style={{ margin: 0 }}>
-          The Procurement Officer drafted this request to {p.recipients.length} supplier
-          {p.recipients.length === 1 ? '' : 's'}. Nothing goes out until someone approves it in{' '}
+          The Procurement Officer drafted this request to {asked.length} supplier
+          {asked.length === 1 ? '' : 's'}. Nothing goes out until someone approves it in{' '}
           <a href="/app/approvals" className="lnk">
             Approvals
           </a>
@@ -358,11 +375,11 @@ export function SupplierRates(p: SupplierRatesProps) {
           );
         })}
 
-      {p.canAct && !notSent && p.recipients.length > 0 ? (
+      {p.canAct && !notSent && asked.length > 0 ? (
         <AddReplyForm
           quoteId={p.quote.id}
           rateRequestId={p.request.id}
-          suppliers={(pending.length ? pending : p.recipients).map((r) => ({
+          suppliers={(pending.length ? pending : asked).map((r) => ({
             id: r.partnerId,
             name: displayOrganizationName(r.name),
           }))}

@@ -4,6 +4,7 @@ import { Button, Label, Select, StatusDot, Textarea } from '@marsa/ui';
 import { useActionState, useState } from 'react';
 import {
   addReplyAction,
+  changeContactAction,
   getFreshRatesAction,
   useOfferAction,
   type ProcurementState,
@@ -149,5 +150,58 @@ export function AddReplyForm({
         <Outcome state={state} />
       </form>
     </details>
+  );
+}
+
+/**
+ * "Change contact" (B271): before the batch is approved, send a supplier's request to another of its
+ * contacts, or pick one when none fitted the leg. The request is drafted again for them.
+ */
+export function ChangeContactForm({
+  quoteId,
+  partnerId,
+  supplierName,
+  current,
+  options,
+  actingAs,
+}: {
+  quoteId: string;
+  partnerId: string;
+  supplierName: string;
+  current: string | null;
+  options: Array<{ id: string; name: string; email: string }>;
+  actingAs: string | null;
+}) {
+  const [state, action, pending] = useActionState(changeContactAction, initial);
+  const others = options.filter((o) => o.id !== current);
+  if (others.length === 0) return null;
+  return (
+    <form action={action} className="stack" style={{ gap: 6 }}>
+      <input type="hidden" name="quoteId" value={quoteId} />
+      <input type="hidden" name="partnerId" value={partnerId} />
+      <Label
+        label={current ? `Send ${supplierName}'s request to` : `Pick a contact at ${supplierName}`}
+        hideLabel
+      >
+        <Select
+          name="contactId"
+          defaultValue={others[0]!.id}
+          options={others.map((o) => ({ value: o.id, label: `${o.name} · ${o.email}` }))}
+        />
+      </Label>
+      <ActingAs actingAs={actingAs} />
+      <div>
+        <Button
+          type="submit"
+          size="sm"
+          variant="secondary"
+          loading={pending}
+          disabled={state.done !== undefined}
+        >
+          {current ? 'Change contact' : 'Pick this contact'}
+        </Button>
+      </div>
+      <Outcome state={state} />
+    </form>
   );
 }

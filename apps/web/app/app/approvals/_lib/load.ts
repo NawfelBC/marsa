@@ -1,6 +1,6 @@
 import 'server-only';
 import { displayOrganizationName } from '@marsa/core/names';
-import { legPlanText } from '@marsa/core/freight';
+import { legPlanText, type ContactRouting } from '@marsa/core/freight';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
 import { planOf } from '@marsa/crew';
 import { legRows, ownTariffWords } from '../../quotes/_lib/legs';
@@ -332,6 +332,17 @@ export async function quoteTrace(
   });
 }
 
+/** "Rashid Al Marri" and the routing's reason and flag, for one supplier in a batch (B271). */
+function contactLine(raw: unknown): { who: string; reason: string; flag: string | null } | null {
+  const r = raw as ContactRouting | null;
+  if (!r || !Array.isArray(r.picks) || r.picks.length === 0) return null;
+  return {
+    who: r.picks.map((p) => p.name).join(' and '),
+    reason: r.picks[0]!.reason,
+    flag: r.kind === 'fallback' ? 'Fallback' : null,
+  };
+}
+
 async function rateBatchOf(
   scope: Queue['scope'],
   approval: { evidence: Record<string, unknown>; subjectId: string | null; status: string },
@@ -351,6 +362,12 @@ async function rateBatchOf(
   }>;
   const candidates = await rateRequestsRepo.supplierCandidates(scope);
   const nameOf = (id: string) => candidates.find((c) => c.id === id)?.name ?? 'Supplier';
+  // Who at each supplier gets it and why (B271), as it stands now (a person may have changed it).
+  const recipients = request ? ((await rateRequestsRepo.requestByRef(scope, request.ref))?.recipients ?? []) : [];
+  const legLabelOf = (leg: string) =>
+    plan.legs.length > 1
+      ? (legRows(plan, mode, ctx.tenant.country, []).find((x) => x.key === leg)?.label ?? null)
+      : null;
   return {
     plan: {
       planText: legPlanText(plan, mode, ctx.tenant.country),
@@ -383,10 +400,14 @@ async function rateBatchOf(
             )?.label ?? null)
           : null,
       reason: reasons[r.partnerOrganizationId] ?? null,
-      to: r.message.to?.[0]?.email ?? '',
+      to: (r.message.to ?? []).map((x) => x.email).join(', '),
+      contact: contactLine(recipients.find((x) => x.partnerId === r.partnerOrganizationId)?.routing ?? null),
       subject: r.message.subject ?? '',
       body: r.message.body ?? '',
     })),
+    needsPick: recipients
+      .filter((x) => x.status === 'needs_pick')
+      .map((x) => ({ name: displayOrganizationName(x.name), legLabel: legLabelOf(x.leg) })),
     addable: candidates
       .filter((c) => c.emails.length > 0 && !requests.some((r) => r.partnerOrganizationId === c.id))
       .map((c) => ({ id: c.id, name: displayOrganizationName(c.name) })),

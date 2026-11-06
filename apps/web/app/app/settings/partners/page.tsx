@@ -184,9 +184,14 @@ export default async function PartnersPage({
                           key: 'act',
                           header: <span className="sr-only">Actions</span>,
                           render: (p: (typeof rows)[number]) => (
-                            <a className="lnk" href={`/app/settings/partners?partner=${p.id}#partner-form`}>
-                              Edit<span className="sr-only"> {p.name}</span>
-                            </a>
+                            <span className="cluster" style={{ gap: 12 }}>
+                              <a className="lnk" href={`/app/settings/partners?partner=${p.id}#partner-form`}>
+                                Edit<span className="sr-only"> {p.name}</span>
+                              </a>
+                              <a className="lnk" href={`/app/suppliers/${p.id}`}>
+                                Contacts<span className="sr-only"> of {p.name}</span>
+                              </a>
+                            </span>
                           ),
                         },
                       ]

@@ -109,9 +109,13 @@ export interface WorkbenchProps {
     legLabel?: string | null;
     reason: string | null;
     to: string;
+    /** Who at the supplier gets it and why (B271): "Rashid Al Marri · Sea LCL · Main leg · Jebel Ali · priority 1". */
+    contact?: { who: string; reason: string; flag: string | null } | null;
     subject: string;
     body: string;
   }>;
+  /** Suppliers no contact fitted (B271): not in the batch until a person picks one on the quote. */
+  rateBatchNeedsPick?: Array<{ name: string; legLabel: string | null }>;
   /** Next to the batch: "Add a supplier" (its own form, queued; the page refreshes). */
   rateBatchAdd?: ReactNode;
   /** Open failed checks the user confirms with "Approve anyway?" (02 §2.5.2). */
@@ -628,6 +632,17 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
                 ) : null}
               </div>
               {r.reason ? <span className="meta">Why: {r.reason}</span> : null}
+              {r.contact ? (
+                <span className="meta">
+                  To {r.contact.who}: {r.contact.reason}
+                  {r.contact.flag ? (
+                    <>
+                      {' '}
+                      <Badge tone="warn">{r.contact.flag}</Badge>
+                    </>
+                  ) : null}
+                </span>
+              ) : null}
               {isEditing ? (
                 <>
                   <Label label="Subject">
@@ -665,6 +680,13 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
           {f.message}
         </p>
       ))}
+      {props.rateBatchNeedsPick?.length ? (
+        <p className="meta" role="status">
+          Not in this batch, no contact fits:{' '}
+          {props.rateBatchNeedsPick.map((n) => (n.legLabel ? `${n.name} (${n.legLabel})` : n.name)).join(', ')}.
+          Pick a contact for them on the quote.
+        </p>
+      ) : null}
       {pending ? props.rateBatchAdd : null}
     </section>
   ) : null;

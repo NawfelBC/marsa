@@ -14,7 +14,7 @@ import {
   weightText,
 } from '@marsa/core/pipeline';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
-import { quotesRepo, rateRequestsRepo, tenantsRepo } from '@marsa/db';
+import { quotesRepo, rateRequestsRepo, supplierContactsRepo, tenantsRepo } from '@marsa/db';
 import {
   Badge,
   Breadcrumbs,
@@ -463,6 +463,24 @@ export default async function QuotePage({
   const [rules, suppliers] = rateRequest
     ? await Promise.all([tenantsRepo.getRules(scope), rateRequestsRepo.supplierCandidates(scope)])
     : [null, []];
+  // "Change contact" while the batch waits (B271): each asked supplier's active contacts with an email.
+  const contactOptions =
+    rateRequest?.status === 'drafted' && canRecordQuoteOutcome(user)
+      ? Object.fromEntries(
+          [
+            ...(await supplierContactsRepo.routableContacts(
+              scope,
+              recipients.map((r) => r.partnerId),
+            )),
+          ].map(([org, list]) => [
+            org,
+            list
+              .filter((c) => c.active && c.email)
+              .sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name))
+              .map((c) => ({ id: c.id, name: c.name, email: c.email! })),
+          ]),
+        )
+      : null;
   const plan = rateRequest ? planOf(rateRequest.legs) : null;
   const planMode = (quote.mode ?? 'sea_fcl') as Mode;
   const ratesSection =
@@ -501,6 +519,7 @@ export default async function QuotePage({
           recommendation: rateRequest.recommendation,
         }}
         recipients={recipients}
+        contactOptions={contactOptions}
         responses={responses}
         supplierTags={Object.fromEntries(suppliers.map((c) => [c.id, { tags: c.tags, kind: c.kind }]))}
         currency={tenant.currency}

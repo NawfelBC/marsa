@@ -63,6 +63,7 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/quotes/[id]/procurement-actions.ts#addReplyAction': app('canRecordQuoteOutcome'),
   'app/app/quotes/[id]/procurement-actions.ts#useOfferAction': app('canRecordQuoteOutcome'),
   'app/app/quotes/[id]/procurement-actions.ts#replanAction': app('canRecordQuoteOutcome'),
+  'app/app/quotes/[id]/procurement-actions.ts#changeContactAction': app('canRecordQuoteOutcome'),
   // Disruption Watch (M16): any of the company's team adds an advisory or asks for its drafts; the
   // notices and revised quotes still wait in Approvals.
   'app/app/advisories/actions.ts#addAdvisoryAction': app('isClientRole'),
@@ -102,6 +103,12 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/settings/local-charges/actions.ts#saveLocalChargeAction': app('canEditSettings'),
   'app/app/settings/local-charges/actions.ts#deleteLocalChargeAction': app('canEditSettings'),
   'app/app/settings/partners/actions.ts#savePartnerAction': app('canEditSettings'),
+  // A supplier's contacts (B271): the same rights as the partner list.
+  'app/app/suppliers/[id]/actions.ts#saveContactAction': app('canEditSettings'),
+  'app/app/suppliers/[id]/actions.ts#setContactActiveAction': app('canEditSettings'),
+  'app/app/suppliers/[id]/actions.ts#setDefaultContactAction': app('canEditSettings'),
+  'app/app/suppliers/[id]/actions.ts#setContactsPerLegAction': app('canEditSettings'),
+  'app/app/suppliers/[id]/actions.ts#decideSuggestionAction': app('canEditSettings'),
   'app/app/settings/partners/actions.ts#saveProcurementAction': app('canEditSettings'),
   'app/app/settings/partners/actions.ts#removePartnerAction': app('canEditSettings'),
   'app/app/settings/partners/actions.ts#importPartnersAction': app('canEditSettings'),
