@@ -683,8 +683,10 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       {props.rateBatchNeedsPick?.length ? (
         <p className="meta" role="status">
           Not in this batch, no contact fits:{' '}
-          {props.rateBatchNeedsPick.map((n) => (n.legLabel ? `${n.name} (${n.legLabel})` : n.name)).join(', ')}.
-          Pick a contact for them on the quote.
+          {props.rateBatchNeedsPick
+            .map((n) => (n.legLabel ? `${n.name} (${n.legLabel})` : n.name))
+            .join(', ')}
+          . Pick a contact for them on the quote.
         </p>
       ) : null}
       {pending ? props.rateBatchAdd : null}
