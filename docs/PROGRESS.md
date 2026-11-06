@@ -41,10 +41,15 @@ State (2026-11-06, `a36f6975` + this file), verified locally:
   Not run here: the full e2e suite; `m12` Outlook add-in needs Mailpit on 127.0.0.1:1025 (known, unrelated).
 - Screenshots: `docs/screenshots/b271-*.png`.
 
+Deployed (2026-11-06): `pnpm verify` passed on `f169697c` (e2e 421 passed, seed:verify, demo scenarios
+9/9; Mailpit on 127.0.0.1:1027) and tagged it; Deploy run 42219159353 (CI skipped as verified), migrations
+0039 and 0040 applied; `/api/health` reports `f169697c`. Two verify runs failed first: two files not
+formatted, then core branch coverage 94.85% (contacts edge cases added, 95.17%).
+
 Needs Nawfel (per-leg contacts):
-- Deploy when you say so: migrations 0039 and 0040 run on deploy (additive; down scripts in
-  `packages/db/migrations/down/`). On the live demo, every supplier email becomes a contact named after the
-  company; nothing about scenarios 11–13 changes (checked offline).
+- The four new suppliers and Q-1170 come with the demo seed: they appear on the live demo after "Reset
+  demo" (/ops/demo), which every walk-in starts with. Until then the live demo has its old data, with each
+  supplier email now a contact (0039).
 - Decide whether to split the origin leg into pickup and export customs (B271 says how), and whether one
   supplier may be asked for two legs of one job (B277 known limits).
 - One canonical number changed: Quotes › Drafted is 3 (Q-1170), the mockup shows 2 (B275).
