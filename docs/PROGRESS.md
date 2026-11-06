@@ -11,27 +11,25 @@ link requests and replies to the contact, suggest contacts and tags from past em
 a routing preview, a per-leg table on the quote, demo data, tests. Nothing sent without approval.
 
 Plan (tasks → files → tests):
-1. [ ] Core `freight/contacts.ts`: coverage tags (modes, service legs, lanes at port/city/country/region,
-   cargo types), `routeContacts` (specificity → leg coverage → priority → reply rate → speed; inactive
-   never; fallback to default; needs a human pick; top N), reasons, contact input validation, tag
-   suggestions from quoted lanes → `contacts.test.ts` (table-driven).
-2. [ ] Schema + migration 0039: routing columns on `contacts` (active, priority, notes, coverage,
-   suggested coverage, added_by); recipients get `contact_id` + `routing`; status `needs_pick`; each
-   supplier email becomes a contact (first one default); down script → `supplier-contacts-migration.int.test.ts`
-   (up on a pre-feature copy, down restores it, up again) + a run on a copy of the local dev database.
-3. [ ] Repo `supplier-contacts.ts`: list, add, edit, deactivate, set default, priority, per-supplier
-   "ask top N"; contact reply stats; tenancy cases.
-4. [ ] Procurement: route contacts per (leg, supplier) in `requestRates` and "Add a supplier"; recipients
-   carry contact + reason; needs-pick suppliers kept out of the batch; "Change contact" on a waiting batch;
-   the executor syncs the contact from the approved payload; replies record the contact → crew int tests.
-5. [ ] Rate memory: senders grouped under their supplier (domain, then the signature's company name),
-   contacts created as suggestions with mode/leg/lane tags; confirm, edit or dismiss → repo int test.
-6. [ ] UI: `/app/suppliers/[id]` (contacts grouped by leg with tag chips, add/edit/deactivate/default/
-   priority, ask setting, suggestions, routing preview); links from Suppliers and Settings › Partners;
-   quote "Legs and contacts" table (leg, contact, status, rate, change) → e2e at 1440/390, both themes.
-7. [ ] Demo: 4 suppliers (shipping line agent, trucker, customs broker, KSA partner agent) and one
-   door-to-door RFQ whose 3 legs route to 3 contacts; scenarios 11–13 unchanged (`TZ=UTC demo:check`).
-8. [ ] Review ritual: all checks, independent reviewer, browser walk-through, PROGRESS updated.
+1. [x] Core `freight/contacts.ts`: coverage tags, `routeContacts`/`routeSupplier` (specificity → whole leg →
+   priority → reply rate → speed; inactive never; fallback to the default; needs a human pick; top N),
+   reasons, input validation, lane tags as text, tag suggestions, `supplierOfSender` → `contacts.test.ts`
+   (71 cases); customs broker type (B273); ranking boost for a contact set up for the leg.
+2. [x] Migration 0039 + `migrations/down/0039_supplier_contacts.down.sql` (`pnpm --filter @marsa/db
+   migrate:down 0039`) → `supplier-contacts-migration.int.test.ts` (up on a pre-0039 copy, down restores it
+   exactly, up again); also run on a copy of the local database: 138 suppliers → 138 contacts, all with a
+   default, no duplicates, contacts byte-identical after the down, up again fine.
+3. [x] Repo `supplier-contacts.ts` + tenancy cases (13); partner form ⇄ contacts kept in step.
+4. [x] Procurement: routing in `requestRates` and "Add a supplier", `needs_pick`, `rates.change_contact`,
+   executor syncs the approved contact, replies record the contact → `contacts.int.test.ts` (7, scripted AI).
+5. [x] Rate memory suggestions (`suggestFromRateMemory`, hooked after an email's prices are stored) → repo test.
+6. [x] UI: `/app/suppliers/[id]`, quote "Legs and contacts" with "Change contact", batch approval names the
+   contact; links from the scorecard and Settings › Partners; authz matrix entries.
+7. [x] Demo (B275): Tidewell, Barq, Dunecrest, Tuwaiq (+ Konkan's origin desk); Q-1170 / RR-994 routed to
+   Anil Deshmukh, Priya Nair, Sameer Khan with reasons; `seed:verify` green (Drafted now 3, documented).
+8. [ ] Review ritual: e2e `supplier-contacts.spec.ts` at 1440/390 both themes, touched specs (m9,
+   rate-procurement, approvals), `TZ=UTC pnpm demo:check` (scenarios 11–13 unchanged), independent
+   reviewer, full checks, browser walk-through.
 
 ## Rate procurement, Disruption Watch, landing, demo prep (M15–M18, started 2026-11-04)
 
