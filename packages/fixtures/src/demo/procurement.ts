@@ -52,6 +52,21 @@ export const PROCUREMENT_SUPPLIERS: DemoOrganization[] = [
   },
   // Per-leg contacts (B271): four suppliers whose people each handle a part of a shipment.
   ...CONTACT_SUPPLIERS,
+  // B282: two or more per region a live demo request reached with fewer than two (Qatar, the US, KSA
+  // trucking, Pakistan, Egypt, South Africa). Names sort after the first 20 known suppliers (B275), and
+  // none covers the scenario lanes (Jebel Ali → Rotterdam by sea, Shanghai → Dubai by air).
+  fictional('sp_wakrah', 'Wakrah Freight Services', 'agent', 'QA', 'Al Wakrah', 'wakrahfreight', ['QA']),
+  fictional('sp_zubarah', 'Zubarah Customs & Logistics', 'agent', 'QA', 'Doha', 'zubarahlogistics', ['QA']),
+  fictional('sp_westbrook', 'Westbrook Air Logistics', 'agent', 'US', 'New York', 'westbrookair', ['US']),
+  fictional('sp_yorkline', 'Yorkline Cargo USA', 'agent', 'US', 'Chicago', 'yorklinecargo', ['US']),
+  fictional('sp_wadifatima', 'Wadi Fatima Haulage', 'trucker', 'SA', 'Jeddah', 'wadifatimahaulage', ['ksa']),
+  fictional('sp_yamamah', 'Yamamah Road Carriers', 'trucker', 'SA', 'Riyadh', 'yamamahroad', ['ksa']),
+  fictional('sp_westwharf', 'Westwharf Shipping Agency', 'agent', 'PK', 'Karachi', 'westwharfagency', ['PK']),
+  fictional('sp_zamzama', 'Zamzama Cargo Agencies', 'agent', 'PK', 'Karachi', 'zamzamacargo', ['PK']),
+  fictional('sp_zamalek', 'Zamalek Freight Agency', 'agent', 'EG', 'Cairo', 'zamalekfreight', ['EG']),
+  fictional('sp_wadinile', 'Wadi Nile Cargo', 'agent', 'EG', 'Alexandria', 'wadinilecargo', ['EG']),
+  fictional('sp_umhlanga', 'Umhlanga Freight Partners', 'agent', 'ZA', 'Durban', 'umhlangafreight', ['ZA']),
+  fictional('sp_umgeni', 'Umgeni Logistics', 'agent', 'ZA', 'Durban', 'umgenilogistics', ['ZA']),
 ];
 
 export const PROCUREMENT_SUPPLIER_KEYS = PROCUREMENT_SUPPLIERS.map((s) => s.key);

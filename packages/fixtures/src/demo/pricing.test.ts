@@ -38,7 +38,16 @@ describe('demo prices (09 §1.5–1.6)', () => {
       ['Air rates, October v3', 214, 4],
       ['MSC FCL, Q4', 88, 6],
       ['Gulf trucking tariff', 36, null],
+      // B282: the live demo inbox's gaps (LCL, Khalifa Port, Sharjah and Abu Dhabi trucks).
+      ['Blue Harbour LCL, Q4', 12, 76],
+      ['Meridian FCL ex Khalifa Port, Q4', 5, 76],
+      ['Hatta Ridge trucking tariff', 8, null],
     ]);
+    expect(DEMO_RATE_SHEETS.slice(3).map((s) => s.rates.length)).toEqual([12, 15, 24]);
+    // None prices a lane of the Al Fajr tender (FCL into Jebel Ali or Khalifa Port).
+    expect(DEMO_RATE_SHEETS[4]!.rates.filter((r) => ['AEJEA', 'AEKHL'].includes(r.destinationCode))).toEqual(
+      [],
+    );
     expect(DEMO_RATE_SHEETS[0]!.rates).toHaveLength(214);
     expect(DEMO_RATE_SHEETS[1]!.rates).toHaveLength(88 * 3);
     expect(DEMO_RATE_SHEETS[2]!.rates).toHaveLength(36);

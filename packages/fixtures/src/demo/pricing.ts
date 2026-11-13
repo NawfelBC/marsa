@@ -424,6 +424,108 @@ function truckRates(): SeedRate[] {
   );
 }
 
+// B282: lanes live demo requests reached with no rate: LCL (Jebel Ali and Khalifa out, Shanghai and Nhava
+// Sheva in), FCL out of Khalifa Port, and trucks out of Sharjah and Abu Dhabi and back from KSA. None is a
+// lane of the scenarios or the Al Fajr tender (FCL into Jebel Ali and Khalifa Port).
+const usd = (v: number) => Math.round(v * 100);
+const LCL_LANES: Array<[string, string, number, number, string | null]> = [
+  // origin, destination, USD per W/M, transit days, via
+  ['AEJEA', 'INNSA', 28, 6, null],
+  ['AEJEA', 'PKKHI', 32, 5, null],
+  ['AEJEA', 'DEHAM', 68, 24, null],
+  ['AEJEA', 'KEMBA', 55, 14, null],
+  ['AEJEA', 'SADMM', 45, 4, null],
+  ['AEJEA', 'OMSOH', 30, 3, null],
+  ['AEJEA', 'EGSOK', 62, 16, 'SAJED'],
+  ['AEKHL', 'SADMM', 48, 5, null],
+  ['AEKHL', 'INNSA', 30, 7, null],
+  ['CNSHA', 'AEJEA', 38, 20, null],
+  ['CNNGB', 'AEJEA', 40, 21, null],
+  ['INNSA', 'AEJEA', 30, 6, null],
+];
+
+function lclRates(): SeedRate[] {
+  return LCL_LANES.map(([originCode, destinationCode, price, days, via]) => ({
+    originCode,
+    destinationCode,
+    viaCode: via,
+    carrier: 'sp_blueharbour',
+    service: via ? 'transshipment' : 'direct',
+    routing: via ? `via ${via}` : null,
+    transitDays: days,
+    unit: 'per_wm' as const,
+    breaks: [{ minQty: 0, priceMinor: usd(price) }],
+    minChargeMinor: usd(price),
+    currency: 'USD',
+    surcharges: [],
+  }));
+}
+
+const KHALIFA_FCL: Array<[string, number, number, number]> = [
+  // destination, USD per 20′, per 40′, transit days (40HC as the 40′ plus 50)
+  ['INMUN', 520, 780, 6],
+  ['INNSA', 540, 810, 7],
+  ['SADMM', 610, 920, 4],
+  ['PKKHI', 560, 840, 5],
+  ['OMSOH', 380, 560, 2],
+];
+
+function khalifaFclRates(): SeedRate[] {
+  return KHALIFA_FCL.flatMap(([destinationCode, twenty, forty, days]) =>
+    (
+      [
+        ['per_20', twenty],
+        ['per_40', forty],
+        ['per_40hc', forty + 50],
+      ] as const
+    ).map(([unit, price]) => ({
+      originCode: 'AEKHL',
+      destinationCode,
+      viaCode: null,
+      carrier: 'sp_meridian',
+      service: 'direct',
+      routing: null,
+      transitDays: days,
+      unit,
+      breaks: [{ minQty: 0, priceMinor: usd(price) }],
+      minChargeMinor: null,
+      currency: 'USD',
+      surcharges: [],
+    })),
+  );
+}
+
+const MORE_TRUCK_LANES: Array<[string, string, number, number, boolean]> = [
+  ['AESHJ', 'QADOH', 4700, 2, true],
+  ['AESHJ', 'OMMCT', 2800, 2, false],
+  ['AESHJ', 'SARUH', 4900, 3, true],
+  ['AEKHL', 'KWKWI', 6300, 3, true],
+  ['AEKHL', 'SADMM', 4100, 2, true],
+  ['AEKHL', 'QADOH', 4300, 2, true],
+  ['SARUH', 'AEDXB', 4650, 3, true],
+  ['SADMM', 'AEJEA', 4000, 2, true],
+];
+
+function moreTruckRates(): SeedRate[] {
+  return MORE_TRUCK_LANES.flatMap(([originCode, destinationCode, price, days, saudi]) =>
+    TRUCKS.map(([truck, factor]) => ({
+      originCode,
+      destinationCode,
+      viaCode: null,
+      carrier: 'sp_hattaridge',
+      service: truck,
+      routing: saudi ? 'via the border post' : 'direct',
+      transitDays: days,
+      unit: 'per_shipment' as const,
+      breaks: [{ minQty: 0, priceMinor: aed(Math.round(price * factor)) }],
+      minChargeMinor: null,
+      currency: 'AED',
+      surcharges: [],
+      ...(saudi ? { notes: 'Allow 1–2 days at the border' } : {}),
+    })),
+  );
+}
+
 export const DEMO_RATE_SHEETS: SeedRateSheet[] = [
   {
     key: 'air_oct_v3',
@@ -460,6 +562,43 @@ export const DEMO_RATE_SHEETS: SeedRateSheet[] = [
     validToDay: null,
     routeCount: 36,
     rates: truckRates(),
+  },
+  // B282.
+  {
+    key: 'lcl_q4',
+    name: 'Blue Harbour LCL, Q4',
+    mode: 'sea_lcl',
+    direction: null,
+    currency: 'USD',
+    carrier: 'sp_blueharbour',
+    validFromDay: -14,
+    validToDay: 76,
+    routeCount: LCL_LANES.length,
+    rates: lclRates(),
+  },
+  {
+    key: 'khalifa_fcl_q4',
+    name: 'Meridian FCL ex Khalifa Port, Q4',
+    mode: 'sea_fcl',
+    direction: 'export',
+    currency: 'USD',
+    carrier: 'sp_meridian',
+    validFromDay: -14,
+    validToDay: 76,
+    routeCount: KHALIFA_FCL.length,
+    rates: khalifaFclRates(),
+  },
+  {
+    key: 'hatta_trucking',
+    name: 'Hatta Ridge trucking tariff',
+    mode: 'road',
+    direction: null,
+    currency: 'AED',
+    carrier: 'sp_hattaridge',
+    validFromDay: -60,
+    validToDay: null,
+    routeCount: MORE_TRUCK_LANES.length,
+    rates: moreTruckRates(),
   },
 ];
 
