@@ -219,6 +219,12 @@ export default tseslint.config(
     rules: { 'no-restricted-imports': 'off' },
   },
   {
+    // `pnpm demo:inbox-check` and the coverage run (B280) are test harnesses on their own scratch database
+    // (`marsa_inbox_*`, refused otherwise): they seed it and read what the worker did.
+    files: ['apps/worker/src/scripts/inbox-run.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  {
     // Command-line scripts print to the terminal on purpose.
     files: ['scripts/**', '**/scripts/**', '**/*.config.{ts,mjs,js}', '**/build.mjs'],
     rules: { 'no-console': 'off' },
