@@ -14,22 +14,27 @@ coordinator starts `message.process`); Inbox "today" compares receivedAt with th
 to business now when behind; a real time when the demo clock is ahead, so it can fall on "yesterday").
 
 Plan (tasks → files → tests):
-1. [ ] Migration 0041: `demo_inboxes` (not tenant-owned, keyed by alias: open until, extra addresses and
+1. [x] Migration 0041: `demo_inboxes` (not tenant-owned, keyed by alias: open until, extra addresses and
    domains, hourly cap, recent guest arrivals) survives "Reset demo"; crew event type `inbound`.
    Core `demo-inbox.ts` (who may send, cap, window) → table tests.
-2. [ ] Worker `forwarding-sync.ts`: guests on demo tenants only, anti-spoofing unchanged, hourly cap,
+2. [x] Worker `forwarding-sync.ts`: guests on demo tenants only, anti-spoofing unchanged, hourly cap,
    direct email note, `inbound` event at storage, fast re-queue (12 s) while open → int tests on the
    memory mailbox.
-3. [ ] /ops/demo "Live demo inbox" card: open 2 h / close, extra senders (survive reset) → e2e.
-4. [ ] Live "Incoming": one card per email from the moment it is stored, its path and result, labels by
+3. [x] /ops/demo "Live demo inbox" card: open 2 h / close, extra senders (survive reset) → e2e.
+4. [x] Live "Incoming": one card per email from the moment it is stored, its path and result, labels by
    code (`packages/core/src/incoming.ts`) → unit + e2e 1440/390.
-5. [ ] Inbox, Quotes, Approvals refresh from the stream (debounced `router.refresh`) → e2e.
-6. [ ] Demo clock: an email's time moves by the demo offset, so "now" in real time is "now" on the demo.
+5. [x] Inbox, Quotes, Approvals refresh from the stream (debounced `router.refresh`) → e2e.
+6. [x] Demo clock: an email's time moves by the demo offset, so "now" in real time is "now" on the demo.
 7. [ ] Coverage: 40 requests, live AI, outcomes report; seed partners/LCL/UAE origins; recordings green.
 8. [ ] Rate sheet by email → approval "Import this rate sheet?" → next request priced from it.
 9. [ ] Reset keeps the address and guest settings; removes guest emails.
 10. [ ] `docs/DEMO-LIVE-INBOX.md` + `pnpm demo:inbox-check` (fake mailbox, end to end).
 11. [ ] Review ritual; PROGRESS/DECISIONS; Needs Nawfel (deploy steps).
+
+State (2026-11-14, `9be31efb`): tasks 1–6 committed with unit and integration tests (core demo-inbox 26,
+incoming 20, metrics; worker `demo-inbox.int.test.ts` 9; db tenancy incl. the new functions, the reset
+keeps the inbox, migration 0039 test reverses 0041 first). Not yet: e2e for the ops card, Incoming and
+the list refresh (do with task 11). Next concrete step: task 8 (rate sheet by email).
 
 ## Per-leg supplier contacts (started 2026-11-06, decisions B271–B279)
 
