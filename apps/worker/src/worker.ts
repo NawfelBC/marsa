@@ -722,7 +722,14 @@ export function createWorker(options: WorkerOptions): Worker {
         if (!handler) continue;
         if (def.cron && options.env?.WORKER_SCHEDULES !== false)
           await boss.schedule(name, def.cron, {}, { tz: 'UTC' });
-        await boss.work(name, { pollingIntervalSeconds: options.pollingIntervalSeconds ?? 2 }, handler);
+        await boss.work(
+          name,
+          {
+            pollingIntervalSeconds: options.pollingIntervalSeconds ?? 2,
+            ...(def.concurrency ? { localConcurrency: def.concurrency } : {}),
+          },
+          handler,
+        );
       }
       state.queueStarted = true;
       await beat();

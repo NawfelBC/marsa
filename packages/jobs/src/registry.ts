@@ -24,6 +24,12 @@ export interface JobDefinition {
    * subject never overlap, and sends while one waits fold into it.
    */
   policy?: 'standard' | 'stately';
+  /**
+   * Jobs of this queue one worker runs at once (default 1). B282: in a live demo several people email at
+   * the same moment; reading and pricing one after the other left the last card minutes behind. The AI
+   * layer still caps concurrent calls (AI_MAX_CONCURRENCY), and each handler is safe to run twice.
+   */
+  concurrency?: number;
 }
 
 export const JOBS = {
@@ -68,6 +74,7 @@ export const JOBS = {
   'graph.subscriptions_renew': { retryLimit: 1, expireInSeconds: 600, cron: '17 */12 * * *' },
   // 02 §3.1 edge case 13: an AI outage retries 5 times over about 30 minutes; nothing is lost.
   'message.received': {
+    concurrency: 3,
     retryLimit: 5,
     retryDelay: 60,
     retryBackoff: true,
@@ -173,6 +180,7 @@ export const JOBS = {
   },
   // 02 §3.6: a quote request priced into a draft reply (an AI outage retries).
   'quote.price': {
+    concurrency: 3,
     retryLimit: 4,
     retryDelay: 30,
     retryBackoff: true,
