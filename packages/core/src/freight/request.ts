@@ -323,8 +323,14 @@ export function prepareRequest(
   let grossKg: number | null = null;
   if (facts.grossWeight !== null && facts.grossWeight > 0) {
     const kg = KG[facts.grossWeightUnit ?? 'kg'](facts.grossWeight);
+    // B282: "24 tons per container" on an FCL request is per container: the containers are the count.
+    const containerCount =
+      mode === 'sea_fcl'
+        ? facts.containers.reduce((n, c) => n + (c.count !== null && c.count > 0 ? c.count : 1), 0)
+        : 0;
     if (facts.grossWeightIsPerPiece) {
-      if (pieceCount === null)
+      if (pieceCount === null && containerCount > 0) grossKg = round2(kg * containerCount);
+      else if (pieceCount === null)
         missing.push({ field: 'number of pieces', why: 'the weight was given per piece' });
       else grossKg = round2(kg * pieceCount);
     } else grossKg = round2(kg);

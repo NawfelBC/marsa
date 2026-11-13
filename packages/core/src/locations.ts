@@ -153,6 +153,44 @@ const PLACES: Place[] = [
   { code: 'AEDXB', kind: 'city', names: ['dubai', 'دبي', 'al quoz'] },
 ];
 
+// B282: the districts and free zones customers write as the pickup or delivery place ("delivery to Al
+// Quoz", "our warehouse in JAFZA") are priced from their city's airport, port or truck point.
+const DUBAI_AREAS = [
+  'al quoz',
+  'deira',
+  'bur dubai',
+  'al qusais',
+  'ras al khor',
+  'business bay',
+  'dubai investment park',
+  'dip',
+  'jafza',
+  'jebel ali free zone',
+  'dubai south',
+  'dubai silicon oasis',
+  'al barsha',
+  'karama',
+  'al rashidiya',
+  'dafza',
+  'dubai airport free zone',
+];
+const ABU_DHABI_AREAS = ['mussafah', 'musaffah', 'kizad', 'icad', 'mafraq', 'al mafraq'];
+const SHARJAH_AREAS = ['saif zone', 'hamriyah', 'industrial area sharjah'];
+PLACES.push(
+  { code: 'AEDXB', kind: 'air', names: DUBAI_AREAS },
+  { code: 'AEJEA', kind: 'sea', names: DUBAI_AREAS },
+  // A truck to JAFZA is a truck to Jebel Ali (the sea list); "al quoz" is already a Dubai truck point.
+  {
+    code: 'AEDXB',
+    kind: 'city',
+    names: DUBAI_AREAS.filter((n) => !['al quoz', 'jafza', 'jebel ali free zone'].includes(n)),
+  },
+  { code: 'AEAUH', kind: 'air', names: ABU_DHABI_AREAS },
+  { code: 'AEKHL', kind: 'sea', names: ABU_DHABI_AREAS },
+  { code: 'AESHJ', kind: 'air', names: SHARJAH_AREAS },
+  { code: 'AESHJ', kind: 'sea', names: SHARJAH_AREAS },
+);
+
 /** Location groups for rate lookup: a customer's "Dubai" covers both airports (02 §3.6 edge case 3). */
 export const LOCATION_GROUPS: Record<string, string[]> = {
   AEDXB: ['AEDWC'],

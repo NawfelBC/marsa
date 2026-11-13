@@ -313,6 +313,14 @@ function requestSummary(req: PricingRequest, e: Extraction, chargeableKg: number
   return parts.filter(Boolean).join(', ');
 }
 
+/** A request's mode as the customer would say it (B282). */
+const REQUEST_MODE_WORDS: Record<Mode, string> = {
+  air: 'air freight',
+  sea_fcl: 'sea freight, FCL',
+  sea_lcl: 'sea freight, LCL',
+  road: 'road freight',
+};
+
 export async function priceQuoteRequest(
   deps: PricingDeps,
   input: { messageId: string; dryRun?: boolean; answerMessageId?: string },
@@ -516,7 +524,14 @@ async function priceRequest(
           quote,
           message,
           missing,
-          summary: [e.mode.value, e.origin.value, e.destination.value].filter(Boolean).join(' '),
+          // The mode in words ("sea freight, FCL"), never its code: the AI echoes the summary to the customer.
+          summary: [
+            e.mode.value && e.mode.value !== 'unknown' ? REQUEST_MODE_WORDS[e.mode.value] : null,
+            e.origin.value ? `from ${e.origin.value}` : null,
+            e.destination.value ? `to ${e.destination.value}` : null,
+          ]
+            .filter(Boolean)
+            .join(' '),
           language,
           customerName: customer?.name ?? message.fromName ?? 'the customer',
         });

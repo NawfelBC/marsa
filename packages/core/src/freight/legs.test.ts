@@ -88,6 +88,34 @@ const own: OwnTariffItem[] = [
 const where = { originCountry: 'AE', destinationCountry: 'NL', homeCountry: 'AE', ownTariff: own };
 
 describe('who prices each leg (B260)', () => {
+  it('a truck door to door (B282): the trucker delivers; export customs and clearance stay legs', () => {
+    const plan = planLegs({
+      ...scope({ mode: 'road', serviceScope: 'door_to_door' }),
+      originCountry: 'AE',
+      destinationCountry: 'QA',
+      homeCountry: 'AE',
+      ownTariff: [],
+    });
+    expect(plan.legs.map((l) => [l.key, l.country, l.supplierTypes, l.covers])).toEqual([
+      ['origin', 'AE', ['agent', 'customs_broker'], ['origin']],
+      ['main', 'QA', ['trucker'], ['main', 'destination_delivery']],
+      ['destination_clearance', 'QA', ['agent', 'customs_broker'], ['destination_clearance']],
+    ]);
+    // A person who leaves the main leg out still gets the delivery priced on its own.
+    expect(
+      planLegs(
+        {
+          ...scope({ mode: 'road', serviceScope: 'door_to_door' }),
+          originCountry: 'AE',
+          destinationCountry: 'QA',
+          homeCountry: 'AE',
+          ownTariff: [],
+        },
+        { legs: ['destination_delivery'] },
+      ).legs.map((l) => l.key),
+    ).toEqual(['destination_delivery']);
+  });
+
   it('the DG export DAP door to Moerdijk: our own origin, sea freight to lines, delivery to an agent there', () => {
     const plan = planLegs({ ...scope({ incoterm: 'DAP', serviceScope: 'port_to_door' }), ...where });
     expect(plan.bundled).toBe(false);

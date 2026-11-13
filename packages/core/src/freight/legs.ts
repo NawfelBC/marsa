@@ -140,8 +140,13 @@ export function planLegs(
   },
   choice: LegPlanChoice = {},
 ): LegPlan {
-  const needed = (choice.legs ?? neededLegs(input)).filter((l) => (LEGS as readonly string[]).includes(l));
   const family = input.mode === 'air' ? 'air' : input.mode === 'road' ? 'road' : 'sea';
+  const asked = (choice.legs ?? neededLegs(input)).filter((l) => (LEGS as readonly string[]).includes(l));
+  // B282: a truck goes door to door: the trucker of the main leg does the delivery, so it is not a leg of
+  // its own (asked of someone else it took every trucker and left the truck itself unpriced). The origin
+  // leg of a road job is its export customs.
+  const truckDelivers = family === 'road' && asked.includes('main');
+  const needed = truckDelivers ? asked.filter((l) => l !== 'destination_delivery') : asked;
   const countryOf = (leg: Leg) =>
     leg === 'origin'
       ? input.originCountry
@@ -175,7 +180,10 @@ export function planLegs(
     const useOwn = own !== null && (choice.ownTariff ? choice.ownTariff.includes(leg) : home(leg));
     legs.push({
       key: leg,
-      covers: [leg],
+      covers:
+        leg === 'main' && truckDelivers && asked.includes('destination_delivery')
+          ? ['main', 'destination_delivery']
+          : [leg],
       country: countryOf(leg),
       source: useOwn ? 'own_tariff' : 'suppliers',
       // Customs brokers for the legs with customs in them (B271): export customs at the origin, import
@@ -185,7 +193,7 @@ export function planLegs(
           ? MAIN_TYPES[family]
           : leg === 'destination_delivery'
             ? ['trucker', 'agent']
-            : leg === 'origin' && home(leg)
+            : leg === 'origin' && home(leg) && family !== 'road'
               ? ['trucker', 'customs_broker', 'agent']
               : ['agent', 'customs_broker'],
       own: useOwn ? own : null,

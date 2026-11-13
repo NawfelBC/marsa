@@ -26,6 +26,16 @@ describe('resolveLocation (02 §3.6 step 2)', () => {
     ['Chennai', 'sea_fcl', 'INMAA'],
     ['Shuwaikh', 'sea_fcl', 'KWSWK'],
     ['Shuwaikh port', 'sea_fcl', 'KWSWK'],
+    // B282: districts and free zones are priced from their city's airport or port.
+    ['Al Quoz', 'sea_lcl', 'AEJEA'],
+    ['Al Quoz', 'air', 'AEDXB'],
+    ['Al Quoz', 'road', 'AEDXB'],
+    ['Dubai Investment Park', 'sea_fcl', 'AEJEA'],
+    ['JAFZA', 'road', 'AEJEA'],
+    ['our shop in Deira', 'air', 'AEDXB'],
+    ['Mussafah', 'sea_lcl', 'AEKHL'],
+    ['Abu Dhabi (Mussafah)', 'air', 'AEAUH'],
+    ['SAIF Zone', 'air', 'AESHJ'],
     ['Atlantis', 'air', null],
     ['', 'air', null],
   ] as const)('%s by %s → %s', (text, mode, code) => {
