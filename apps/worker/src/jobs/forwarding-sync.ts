@@ -1,6 +1,11 @@
 import type { Clock } from '@marsa/core/clock';
 import { emailDomain } from '@marsa/core/inbound';
-import { DEMO_INBOX_POLL_SECONDS, demoSenderDecision, type DemoInboxState } from '@marsa/core/demo-inbox';
+import {
+  DEMO_GUEST_PER_SENDER_HOURLY,
+  DEMO_INBOX_POLL_SECONDS,
+  demoSenderDecision,
+  type DemoInboxState,
+} from '@marsa/core/demo-inbox';
 import { authVerdict, routeForward, senderAllowed, SPACEMAIL_AUTHSERV_ID } from '@marsa/core/forwarding';
 import { newTraceId } from '@marsa/core/trace';
 import {
@@ -295,6 +300,7 @@ async function handleOne(
   if (verdict.kind === 'fail') return reject('auth_failed', { ...withAlias, detail: verdict.reason });
   if (verdict.kind === 'missing') return reject('auth_missing', { ...withAlias, detail: verdict.reason });
 
+  const forwarder = envelope.forwarder.address?.toLowerCase() ?? null;
   const traceId = newTraceId();
   const scope = forTenant(deps.db, systemContext(conn.tenantId, traceId, 'operations_coordinator'));
   const now = deps.clock.now();
@@ -305,12 +311,33 @@ async function handleOne(
       DAILY_FORWARD_LIMIT
   )
     return reject('rate_limited', withAlias);
+  // B282 review: one guest at most DEMO_GUEST_PER_SENDER_HOURLY an hour, whatever the address's cap.
+  if (
+    !known &&
+    decision.kind === 'guest' &&
+    forwarder &&
+    (await forwardingRepo.fromSenderLastHour(scope, {
+      connectionId: conn.connectionId,
+      address: forwarder,
+    })) >= DEMO_GUEST_PER_SENDER_HOURLY
+  )
+    return reject('guest_limit', {
+      ...withAlias,
+      detail: `${forwarder} already sent ${DEMO_GUEST_PER_SENDER_HOURLY} this hour`,
+    });
 
   // A guest's own forward of a forward is unwrapped like a client's staff member's.
-  const forwarder = envelope.forwarder.address?.toLowerCase() ?? null;
   const { email, kind } = await unwrapForwarded(
     parsed.outer,
-    (a) => senderAllowed(a, conn) || (decision.kind !== 'allowed' && a.toLowerCase() === forwarder),
+    (a) =>
+      senderAllowed(a, conn) ||
+      // The operator's extra senders are the demo's own people too (B282 review).
+      (inbox !== null &&
+        senderAllowed(a, {
+          allowedSenderAddresses: inbox.extraAddresses,
+          allowedSenderDomains: inbox.extraDomains,
+        })) ||
+      (decision.kind !== 'allowed' && a.toLowerCase() === forwarder),
   );
   const businessNow = await tenantsRepo.businessNow(scope, now, deps.env.APP_NOW);
   // B280: a demo company's clock runs ahead of or behind real time (09 §1.3). The email's real time moves

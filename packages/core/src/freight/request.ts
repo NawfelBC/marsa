@@ -278,6 +278,10 @@ const KG: Record<'kg' | 'lb' | 't', (v: number) => number> = {
 };
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
+/** "24 tons per container", "26 t per box", "each 40HC 22 t" (B282). */
+const PER_CONTAINER =
+  /\b(per|each|a|every|\/)\s*(container|cntr|ctnr|box|unit|20['′’]?|40['′’]?(hc|gp|dv)?|40hc|20gp|40gp)\b|\beach\s+(container|box|40hc|20gp|40gp)\b/i;
+
 export function prepareRequest(
   facts: RequestFacts,
   ctx: {
@@ -324,8 +328,10 @@ export function prepareRequest(
   if (facts.grossWeight !== null && facts.grossWeight > 0) {
     const kg = KG[facts.grossWeightUnit ?? 'kg'](facts.grossWeight);
     // B282: "24 tons per container" on an FCL request is per container: the containers are the count.
+    // Only when the request says so: "12 kg per carton" on an FCL request is still per piece.
+    const saysPerContainer = PER_CONTAINER.test(ctx.requestText ?? '');
     const containerCount =
-      mode === 'sea_fcl'
+      mode === 'sea_fcl' && saysPerContainer
         ? facts.containers.reduce((n, c) => n + (c.count !== null && c.count > 0 ? c.count : 1), 0)
         : 0;
     if (facts.grossWeightIsPerPiece) {

@@ -260,6 +260,15 @@ function resultOf(x: {
       detail: quote ? `${quote.number}${route}` : null,
       href: quoteHref,
     };
+  // A reason on a quote still waiting for suppliers is pricing's note ("No rate for this lane"), not a
+  // hand-over: only a draft left for a person is one (B282).
+  if (quote?.status === 'needs_rates')
+    return {
+      tone: 'working',
+      label: 'Finding suppliers to ask',
+      detail: `${quote.number}${route}`,
+      href: quoteHref,
+    };
   if (quote?.handedToPersonReason)
     return {
       tone: 'warn',
@@ -286,13 +295,6 @@ function resultOf(x: {
     };
   if (quote && (quote.status === 'extracting' || quote.status === 'pricing'))
     return { tone: 'working', label: 'Pricing now', detail: `${quote.number}${route}`, href: quoteHref };
-  if (quote && quote.status === 'needs_rates')
-    return {
-      tone: 'working',
-      label: 'Finding suppliers to ask',
-      detail: `${quote.number}${route}`,
-      href: quoteHref,
-    };
   if (quote && quote.status === 'draft')
     return {
       tone: 'warn',

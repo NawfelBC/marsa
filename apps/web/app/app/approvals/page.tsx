@@ -43,7 +43,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   const after = await liveRepo.lastEventId(queue.scope);
   return (
     <>
-      <LiveRefresh after={after} />
+      <LiveRefresh after={after} pin={first ? queueHref(queue.dept, first.id) : null} />
       <AppScreen
         active="approvals"
         mainClassName="flush fit"

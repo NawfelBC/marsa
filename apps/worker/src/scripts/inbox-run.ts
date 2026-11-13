@@ -8,7 +8,7 @@ import { createDb, rawDb, runMigrations, schema, seedDemo } from '@marsa/db/admi
 import { MemoryForwardingMailbox } from '@marsa/integrations';
 import { ensureQueueSchema } from '@marsa/jobs';
 import { createLogger } from '@marsa/observability';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, gte, sql } from 'drizzle-orm';
 import { createWorker, type Worker } from '../worker';
 
 // The live demo inbox end to end, unattended (B280): a scratch database with the demo seeded, the real
@@ -209,6 +209,7 @@ export async function openInboxSession(options: {
     const scope = forTenant(db, systemContext(seeded.tenantId, newTraceId()));
     const ids = new Map<string, string>();
     const sentAt = new Map<string, number>();
+    const senders = new Map<string, string>();
     const messageOf = async (key: string) => {
       const [m] = await rawDb(db)
         .select({ id: schema.messages.id })
@@ -220,7 +221,20 @@ export async function openInboxSession(options: {
           ),
         )
         .limit(1);
-      return m?.id ?? null;
+      if (m) return m.id;
+      // An inline forward is stored under its original's id: found by who forwarded it, after it was sent.
+      const [f] = await rawDb(db)
+        .select({ id: schema.messages.id })
+        .from(schema.messages)
+        .where(
+          and(
+            eq(schema.messages.tenantId, seeded.tenantId),
+            eq(schema.messages.forwardedByAddress, (senders.get(key) ?? '').toLowerCase()),
+            gte(schema.messages.createdAt, new Date((sentAt.get(key) ?? 0) - 60_000)),
+          ),
+        )
+        .limit(1);
+      return f?.id ?? null;
     };
     const cardsNow = () =>
       incomingRepo.incomingSince(scope, {
@@ -240,6 +254,7 @@ export async function openInboxSession(options: {
           const id = `<inbox-${e.key}-${newTraceId().toLowerCase()}@inbox-check.test>`;
           ids.set(e.key, id);
           sentAt.set(e.key, Date.now());
+          senders.set(e.key, e.fromAddress);
           box.deliver(mime(e, new Date(Date.now() - 30_000), id));
         }
         await worker.boss.send('forwarding.sync', {});

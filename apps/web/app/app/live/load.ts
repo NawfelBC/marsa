@@ -15,13 +15,16 @@ export async function loadLive(
 ) {
   const { now, timeZone: tz, rules } = input;
   const realNow = clock.now();
+  // B282: when the demo clock was last set, so "today" ahead of real time counts only what came since.
+  const clockSetAt = await tenantsRepo.demoClockSetAt(scope);
   const period = todayAcrossClocks(
     input.period === 'week'
       ? periodSoFar('week', now, tz, rules.general.workdayStart)
       : periodSoFar('today', now, tz, rules.general.workdayStart),
     realNow,
+    clockSetAt,
   );
-  const day = todayAcrossClocks(localDay(now, tz), realNow);
+  const day = todayAcrossClocks(localDay(now, tz), realNow, clockSetAt);
   const hourAgo = new Date(realNow.getTime() - 3_600_000);
   const [crewRows, tasks, actions, checked, quotes, byCrew, finished, times, afterEventId] =
     await Promise.all([

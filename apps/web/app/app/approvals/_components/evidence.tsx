@@ -341,7 +341,9 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
           destinationCode: string;
           viaCode: string | null;
           unit: string;
-          breaks: Array<{ priceMinor: number }>;
+          breaks: Array<{ minQty: number; priceMinor: number }>;
+          minChargeMinor: number | null;
+          surcharges: Array<{ name: string; amountMinor: number; currency: string }>;
           currency: string;
           validTo: string;
           carrierName: string | null;
@@ -373,7 +375,7 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
             <Panel>
               <DataTable
                 caption={`Rates to import from ${sheet.name}`}
-                rows={sheet.rates.slice(0, 40).map((r, i) => ({ ...r, i }))}
+                rows={sheet.rates.map((r, i) => ({ ...r, i }))}
                 rowKey={(r) => String(r.i)}
                 columns={[
                   {
@@ -386,16 +388,37 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
                     key: 'price',
                     header: 'Price',
                     align: 'right',
+                    // Every band, as imported ("USD 4.20 / kg; 45+: USD 3.95").
                     render: (r) =>
-                      `${r.breaks[0] ? formatMoney(r.breaks[0].priceMinor, r.currency) : '—'} ${UNIT[r.unit] ?? ''}`,
+                      `${r.breaks
+                        .map(
+                          (b) =>
+                            `${b.minQty > 0 ? `${b.minQty}+: ` : ''}${formatMoney(b.priceMinor, r.currency)}`,
+                        )
+                        .join('; ')} ${UNIT[r.unit] ?? ''}`,
+                  },
+                  {
+                    key: 'min',
+                    header: 'Minimum',
+                    align: 'right',
+                    render: (r) =>
+                      r.minChargeMinor !== null ? formatMoney(r.minChargeMinor, r.currency) : '—',
+                  },
+                  {
+                    key: 'sur',
+                    header: 'Surcharges',
+                    hideNarrow: true,
+                    render: (r) =>
+                      r.surcharges.length
+                        ? r.surcharges
+                            .map((x) => `${x.name} ${formatMoney(x.amountMinor, x.currency)}`)
+                            .join(', ')
+                        : 'None',
                   },
                   { key: 'to', header: 'Valid to', hideNarrow: true, render: (r) => r.validTo },
                 ]}
               />
             </Panel>
-            {sheet.rates.length > 40 ? (
-              <span className="meta">And {sheet.rates.length - 40} more rows, imported with these.</span>
-            ) : null}
           </Section>
         ))}
         <span className="meta">

@@ -222,4 +222,15 @@ describe('todayAcrossClocks (B280)', () => {
     const period = todayAcrossClocks({ start, end: demoNow }, realNow);
     expect([period.start.toISOString(), period.end.toISOString()]).toEqual([from, to]);
   });
+  it('ahead, with the time the clock was moved: only rows since then are added', () => {
+    const movedAt = new Date('2026-10-28T21:30:00Z');
+    const p = todayAcrossClocks({ start, end: demoNow }, new Date('2026-10-28T22:00:00Z'), movedAt);
+    expect(p.start.toISOString()).toBe('2026-10-28T20:00:00.000Z');
+    const later = todayAcrossClocks(
+      { start, end: demoNow },
+      new Date('2026-10-28T22:00:00Z'),
+      new Date('2026-10-28T19:00:00Z'),
+    );
+    expect(later.start.toISOString()).toBe('2026-10-28T19:00:00.000Z');
+  });
 });

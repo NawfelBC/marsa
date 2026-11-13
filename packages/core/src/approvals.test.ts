@@ -28,6 +28,7 @@ describe('requiredRoleFor', () => {
     ['bill_unbilled_cost', 500_001, false, 'manager'],
     ['send_quote', null, false, 'owner'], // amount unknown: the highest level
     ['post_supplier_invoice', null, false, 'owner'],
+    ['import_rate_sheet', null, false, 'manager'], // B281: prices go live for every later quote
     ['submit_tender', null, false, 'manager'],
     ['send_chase', null, false, 'staff'],
     ['resolve_mismatch', null, false, 'staff'],

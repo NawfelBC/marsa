@@ -167,6 +167,30 @@ export async function forwardedSince(scope: TenantDb, connectionId: string, sinc
   return row?.n ?? 0;
 }
 
+/**
+ * Emails one person sent or forwarded through this connection in the last hour (the per-guest limit),
+ * by the database's clock: the rows are stamped by it.
+ */
+export async function fromSenderLastHour(
+  scope: TenantDb,
+  input: { connectionId: string; address: string },
+): Promise<number> {
+  const a = input.address.toLowerCase();
+  const [row] = await unwrap(scope)
+    .select({ n: count() })
+    .from(messages)
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        eq(messages.connectionId, input.connectionId),
+        sql`${messages.createdAt} >= now() - interval '1 hour'`,
+        sql`(lower(${messages.fromAddress}) = ${a} or lower(${messages.forwardedByAddress}) = ${a})`,
+      ),
+    );
+  return row?.n ?? 0;
+}
+
 /** A message stored through the alias: "last message received" on Settings › Email. */
 export async function markReceived(scope: TenantDb, connectionId: string, at: Date) {
   await unwrap(scope)
@@ -452,4 +476,27 @@ export async function setDemoExtraSenders(
     summary: `Demo inbox ${alias}: ${input.addresses.length} extra addresses, ${input.domains.length} domains`,
     details: { alias, addresses: input.addresses, domains: input.domains },
   });
+}
+
+/** The latest refused emails to one alias, for the demo inbox card (B282 review: none ends unseen). */
+export async function recentRejectionsFor(op: OperatorDb, alias: string, limit = 5) {
+  // cross-tenant: not tenant-owned; the operator's view of one demo alias.
+  return unwrap(op)
+    .select({
+      reason: forwardingRejections.reason,
+      fromAddress: forwardingRejections.fromAddress,
+      subject: forwardingRejections.subject,
+      detail: forwardingRejections.detail,
+      createdAt: forwardingRejections.createdAt,
+    })
+    .from(forwardingRejections)
+    .where(eq(forwardingRejections.alias, alias.toLowerCase()))
+    .orderBy(desc(forwardingRejections.createdAt))
+    .limit(limit);
+}
+
+/** "Reset demo" forgets who was refused at the demo alias (guests' addresses and subjects; B282 review). */
+export async function forgetRejectionsFor(op: OperatorDb | SystemDb, alias: string): Promise<void> {
+  // cross-tenant: not tenant-owned; one demo alias's rejected guests.
+  await unwrap(op).delete(forwardingRejections).where(eq(forwardingRejections.alias, alias.toLowerCase()));
 }

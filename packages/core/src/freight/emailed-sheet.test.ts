@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { NormalisedObservation } from '../rate-memory';
-import { MAX_EMAILED_RATES, numbersIn, priceBackedBySource, ratesFromObservations } from './emailed-sheet';
+import {
+  checkedAiRow,
+  laneBackedBySource,
+  MAX_EMAILED_RATES,
+  numbersIn,
+  priceBackedBySource,
+  ratesFromObservations,
+} from './emailed-sheet';
 
 const obs = (over: Partial<NormalisedObservation> = {}): NormalisedObservation => ({
   kind: 'bought',
@@ -149,5 +156,29 @@ describe('priceBackedBySource (B281)', () => {
         sheet,
       ),
     ).toBe(want);
+  });
+});
+
+describe('laneBackedBySource and checkedAiRow (B282 review)', () => {
+  const sheet = 'Origin Destination Rate\nDubai (DXB) Frankfurt (FRA) USD 4.20 / kg';
+  const ev = (origin: string | null, destination: string | null) => ({
+    evidence: {
+      origin: { quote: origin, confidence: 0.9 },
+      destination: { quote: destination, confidence: 0.9 },
+    },
+  });
+  it.each([
+    ['both quotes in the sheet', ev('Dubai (DXB)', 'Frankfurt (FRA)'), true],
+    ['the destination is not in the sheet', ev('Dubai (DXB)', 'Munich'), false],
+    ['no origin quote', ev(null, 'Frankfurt (FRA)'), false],
+  ])('%s', (_n, o, want) => {
+    expect(laneBackedBySource(o, sheet)).toBe(want);
+  });
+  it('drops what has no checked evidence', () => {
+    const o = obs({
+      minChargeMinor: 9000,
+      surcharges: [{ code: 'FSC', name: 'Fuel', basis: 'per_kg', amountMinor: 120, currency: 'USD' }],
+    });
+    expect(checkedAiRow(o)).toMatchObject({ minChargeMinor: null, surcharges: [], priceMinor: 420 });
   });
 });

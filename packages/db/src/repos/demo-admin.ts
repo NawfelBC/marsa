@@ -6,7 +6,8 @@ import type pg from 'pg';
 import type { DbHandle } from '../client';
 import { unwrap, type OperatorDb, type SystemDb } from '../scope';
 import { writeOperatorAudit } from './ops';
-import { aiCalls, auditLog, jobEvents, messages, tenants, users } from '../schema';
+import { aiCalls, auditLog, connections, jobEvents, messages, tenants, users } from '../schema';
+import { forgetRejectionsFor } from './forwarding';
 import { seedDemo, shiftDemoTenant } from '../seed';
 import { verifyDemoSeed } from '../seed/verify';
 
@@ -38,6 +39,16 @@ export async function resetDemo(
     ...(input.operatorEmail ? { operatorEmail: input.operatorEmail } : {}),
   });
   await dropQueuedJobs(op, result.tenantId);
+  // B282: the guests refused at the demo address go with the guests' emails.
+  // cross-tenant: the demo tenant's own forwarding alias, just re-created by the seed.
+  const aliases = await unwrap(op)
+    .select({ config: connections.config })
+    .from(connections)
+    .where(and(eq(connections.tenantId, result.tenantId), eq(connections.kind, 'forwarding')));
+  for (const a of aliases) {
+    const address = (a.config as { address?: unknown }).address;
+    if (typeof address === 'string') await forgetRejectionsFor(op, address);
+  }
   return result;
 }
 

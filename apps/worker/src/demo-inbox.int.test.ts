@@ -230,6 +230,19 @@ describe('live demo inbox (B280)', () => {
     expect(notified.filter((n) => n.title === 'A forwarded email was rejected')).toHaveLength(1);
   });
 
+  it('one guest may send five an hour; the sixth is refused, others still get in', async () => {
+    const t = await tenantWithAlias(true);
+    await openInbox(t.alias);
+    const box = new MemoryForwardingMailbox();
+    for (let i = 0; i < 6; i++) box.deliver(email({ to: t.alias, subject: `Layla ${i}` }));
+    box.deliver(email({ to: t.alias, from: 'Omar <omar.r@outlook.com>', subject: 'Omar 0' }));
+    const { run, account } = deps(box);
+    await run();
+    const subjects = (await messagesOf(t.tenantId)).map((m) => m.subject).sort();
+    expect(subjects).toEqual(['Layla 0', 'Layla 1', 'Layla 2', 'Layla 3', 'Layla 4', 'Omar 0']);
+    expect(await reasonsOf(account)).toEqual(['guest_limit']);
+  });
+
   it('extra senders are allowed while closed and are not guests', async () => {
     const t = await tenantWithAlias(true);
     await openInbox(t.alias, {

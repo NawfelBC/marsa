@@ -482,6 +482,9 @@ const CASES: Record<string, Record<string, Case>> = {
       // Non-demo tenants have no demo clock, whatever another tenant's seed recorded.
       expect(await repos.tenantsRepo.demoClockOffsetMs(b.scope)).toBeNull();
     },
+    demoClockSetAt: async () => {
+      expect(await repos.tenantsRepo.demoClockSetAt(b.scope)).toBeNull();
+    },
     crewSettings: async () => {
       await unwrap(db)
         .update(tenantCrew)
@@ -2530,6 +2533,48 @@ const CASES: Record<string, Record<string, Case>> = {
       await repos.forwardingRepo.noteGuestArrival(asSystem(db), alias, new Date());
       expect((await repos.forwardingRepo.demoInbox(asSystem(db), alias))?.guestArrivals).toHaveLength(1);
       await unwrap(db).delete(demoInboxes).where(eq(demoInboxes.alias, alias));
+    },
+    fromSenderLastHour: async () => {
+      const { connectionId } = await aForwarding();
+      await unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: a.id,
+          connectionId,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: `fwd:${newTraceId()}`,
+          fromAddress: 'guest@a.test',
+        });
+      expect(
+        await repos.forwardingRepo.fromSenderLastHour(a.scope, { connectionId, address: 'GUEST@a.test' }),
+      ).toBe(1);
+      expect(
+        await repos.forwardingRepo.fromSenderLastHour(b.scope, { connectionId, address: 'guest@a.test' }),
+      ).toBe(0);
+    },
+    recentRejectionsFor: async () => {
+      const operator = await createTestUser(db, null, { role: 'operator' });
+      const op = asOperator(db, { userId: operator.id, role: 'operator' }, newTraceId());
+      // Not tenant-owned: the operator's view of one alias.
+      expect(await repos.forwardingRepo.recentRejectionsFor(op, `none-${newTraceId()}@x.test`)).toEqual([]);
+    },
+    forgetRejectionsFor: async () => {
+      const alias = `gone-${newTraceId()}@x.test`.toLowerCase();
+      await repos.forwardingRepo.recordRejection(asSystem(db), {
+        account: 'acct',
+        uid: Math.floor(Math.random() * 1e9),
+        uidValidity: '1',
+        reason: 'guest_limit',
+        detail: null,
+        fromAddress: 'guest@x.test',
+        subject: 'x',
+        alias,
+      });
+      await repos.forwardingRepo.forgetRejectionsFor(asSystem(db), alias);
+      const operator = await createTestUser(db, null, { role: 'operator' });
+      const op = asOperator(db, { userId: operator.id, role: 'operator' }, newTraceId());
+      expect(await repos.forwardingRepo.recentRejectionsFor(op, alias)).toEqual([]);
     },
     noteGuestArrival: async () => {
       // An alias with no row: nothing to note, nothing created.

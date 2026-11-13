@@ -671,8 +671,21 @@ export async function importEmailedSheets(
     }>;
   },
 ): Promise<{ sheetIds: string[]; rates: number; already: boolean }> {
+  // Per sheet (file and mode): a retry after a failure part-way finishes the sheets still missing, and a
+  // sheet left half-made ("importing") by a crash is set aside first.
+  await unwrap(scope)
+    .update(rateSheets)
+    .set({ status: 'failed' })
+    .where(
+      tenantWhere(
+        scope,
+        rateSheets.tenantId,
+        eq(rateSheets.fileId, input.fileId),
+        eq(rateSheets.status, 'importing'),
+      ),
+    );
   const existing = await unwrap(scope)
-    .select({ id: rateSheets.id })
+    .select({ id: rateSheets.id, mode: rateSheets.mode })
     .from(rateSheets)
     .where(
       tenantWhere(
@@ -682,10 +695,12 @@ export async function importEmailedSheets(
         inArray(rateSheets.status, ['active', 'expired']),
       ),
     );
-  if (existing.length > 0) return { sheetIds: existing.map((s) => s.id), rates: 0, already: true };
+  const done = new Set(existing.map((e) => e.mode));
+  const missing = input.sheets.filter((s) => !done.has(s.mode));
+  if (missing.length === 0) return { sheetIds: existing.map((s) => s.id), rates: 0, already: true };
   const sheetIds: string[] = [];
   let total = 0;
-  for (const sheet of input.sheets) {
+  for (const sheet of missing) {
     const sheetId = await createRateSheet(scope, {
       name: sheet.name,
       carrierId: null,
@@ -728,5 +743,5 @@ export async function importEmailedSheets(
     sheetIds.push(sheetId);
     total += sheet.rates.length;
   }
-  return { sheetIds, rates: total, already: false };
+  return { sheetIds: [...existing.map((e) => e.id), ...sheetIds], rates: total, already: false };
 }

@@ -11,6 +11,8 @@ import { isFreeMailDomain } from './inbound';
 export const DEMO_INBOX_OPEN_HOURS = 2;
 /** Guest emails a demo inbox takes in a rolling hour; past it they are rejected. */
 export const DEMO_GUEST_HOURLY_CAP = 30;
+/** Emails one guest may send in a rolling hour (B282 review): one person or script cannot use the whole cap. */
+export const DEMO_GUEST_PER_SENDER_HOURLY = 5;
 /** While open, the shared mailbox is read this often (the cron's 2 minutes otherwise). */
 export const DEMO_INBOX_POLL_SECONDS = 12;
 /** Extra senders the operator may list on a demo alias (each list). */

@@ -259,10 +259,10 @@ describe('a rate sheet by email (B281)', () => {
       obs({ dest: 'Atlantis', locode: null as unknown as string, price: 4.2, quote: 'USD 4.20 per kg' }),
     ];
     const fileId = await emailedSheet();
-    // An unknown place: core lowers the confidence of a lane it cannot resolve, so it is not offered.
+    // An unknown place: its quote is not in the sheet, so the lane is not checked and nothing is offered.
     expect(await proposeEmailedSheet(deps(), { fileId })).toEqual({
       kind: 'nothing',
-      skipped: { low_confidence: 1 },
+      skipped: { unverified: 1 },
     });
     const [task] = await rawDb(db)
       .select()
@@ -282,5 +282,71 @@ describe('a rate sheet by email (B281)', () => {
       .set({ docType: 'packing_list' })
       .where(eq(schema.documents.fileId, fileId));
     expect(await proposeEmailedSheet(deps(), { fileId })).toEqual({ kind: 'skipped', reason: 'not_a_sheet' });
+  });
+
+  it('a retry after a part-way import finishes the missing sheet and sets a half-made one aside', async () => {
+    answer = [];
+    const fileId = await emailedSheet('Two modes.xlsx');
+    const rate = (o: string, d: string, unit: 'per_kg' | 'per_shipment') => ({
+      originCode: o,
+      destinationCode: d,
+      viaCode: null,
+      carrierName: null,
+      service: 'direct',
+      routing: null,
+      transitDays: null,
+      unit,
+      breaks: [{ minQty: 0, priceMinor: 420 }],
+      minChargeMinor: null,
+      currency: 'USD',
+      surcharges: [],
+      validFrom: '2026-11-14',
+      validTo: '2026-12-31',
+    });
+    const air = {
+      name: 'Two modes · Air',
+      mode: 'air' as const,
+      currency: 'USD',
+      validFrom: '2026-11-14',
+      validTo: '2026-12-31',
+      lanes: 1,
+      rates: [rate('AEDXB', 'DEFRA', 'per_kg')],
+    };
+    const road = {
+      name: 'Two modes · Road',
+      mode: 'road' as const,
+      currency: 'USD',
+      validFrom: '2026-11-14',
+      validTo: '2026-12-31',
+      lanes: 1,
+      rates: [rate('AEJEA', 'OMSLL', 'per_shipment')],
+    };
+    // The first run imported the air sheet, then stopped while the road sheet was being made.
+    await pricingRepo.importEmailedSheets(scope, { fileId, uploadedBy: null, sheets: [air] });
+    await pricingRepo.createRateSheet(scope, {
+      name: road.name,
+      carrierId: null,
+      mode: 'road',
+      currency: 'USD',
+      validFrom: road.validFrom,
+      validTo: road.validTo,
+      fileId,
+      uploadedBy: null,
+    });
+    const retry = await pricingRepo.importEmailedSheets(scope, {
+      fileId,
+      uploadedBy: null,
+      sheets: [air, road],
+    });
+    expect(retry).toMatchObject({ rates: 1, already: false });
+    const sheets = await rawDb(db)
+      .select({ mode: schema.rateSheets.mode, status: schema.rateSheets.status })
+      .from(schema.rateSheets)
+      .where(eq(schema.rateSheets.fileId, fileId));
+    expect(sheets.map((x) => `${x.mode}:${x.status}`).sort()).toEqual([
+      'air:active',
+      'road:active',
+      'road:failed',
+    ]);
   });
 });

@@ -12,13 +12,32 @@ import { useCrewEvents, useLiveStatus } from '../_components/live';
 
 const REFETCH_MS = 700;
 
+// The page renders the desktop and the phone tree at once: both boards share one request in flight.
+// Shared only when it started a moment ago: one started before a newer event may not include it.
+let inflight: { at: number; cards: Promise<IncomingCard[]> } | null = null;
+function fetchCards(): Promise<IncomingCard[]> {
+  if (inflight && Date.now() - inflight.at < 300) return inflight.cards;
+  const cards = fetch('/api/live/incoming', { cache: 'no-store' })
+    .then(async (res) => {
+      if (!res.ok) throw new Error(String(res.status));
+      return ((await res.json()) as { cards: IncomingCard[] }).cards;
+    })
+    .finally(() => {
+      if (inflight?.cards === cards) inflight = null;
+    });
+  inflight = { at: Date.now(), cards };
+  return cards;
+}
+
 function ago(at: string, now: number): string {
   const s = Math.max(0, Math.round((now - Date.parse(at)) / 1000));
   if (s < 45) return 'just now';
   const m = Math.round(s / 60);
   if (m < 60) return `${m} min ago`;
   const h = Math.floor(m / 60);
-  return `${h} h ${m % 60} min ago`;
+  if (h < 24) return `${h} h ${m % 60} min ago`;
+  const d = Math.floor(h / 24);
+  return `${d} ${d === 1 ? 'day' : 'days'} ago`;
 }
 
 function clock(at: string, tz: string): string {
@@ -33,20 +52,22 @@ export function IncomingBoard({ initial, tz }: { initial: IncomingCard[]; tz: st
   const [now, setNow] = useState(() => Date.now());
   const [error, setError] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Only the latest request's answer is shown (answers can come back out of order).
+  const seq = useRef(0);
   const { status } = useLiveStatus();
 
   const refetch = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(async () => {
       timer.current = null;
+      const mine = ++seq.current;
       try {
-        const res = await fetch('/api/live/incoming', { cache: 'no-store' });
-        if (!res.ok) throw new Error(String(res.status));
-        const body = (await res.json()) as { cards: IncomingCard[] };
-        setCards(body.cards);
+        const next = await fetchCards();
+        if (mine !== seq.current) return;
+        setCards(next);
         setError(false);
       } catch {
-        setError(true);
+        if (mine === seq.current) setError(true);
       }
     }, REFETCH_MS);
   }, []);

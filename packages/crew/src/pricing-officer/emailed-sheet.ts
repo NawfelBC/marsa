@@ -1,5 +1,7 @@
 import { callAi, type AiRuntime } from '@marsa/ai';
 import {
+  checkedAiRow,
+  laneBackedBySource,
   priceBackedBySource,
   ratesFromObservations,
   SHEET_MODE_WORDS,
@@ -130,7 +132,9 @@ export async function proposeEmailedSheet(
           return n.ok ? [n.observation] : [];
         });
       // A price is offered only when its quote is in the sheet and carries that number (checked by code).
-      observations = read.filter((o) => priceBackedBySource(o, text ?? ''));
+      observations = read
+        .filter((o) => priceBackedBySource(o, text ?? '') && laneBackedBySource(o, text ?? ''))
+        .map(checkedAiRow);
       unverified = read.length - observations.length;
     }
     await task.step(

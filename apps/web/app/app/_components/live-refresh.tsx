@@ -31,7 +31,7 @@ function isTyping(): boolean {
   return el instanceof HTMLElement && el.isContentEditable;
 }
 
-function Refresher() {
+function Refresher({ pin }: { pin: string | null }) {
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const schedule = () => {
@@ -43,7 +43,13 @@ function Refresher() {
         return;
       }
       timer.current = null;
-      router.refresh();
+      // A page showing "the first item" (the approval queue) moves to that item's own address instead:
+      // the refreshed list may put another first, and the open draft must never change under the cursor.
+      // Desktop only: the phone's list has no open item.
+      const desktop = window.matchMedia('(min-width: 768px)').matches;
+      if (pin && desktop && `${window.location.pathname}${window.location.search}` !== pin)
+        router.replace(pin, { scroll: false });
+      else router.refresh();
     }, DEBOUNCE_MS);
   };
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
@@ -54,13 +60,13 @@ function Refresher() {
 }
 
 /** Keeps the page's server-rendered lists in step with the stream (renders nothing). */
-export function LiveRefresh({ after }: { after: number }) {
+export function LiveRefresh({ after, pin = null }: { after: number; pin?: string | null }) {
   // The first id only: a refresh re-renders the page with a newer one, and the open stream already
   // carries everything after the first (re-opening it on every refresh would be wasteful).
   const [first] = useState(after);
   return (
     <LiveProvider after={first}>
-      <Refresher />
+      <Refresher pin={pin} />
     </LiveProvider>
   );
 }

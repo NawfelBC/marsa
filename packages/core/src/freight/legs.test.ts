@@ -11,7 +11,8 @@ const scope = (over: Partial<LegScope>): LegScope => ({
 
 describe('the legs to quote (B260)', () => {
   it.each<[string, Partial<LegScope>, string[]]>([
-    ['export FOB', { incoterm: 'FOB' }, ['origin']],
+    // B282: an exporter asking for a rate wants the freight too.
+    ['export FOB', { incoterm: 'FOB' }, ['origin', 'main']],
     ['export CFR', { incoterm: 'CFR' }, ['origin', 'main']],
     [
       'export CFR to a door: still only what the seller pays',
@@ -186,6 +187,8 @@ describe('who prices each leg (B260)', () => {
         source: 'suppliers',
         supplierTypes: ['trucker', 'customs_broker', 'agent'],
       }),
+      // B282: the exporter's freight is quoted too.
+      expect.objectContaining({ key: 'main', source: 'suppliers' }),
     ]);
   });
 });

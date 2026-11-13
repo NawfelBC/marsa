@@ -146,3 +146,23 @@ export function priceBackedBySource(
   const value = o.priceMinor / 10 ** currencyExponent(o.currency);
   return numbersIn(quote).some((n) => Math.abs(n - value) < 1e-6);
 }
+
+/**
+ * The lane an AI-read price is on, as written in the sheet (B282 review): its origin and destination
+ * quotes are both in the sheet's text. With the price check, a price cannot be moved to another lane.
+ */
+export function laneBackedBySource(o: Pick<NormalisedObservation, 'evidence'>, sourceText: string): boolean {
+  const text = squash(sourceText);
+  return (['origin', 'destination'] as const).every((k) => {
+    const quote = o.evidence[k]?.quote;
+    return !!quote && quote.trim().length > 0 && text.includes(squash(quote));
+  });
+}
+
+/**
+ * What an AI-read row may carry into a rate sheet: its checked price on its checked lane. Surcharges and
+ * a minimum charge have no checked evidence, so they are left out (a person adds them in Settings).
+ */
+export function checkedAiRow(o: NormalisedObservation): NormalisedObservation {
+  return { ...o, surcharges: [], minChargeMinor: null };
+}

@@ -8,7 +8,7 @@ import { OpsForm } from '../tenants/forms';
 // /ops (B102): the shared forwarding mailbox — its last read, the aliases it routes, the emails it
 // refused — and "Check forwarded mail now", since the demo environment only runs while it is awake.
 
-const REASONS: Record<string, string> = {
+export const REASONS: Record<string, string> = {
   no_alias: 'No client alias',
   several_tenants: 'Several clients',
   sender_not_allowed: 'Sender not allowed',

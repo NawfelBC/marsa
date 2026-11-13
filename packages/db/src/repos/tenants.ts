@@ -221,6 +221,15 @@ export async function demoClockOffsetMs(scope: TenantDb): Promise<number | null>
   return last ? anchorNow(last.anchor).getTime() - last.at.getTime() : null;
 }
 
+/**
+ * When the demo clock was last set (seed, "Make it today", "Advance time"), in real time; null outside
+ * demo tenants. Live and Home count the crew's real-time rows since then as "today" (B282).
+ */
+export async function demoClockSetAt(scope: TenantDb): Promise<Date | null> {
+  const last = await demoAnchorRow(scope, [...DATA_ANCHORS, 'demo.advanced']);
+  return last?.at ?? null;
+}
+
 /** The rows that say where the demo data's "now" is: the seed and "Make it today" (09 §3.2). */
 const DATA_ANCHORS = ['demo.seeded', 'demo.shifted'];
 

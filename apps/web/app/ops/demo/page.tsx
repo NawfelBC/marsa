@@ -24,6 +24,7 @@ import { Mail, MessageCircle } from 'lucide-react';
 import type { Metadata } from 'next';
 import { isOfflineDemo } from '@/lib/ai';
 import { clock, db, env } from '@/lib/server';
+import { REASONS } from '../_components/forwarding-card';
 import { OfflineBadge, OpsHead } from '../_components/ops-head';
 import { ViewAsButton } from '../_components/view-as-button';
 import { opsContext, type SearchParams } from '../_lib/context';
@@ -74,7 +75,12 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
   ]);
   const outbox = await messagesRepo.outbox(scope, OUTBOX_SHOWN, controls.outboxClearedAt);
   const forwarding = await forwardingRepo.settingsView(scope);
-  const inbox = forwarding ? await forwardingRepo.demoInbox(op, forwarding.address) : null;
+  const [inbox, refused] = forwarding
+    ? await Promise.all([
+        forwardingRepo.demoInbox(op, forwarding.address),
+        forwardingRepo.recentRejectionsFor(op, forwarding.address, 5),
+      ])
+    : [null, []];
   const isCanonical = canonical?.id === listed.id;
   const now = await tenantsRepo.businessNow(scope, realNow, env().APP_NOW);
   const offline = isOfflineDemo(tenant);
@@ -178,6 +184,21 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
                       ) || 'nobody'}
                       .
                     </span>
+                  </div>
+                </div>
+                <div className="ctl">
+                  <div>
+                    <b>Refused recently</b>
+                    {refused.length === 0 ? (
+                      <span className="d">Nobody was refused.</span>
+                    ) : (
+                      refused.map((r) => (
+                        <span key={`${r.createdAt.toISOString()}-${r.fromAddress ?? ''}`} className="d">
+                          {r.fromAddress ?? 'Unknown sender'} · {REASONS[r.reason] ?? r.reason}
+                          {r.subject ? ` · ${r.subject}` : ''} · {opsShort(r.createdAt, realNow)}
+                        </span>
+                      ))
+                    )}
                   </div>
                 </div>
                 <div className="ctl">

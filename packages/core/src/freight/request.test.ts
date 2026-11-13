@@ -146,10 +146,22 @@ describe('prepareRequest (02 §3.6 steps 3–5)', () => {
         pieces: null,
         containers: [{ type: '40HC', count: 2 }],
       },
-      ctx,
+      { ...ctx, requestText: '2 x 40HC, 24 tons per container' },
     );
     expect(perBox.missing).toEqual([]);
     expect(perBox.request!.grossKg).toBe(48_000);
+    // Per carton, not per container: the customer is still asked for the number of pieces.
+    const perCarton = prepareRequest(
+      {
+        ...fcl,
+        grossWeight: 12,
+        grossWeightIsPerPiece: true,
+        pieces: null,
+        containers: [{ type: '40HC', count: 1 }],
+      },
+      { ...ctx, requestText: '1x40HC, cartons TBC, 12 kg per carton' },
+    );
+    expect(perCarton.missing.map((m) => m.field)).toEqual(['number of pieces']);
     expect(prepareRequest({ ...fcl, containers: [] }, ctx).missing.map((m) => m.field)).toEqual([
       'container type and number',
     ]);

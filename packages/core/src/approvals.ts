@@ -19,6 +19,9 @@ export function requiredRoleFor(input: LimitInput, rules: Rules): ClientRole {
   const { limits } = rules.approvals;
   let required: ClientRole = 'staff';
   if (input.kind === 'submit_tender') required = limits.submit_tender.requiredRole;
+  // B281: an imported sheet prices every later quote on its lanes, as Settings › Rate sheets does: a
+  // manager or the owner decides it, never staff.
+  if (input.kind === 'import_rate_sheet') required = 'manager';
   if (
     input.kind === 'send_quote' ||
     input.kind === 'post_supplier_invoice' ||

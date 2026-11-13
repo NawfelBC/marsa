@@ -288,7 +288,9 @@ export async function coverageEmails(): Promise<InboxEmail[]> {
     ],
   });
   return SPECS.map((s, i) => {
-    const [fromName, fromAddress] = s.from ?? PEOPLE[i % PEOPLE.length]!;
+    const [fromName, base] = s.from ?? PEOPLE[i % PEOPLE.length]!;
+    // One address per request (a guest may send five an hour): the room, not one person.
+    const fromAddress = base.replace('@', `+${s.key.replace(/[^a-z0-9]/g, '')}@`);
     const attachments =
       s.key === 'att-01'
         ? [{ filename: 'RFQ-SMS-1182.pdf', contentType: 'application/pdf', bytes: pdf }]

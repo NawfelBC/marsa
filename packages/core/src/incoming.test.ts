@@ -224,6 +224,11 @@ describe('incomingCard: the result', () => {
       },
     },
     {
+      name: 'pricing’s note on a quote waiting for suppliers is not a hand-over',
+      over: { quote: quote({ status: 'needs_rates', handedToPersonReason: 'No rate for this lane' }) },
+      want: { tone: 'working', label: 'Finding suppliers to ask' },
+    },
+    {
       name: 'a rate sheet to import',
       over: {
         message: msg({ classification: 'document_submission' }),

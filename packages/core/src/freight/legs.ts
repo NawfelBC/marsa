@@ -68,7 +68,10 @@ export function neededLegs(s: LegScope): Leg[] {
     legs = s.direction === 'export' ? seller : ALL.filter((l) => !seller.includes(l));
     // Delivery to a door only when the cargo goes to one; a D-term to a port ends at the port.
     if (!doorAtDestination(s.serviceScope)) legs = legs.filter((l) => l !== 'destination_delivery');
-    // An exporter asking for EXW still wants something priced: the main freight, as without a term.
+    // An exporter asking a forwarder for a rate wants the freight priced, whatever the term says the buyer
+    // pays: EXW gives the main freight; FOB or FCA give their origin work and the main freight (B282).
+    if (s.direction === 'export' && !legs.includes('main')) legs = [...legs, 'main'];
+    // Nothing left to quote (an import DDP): the freight, to be safe.
     if (legs.length === 0) legs = ['main'];
   } else {
     legs = ['main'];
