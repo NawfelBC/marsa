@@ -1,0 +1,39 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "f1ba99e0981da89e7334d0d0f4460c73809254105c5cafa6888cdf07d7edcaf1",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Hassan Al Majid\",\"name\":\"Al Majid Trading\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"dimensions of each piece\",\"why\":\"the price depends on the volume\"}],\"originalMessageExcerpt\":\"Can you quote air freight Dubai to Mumbai for 350 kg of garments?\",\"origina",
+  "response": {
+    "data": {
+      "subject": "Re: Garments to Mumbai",
+      "body": "Dear Hassan Al Majid,\n\nThank you for your request. We understand you would like a quote for air freight from Dubai to Mumbai for 350 kg of garments.\n\nTo provide the price, please send us the dimensions of each piece.\n\nWe will send the price as soon as we receive these details.\n\nBest regards,\nBahar Freight Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Garments to Mumbai\",\n  \"body\": \"Dear Hassan Al Majid,\\n\\nThank you for your request. We understand you would like a quote for air freight from Dubai to Mumbai for 350 kg of garments.\\n\\nTo provide the price, please send us the dimensions of each piece.\\n\\nWe will send the price as soon as we receive these details.\\n\\nBest regards,\\nBahar Freight Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 648,
+    "outputTokens": 110
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-13T23:59:19.025Z",
+  "latencyMs": 890,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Hassan Al Majid",
+      "name": "Al Majid Trading"
+    },
+    "language": "en",
+    "missingInfo": [
+      {
+        "field": "dimensions of each piece",
+        "why": "the price depends on the volume"
+      }
+    ],
+    "originalMessageExcerpt": "Can you quote air freight Dubai to Mumbai for 350 kg of garments?",
+    "originalSubject": "Garments to Mumbai",
+    "requestSummary": "air freight from Dubai to Mumbai",
+    "signature": "Bahar Freight Services"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "7e865b87dcd321431130fa2f01dde162824c81b39725f12dd67b34832d90e14b",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Lina Haddad\",\"name\":\"Arabian Building Supplies\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"UN number\",\"why\":\"carriers accept dangerous goods by UN number\"},{\"field\":\"DG class\",\"why\":\"the class decides which carriers and vessels can take it\"}],\"originalMes",
+  "response": {
+    "data": {
+      "subject": "Re: RFQ paint to Rotterdam",
+      "body": "Dear Lina Haddad,\n\nThank you for your request. We understand you need sea freight, FCL from Jebel Ali to Rotterdam.\nTo proceed, please provide:\n- UN number\n- DG class\n\nWe will send the price as soon as we receive these details.\n\nBest regards,\nArwa Logistics",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: RFQ paint to Rotterdam\",\n  \"body\": \"Dear Lina Haddad,\\n\\nThank you for your request. We understand you need sea freight, FCL from Jebel Ali to Rotterdam.\\nTo proceed, please provide:\\n- UN number\\n- DG class\\n\\nWe will send the price as soon as we receive these details.\\n\\nBest regards,\\nArwa Logistics\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 700,
+    "outputTokens": 103
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-13T23:59:34.918Z",
+  "latencyMs": 1537,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Lina Haddad",
+      "name": "Arabian Building Supplies"
+    },
+    "language": "en",
+    "missingInfo": [
+      {
+        "field": "UN number",
+        "why": "carriers accept dangerous goods by UN number"
+      },
+      {
+        "field": "DG class",
+        "why": "the class decides which carriers and vessels can take it"
+      }
+    ],
+    "originalMessageExcerpt": "Please quote 1 x 20ft flammable paint, 16,000 kg, Jebel Ali to Rotterdam, CFR, ready next Monday.",
+    "originalSubject": "RFQ paint to Rotterdam",
+    "requestSummary": "sea freight, FCL from Jebel Ali to Rotterdam",
+    "signature": "Arwa Logistics"
+  }
+}
