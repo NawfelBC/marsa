@@ -2327,3 +2327,46 @@ extended, not duplicated. Decisions B251+.
   lane is priced from them (`ratesForLane` reads active sheets). Internal only: nothing leaves the building.
   All tenants, not only the demo: an approval, never an automatic import; a pilot that does not want it
   rejects it. To reverse: remove the `ratesheet.propose` send in `documents.ts` (the approval kind can stay).
+- **B282 (2026-11-14, coverage of the live demo inbox, and the review).** Forty realistic requests
+  (`apps/worker/src/scripts/coverage-set.ts`: air, sea FCL and LCL, road; import, export, cross-trade; DG,
+  reefer; Arabic; messy and WhatsApp-style; attachment-only; multi-route; fictional names) are sent as guests
+  through the real worker with live Gemini (`pnpm --filter @marsa/worker inbox-coverage`, report in
+  `docs/coverage/`). What the runs found, and what changed:
+  - **Pricing gaps (fixed in code):** a weight "per container" on FCL is per container (only when the
+    request says so; "12 kg per carton" still asks for the piece count); UAE districts and free zones (Al
+    Quoz, DIP, JAFZA, Deira, Mussafah, KIZAD, SAIF Zone…) are priced from their city's airport, port or
+    truck point; a truck goes door to door, so road jobs have no separate delivery leg (it took every
+    trucker and left the truck itself unpriced) and their origin leg is export customs; an exporter asking
+    for a rate under FOB or FCA gets the freight quoted too (as EXW already did); the customer question names
+    the mode in words, never "sea_fcl"; a "rate reply" nobody asked for (no `[RR-n]` request) has its files
+    identified, so a rate sheet in it is offered for import.
+  - **Seed (fictional, B92, names sorted after the first 20 suppliers per B275):** two partners each for
+    Qatar (Wakrah Freight Services, Zubarah Customs & Logistics), the US (Westbrook Air Logistics, Yorkline
+    Cargo USA), KSA trucking (Wadi Fatima Haulage, Yamamah Road Carriers), Pakistan (Westwharf Shipping
+    Agency, Zamzama Cargo Agencies), Egypt (Zamalek Freight Agency, Wadi Nile Cargo) and South Africa
+    (Umhlanga Freight Partners, Umgeni Logistics), in `PROCUREMENT_SUPPLIERS` (not invoicing suppliers, so
+    seeded invoices do not change); three sheets: Blue Harbour LCL (12 lanes incl. Khalifa Port and the
+    Shanghai, Ningbo and Nhava Sheva imports), Meridian FCL ex Khalifa Port (5 lanes), Hatta Ridge trucking
+    (Sharjah, Abu Dhabi, KSA return loads). None is a lane of the scenarios (Jebel Ali → Rotterdam sea,
+    Shanghai → Dubai air) or of the Al Fajr tender (FCL into Jebel Ali and Khalifa Port); `seed:verify`
+    stays green.
+  - **Robustness:** a Gemini call is given up at its deadline whatever the SDK does (`withDeadline`); reading
+    and pricing run three at a time (`concurrency` in the job registry, pg-boss `localConcurrency`; sends stay
+    de-duplicated per message), so a room full of guests is not served in single file.
+  - **Left as designed (counted as "asked the customer", not as priced):** dangerous goods and temperature-
+    controlled cargo ask once for the ready date and incoterm before suppliers are asked (B257); a request
+    with no weight or no volume asks for it.
+  - Two overnight runs "stalled" for 15 minutes: the Mac's maintenance sleep with the lid closed (pmset log),
+    not the code. Long runs go under `caffeinate -ims`.
+  - **Review (independent reviewer, 13 findings, all fixed):** the approval queue keeps the open draft when
+    it refreshes (it moves to that draft's own address first, desktop only); `import_rate_sheet` needs a
+    manager or the owner; AI-read rows carry only a checked price on a checked lane (origin and destination
+    quotes in the sheet), never surcharges or a minimum charge, and the approval lists every row with every
+    band; a part-way import is finished on retry (per file and mode; a half-made sheet is set aside); "today"
+    ahead of real time adds only rows since the clock was moved (`demoClockSetAt`); a guest may send five an
+    hour (`DEMO_GUEST_PER_SENDER_HOURLY`, by the database's clock) besides the alias's 30; refused emails to
+    the demo address are listed on /ops/demo and forgotten by "Reset demo"; the operator's extra senders
+    unwrap colleagues' forwards; Incoming lists the real day (no "408 h ago"), the desktop and phone boards
+    share one request and never show an older answer; the card's open/close answer is the last action's.
+  - To reverse a seed addition: remove the entries from `PROCUREMENT_SUPPLIERS` and `DEMO_RATE_SHEETS`
+    (and their test counts).
