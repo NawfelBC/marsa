@@ -117,6 +117,15 @@ export const JOBS = {
     expireInSeconds: 300,
     crewRoleKey: 'operations_coordinator',
   },
+  // B281: a rate sheet that arrived by email, read and offered as "Import this rate sheet?" (an AI outage
+  // retries like document.extract).
+  'ratesheet.propose': {
+    retryLimit: 5,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    crewRoleKey: 'pricing_officer',
+  },
   // The free-time watch: demurrage and detention clocks, alerts at 3, 1 and 0 days (hourly, every tenant).
   'tracking.free_time_scan': {
     retryLimit: 2,

@@ -4799,6 +4799,59 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.pricingRepo.getRateSheet(b.scope, id)).toBeNull();
       expect((await repos.pricingRepo.getRateSheet(a.scope, id))?.name).toBe('A get sheet');
     },
+    importEmailedSheets: async () => {
+      const [file] = await unwrap(db)
+        .insert(files)
+        .values({
+          tenantId: a.id,
+          storageKey: `a/${newTraceId()}.xlsx`,
+          filename: 'A rates.xlsx',
+          mimeType: 'application/octet-stream',
+          sizeBytes: 1,
+          sha256: newTraceId(),
+          source: 'email_attachment',
+        })
+        .returning({ id: files.id });
+      const sheets = [
+        {
+          name: 'B sheet',
+          mode: 'air' as const,
+          currency: 'USD',
+          validFrom: '2026-11-01',
+          validTo: '2026-12-31',
+          lanes: 1,
+          rates: [
+            {
+              originCode: 'AEDXB',
+              destinationCode: 'DEFRA',
+              viaCode: null,
+              carrierName: null,
+              service: 'direct',
+              routing: null,
+              transitDays: null,
+              unit: 'per_kg' as const,
+              breaks: [{ minQty: 0, priceMinor: 420 }],
+              minChargeMinor: null,
+              currency: 'USD',
+              surcharges: [],
+              validFrom: '2026-11-01',
+              validTo: '2026-12-31',
+            },
+          ],
+        },
+      ];
+      // B cannot attach its sheet to A's file.
+      expect(
+        await dbErrorText(
+          repos.pricingRepo.importEmailedSheets(b.scope, { fileId: file!.id, uploadedBy: null, sheets }),
+        ),
+      ).toMatch(/tenant|foreign key|violat/i);
+      const [aSheets] = await unwrap(db)
+        .select({ n: sql<number>`count(*)::int` })
+        .from(rateSheets)
+        .where(eq(rateSheets.fileId, file!.id));
+      expect(aSheets!.n).toBe(0);
+    },
     createRateSheet: async () => {
       const [carrier] = await unwrap(db)
         .insert(organizations)

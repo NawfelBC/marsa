@@ -72,7 +72,7 @@ const plain = <T>(value: T | null, confidence: number) => ({
 });
 
 /** The model's observation in core's shape: evidence on the fields that carry it, the rest plain. */
-function toExtracted(o: Extracted['observations'][number]): ExtractedObservation {
+export function toExtracted(o: Extracted['observations'][number]): ExtractedObservation {
   return {
     kind: o.kind,
     mode: plain(o.mode, o.confidence),
@@ -110,7 +110,7 @@ function modeOfMapping(mapping: ColumnMapping): Mode | null {
  * each parsed row is an observation code read itself (confidence 1). Only a mapping with a currency column
  * is used: without one the sheet's currency would be a guess, and the AI reads the sheet instead.
  */
-async function sheetObservations(
+export async function sheetObservations(
   deps: ObserveDeps,
   file: { id: string; filename: string; storageKey: string },
   observedOn: string,

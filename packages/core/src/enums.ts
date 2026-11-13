@@ -228,6 +228,8 @@ export const APPROVAL_KINDS = [
   'bill_unbilled_cost',
   'submit_tender',
   'link_message',
+  // B281: a rate sheet that arrived by email, imported for pricing once a person approves (internal).
+  'import_rate_sheet',
 ] as const;
 export type ApprovalKind = (typeof APPROVAL_KINDS)[number];
 export const APPROVAL_PRIORITIES = ['urgent', 'high', 'normal', 'low'] as const;

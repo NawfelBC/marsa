@@ -12,6 +12,7 @@ export async function getFile(scope: TenantDb, id: string) {
       mimeType: files.mimeType,
       sizeBytes: files.sizeBytes,
       source: files.source,
+      messageId: files.messageId,
       docType: documents.docType,
     })
     .from(files)

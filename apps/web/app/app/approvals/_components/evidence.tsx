@@ -329,6 +329,86 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
       </Section>
     );
   }
+  // B281: the rows exactly as they will be imported, each price as written in the sheet where read.
+  if (approval.kind === 'import_rate_sheet') {
+    const p = approval.payload as {
+      sheets?: Array<{
+        name: string;
+        mode: string;
+        validTo: string;
+        rates: Array<{
+          originCode: string;
+          destinationCode: string;
+          viaCode: string | null;
+          unit: string;
+          breaks: Array<{ priceMinor: number }>;
+          currency: string;
+          validTo: string;
+          carrierName: string | null;
+        }>;
+      }>;
+    };
+    const e = (approval.evidence.emailedSheet ?? {}) as {
+      readBy?: string;
+      quotes?: Array<{ lane: string; quote: string }>;
+      skipped?: Record<string, number>;
+      truncated?: number;
+    };
+    const left =
+      Object.values(e.skipped ?? {}).reduce((n, v) => n + v, 0) +
+      (typeof e.truncated === 'number' ? e.truncated : 0);
+    const UNIT: Record<string, string> = {
+      per_kg: '/ kg',
+      per_cbm: '/ cbm',
+      per_wm: '/ W/M',
+      per_20: "/ 20'",
+      per_40: "/ 40'",
+      per_40hc: '/ 40HC',
+      per_shipment: '/ shipment',
+    };
+    return (
+      <>
+        {(p.sheets ?? []).map((sheet) => (
+          <Section key={sheet.name} title={`${sheet.name} · ${sheet.rates.length} rates`} level="h3">
+            <Panel>
+              <DataTable
+                caption={`Rates to import from ${sheet.name}`}
+                rows={sheet.rates.slice(0, 40).map((r, i) => ({ ...r, i }))}
+                rowKey={(r) => String(r.i)}
+                columns={[
+                  {
+                    key: 'lane',
+                    header: 'Lane',
+                    render: (r) =>
+                      `${r.originCode} → ${r.destinationCode}${r.viaCode ? ` via ${r.viaCode}` : ''}`,
+                  },
+                  {
+                    key: 'price',
+                    header: 'Price',
+                    align: 'right',
+                    render: (r) =>
+                      `${r.breaks[0] ? formatMoney(r.breaks[0].priceMinor, r.currency) : '—'} ${UNIT[r.unit] ?? ''}`,
+                  },
+                  { key: 'to', header: 'Valid to', hideNarrow: true, render: (r) => r.validTo },
+                ]}
+              />
+            </Panel>
+            {sheet.rates.length > 40 ? (
+              <span className="meta">And {sheet.rates.length - 40} more rows, imported with these.</span>
+            ) : null}
+          </Section>
+        ))}
+        <span className="meta">
+          {e.readBy === 'mapping'
+            ? 'Read by the saved column mapping.'
+            : 'Read by the AI from the sheet; each price was checked against the text it quotes.'}
+          {left > 0
+            ? ` ${left} rows were left out (no known lane, low confidence, expired or over the limit).`
+            : ''}
+        </span>
+      </>
+    );
+  }
   if (approval.kind === 'post_supplier_invoice') {
     return (
       <Section

@@ -39,6 +39,7 @@ const KIND_WORD: Record<string, string> = {
   bill_unbilled_cost: 'Billing',
   submit_tender: 'Tender',
   link_message: 'Email to file',
+  import_rate_sheet: 'Rate sheet',
 };
 
 const PRIMARY: Partial<Record<string, string>> = {
@@ -46,6 +47,7 @@ const PRIMARY: Partial<Record<string, string>> = {
   post_supplier_invoice: 'Approve & post',
   bill_unbilled_cost: 'Approve & bill',
   link_message: 'Link email',
+  import_rate_sheet: 'Approve & import',
   submit_tender: 'Approve & submit',
 };
 

@@ -1,0 +1,2 @@
+ALTER TABLE "approvals" DROP CONSTRAINT "approvals_kind_check";--> statement-breakpoint
+ALTER TABLE "approvals" ADD CONSTRAINT "approvals_kind_check" CHECK ("approvals"."kind" in ('send_quote', 'send_email', 'send_whatsapp', 'send_chase', 'send_followup', 'send_payment_reminder', 'send_rate_requests', 'post_supplier_invoice', 'resolve_mismatch', 'bill_unbilled_cost', 'submit_tender', 'link_message', 'import_rate_sheet'));

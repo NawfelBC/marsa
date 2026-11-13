@@ -23,6 +23,7 @@ import {
   forTenant,
   inboxRepo,
   messagesRepo,
+  pricingRepo,
   quotesRepo,
   systemContext,
   tenantsRepo,
@@ -331,6 +332,20 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         if (!linked) throw new PermanentFailure('The email or the shipment no longer exists');
         result = { linked: chosen };
         summary = `Linked the email as approved in “${approval.title}”`;
+      } else if (approval.kind === 'import_rate_sheet') {
+        // B281: internal only; the rows are exactly those shown in the approval (read by code or checked
+        // against the sheet's own text). Pricing uses them from the next request on.
+        const parsed = parsePayload('import_rate_sheet', approval.payload);
+        if (!parsed.ok) throw new PermanentFailure('The rate sheet in this approval is not valid any more');
+        const done = await pricingRepo.importEmailedSheets(scope, {
+          fileId: parsed.payload.fileId,
+          uploadedBy: approval.decidedBy ?? null,
+          sheets: parsed.payload.sheets,
+        });
+        result = { sheetIds: done.sheetIds, rates: done.rates, already: done.already };
+        summary = done.already
+          ? `${parsed.payload.filename} was already imported`
+          : `Imported ${done.rates} rates from ${parsed.payload.filename}`;
       } else if (approval.kind === 'post_supplier_invoice') {
         const parsed = parsePayload('post_supplier_invoice', approval.payload);
         if (!parsed.ok) throw new PermanentFailure('The approved invoices are not valid any more');

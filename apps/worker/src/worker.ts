@@ -77,6 +77,7 @@ import {
 } from './jobs/rate-memory';
 import { REQUIREMENTS_JOB, requirementsScanJob } from './jobs/requirements';
 import { FREE_TIME_JOB, freeTimeScanJob, TRACKING_READ_JOB, trackingReadJob } from './jobs/tracking';
+import { EMAILED_SHEET_JOB, emailedSheetJob } from './jobs/emailed-sheet';
 import { REPORTS_JOB, reportsJob } from './jobs/reports';
 import { PRICE_JOB, priceQuoteJob, REDRAFT_JOB, redraftForRuleJob } from './jobs/quotes';
 import {
@@ -406,6 +407,12 @@ export function createWorker(options: WorkerOptions): Worker {
           runner,
           { retryLimit: JOBS[EXTRACT_JOB].retryLimit },
           documentExtractJob({ ...documents, retryLimit: JOBS[EXTRACT_JOB].retryLimit }),
+        );
+        handlers[EMAILED_SHEET_JOB] = wrapHandler(
+          EMAILED_SHEET_JOB,
+          runner,
+          { retryLimit: JOBS[EMAILED_SHEET_JOB].retryLimit },
+          emailedSheetJob(documents),
         );
         handlers[CHECK_JOB] = wrapHandler(
           CHECK_JOB,

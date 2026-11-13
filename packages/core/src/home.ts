@@ -355,6 +355,7 @@ const FINISHED_VERB: Record<TaskKind, string> = {
   'milestone.record': 'recorded',
   'free_time.check': 'checked free time on',
   'delay.warn': 'drafted a delay warning for',
+  'ratesheet.read': 'read',
 };
 
 // Titles that open with a plain noun read lower-case after the verb; refs and names keep their case.

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { APPROVAL_PRIORITIES, type ApprovalKind, type ApprovalPriority } from './enums';
+import { APPROVAL_PRIORITIES, MODES, RATE_UNITS, type ApprovalKind, type ApprovalPriority } from './enums';
 import type { Rules } from './rules';
 
 // What each approval kind carries (05 approvals.payload, 02 §2.5.2): one zod schema per kind, the
@@ -8,6 +8,41 @@ import type { Rules } from './rules';
 // totals) live in their own records (quotes, invoices), never in an editable draft.
 
 const uuid = z.uuid();
+
+/** One rate row of an emailed sheet (B281): the shape the rate-sheet import stores, read by code. */
+const EmailedRate = z.strictObject({
+  originCode: z.string().regex(/^[A-Z]{5}$/),
+  destinationCode: z.string().regex(/^[A-Z]{5}$/),
+  viaCode: z
+    .string()
+    .regex(/^[A-Z]{5}$/)
+    .nullable(),
+  carrierName: z.string().max(200).nullable(),
+  service: z.string().max(60),
+  routing: z.string().max(200).nullable(),
+  transitDays: z.number().int().min(0).max(365).nullable(),
+  unit: z.enum(RATE_UNITS),
+  breaks: z
+    .array(z.strictObject({ minQty: z.number().min(0), priceMinor: z.number().int().positive() }))
+    .min(1)
+    .max(20),
+  minChargeMinor: z.number().int().min(0).nullable(),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  surcharges: z
+    .array(
+      z.strictObject({
+        code: z.string().max(40),
+        name: z.string().max(120),
+        basis: z.enum(['per_kg', 'per_cbm', 'per_wm', 'per_container', 'per_shipment', 'percent_of_freight']),
+        amountMinor: z.number().int(),
+        percent: z.number().optional(),
+        currency: z.string().regex(/^[A-Z]{3}$/),
+      }),
+    )
+    .max(30),
+  validFrom: z.iso.date(),
+  validTo: z.iso.date(),
+});
 
 export const Recipient = z.strictObject({
   email: z.email(),
@@ -125,6 +160,26 @@ export const PAYLOAD_SCHEMAS = {
     messageId: uuid,
     candidateShipmentIds: z.array(uuid).max(10),
     chosenShipmentId: uuid.nullable().default(null),
+  }),
+  /** A rate sheet that arrived by email (B281): imported as these code-read rows once approved. */
+  import_rate_sheet: z.strictObject({
+    messageId: uuid,
+    fileId: uuid,
+    filename: z.string().min(1).max(255),
+    sheets: z
+      .array(
+        z.strictObject({
+          name: z.string().trim().min(1).max(120),
+          mode: z.enum(MODES),
+          currency: z.string().regex(/^[A-Z]{3}$/),
+          validFrom: z.iso.date(),
+          validTo: z.iso.date(),
+          lanes: z.number().int().min(1),
+          rates: z.array(EmailedRate).min(1).max(500),
+        }),
+      )
+      .min(1)
+      .max(4),
   }),
 } as const satisfies Record<ApprovalKind, z.ZodType>;
 

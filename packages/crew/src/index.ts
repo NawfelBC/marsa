@@ -61,6 +61,11 @@ export {
   type PricingOutcome,
 } from './pricing-officer/price-quote';
 export { priceFromPartnerRates } from './pricing-officer/partner-rates';
+export {
+  proposeEmailedSheet,
+  type EmailedSheetDeps,
+  type EmailedSheetOutcome,
+} from './pricing-officer/emailed-sheet';
 export { redraftForRule, type RedraftOutcome } from './pricing-officer/redraft';
 export {
   requestRates,

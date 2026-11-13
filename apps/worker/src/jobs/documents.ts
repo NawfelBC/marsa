@@ -98,6 +98,13 @@ export function documentExtractJob(deps: DocumentJobDeps) {
           { documentId: d.id, tenantId: data.tenantId, traceId: data.traceId, parentJobId: job.id },
           {},
         );
+    // B281: a rate sheet sent by email is offered to a person for import (Pricing Officer).
+    if (outcome.kind === 'extracted' && outcome.documents.some((d) => d.docType === 'rate_sheet'))
+      await deps.send(
+        'ratesheet.propose',
+        { fileId: data.fileId, tenantId: data.tenantId, traceId: data.traceId, parentJobId: job.id },
+        { singletonKey: `ratesheet:${data.fileId}`, singletonSeconds: 600 },
+      );
     const shipmentIds = 'shipmentIds' in outcome ? outcome.shipmentIds : [];
     for (const shipmentId of shipmentIds) {
       // The queue keeps one waiting and one running check per shipment (stately): files of one email that

@@ -1,6 +1,7 @@
-import type { LocalCharge, MarginRule, RateRow, RateUnit } from '@marsa/core/freight';
+import type { LocalCharge, MarginRule, ParsedRate, RateRow, RateUnit } from '@marsa/core/freight';
 import type { Mode } from '@marsa/core/enums';
 import { and, asc, count, desc, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
+import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   localCharges,
@@ -647,4 +648,85 @@ export async function deleteMarginRule(scope: TenantDb, id: string): Promise<boo
     .where(tenantWhere(scope, marginRules.tenantId, eq(marginRules.id, id)))
     .returning({ id: marginRules.id });
   return rows.length > 0;
+}
+
+/**
+ * A rate sheet that arrived by email, approved by a person (B281): each sheet of the approved payload is
+ * created and activated with exactly the rows shown in the approval, then audited. Safe to run twice: a
+ * file already imported is not imported again (the executor may retry).
+ */
+export async function importEmailedSheets(
+  scope: TenantDb,
+  input: {
+    fileId: string;
+    uploadedBy: string | null;
+    sheets: Array<{
+      name: string;
+      mode: Mode;
+      currency: string;
+      validFrom: string;
+      validTo: string;
+      lanes: number;
+      rates: ParsedRate[];
+    }>;
+  },
+): Promise<{ sheetIds: string[]; rates: number; already: boolean }> {
+  const existing = await unwrap(scope)
+    .select({ id: rateSheets.id })
+    .from(rateSheets)
+    .where(
+      tenantWhere(
+        scope,
+        rateSheets.tenantId,
+        eq(rateSheets.fileId, input.fileId),
+        inArray(rateSheets.status, ['active', 'expired']),
+      ),
+    );
+  if (existing.length > 0) return { sheetIds: existing.map((s) => s.id), rates: 0, already: true };
+  const sheetIds: string[] = [];
+  let total = 0;
+  for (const sheet of input.sheets) {
+    const sheetId = await createRateSheet(scope, {
+      name: sheet.name,
+      carrierId: null,
+      mode: sheet.mode,
+      currency: sheet.currency,
+      validFrom: sheet.validFrom,
+      validTo: sheet.validTo,
+      fileId: input.fileId,
+      uploadedBy: input.uploadedBy,
+    });
+    await activateRateSheet(scope, sheetId, {
+      rates: sheet.rates.map((r) => ({
+        originCode: r.originCode,
+        destinationCode: r.destinationCode,
+        viaCode: r.viaCode,
+        carrierId: null,
+        service: r.service,
+        routing: r.routing,
+        transitDays: r.transitDays,
+        unit: r.unit,
+        breaks: r.breaks,
+        minChargeMinor: r.minChargeMinor,
+        currency: r.currency,
+        surcharges: r.surcharges,
+        validFrom: r.validFrom,
+        validTo: r.validTo,
+        notes: r.carrierName ? `Quoted by ${r.carrierName}` : null,
+      })),
+      errors: [],
+      routeCount: sheet.lanes,
+      mappingTemplateId: null,
+    });
+    await writeAudit(scope, {
+      action: 'rate_sheet.imported',
+      summary: `Imported ${sheet.name} from an email: ${sheet.rates.length} rates on ${sheet.lanes} lanes`,
+      subjectType: 'rate_sheet',
+      subjectId: sheetId,
+      details: { fileId: input.fileId, fromEmail: true },
+    });
+    sheetIds.push(sheetId);
+    total += sheet.rates.length;
+  }
+  return { sheetIds, rates: total, already: false };
 }

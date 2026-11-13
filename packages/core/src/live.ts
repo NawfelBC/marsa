@@ -150,6 +150,8 @@ export const TASK_PLANS = {
   'milestone.record': 3,
   'free_time.check': 3,
   'delay.warn': 3,
+  // B281: an emailed rate sheet read and offered for import.
+  'ratesheet.read': 3,
 } as const satisfies Record<string, number>;
 export type TaskKind = keyof typeof TASK_PLANS;
 
