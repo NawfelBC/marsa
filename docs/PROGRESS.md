@@ -31,13 +31,15 @@ Plan (tasks → files → tests):
 10. [x] `docs/DEMO-LIVE-INBOX.md` + `pnpm demo:inbox-check` (fake mailbox, end to end).
 11. [ ] Review ritual; PROGRESS/DECISIONS; Needs Nawfel (deploy steps).
 
-State (2026-11-14): tasks 1–6, 8, 10 committed with unit and integration tests (core demo-inbox 26,
-incoming 21, emailed-sheet 19, metrics; worker `demo-inbox.int.test.ts` 9; crew `emailed-sheet.int.test.ts`
-4; db tenancy incl. every new function, the reset keeps the inbox, migration 0039 test reverses 0042 and
-0041 first). `pnpm demo:inbox-check` passes offline (guest email → priced draft AED 3,276 in 8 s).
-Decisions B280, B281 written; runbook `docs/DEMO-LIVE-INBOX.md`; e2e `live-inbox.spec.ts` written, not yet
-run. Next concrete step: task 7 (coverage run with live AI: `pnpm --filter @marsa/worker inbox-coverage`),
-then e2e, demo:check, seed:verify, review ritual.
+State (2026-11-14, night): tasks 1–6, 8, 10 done and committed; e2e `live-inbox.spec.ts` 6/6 (1440 and
+390). Rate sheet by email verified live end to end (`pnpm --filter @marsa/worker inbox-rate-sheet`: sheet
+offered → approved → imported 2 rates → next request Jebel Ali → Salalah priced AED 6,612 in 30 s).
+Coverage (task 7) runs found and fixed: FCL per-container weight, UAE districts, road legs (the truck
+delivers), unsolicited "rate reply" sheets, a stalled Gemini call (deadline), single-file pricing
+(concurrency 3), plus 12 partners and 3 rate sheets (B282). Two runs "stalled" for 15 min: the Mac's
+maintenance sleep (pmset log), not the code; runs now go under `caffeinate -i`. In flight: coverage run 4,
+`demo:check` re-run (scenario 10 timed out overnight, likely the same sleep), independent review.
+Next concrete step: read coverage 4 and demo:check 2; fix review findings; B282 in DECISIONS; Needs Nawfel.
 
 ## Per-leg supplier contacts (started 2026-11-06, decisions B271–B279)
 

@@ -15,7 +15,8 @@
     "shadow-run:check": "tsx --env-file-if-exists=../../.env src/scripts/shadow-check.ts",
     "export:prepare": "tsx src/scripts/export-prepare.ts",
     "inbox-check": "tsx --env-file-if-exists=../../.env src/scripts/inbox-check.ts",
-    "inbox-coverage": "tsx --env-file-if-exists=../../.env src/scripts/inbox-coverage.ts"
+    "inbox-coverage": "tsx --env-file-if-exists=../../.env src/scripts/inbox-coverage.ts",
+    "inbox-rate-sheet": "tsx --env-file-if-exists=../../.env src/scripts/inbox-rate-sheet.ts"
   },
   "dependencies": {
     "@marsa/ai": "workspace:*",
