@@ -30,6 +30,7 @@
     "export:prepare": "pnpm --filter @marsa/worker export:prepare",
     "seed:verify": "pnpm --filter @marsa/db seed:verify",
     "demo:reset": "pnpm --filter @marsa/db seed && pnpm --filter @marsa/db seed:verify",
+    "demo:inbox-check": "pnpm --filter @marsa/worker inbox-check",
     "demo:check": "pnpm --filter @marsa/web exec tsx e2e/scenarios-prepare.ts && pnpm --filter @marsa/web exec playwright test -c playwright.scenarios.config.ts",
     "demo:screenshots": "pnpm --filter @marsa/web build && RECORD_SCREENSHOTS=1 DEMO_SCREENSHOTS=1 pnpm --filter @marsa/web exec playwright test screens kit demo-screenshots",
     "demo:local": "node scripts/demo-local.mjs",

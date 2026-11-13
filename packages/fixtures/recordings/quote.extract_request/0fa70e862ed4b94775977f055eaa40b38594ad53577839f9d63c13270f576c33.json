@@ -1,0 +1,161 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "0fa70e862ed4b94775977f055eaa40b38594ad53577839f9d63c13270f576c33",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Hello, Could you quote trucking for 2 pallets of general cargo from Jebel Ali to Riyadh? Total 640 kg, 2.4 cbm, not stackable. Ready on Thursday. Door delivery in Riyadh (Al Olaya). Thanks, Layla Haddad Haddad Trading\",\"channel\":\"email\",\"customer\":{\"name\":\"Layla H",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "road",
+        "confidence": 1,
+        "source": {
+          "quote": "trucking",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 1,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Riyadh (Al Olaya)",
+        "confidence": 1,
+        "source": {
+          "quote": "Riyadh (Al Olaya)",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "door_to_door",
+        "confidence": 0.8,
+        "source": {
+          "quote": "Door delivery in Riyadh (Al Olaya)",
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 2,
+        "confidence": 1,
+        "source": {
+          "quote": "2",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallets",
+        "confidence": 1,
+        "source": {
+          "quote": "pallets",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 640,
+        "confidence": 1,
+        "source": {
+          "quote": "640 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": 2.4,
+        "confidence": 1,
+        "source": {
+          "quote": "2.4 cbm",
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "general cargo",
+        "confidence": 1,
+        "source": {
+          "quote": "general cargo",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.9,
+        "source": {
+          "quote": "general cargo",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.7,
+        "source": {
+          "quote": "general cargo",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-29",
+        "confidence": 1,
+        "source": {
+          "quote": "Thursday",
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"road\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"trucking\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Riyadh (Al Olaya)\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Riyadh (Al Olaya)\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"door_to_door\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"Door delivery in Riyadh (Al Olaya)\",\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 2,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"2\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 640,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"640 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": 2.4,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"2.4 cbm\",\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"general cargo\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"general cargo\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"general cargo\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": \"general cargo\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-29\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Thursday\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1255,
+    "outputTokens": 846
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-13T21:36:41.339Z",
+  "latencyMs": 2569,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Hello, Could you quote trucking for 2 pallets of general cargo from Jebel Ali to Riyadh? Total 640 kg, 2.4 cbm, not stackable. Ready on Thursday. Door delivery in Riyadh (Al Olaya). Thanks, Layla Haddad Haddad Trading",
+    "channel": "email",
+    "customer": {
+      "name": "Layla Haddad",
+      "preferredLanguage": "en"
+    },
+    "from": {
+      "address": "layla.haddad@gmail.com",
+      "name": "Layla Haddad"
+    },
+    "messageDate": "{{anchor-1d}}",
+    "subject": "Quote please: 2 pallets Jebel Ali to Riyadh"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

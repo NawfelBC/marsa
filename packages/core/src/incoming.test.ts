@@ -257,6 +257,14 @@ describe('incomingCard: the result', () => {
       want: { tone: 'working', label: 'Pricing now' },
     },
     {
+      name: 'a draft quote while the Pricing Officer still works is not final',
+      over: {
+        quote: quote({ status: 'draft' }),
+        tasks: [task({}), { ...pricing, status: 'running', finishedAt: null }],
+      },
+      want: { tone: 'working', label: 'Pricing now', detail: 'Q-1201 · Jebel Ali → Riyadh' },
+    },
+    {
       name: 'a quote sent',
       over: { quote: quote({ status: 'sent' }), approvals: [approval({ status: 'executed' })] },
       want: { tone: 'ok', label: 'Quote sent' },

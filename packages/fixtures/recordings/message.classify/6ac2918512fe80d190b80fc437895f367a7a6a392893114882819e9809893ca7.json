@@ -1,0 +1,39 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "6ac2918512fe80d190b80fc437895f367a7a6a392893114882819e9809893ca7",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hello, Could you quote trucking for 2 pallets of general cargo from Jebel Ali to Riyadh? Total 640 kg, 2.4 cbm, not stackable. Ready on Thursday. Door delivery in Riyadh (Al Olaya). Thanks, Layla Haddad Haddad Trading\",\"channel\":\"email\",\"from\":{\"address\":\"layla.haddad@g",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Request for a quote for trucking 2 pallets from Jebel Ali to Riyadh.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for a quote for trucking 2 pallets from Jebel Ali to Riyadh.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1067,
+    "outputTokens": 83
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-13T21:36:38.154Z",
+  "latencyMs": 1361,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hello, Could you quote trucking for 2 pallets of general cargo from Jebel Ali to Riyadh? Total 640 kg, 2.4 cbm, not stackable. Ready on Thursday. Door delivery in Riyadh (Al Olaya). Thanks, Layla Haddad Haddad Trading",
+    "channel": "email",
+    "from": {
+      "address": "layla.haddad@gmail.com",
+      "name": "Layla Haddad"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Quote please: 2 pallets Jebel Ali to Riyadh"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -23,7 +23,12 @@ import { isHealthy, startHealthServer, type HealthState } from './health';
 import type { Env } from '@marsa/core/env';
 import { opsThresholds, type DeepPartial, type OpsThresholds } from '@marsa/core/ops/alerts';
 import { createAiRuntime } from '@marsa/ai';
-import { createNotifier, createStorage, graphTokenProvider } from '@marsa/integrations';
+import {
+  createNotifier,
+  createStorage,
+  graphTokenProvider,
+  type ForwardingMailbox,
+} from '@marsa/integrations';
 import { JOBS, queueCreatePolicy, queuePolicy, type JobDefinition, type JobName } from '@marsa/jobs';
 import type { Job } from 'pg-boss';
 import { wrapHandler, type JobPayload, type RunnerDeps } from './job-runner';
@@ -134,6 +139,11 @@ export interface WorkerOptions {
    * tests that only need the queue.
    */
   env?: Env;
+  /**
+   * The shared forwarding mailbox (B102) in place of the IMAP server: `pnpm demo:inbox-check` and the
+   * coverage run drop emails into an in-memory mailbox and let the real worker read them.
+   */
+  forwardingMailbox?: () => ForwardingMailbox;
 }
 
 export interface Worker {
@@ -351,7 +361,11 @@ export function createWorker(options: WorkerOptions): Worker {
           FORWARDING_JOB,
           runner,
           { retryLimit: JOBS[FORWARDING_JOB].retryLimit },
-          forwardingSyncJob({ ...mail, env }),
+          forwardingSyncJob({
+            ...mail,
+            env,
+            ...(options.forwardingMailbox ? { mailbox: options.forwardingMailbox } : {}),
+          }),
         );
         handlers[RENEW_JOB] = wrapHandler(
           RENEW_JOB,

@@ -252,6 +252,14 @@ function resultOf(x: {
       detail: other.title,
       href: approvalHref(other),
     };
+  // A crew member still on it: the quote's status is a step on the way (a draft before its approval).
+  if (downstream.some((t) => t.status === 'running'))
+    return {
+      tone: 'working',
+      label: quote ? 'Pricing now' : 'Working on it',
+      detail: quote ? `${quote.number}${route}` : null,
+      href: quoteHref,
+    };
   if (quote?.handedToPersonReason)
     return {
       tone: 'warn',
@@ -294,8 +302,6 @@ function resultOf(x: {
     };
   if (x.stillNew)
     return { tone: 'working', label: x.read ? 'Reading now' : 'Just arrived', detail: null, href: null };
-  if (downstream.some((t) => t.status === 'running'))
-    return { tone: 'working', label: 'Working on it', detail: null, href: null };
   if (m.status === 'needs_review')
     return { tone: 'warn', label: 'Left for a person in Inbox', detail: null, href: `/app/inbox/${m.id}` };
   if (m.status === 'ignored')
