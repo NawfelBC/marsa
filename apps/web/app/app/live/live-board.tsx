@@ -118,6 +118,7 @@ export function LiveBoard({
         setCounters((c) => ({ ...c, flaggedMinor: c.flaggedMinor + e.amountMinor }));
       return;
     }
+    if (e.type === 'inbound' || !e.roleKey) return;
     if (lanes.has(e.roleKey)) pacer.push(`lane:${e.roleKey}`, e);
   });
 

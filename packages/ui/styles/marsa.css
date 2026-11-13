@@ -13393,6 +13393,115 @@ a.hm-li:hover .x strong {
   background: var(--accent);
   animation: mk-blink 1s ease-in-out infinite;
 }
+/* Live › Incoming (B280): one card per email, its path and where it ended. */
+.lv-in-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
+  gap: var(--space-3-5);
+  align-items: start;
+}
+.lv-in-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.lv-in-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  color: var(--text-2);
+}
+.lv-in {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.lv-in.is-working .lv-ico,
+.lv-in.is-accent .lv-ico {
+  background: var(--accent-tint);
+  color: var(--accent-text);
+}
+.lv-in.is-accent {
+  box-shadow: 0 0 0 1px var(--accent-ring) inset;
+  border-color: transparent;
+}
+.lv-in-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.lv-in-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1-5) var(--space-3);
+}
+.lv-in-file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  min-width: 0;
+}
+.lv-in-file span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lv-in-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1-5);
+}
+.lv-in-res {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2-5) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--hover);
+}
+.lv-in-res .lv-lane-name > span:first-child {
+  font-weight: var(--fw-semibold);
+}
+.lv-in-res .lv-lane-name .meta {
+  white-space: normal;
+}
+.lv-in.is-ok .lv-in-res {
+  background: var(--ok-tint);
+}
+.lv-in.is-accent .lv-in-res {
+  background: var(--accent-tint);
+}
+.lv-in.is-warn .lv-in-res {
+  background: var(--warn-tint);
+}
+.lv-in.is-crit .lv-in-res {
+  background: var(--crit-tint);
+}
+.lv-in.is-crit .lv-in-res .lv-lane-name > span:first-child {
+  color: var(--crit);
+}
+.lv-in-res .lnk {
+  flex: none;
+}
+.lv-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
 @keyframes mk-blink {
   50% {
     opacity: 0.2;

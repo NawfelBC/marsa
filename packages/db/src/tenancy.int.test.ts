@@ -12,6 +12,7 @@ import {
   aiCalls,
   approvals,
   crewTasks,
+  demoInboxes,
   freeTimeAlerts,
   localCharges,
   marginRules,
@@ -2508,6 +2509,47 @@ const CASES: Record<string, Record<string, Case>> = {
           since: new Date(0),
         }),
       ).toBe(0);
+    },
+    // B280: not tenant-owned, keyed by the demo alias; written by the operator and the shared reader.
+    demoInbox: async () => {
+      expect(await repos.forwardingRepo.demoInbox(asSystem(db), `none-${newTraceId()}@x.test`)).toBeNull();
+    },
+    allDemoInboxes: async () => {
+      expect(await repos.forwardingRepo.allDemoInboxes(asSystem(db))).toBeInstanceOf(Map);
+    },
+    anyDemoInboxOpen: async () => {
+      expect(typeof (await repos.forwardingRepo.anyDemoInboxOpen(asSystem(db), new Date(0)))).toBe('boolean');
+    },
+    setDemoInboxOpen: async () => {
+      const alias = `demo-${newTraceId()}@x.test`.toLowerCase();
+      const operator = await createTestUser(db, null, { role: 'operator' });
+      const op = asOperator(db, { userId: operator.id, role: 'operator' }, newTraceId());
+      const until = new Date(Date.now() + 60_000);
+      await repos.forwardingRepo.setDemoInboxOpen(op, { tenantId: a.id, alias, until, at: new Date() });
+      expect((await repos.forwardingRepo.demoInbox(asSystem(db), alias))?.openUntil).toEqual(until);
+      await repos.forwardingRepo.noteGuestArrival(asSystem(db), alias, new Date());
+      expect((await repos.forwardingRepo.demoInbox(asSystem(db), alias))?.guestArrivals).toHaveLength(1);
+      await unwrap(db).delete(demoInboxes).where(eq(demoInboxes.alias, alias));
+    },
+    noteGuestArrival: async () => {
+      // An alias with no row: nothing to note, nothing created.
+      const alias = `none-${newTraceId()}@x.test`.toLowerCase();
+      await repos.forwardingRepo.noteGuestArrival(asSystem(db), alias, new Date());
+      expect(await repos.forwardingRepo.demoInbox(asSystem(db), alias)).toBeNull();
+    },
+    setDemoExtraSenders: async () => {
+      const alias = `demo-${newTraceId()}@x.test`.toLowerCase();
+      const operator = await createTestUser(db, null, { role: 'operator' });
+      const op = asOperator(db, { userId: operator.id, role: 'operator' }, newTraceId());
+      await repos.forwardingRepo.setDemoExtraSenders(op, {
+        tenantId: a.id,
+        alias,
+        addresses: ['x@y.test'],
+        domains: ['y.test'],
+        at: new Date(),
+      });
+      expect((await repos.forwardingRepo.demoInbox(op, alias))?.extraDomains).toEqual(['y.test']);
+      await unwrap(db).delete(demoInboxes).where(eq(demoInboxes.alias, alias));
     },
     opsOverview: async () => {
       const { alias } = await aForwarding();
@@ -5496,6 +5538,37 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.trackingRepo.alertsBetween(a.scope, period)).length).toBeGreaterThan(0);
     },
   },
+  incomingRepo: {
+    incomingSince: async () => {
+      const { connectionId } = await aForwarding();
+      const stored = await repos.inboxRepo.storeInbound(a.scope, {
+        connectionId,
+        mailboxId: null,
+        channel: 'email',
+        externalId: `in-${newTraceId()}`,
+        internetMessageId: null,
+        threadExternalId: null,
+        fromAddress: 'guest@a.test',
+        fromName: 'Guest A',
+        to: [],
+        cc: [],
+        subject: 'A only',
+        bodyText: 'x',
+        bodyHtmlSanitized: null,
+        receivedAt: new Date(),
+        headers: {},
+        rawStorageKey: null,
+        ingestNotes: [],
+        forwardedByAddress: null,
+        forwardedByName: null,
+      });
+      const since = new Date(Date.now() - 60_000);
+      const mine = await repos.incomingRepo.incomingSince(a.scope, { since, limit: 50, now: new Date() });
+      expect(mine.some((c) => c.id === stored.id)).toBe(true);
+      const theirs = await repos.incomingRepo.incomingSince(b.scope, { since, limit: 50, now: new Date() });
+      expect(theirs.some((c) => c.id === stored.id)).toBe(false);
+    },
+  },
   liveRepo: {
     startTask: async () => {
       const id = await repos.liveRepo.startTask(b.scope, {
@@ -5531,6 +5604,17 @@ const CASES: Record<string, Record<string, Case>> = {
     emitCounter: async () => {
       const before = await repos.liveRepo.lastEventId(a.scope);
       await repos.liveRepo.emitCounter(b.scope, { roleKey: null, deltas: { tasks: 1 } });
+      expect(await repos.liveRepo.lastEventId(a.scope)).toBe(before);
+    },
+    emitInbound: async () => {
+      const before = await repos.liveRepo.lastEventId(a.scope);
+      await repos.liveRepo.emitInbound(b.scope, {
+        messageId: newTraceId(),
+        channel: 'email',
+        from: 'B',
+        subject: 'B',
+        attachments: 0,
+      });
       expect(await repos.liveRepo.lastEventId(a.scope)).toBe(before);
     },
     emitCatch: async () => {
@@ -5929,6 +6013,7 @@ const NOT_TENANT_SCOPED = [
 
 const TENANT_SCOPED = [
   'supplierContactsRepo',
+  'incomingRepo',
   'advisoriesRepo',
   'rateMemoryRepo',
   'trackingRepo',

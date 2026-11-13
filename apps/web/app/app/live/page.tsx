@@ -3,6 +3,9 @@ import { Button, HeroBackdrop, LivePulse, Segmented } from '@marsa/ui';
 import { LiveProvider } from '../_components/live';
 import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
+import { clock } from '@/lib/server';
+import { IncomingBoard } from './incoming-board';
+import { loadIncoming } from './incoming-load';
 import { LiveBoard } from './live-board';
 import { loadLive } from './load';
 
@@ -17,9 +20,26 @@ export default async function LivePage({
 }) {
   const params = await searchParams;
   const period = params.period === 'week' ? 'week' : 'today';
+  // B280: "Incoming" follows each email from the moment it is stored; "Crew" is each crew member's lane.
+  const view = params.view === 'incoming' ? 'incoming' : 'crew';
   const { scope, tenant, rules, now, pending } = await shellData();
   const tz = tenant.timezone;
-  const data = await loadLive(scope, { now, timeZone: tz, rules, period });
+  const [data, incoming] = await Promise.all([
+    loadLive(scope, { now, timeZone: tz, rules, period }),
+    view === 'incoming'
+      ? loadIncoming(scope, { realNow: clock.now(), businessNow: now, timeZone: tz })
+      : Promise.resolve([]),
+  ]);
+  const viewSwitch = (
+    <Segmented
+      label="View"
+      options={[
+        { value: 'crew', label: 'Crew', href: period === 'week' ? '/app/live?period=week' : '/app/live' },
+        { value: 'incoming', label: 'Incoming', href: '/app/live?view=incoming' },
+      ]}
+      value={view}
+    />
+  );
   const working = data.lanes.filter((l) => l.task?.status === 'working').length;
   const waiting = (
     <section className="panel" aria-label="Waiting for you">
@@ -68,14 +88,19 @@ export default async function LivePage({
             Everything they draft waits for a person.
           </p>
         </div>
-        <Segmented
-          label="Period"
-          options={[
-            { value: 'today', label: 'Today', href: '/app/live' },
-            { value: 'week', label: 'Week', href: '/app/live?period=week' },
-          ]}
-          value={period}
-        />
+        <div className="lv-view">
+          {viewSwitch}
+          {view === 'crew' ? (
+            <Segmented
+              label="Period"
+              options={[
+                { value: 'today', label: 'Today', href: '/app/live' },
+                { value: 'week', label: 'Week', href: '/app/live?period=week' },
+              ]}
+              value={period}
+            />
+          ) : null}
+        </div>
       </div>
     </header>
   );
@@ -87,14 +112,27 @@ export default async function LivePage({
         desktop={
           <>
             {header}
-            <LiveBoard data={data} tz={tz} variant="desktop" waiting={waiting} />
+            {view === 'incoming' ? (
+              <IncomingBoard initial={incoming} tz={tz} />
+            ) : (
+              <LiveBoard data={data} tz={tz} variant="desktop" waiting={waiting} />
+            )}
           </>
         }
         mobile={{
           title: 'Live',
           back: { href: '/app/more', label: 'Back to More' },
           tabBar: true,
-          body: <LiveBoard data={data} tz={tz} variant="phone" />,
+          body: (
+            <div className="stack" style={{ gap: 14 }}>
+              {viewSwitch}
+              {view === 'incoming' ? (
+                <IncomingBoard initial={incoming} tz={tz} />
+              ) : (
+                <LiveBoard data={data} tz={tz} variant="phone" />
+              )}
+            </div>
+          ),
         }}
       />
     </LiveProvider>
