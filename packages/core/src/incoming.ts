@@ -218,14 +218,14 @@ function resultOf(x: {
     return {
       tone: 'accent',
       label: 'Supplier requests drafted for review',
-      detail: `${rateRequest?.ref ?? batch.title}${rateRequest ? ` · ${plural(rateRequest.suppliers, 'supplier')}` : ''}${route}`,
+      detail: `${rateRequest?.ref ?? batch.title}${rateRequest && rateRequest.suppliers > 0 ? ` · ${plural(rateRequest.suppliers, 'supplier')}` : ''}${route}`,
       href: approvalHref(batch),
     };
   if (rateRequest && rateRequest.status !== 'drafted')
     return {
       tone: 'accent',
       label: 'Suppliers asked',
-      detail: `${rateRequest.ref} · ${plural(rateRequest.suppliers, 'supplier')}${route}`,
+      detail: `${rateRequest.ref}${rateRequest.suppliers > 0 ? ` · ${plural(rateRequest.suppliers, 'supplier')}` : ''}${route}`,
       href: quoteHref,
     };
   const ask = live.find((a) => (a.kind === 'send_email' || a.kind === 'send_whatsapp') && quote);

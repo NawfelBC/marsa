@@ -78,6 +78,22 @@ function toBase64(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString('base64');
 }
 
+class DeadlineExceeded extends Error {}
+
+/**
+ * B282: the SDK takes an abort signal but a stalled connection was seen to hang for 15 minutes anyway,
+ * holding the worker's queue (one job per queue at a time). The call is given up at the deadline, whatever
+ * the SDK does; a late answer is ignored and the job retries as for any timeout.
+ */
+export function withDeadline<T>(ms: number, work: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new DeadlineExceeded(`no answer in ${ms} ms`)), ms + 1_000);
+  });
+  work.catch(() => undefined);
+  return Promise.race([work, deadline]).finally(() => clearTimeout(timer));
+}
+
 export class GeminiProvider implements LlmProvider {
   readonly id = 'gemini';
   readonly supports;
@@ -122,25 +138,29 @@ export class GeminiProvider implements LlmProvider {
     const started = Date.now();
     const signal = AbortSignal.timeout(req.timeoutMs);
     try {
-      const response = await this.client.models.generateContent({
-        model: req.model,
-        contents: [{ role: 'user', parts: await this.parts(req.parts) }],
-        config: {
-          systemInstruction: req.system,
-          temperature: req.temperature,
-          maxOutputTokens: req.maxOutputTokens,
-          abortSignal: signal,
-          ...(req.jsonSchema
-            ? { responseMimeType: 'application/json', responseJsonSchema: req.jsonSchema }
-            : {}),
-          ...(req.thinkingBudget !== undefined && req.thinkingBudget !== null
-            ? { thinkingConfig: { thinkingBudget: req.thinkingBudget } }
-            : {}),
-        },
-      });
+      const response = await withDeadline(
+        req.timeoutMs,
+        this.client.models.generateContent({
+          model: req.model,
+          contents: [{ role: 'user', parts: await this.parts(req.parts) }],
+          config: {
+            systemInstruction: req.system,
+            temperature: req.temperature,
+            maxOutputTokens: req.maxOutputTokens,
+            abortSignal: signal,
+            ...(req.jsonSchema
+              ? { responseMimeType: 'application/json', responseJsonSchema: req.jsonSchema }
+              : {}),
+            ...(req.thinkingBudget !== undefined && req.thinkingBudget !== null
+              ? { thinkingConfig: { thinkingBudget: req.thinkingBudget } }
+              : {}),
+          },
+        }),
+      );
       return { response, latencyMs: Date.now() - started };
     } catch (error) {
-      if (signal.aborted) throw new LlmError('timeout', 'The model did not answer in time', true);
+      if (signal.aborted || error instanceof DeadlineExceeded)
+        throw new LlmError('timeout', 'The model did not answer in time', true);
       throw mapGeminiError(error);
     }
   }
@@ -207,17 +227,20 @@ export class GeminiProvider implements LlmProvider {
   async embed(req: EmbedRequest) {
     const started = Date.now();
     const call = (texts: string[]) =>
-      this.client.models.embedContent({
-        model: req.model,
-        // One content per text: a list of plain strings can be read as the parts of one content, and a
-        // multimodal embedding model then returns a single vector for all of them.
-        contents: texts.map((text) => ({ role: 'user', parts: [{ text }] })),
-        config: {
-          outputDimensionality: req.dimensions,
-          taskType: req.taskType === 'query' ? 'RETRIEVAL_QUERY' : 'RETRIEVAL_DOCUMENT',
-          abortSignal: AbortSignal.timeout(req.timeoutMs),
-        },
-      });
+      withDeadline(
+        req.timeoutMs,
+        this.client.models.embedContent({
+          model: req.model,
+          // One content per text: a list of plain strings can be read as the parts of one content, and a
+          // multimodal embedding model then returns a single vector for all of them.
+          contents: texts.map((text) => ({ role: 'user', parts: [{ text }] })),
+          config: {
+            outputDimensionality: req.dimensions,
+            taskType: req.taskType === 'query' ? 'RETRIEVAL_QUERY' : 'RETRIEVAL_DOCUMENT',
+            abortSignal: AbortSignal.timeout(req.timeoutMs),
+          },
+        }),
+      );
     try {
       let vectors = ((await call(req.texts)).embeddings ?? []).map((e) => e.values ?? []);
       // A model that still answers with fewer vectors than texts is asked one text at a time.
@@ -232,6 +255,8 @@ export class GeminiProvider implements LlmProvider {
         latencyMs: Date.now() - started,
       };
     } catch (error) {
+      if (error instanceof DeadlineExceeded)
+        throw new LlmError('timeout', 'The model did not answer in time', true);
       throw mapGeminiError(error);
     }
   }

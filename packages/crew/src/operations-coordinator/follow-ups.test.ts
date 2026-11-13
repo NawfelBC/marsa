@@ -25,4 +25,12 @@ describe('followUps', () => {
       { job: 'rates.parse_reply', payload: { messageId: 'm1' } },
     ]);
   });
+
+  it('an unsolicited rate sheet the model calls a rate reply still has its files read (B282)', () => {
+    expect(followUps('m1', 'rate_reply', files, false, false).map((d) => d.job)).toEqual([
+      'document.extract',
+      'document.extract',
+      'rates.parse_reply',
+    ]);
+  });
 });

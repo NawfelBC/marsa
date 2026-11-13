@@ -3,13 +3,13 @@ import { anchorFromInstant, anchorNow, CANONICAL_ANCHOR, type Anchor } from '@ma
 import { parseEnv } from '@marsa/core/env';
 import type { IncomingCard } from '@marsa/core/incoming';
 import { newTraceId } from '@marsa/core/trace';
-import { connect, forTenant, incomingRepo, systemContext } from '@marsa/db';
+import { connect, forTenant, incomingRepo, systemContext, type Db, type TenantDb } from '@marsa/db';
 import { createDb, rawDb, runMigrations, schema, seedDemo } from '@marsa/db/admin';
 import { MemoryForwardingMailbox } from '@marsa/integrations';
 import { ensureQueueSchema } from '@marsa/jobs';
 import { createLogger } from '@marsa/observability';
 import { and, eq, sql } from 'drizzle-orm';
-import { createWorker } from '../worker';
+import { createWorker, type Worker } from '../worker';
 
 // The live demo inbox end to end, unattended (B280): a scratch database with the demo seeded, the real
 // worker in this process reading an in-memory mailbox in place of the IMAP server, guest emails dropped
@@ -137,14 +137,26 @@ function aiEnv(mode: AiMode): Record<string, string> {
 
 const SETTLED = new Set(['ok', 'accent', 'warn', 'crit', 'muted']);
 
-export async function runInbox(options: {
+export interface InboxSession {
+  db: Db;
+  tenantId: string;
+  scope: TenantDb;
+  worker: Worker;
+  /** Drops the emails into the mailbox and reads it now. */
+  send(emails: InboxEmail[]): Promise<void>;
+  /** Follows each email's Incoming card until it settles (the same result for 6 s) or the time is up. */
+  settle(emails: InboxEmail[], timeoutMs?: number): Promise<InboxResult[]>;
+  stop(): Promise<void>;
+}
+
+/** A scratch database with the demo seeded, its inbox open to guests, and the real worker on it. */
+export async function openInboxSession(options: {
   databaseUrl: string;
   ai: AiMode;
-  emails: InboxEmail[];
-  /** Per email, from its delivery (default 4 minutes). */
-  timeoutMs?: number;
+  /** Guest emails expected (the hourly cap is raised to take them). */
+  capacity: number;
   log?: (line: string) => void;
-}): Promise<InboxResult[]> {
+}): Promise<InboxSession> {
   const say = options.log ?? ((l: string) => process.stdout.write(`${l}\n`));
   say(`Preparing ${new URL(options.databaseUrl).pathname.slice(1)} (migrations, demo seed)…`);
   await freshDatabase(options.databaseUrl);
@@ -179,104 +191,125 @@ export async function runInbox(options: {
     env,
     forwardingMailbox: () => box,
   });
+  const stop = async () => {
+    await worker.stop().catch(() => undefined);
+    await handle.close();
+    await db.close();
+  };
   try {
     const seeded = await seedDemo(handle.db, { anchor, password: 'inbox-check-password' });
-    // Open to guests, with room for a whole run.
+    const cap = Math.max(30, options.capacity + 5);
+    const until = new Date(Date.now() + 2 * 3_600_000);
     await rawDb(db)
       .insert(schema.demoInboxes)
-      .values({
-        alias: ALIAS,
-        openUntil: new Date(Date.now() + 2 * 3_600_000),
-        openedAt: new Date(),
-        hourlyCap: Math.max(30, options.emails.length + 5),
-      })
-      .onConflictDoUpdate({
-        target: schema.demoInboxes.alias,
-        set: {
-          openUntil: new Date(Date.now() + 2 * 3_600_000),
-          hourlyCap: Math.max(30, options.emails.length + 5),
-        },
-      });
+      .values({ alias: ALIAS, openUntil: until, openedAt: new Date(), hourlyCap: cap })
+      .onConflictDoUpdate({ target: schema.demoInboxes.alias, set: { openUntil: until, hourlyCap: cap } });
     await worker.start();
-    say(`Worker started (AI ${options.ai}); ${options.emails.length} email(s) to ${ALIAS}.`);
-
-    const ids = new Map<string, string>();
-    const startedAt = Date.now();
-    for (const e of options.emails) {
-      const id = `<inbox-${e.key}-${newTraceId().toLowerCase()}@inbox-check.test>`;
-      ids.set(e.key, id);
-      box.deliver(mime(e, new Date(Date.now() - 30_000), id));
-    }
-    await worker.boss.send('forwarding.sync', {});
-
+    say(`Worker started (AI ${options.ai}).`);
     const scope = forTenant(db, systemContext(seeded.tenantId, newTraceId()));
-    const results = new Map<string, InboxResult>();
-    const stable = new Map<string, { label: string; since: number }>();
-    const deadline = startedAt + (options.timeoutMs ?? 240_000) + options.emails.length * 4_000;
-    while (results.size < options.emails.length && Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 2_000));
-      const cards = await incomingRepo.incomingSince(scope, {
-        since: new Date(startedAt - 3_600_000),
-        limit: 100,
-        now: new Date(),
-      });
-      for (const e of options.emails) {
-        if (results.has(e.key)) continue;
-        const [m] = await rawDb(db)
-          .select({ id: schema.messages.id })
-          .from(schema.messages)
-          .where(
-            and(
-              eq(schema.messages.tenantId, seeded.tenantId),
-              eq(schema.messages.internetMessageId, ids.get(e.key)!),
-            ),
-          )
-          .limit(1);
-        const card = m ? (cards.find((c) => c.id === m.id) ?? null) : null;
-        if (!card || !SETTLED.has(card.result.tone)) continue;
-        const label = `${card.result.tone}|${card.result.label}|${card.result.detail ?? ''}`;
-        const seen = stable.get(e.key);
-        // Settled when the same result holds for 6 seconds (a draft can follow a step that looked final).
-        if (!seen || seen.label !== label) stable.set(e.key, { label, since: Date.now() });
-        else if (Date.now() - seen.since >= 6_000)
-          results.set(e.key, {
-            key: e.key,
-            subject: e.subject,
-            card,
-            seconds: Math.round((seen.since - startedAt) / 1000),
-          });
-      }
-    }
-    // What never settled is reported as it stands (never silently).
-    const final = await incomingRepo.incomingSince(scope, {
-      since: new Date(startedAt - 3_600_000),
-      limit: 100,
-      now: new Date(),
-    });
-    for (const e of options.emails) {
-      if (results.has(e.key)) continue;
+    const ids = new Map<string, string>();
+    const sentAt = new Map<string, number>();
+    const messageOf = async (key: string) => {
       const [m] = await rawDb(db)
         .select({ id: schema.messages.id })
         .from(schema.messages)
         .where(
           and(
             eq(schema.messages.tenantId, seeded.tenantId),
-            eq(schema.messages.internetMessageId, ids.get(e.key)!),
+            eq(schema.messages.internetMessageId, ids.get(key) ?? ''),
           ),
         )
         .limit(1);
-      results.set(e.key, {
-        key: e.key,
-        subject: e.subject,
-        card: m ? (final.find((c) => c.id === m.id) ?? null) : null,
-        seconds: Math.round((Date.now() - startedAt) / 1000),
+      return m?.id ?? null;
+    };
+    const cardsNow = () =>
+      incomingRepo.incomingSince(scope, {
+        since: new Date(Date.now() - 6 * 3_600_000),
+        limit: 100,
+        now: new Date(),
       });
-    }
-    return options.emails.map((e) => results.get(e.key)!);
+    return {
+      db,
+      tenantId: seeded.tenantId,
+      scope,
+      worker,
+      stop,
+      async send(emails) {
+        say(`${emails.length} email(s) to ${ALIAS}.`);
+        for (const e of emails) {
+          const id = `<inbox-${e.key}-${newTraceId().toLowerCase()}@inbox-check.test>`;
+          ids.set(e.key, id);
+          sentAt.set(e.key, Date.now());
+          box.deliver(mime(e, new Date(Date.now() - 30_000), id));
+        }
+        await worker.boss.send('forwarding.sync', {});
+      },
+      async settle(emails, timeoutMs = 240_000) {
+        const startedAt = Math.min(...emails.map((e) => sentAt.get(e.key) ?? Date.now()));
+        const results = new Map<string, InboxResult>();
+        const stable = new Map<string, { label: string; since: number }>();
+        const deadline = startedAt + timeoutMs + emails.length * 4_000;
+        while (results.size < emails.length && Date.now() < deadline) {
+          await new Promise((r) => setTimeout(r, 2_000));
+          const cards = await cardsNow();
+          for (const e of emails) {
+            if (results.has(e.key)) continue;
+            const id = await messageOf(e.key);
+            const card = id ? (cards.find((c) => c.id === id) ?? null) : null;
+            if (!card || !SETTLED.has(card.result.tone)) continue;
+            const label = `${card.result.tone}|${card.result.label}|${card.result.detail ?? ''}`;
+            const seen = stable.get(e.key);
+            // Settled when the same result holds for 6 seconds (a draft can follow a step that looked final).
+            if (!seen || seen.label !== label) stable.set(e.key, { label, since: Date.now() });
+            else if (Date.now() - seen.since >= 6_000)
+              results.set(e.key, {
+                key: e.key,
+                subject: e.subject,
+                card,
+                seconds: Math.round((seen.since - (sentAt.get(e.key) ?? startedAt)) / 1000),
+              });
+          }
+        }
+        // What never settled is reported as it stands (never silently).
+        const final = await cardsNow();
+        for (const e of emails) {
+          if (results.has(e.key)) continue;
+          const id = await messageOf(e.key);
+          results.set(e.key, {
+            key: e.key,
+            subject: e.subject,
+            card: id ? (final.find((c) => c.id === id) ?? null) : null,
+            seconds: Math.round((Date.now() - (sentAt.get(e.key) ?? startedAt)) / 1000),
+          });
+        }
+        return emails.map((e) => results.get(e.key)!);
+      },
+    };
+  } catch (error) {
+    await stop();
+    throw error;
+  }
+}
+
+export async function runInbox(options: {
+  databaseUrl: string;
+  ai: AiMode;
+  emails: InboxEmail[];
+  /** Per email, from its delivery (default 4 minutes). */
+  timeoutMs?: number;
+  log?: (line: string) => void;
+}): Promise<InboxResult[]> {
+  const session = await openInboxSession({
+    databaseUrl: options.databaseUrl,
+    ai: options.ai,
+    capacity: options.emails.length,
+    ...(options.log ? { log: options.log } : {}),
+  });
+  try {
+    await session.send(options.emails);
+    return await session.settle(options.emails, options.timeoutMs);
   } finally {
-    await worker.stop().catch(() => undefined);
-    await handle.close();
-    await db.close();
+    await session.stop();
   }
 }
 

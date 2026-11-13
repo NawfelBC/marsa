@@ -278,7 +278,8 @@ async function processOne(
   if (c.isAutoReply && sure) return ignore(deps, m.id, 'auto_reply', sender, code, [classified.aiCallId]);
   // A partner answering our "[RR-n]" request is a rate reply, whatever the model read (D28): it must
   // never be priced as a customer's quote request or lost as "other".
-  const classification: MessageClassification = (await isPartnerRateReply(scope, m, sender.organizationId))
+  const partnerReply = await isPartnerRateReply(scope, m, sender.organizationId);
+  const classification: MessageClassification = partnerReply
     ? 'rate_reply'
     : sure
       ? c.classification
@@ -457,7 +458,7 @@ async function processOne(
     !answersQuote &&
     isAdvisoryEmail({ subject: m.subject, body, senderKind });
   const downstream = [
-    ...resumeQuote(followUps(m.id, classification, m.attachments, answersQuote), m.id, resumes),
+    ...resumeQuote(followUps(m.id, classification, m.attachments, answersQuote, partnerReply), m.id, resumes),
     ...(advisory ? [{ job: 'advisory.read' as const, payload: { messageId: m.id } }] : []),
   ];
   const linkedRef = link ? (await approvalContextRepo.shipmentRefs(scope, [link.shipmentId]))[0]?.ref : null;
@@ -624,13 +625,17 @@ export function followUps(
   classification: MessageClassification,
   attachments: Array<{ id: string; filename: string; mimeType: string; sizeBytes: number }>,
   answersQuote = false,
+  /** A partner's answer to one of our requests; an unsolicited "rate reply" is not (B282). */
+  partnerReply = true,
 ): Downstream[] {
   // Every file is identified first, a supplier invoice's too: the invoice goes on to the Accounts Payable
   // Officer (document.extract queues invoice.process for it) and a POD or B/L sent with it still reaches
   // the shipment's documents instead of being read as a bill.
   // A supplier's rate sheet (PDF, Excel) in a reply to our request is read by the Procurement Officer
   // with the reply (B252): it is not a shipment document to identify.
-  const out: Downstream[] = (classification === 'rate_reply' ? [] : attachments)
+  // B282: prices nobody asked for (a rate sheet sent on its own) are not a reply the Procurement Officer
+  // can match: their files are identified like any other, so a rate sheet is offered for import.
+  const out: Downstream[] = (classification === 'rate_reply' && partnerReply ? [] : attachments)
     .filter(
       (a) =>
         !isNoiseAttachment({

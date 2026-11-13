@@ -1,9 +1,9 @@
 import { http, HttpResponse, delay } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { toProviderJsonSchema } from '../schema-json';
-import { GeminiProvider } from './gemini';
+import { GeminiProvider, withDeadline } from './gemini';
 import { LlmError, type StructuredRequest } from './types';
 
 // The Gemini provider against a mocked API (10-testing §1: no network in tests).
@@ -144,5 +144,21 @@ describe('GeminiProvider', () => {
     };
     const error = await failure(provider.generateStructured({ ...request, parts: [{ file }] }));
     expect(error).toMatchObject({ kind: 'input_too_large', retryable: false });
+  });
+});
+
+describe('withDeadline (B282)', () => {
+  it('gives up on a call that never answers, and passes an answer in time through', async () => {
+    vi.useFakeTimers();
+    try {
+      const never = withDeadline(1_000, new Promise<string>(() => undefined));
+      const caught = never.catch((e: unknown) => e);
+      await vi.advanceTimersByTimeAsync(2_001);
+      expect(await caught).toBeInstanceOf(Error);
+      const fast = withDeadline(1_000, Promise.resolve('ok'));
+      await expect(fast).resolves.toBe('ok');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
