@@ -2,6 +2,35 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Live demo inbox: "send it anything" (started 2026-11-14, decisions B280–)
+
+Nawfel's brief (2026-11-14): in a meeting, people send real emails to demo@usemarsa.com from their phones;
+Marsa shows within seconds, without a refresh, what arrived and what the crew did with it.
+
+Checked first (the brief's "known state"): the demo alias allows two addresses (seed/demo.ts);
+`forwarding.sync` every 2 min (stately); `/api/live` used by Live and Home only; Inbox, Quotes,
+Approvals are server components with no stream; no crew event when an email is stored (only when the
+coordinator starts `message.process`); Inbox "today" compares receivedAt with the business day (clamped
+to business now when behind; a real time when the demo clock is ahead, so it can fall on "yesterday").
+
+Plan (tasks → files → tests):
+1. [ ] Migration 0041: `demo_inboxes` (not tenant-owned, keyed by alias: open until, extra addresses and
+   domains, hourly cap, recent guest arrivals) survives "Reset demo"; crew event type `inbound`.
+   Core `demo-inbox.ts` (who may send, cap, window) → table tests.
+2. [ ] Worker `forwarding-sync.ts`: guests on demo tenants only, anti-spoofing unchanged, hourly cap,
+   direct email note, `inbound` event at storage, fast re-queue (12 s) while open → int tests on the
+   memory mailbox.
+3. [ ] /ops/demo "Live demo inbox" card: open 2 h / close, extra senders (survive reset) → e2e.
+4. [ ] Live "Incoming": one card per email from the moment it is stored, its path and result, labels by
+   code (`packages/core/src/incoming.ts`) → unit + e2e 1440/390.
+5. [ ] Inbox, Quotes, Approvals refresh from the stream (debounced `router.refresh`) → e2e.
+6. [ ] Demo clock: an email's time moves by the demo offset, so "now" in real time is "now" on the demo.
+7. [ ] Coverage: 40 requests, live AI, outcomes report; seed partners/LCL/UAE origins; recordings green.
+8. [ ] Rate sheet by email → approval "Import this rate sheet?" → next request priced from it.
+9. [ ] Reset keeps the address and guest settings; removes guest emails.
+10. [ ] `docs/DEMO-LIVE-INBOX.md` + `pnpm demo:inbox-check` (fake mailbox, end to end).
+11. [ ] Review ritual; PROGRESS/DECISIONS; Needs Nawfel (deploy steps).
+
 ## Per-leg supplier contacts (started 2026-11-06, decisions B271–B279)
 
 Nawfel's brief (2026-11-06): a prospect said Marsa treats a supplier as one email address. A supplier company
