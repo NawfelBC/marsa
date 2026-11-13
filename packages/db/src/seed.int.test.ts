@@ -408,3 +408,57 @@ describe('seed:verify (09 §1.6)', () => {
     await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
   });
 });
+
+describe('live demo inbox through a reset (B280)', () => {
+  it('a reset removes guest emails and keeps the alias, its open window and its extra senders', async () => {
+    const first = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const [fwd] = await handle.db
+      .select()
+      .from(s.connections)
+      .where(and(eq(s.connections.tenantId, first.tenantId), eq(s.connections.kind, 'forwarding')));
+    const alias = (fwd!.config as { address: string }).address;
+    const until = new Date(Date.now() + 3_600_000);
+    await handle.db
+      .insert(s.demoInboxes)
+      .values({
+        alias,
+        openUntil: until,
+        extraDomains: ['gulfline.test'],
+        extraAddresses: ['sara@gmail.com'],
+      })
+      .onConflictDoUpdate({
+        target: s.demoInboxes.alias,
+        set: { openUntil: until, extraDomains: ['gulfline.test'], extraAddresses: ['sara@gmail.com'] },
+      });
+    const [guest] = await handle.db
+      .insert(s.messages)
+      .values({
+        tenantId: first.tenantId,
+        connectionId: fwd!.id,
+        channel: 'email',
+        direction: 'inbound',
+        externalId: `fwd:guest-${newTraceId()}`,
+        fromAddress: 'layla.haddad@gmail.com',
+        subject: 'Quote please',
+        status: 'new',
+      })
+      .returning({ id: s.messages.id });
+
+    const second = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    expect(await handle.db.select().from(s.messages).where(eq(s.messages.id, guest!.id))).toEqual([]);
+    const conns = await handle.db
+      .select()
+      .from(s.connections)
+      .where(and(eq(s.connections.tenantId, second.tenantId), eq(s.connections.kind, 'forwarding')));
+    expect(conns.map((c) => [c.status, (c.config as { address: string }).address])).toEqual([
+      ['connected', alias],
+    ]);
+    const [kept] = await handle.db.select().from(s.demoInboxes).where(eq(s.demoInboxes.alias, alias));
+    expect(kept).toMatchObject({
+      openUntil: until,
+      extraDomains: ['gulfline.test'],
+      extraAddresses: ['sara@gmail.com'],
+    });
+    await handle.db.delete(s.demoInboxes).where(eq(s.demoInboxes.alias, alias));
+  });
+});

@@ -1,8 +1,15 @@
+import {
+  DEMO_INBOX_OPEN_HOURS,
+  DEMO_INBOX_POLL_SECONDS,
+  guestsLastHour,
+  isDemoInboxOpen,
+} from '@marsa/core/demo-inbox';
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { localDateString, localParts } from '@marsa/core/time';
 import {
   demoAdminRepo,
   forTenant,
+  forwardingRepo,
   messagesRepo,
   opsConsoleRepo,
   opsRepo,
@@ -33,6 +40,7 @@ import {
 } from './controls';
 import { TryOwnRfq, WhatsAppToPaste } from './procurement-demo';
 import { ClearOutbox, ResetDemo } from './forms';
+import { DemoInboxControls, ExtraSendersForm } from './inbox-card';
 import { ScenariosSection } from './scenarios-section';
 
 export const metadata: Metadata = { title: 'Demo' };
@@ -65,6 +73,8 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
     opsConsoleRepo.overview(op, realNow),
   ]);
   const outbox = await messagesRepo.outbox(scope, OUTBOX_SHOWN, controls.outboxClearedAt);
+  const forwarding = await forwardingRepo.settingsView(scope);
+  const inbox = forwarding ? await forwardingRepo.demoInbox(op, forwarding.address) : null;
   const isCanonical = canonical?.id === listed.id;
   const now = await tenantsRepo.businessNow(scope, realNow, env().APP_NOW);
   const offline = isOfflineDemo(tenant);
@@ -130,6 +140,58 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
               </div>
             )}
           </section>
+
+          {forwarding ? (
+            <Section
+              title="Live demo inbox"
+              action={
+                isDemoInboxOpen(inbox, realNow) && inbox?.openUntil ? (
+                  <StatusDot tone="ok">Open until {clockTime(inbox.openUntil, tenant.timezone)}</StatusDot>
+                ) : (
+                  <StatusDot tone="muted">Allowed senders only</StatusDot>
+                )
+              }
+            >
+              <Panel>
+                <DemoInboxControls
+                  tenantId={tenant.id}
+                  alias={forwarding.address}
+                  open={isDemoInboxOpen(inbox, realNow)}
+                  description={
+                    isDemoInboxOpen(inbox, realNow)
+                      ? `Guests this hour: ${guestsLastHour(inbox?.guestArrivals ?? [], realNow).length} of ${inbox?.hourlyCap ?? 0}. Read every ${DEMO_INBOX_POLL_SECONDS} seconds; closes by itself.`
+                      : `Anyone whose email passes the authentication check can write to ${forwarding.address} for ${DEMO_INBOX_OPEN_HOURS} hours, up to ${inbox?.hourlyCap ?? 30} an hour. It then closes by itself.`
+                  }
+                />
+                <div className="ctl">
+                  <div>
+                    <b>Last email in</b>
+                    <span className="d">
+                      {forwarding.lastMessage
+                        ? `${forwarding.lastMessage.fromName ?? forwarding.lastMessage.fromAddress ?? 'Unknown'} · ${forwarding.lastMessage.subject ?? '(no subject)'} · ${opsShort(forwarding.lastMessage.createdAt, realNow)}`
+                        : 'Nothing received yet.'}
+                    </span>
+                    <span className="d">
+                      Always allowed by the client’s settings:{' '}
+                      {[...forwarding.allowedSenderAddresses, ...forwarding.allowedSenderDomains].join(
+                        ', ',
+                      ) || 'nobody'}
+                      .
+                    </span>
+                  </div>
+                </div>
+                <div className="ctl">
+                  <ExtraSendersForm
+                    tenantId={tenant.id}
+                    value={[
+                      ...(inbox?.extraAddresses ?? []),
+                      ...(inbox?.extraDomains ?? []).map((d) => `@${d}`),
+                    ].join('\n')}
+                  />
+                </div>
+              </Panel>
+            </Section>
+          ) : null}
 
           <ScenariosSection
             op={op}

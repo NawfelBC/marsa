@@ -15,6 +15,7 @@ const REASONS: Record<string, string> = {
   auth_failed: 'Failed authentication',
   auth_missing: 'No authentication results',
   rate_limited: 'Daily limit',
+  guest_limit: 'Demo guest limit (hourly)',
   too_large: 'Too large',
   unreadable: 'Unreadable',
 };

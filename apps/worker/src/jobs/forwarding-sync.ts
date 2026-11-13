@@ -1,5 +1,6 @@
 import type { Clock } from '@marsa/core/clock';
 import { emailDomain } from '@marsa/core/inbound';
+import { DEMO_INBOX_POLL_SECONDS, demoSenderDecision, type DemoInboxState } from '@marsa/core/demo-inbox';
 import { authVerdict, routeForward, senderAllowed, SPACEMAIL_AUTHSERV_ID } from '@marsa/core/forwarding';
 import { newTraceId } from '@marsa/core/trace';
 import {
@@ -53,6 +54,7 @@ export type RejectReason =
   | 'auth_failed'
   | 'auth_missing'
   | 'rate_limited'
+  | 'guest_limit'
   | 'too_large'
   | 'unreadable';
 
@@ -63,6 +65,7 @@ const REASON_TEXT: Record<RejectReason, string> = {
   auth_failed: 'the sender’s domain did not pass authentication (possible spoofing)',
   auth_missing: 'our mail server added no authentication results, so the sender could not be checked',
   rate_limited: `the client passed ${DAILY_FORWARD_LIMIT} forwarded emails in 24 hours`,
+  guest_limit: 'the demo inbox reached its hourly limit of guest emails',
   too_large: 'it is larger than 30 MB',
   unreadable: 'it could not be read as an email',
 };
@@ -118,6 +121,10 @@ export function forwardingSyncJob(deps: ForwardingDeps) {
     try {
       const more = await readInbox(deps, mailbox, account);
       if (more) await deps.send(FORWARDING_JOB, {});
+      // B280: while a demo inbox is open, the mailbox is read again in a few seconds. The queue is
+      // stately, so this folds into any run already waiting: still one reader at a time.
+      else if (await forwardingRepo.anyDemoInboxOpen(deps.system(), deps.clock.now()))
+        await deps.send(FORWARDING_JOB, {}, { startAfterSeconds: DEMO_INBOX_POLL_SECONDS });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       await forwardingRepo.saveMailboxError(deps.system(), account, message, deps.clock.now());
@@ -147,11 +154,23 @@ async function readInbox(
   const refs = await mailbox.listAfter(lastUid);
   const conns = await forwardingRepo.activeForwardingConnections(system);
   const aliases = new Map(conns.map((c) => [c.address, c.tenantId]));
+  const demoInboxes = conns.some((c) => c.isDemo)
+    ? await forwardingRepo.allDemoInboxes(system)
+    : new Map<string, DemoInboxState>();
   const batches = new Map<string, { tenantId: string; ids: string[]; traceId: string }>();
   for (const ref of refs.slice(0, BATCH)) {
     let folder: 'Processed' | 'Rejected' | null;
     try {
-      folder = await handleOne(deps, { mailbox, account, uidValidity, ref, conns, aliases, batches });
+      folder = await handleOne(deps, {
+        mailbox,
+        account,
+        uidValidity,
+        ref,
+        conns,
+        aliases,
+        demoInboxes,
+        batches,
+      });
     } catch (error) {
       if (error instanceof MailboxUnavailable) throw error;
       // One message that always fails (a storage or database error on its content) must not stop every
@@ -208,6 +227,7 @@ async function handleOne(
     ref: { uid: number; sizeBytes: number };
     conns: Conn[];
     aliases: Map<string, string>;
+    demoInboxes: Map<string, DemoInboxState>;
     batches: Map<string, { tenantId: string; ids: string[]; traceId: string }>;
   },
 ): Promise<'Processed' | 'Rejected' | null> {
@@ -261,7 +281,15 @@ async function handleOne(
   const conn = input.conns.find((c) => c.address === route.alias)!;
   const withAlias = { ...meta, alias: conn.address, tenantId: conn.tenantId };
 
-  if (!senderAllowed(envelope.forwarder.address, conn)) return reject('sender_not_allowed', withAlias);
+  // B280: a demo company also takes the operator's extra senders, and guests while its inbox is open.
+  const inbox = conn.isDemo ? (input.demoInboxes.get(conn.address) ?? null) : null;
+  const decision = demoSenderDecision(envelope.forwarder.address, {
+    allowlist: conn,
+    isDemo: conn.isDemo,
+    inbox,
+    now: deps.clock.now(),
+  });
+  if (decision.kind === 'refused') return reject(decision.reason, withAlias);
   const verdict = authVerdict(envelope.authenticationResults, emailDomain(envelope.forwarder.address));
   // B120: only a positive, aligned pass is accepted; a missing header is refused, never assumed fine.
   if (verdict.kind === 'fail') return reject('auth_failed', { ...withAlias, detail: verdict.reason });
@@ -278,10 +306,24 @@ async function handleOne(
   )
     return reject('rate_limited', withAlias);
 
-  const { email, kind } = await unwrapForwarded(parsed.outer, (a) => senderAllowed(a, conn));
-  // A demo tenant runs behind real time (09 §1.3): a just-forwarded email is never in its future.
+  // A guest's own forward of a forward is unwrapped like a client's staff member's.
+  const forwarder = envelope.forwarder.address?.toLowerCase() ?? null;
+  const { email, kind } = await unwrapForwarded(
+    parsed.outer,
+    (a) => senderAllowed(a, conn) || (decision.kind !== 'allowed' && a.toLowerCase() === forwarder),
+  );
   const businessNow = await tenantsRepo.businessNow(scope, now, deps.env.APP_NOW);
+  // B280: a demo company's clock runs ahead of or behind real time (09 §1.3). The email's real time moves
+  // by the same gap, so an email sent "now" reads "now" (and "Today") on the demo whatever its clock says.
+  if (conn.isDemo)
+    email.receivedAt = new Date(email.receivedAt.getTime() + (businessNow.getTime() - now.getTime()));
+  // Never in the tenant's future.
   if (email.receivedAt > businessNow) email.receivedAt = businessNow;
+  // B280: written straight to a demo address, not forwarded: the sender is the customer, to be reviewed.
+  if (conn.isDemo && kind === 'none' && !email.notes?.length)
+    email.notes = [
+      `Sent straight to ${conn.address}, not forwarded: ${email.from.address ?? 'the sender'} is treated as a new customer to review.`,
+    ];
 
   const stored = known
     ? { id: known.id, created: false, duplicate: known.ignoredReason === 'duplicate', status: known.status }
@@ -298,6 +340,11 @@ async function handleOne(
       alias: conn.address,
     });
     await forwardingRepo.markReceived(scope, conn.connectionId, now);
+    if (decision.kind === 'guest' && inbox) {
+      await forwardingRepo.noteGuestArrival(deps.system(), conn.address, now);
+      // The same run's next message counts this one too.
+      inbox.guestArrivals = [...inbox.guestArrivals, now];
+    }
     if (!stored.duplicate) {
       const b = input.batches.get(conn.tenantId) ?? { tenantId: conn.tenantId, ids: [], traceId };
       b.ids.push(stored.id);
@@ -305,7 +352,13 @@ async function handleOne(
     }
   }
   if (stored.status === 'new') await queueProcessing(deps, stored.id, conn.tenantId, traceId);
-  deps.log.info({ event: 'forwarding.stored', uid: ref.uid, unwrapped: kind, created: stored.created });
+  deps.log.info({
+    event: 'forwarding.stored',
+    uid: ref.uid,
+    unwrapped: kind,
+    created: stored.created,
+    sender: decision.kind === 'allowed' ? decision.via : decision.kind,
+  });
   return 'Processed';
 }
 
@@ -338,10 +391,10 @@ async function rejected(
   // Once per message; a client over its daily limit is told about once a day, not once per email.
   const alert =
     first &&
-    (r.reason !== 'rate_limited' ||
+    ((r.reason !== 'rate_limited' && r.reason !== 'guest_limit') ||
       (await forwardingRepo.rejectionsSince(deps.system(), {
         alias: r.alias ?? '',
-        reason: 'rate_limited',
+        reason: r.reason,
         since: new Date(deps.clock.now().getTime() - 86_400_000),
       })) <= 1);
   if (alert) {

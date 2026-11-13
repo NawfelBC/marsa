@@ -14,6 +14,7 @@ export const CREW_EVENT_TYPES = [
   'task.failed',
   'counter',
   'catch',
+  'inbound',
 ] as const;
 export type CrewEventType = (typeof CREW_EVENT_TYPES)[number];
 
@@ -106,6 +107,18 @@ export const CrewEventSchema = z.discriminatedUnion('type', [
     href: z.string(),
     /** What was caught ("invoice:<id>", "approval:<id>"), so Home never counts it twice; absent on older events. */
     source: z.string().optional(),
+  }),
+  // B280: an email or WhatsApp message was stored, before any crew member reads it ("Incoming" on Live,
+  // the Inbox refreshing). Code-built facts only; the subject is the sender's own words.
+  z.object({
+    ...base,
+    type: z.literal('inbound'),
+    roleKey: role.nullable(),
+    messageId: z.string(),
+    channel: z.enum(['email', 'whatsapp']),
+    from: z.string(),
+    subject: z.string().nullable(),
+    attachments: z.number().int().min(0),
   }),
 ]);
 export type CrewEvent = z.infer<typeof CrewEventSchema>;

@@ -192,6 +192,33 @@ export async function emitCounter(
   });
 }
 
+/**
+ * A message was stored (B280): "Incoming" on Live shows it at once and the Inbox refreshes, before any
+ * crew member has read it. Written in the storing transaction, so it is announced only once stored.
+ */
+export async function emitInbound(
+  scope: TenantDb,
+  input: {
+    messageId: string;
+    channel: 'email' | 'whatsapp';
+    from: string;
+    subject: string | null;
+    attachments: number;
+  },
+): Promise<void> {
+  await insertEvent(scope, {
+    type: 'inbound',
+    roleKey: null,
+    payload: {
+      messageId: input.messageId,
+      channel: input.channel,
+      from: input.from.slice(0, 200),
+      subject: input.subject?.slice(0, 200) ?? null,
+      attachments: input.attachments,
+    },
+  });
+}
+
 /** A concrete, linked catch (money protected, Home §7): the amount comes from code, never the model. */
 export async function emitCatch(
   scope: TenantDb,

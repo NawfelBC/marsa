@@ -243,6 +243,7 @@ describe('migration 0039: supplier contacts (B271)', () => {
       `update contacts set name = 'Ops desk', phone = '+971 4 000 0000' where organization_id = $1 and email = 'ops@najd.example'`,
       [org.agent],
     );
+    await runDownMigration(url, '0041');
     await runDownMigration(url, '0040');
     await runDownMigration(url, '0039');
 

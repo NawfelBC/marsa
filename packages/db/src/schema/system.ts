@@ -44,3 +44,17 @@ export const forwardingRejections = pgTable(
     index('forwarding_rejections_created_idx').on(t.createdAt),
   ],
 );
+
+// Not tenant-owned: the live demo inbox of a demo alias (B280), keyed by the alias so it survives "Reset
+// demo" (which re-creates the demo company's connections). Open until a time, extra senders the operator
+// always allows on it, the guest cap and when guests were last accepted (the rolling hour).
+export const demoInboxes = pgTable('demo_inboxes', {
+  alias: text('alias').primaryKey(),
+  openUntil: timestamp('open_until', { withTimezone: true }),
+  openedAt: timestamp('opened_at', { withTimezone: true }),
+  extraAddresses: text('extra_addresses').array().notNull().default([]),
+  extraDomains: text('extra_domains').array().notNull().default([]),
+  hourlyCap: integer('hourly_cap').notNull().default(30),
+  guestArrivals: timestamp('guest_arrivals', { withTimezone: true }).array().notNull().default([]),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});

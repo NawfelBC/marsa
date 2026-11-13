@@ -1,7 +1,15 @@
-import { and, count, desc, eq, gte, inArray, sql } from 'drizzle-orm';
+import type { DemoInboxState } from '@marsa/core/demo-inbox';
+import { and, count, desc, eq, gt, gte, inArray, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { tenantWhere, unwrap, type OperatorDb, type SystemDb, type TenantDb } from '../scope';
-import { connections, forwardingMailboxState, forwardingRejections, messages, tenants } from '../schema';
+import {
+  connections,
+  demoInboxes,
+  forwardingMailboxState,
+  forwardingRejections,
+  messages,
+  tenants,
+} from '../schema';
 import { writeOperatorAudit } from './ops';
 
 // Email forwarding intake for pilots (B102): one shared IMAP mailbox, one alias per client. The
@@ -343,4 +351,105 @@ export async function noteMessageFailure(system: SystemDb, account: string, uid:
     })
     .returning({ attempts: forwardingMailboxState.failedAttempts });
   return row?.attempts ?? 1;
+}
+
+// ---------- the live demo inbox (B280) ----------
+
+function toDemoInbox(row: typeof demoInboxes.$inferSelect): DemoInboxState & { openedAt: Date | null } {
+  return {
+    openUntil: row.openUntil,
+    openedAt: row.openedAt,
+    extraAddresses: row.extraAddresses,
+    extraDomains: row.extraDomains,
+    hourlyCap: row.hourlyCap,
+    guestArrivals: row.guestArrivals,
+  };
+}
+
+/** The demo inbox settings of an alias, or null when it was never opened nor given extra senders. */
+export async function demoInbox(system: SystemDb | OperatorDb, alias: string) {
+  // cross-tenant: not tenant-owned; keyed by the alias so it survives a demo reset.
+  const [row] = await unwrap(system)
+    .select()
+    .from(demoInboxes)
+    .where(eq(demoInboxes.alias, alias.toLowerCase()))
+    .limit(1);
+  return row ? toDemoInbox(row) : null;
+}
+
+/** Every alias's demo inbox settings (the reader looks each message's alias up in it). */
+export async function allDemoInboxes(system: SystemDb) {
+  // cross-tenant: not tenant-owned; one row per demo alias.
+  const rows = await unwrap(system).select().from(demoInboxes);
+  return new Map(rows.map((r) => [r.alias, toDemoInbox(r)]));
+}
+
+/** Is any demo inbox open now: the reader then reads the mailbox again in a few seconds. */
+export async function anyDemoInboxOpen(system: SystemDb, now: Date): Promise<boolean> {
+  // cross-tenant: not tenant-owned; a yes/no over the demo aliases.
+  const [row] = await unwrap(system)
+    .select({ n: count() })
+    .from(demoInboxes)
+    .where(gt(demoInboxes.openUntil, now));
+  return (row?.n ?? 0) > 0;
+}
+
+/**
+ * A guest email was accepted: its time joins the rolling hour (older ones are dropped in the same
+ * statement, so two readers could never lose one; there is only one reader anyway).
+ */
+export async function noteGuestArrival(system: SystemDb, alias: string, at: Date): Promise<void> {
+  const hourAgo = new Date(at.getTime() - 3_600_000);
+  // cross-tenant: not tenant-owned; the alias's own guest count.
+  await unwrap(system)
+    .update(demoInboxes)
+    .set({
+      guestArrivals: sql`array(select x from unnest(${demoInboxes.guestArrivals}) as x where x > ${hourAgo.toISOString()}::timestamptz) || ${at.toISOString()}::timestamptz`,
+      updatedAt: at,
+    })
+    .where(eq(demoInboxes.alias, alias.toLowerCase()));
+}
+
+/** The operator opens a demo alias to guests until `until`, or closes it (`until` null). Audited. */
+export async function setDemoInboxOpen(
+  op: OperatorDb,
+  input: { tenantId: string; alias: string; until: Date | null; at: Date },
+): Promise<void> {
+  const alias = input.alias.toLowerCase();
+  // cross-tenant: not tenant-owned; keyed by the demo alias.
+  await unwrap(op)
+    .insert(demoInboxes)
+    .values({ alias, openUntil: input.until, openedAt: input.until ? input.at : null, updatedAt: input.at })
+    .onConflictDoUpdate({
+      target: demoInboxes.alias,
+      set: { openUntil: input.until, openedAt: input.until ? input.at : null, updatedAt: input.at },
+    });
+  await writeOperatorAudit(op, {
+    tenantId: input.tenantId,
+    action: input.until ? 'demo.inbox_opened' : 'demo.inbox_closed',
+    summary: input.until
+      ? `Demo inbox ${alias} opened to guests until ${input.until.toISOString().slice(11, 16)} UTC`
+      : `Demo inbox ${alias} closed to guests`,
+    details: { alias, until: input.until?.toISOString() ?? null },
+  });
+}
+
+/** The operator's extra senders on a demo alias (always allowed; kept through a reset). Audited. */
+export async function setDemoExtraSenders(
+  op: OperatorDb,
+  input: { tenantId: string; alias: string; addresses: string[]; domains: string[]; at: Date },
+): Promise<void> {
+  const alias = input.alias.toLowerCase();
+  const values = { extraAddresses: input.addresses, extraDomains: input.domains, updatedAt: input.at };
+  // cross-tenant: not tenant-owned; keyed by the demo alias.
+  await unwrap(op)
+    .insert(demoInboxes)
+    .values({ alias, ...values })
+    .onConflictDoUpdate({ target: demoInboxes.alias, set: values });
+  await writeOperatorAudit(op, {
+    tenantId: input.tenantId,
+    action: 'demo.inbox_senders',
+    summary: `Demo inbox ${alias}: ${input.addresses.length} extra addresses, ${input.domains.length} domains`,
+    details: { alias, addresses: input.addresses, domains: input.domains },
+  });
 }

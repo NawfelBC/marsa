@@ -26,6 +26,7 @@ import {
   sql,
 } from 'drizzle-orm';
 import { writeAudit } from '../audit';
+import { emitInbound } from './live';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   approvals,
@@ -160,6 +161,15 @@ export async function storeInbound(
           // A key already written belongs to this message from an earlier, interrupted attempt.
           .onConflictDoNothing({ target: files.storageKey });
       }
+      // A live inbound message announces itself on the stream (B280); a duplicate or a past email does not.
+      if (!duplicate && (input.source ?? 'live') === 'live' && (input.direction ?? 'inbound') === 'inbound')
+        await emitInbound(tx, {
+          messageId: row.id,
+          channel: input.channel === 'whatsapp' ? 'whatsapp' : 'email',
+          from: input.fromName ?? input.fromAddress ?? 'Unknown sender',
+          subject: input.subject ?? null,
+          attachments: attachments.length,
+        });
       return { id: row.id, created: true, duplicate, status: row.status };
     }
     const existing = await existingMessage(tx, input.connectionId, input.externalId);
