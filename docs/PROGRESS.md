@@ -26,15 +26,18 @@ Plan (tasks → files → tests):
 5. [x] Inbox, Quotes, Approvals refresh from the stream (debounced `router.refresh`) → e2e.
 6. [x] Demo clock: an email's time moves by the demo offset, so "now" in real time is "now" on the demo.
 7. [ ] Coverage: 40 requests, live AI, outcomes report; seed partners/LCL/UAE origins; recordings green.
-8. [ ] Rate sheet by email → approval "Import this rate sheet?" → next request priced from it.
+8. [x] Rate sheet by email → approval "Import this rate sheet?" → next request priced from it.
 9. [ ] Reset keeps the address and guest settings; removes guest emails.
-10. [ ] `docs/DEMO-LIVE-INBOX.md` + `pnpm demo:inbox-check` (fake mailbox, end to end).
+10. [x] `docs/DEMO-LIVE-INBOX.md` + `pnpm demo:inbox-check` (fake mailbox, end to end).
 11. [ ] Review ritual; PROGRESS/DECISIONS; Needs Nawfel (deploy steps).
 
-State (2026-11-14, `9be31efb`): tasks 1–6 committed with unit and integration tests (core demo-inbox 26,
-incoming 20, metrics; worker `demo-inbox.int.test.ts` 9; db tenancy incl. the new functions, the reset
-keeps the inbox, migration 0039 test reverses 0041 first). Not yet: e2e for the ops card, Incoming and
-the list refresh (do with task 11). Next concrete step: task 8 (rate sheet by email).
+State (2026-11-14): tasks 1–6, 8, 10 committed with unit and integration tests (core demo-inbox 26,
+incoming 21, emailed-sheet 19, metrics; worker `demo-inbox.int.test.ts` 9; crew `emailed-sheet.int.test.ts`
+4; db tenancy incl. every new function, the reset keeps the inbox, migration 0039 test reverses 0042 and
+0041 first). `pnpm demo:inbox-check` passes offline (guest email → priced draft AED 3,276 in 8 s).
+Decisions B280, B281 written; runbook `docs/DEMO-LIVE-INBOX.md`; e2e `live-inbox.spec.ts` written, not yet
+run. Next concrete step: task 7 (coverage run with live AI: `pnpm --filter @marsa/worker inbox-coverage`),
+then e2e, demo:check, seed:verify, review ritual.
 
 ## Per-leg supplier contacts (started 2026-11-06, decisions B271–B279)
 
