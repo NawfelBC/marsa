@@ -2262,3 +2262,68 @@ extended, not duplicated. Decisions B251+.
     old recipient. To fix: a payload revision the approve form posts and `approveApproval` checks.
   - With "ask the top N", reply history is kept for the first contact of each request.
   - Warehousing is a tag only (B271).
+
+## Live demo inbox: "send it anything" (2026-11-14)
+
+- **B280 (2026-11-14, the live demo inbox).** In a meeting, people send real emails to demo@usemarsa.com from
+  their phones and Marsa shows, without a refresh, what arrived and what the crew did with it.
+  - **Guests, demo companies only.** /ops/demo › "Live demo inbox" › "Open the demo inbox" opens the demo
+    alias to any sender for 2 hours (`DEMO_INBOX_OPEN_HOURS`), then it closes by itself; "Two more hours"
+    and "Close now". `demoSenderDecision` (core, pure) decides: the client's allowlist first; then, only
+    when the alias's tenant `is_demo`, the operator's extra senders, then a guest while open and under the
+    hourly cap (30, `DEMO_GUEST_HOURLY_CAP`; over it the email is rejected as `guest_limit`, the operator
+    alerted about once a day like `rate_limited`). A real company never takes guests, whatever its row says
+    (tested). Anti-spoofing is unchanged: a guest passes the same B120/B219 authentication check as an
+    allowed forwarder (a failed or missing Authentication-Results is refused and does not count against
+    the cap).
+  - **Kept through "Reset demo".** The open window, the extra senders, the cap and the guests' arrival times
+    live in `demo_inboxes` (migration 0041, not tenant-owned, keyed by the alias), so a reset (which
+    re-creates the demo company's connections) keeps them and the address keeps working; the guests' emails
+    go with the tenant's data. Extra senders are addresses or company domains; a free-mail domain is
+    refused (it would admit anyone). Every change is in the operator audit.
+  - **Fast pickup.** While any demo inbox is open, `forwarding.sync` queues itself again 12 s after each run
+    (`DEMO_INBOX_POLL_SECONDS`). The queue is stately with no singleton key, so the re-queue folds into the
+    cron's run or the button's: still one reader at a time. Opening the inbox reads at once. IMAP IDLE was
+    not used: a held connection for two hours on a scale-to-zero container is fragile, and 12 s is within
+    "seconds". Closing simply stops the re-queue; the 2-minute cron remains.
+  - **Direct emails.** An email written straight to a demo address (nothing to unwrap) is the sender's own,
+    with the note "Sent straight to …, not forwarded: … is treated as a new customer to review"; the
+    Pricing Officer treats an unknown sender as a new request (no customer record) as before. A forward is
+    unwrapped as today, a guest's own nested forward included.
+  - **"Incoming" on Live** (`/app/live?view=incoming`, a "Crew | Incoming" switch on desktop and phone): one
+    card per email or WhatsApp message stored since the earlier of the real and the demo day, newest first,
+    at most 30. A new crew event type `inbound` (written by `storeInbound` in the storing transaction, for
+    live inbound messages that are not duplicates) shows the card the moment the email is stored; the cards
+    are then re-read (`/api/live/incoming`, debounced) on every crew event. The path and the result are
+    built by `@marsa/core/incoming` from stored facts only: read, classified, handed to (the crew member who
+    took it, else the one its class goes to), and the result: priced draft (with the code-computed total),
+    supplier requests drafted, suppliers asked, customer asked, which shipment, a rate sheet to import,
+    handed to a person (with the reason), set aside (with the reason), a failed task ("Could not finish · a
+    person takes over"), or still working. A card still working after 10 minutes shows as stuck, so nothing
+    ends silently. A running crew task wins over an intermediate quote status (a draft before its approval).
+  - **Lists that follow the stream.** Inbox, Quotes and Approvals (lists and detail pages) refresh on their
+    own (`LiveRefresh`: `router.refresh()` 1.5 s after an `inbound`, task start, finish, wait or failure),
+    holding off while someone types in a field or a dialog is open. Filters live in the URL, so they stay.
+  - **Demo clock.** A demo email's time moves by the demo clock's gap (behind or ahead) and is never in the
+    tenant's future, so an email sent now reads "now" and "Today" on the demo (Inbox rows, counts, the
+    message pane). Live and Home count "today" with `todayAcrossClocks`: behind real time it is `untilReal`;
+    ahead ("Advance time"), the start moves back by the gap so the crew's real-time rows still count. Other
+    pages (Results, invoices) keep `untilReal`: they report periods, not "now".
+  - `pnpm demo:inbox-check` seeds a scratch database (`marsa_inbox_check`; the harness refuses any other
+    name), starts the real worker in-process with the in-memory mailbox (`WorkerOptions.forwardingMailbox`),
+    sends one guest email and follows its card; offline from recordings (`-- --record` to record again).
+  - To reverse: drop the guest branch in `forwarding-sync.ts` (the allowlist check alone), migration 0041's
+    down script, the `inbound` event, the Incoming view and `LiveRefresh`.
+- **B281 (2026-11-14, a rate sheet by email).** A file the Documentation Officer identifies as a rate sheet
+  (`documents.doc_type = 'rate_sheet'`, Excel, CSV or PDF) queues `ratesheet.propose`: the Pricing Officer
+  reads it (a saved column mapping by code, otherwise the AI's `rates.extract_observations` on that file
+  alone), core normalises each price (`normaliseObservation`), and an AI-read price is kept only when its
+  quote is in the sheet's own text and carries that very number (`priceBackedBySource`). Bought prices on
+  resolved lanes, at or above the "accepted" confidence and still valid today, become rate rows
+  (`ratesFromObservations`: one sheet per mode, at most 500 rows, validity as written or today + the rate
+  memory's max age). One `import_rate_sheet` approval ("Import this rate sheet? <file>", migration 0042)
+  shows the rows; approving it imports exactly those rows as active sheets with no carrier (so no other
+  sheet is expired), once per file (a retried execution imports nothing twice). The next request on that
+  lane is priced from them (`ratesForLane` reads active sheets). Internal only: nothing leaves the building.
+  All tenants, not only the demo: an approval, never an automatic import; a pilot that does not want it
+  rejects it. To reverse: remove the `ratesheet.propose` send in `documents.ts` (the approval kind can stay).
