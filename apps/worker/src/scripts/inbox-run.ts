@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { anchorNow, CANONICAL_ANCHOR } from '@marsa/core/anchor';
+import { anchorFromInstant, anchorNow, CANONICAL_ANCHOR, type Anchor } from '@marsa/core/anchor';
 import { parseEnv } from '@marsa/core/env';
 import type { IncomingCard } from '@marsa/core/incoming';
 import { newTraceId } from '@marsa/core/trace';
@@ -148,7 +148,13 @@ export async function runInbox(options: {
   const say = options.log ?? ((l: string) => process.stdout.write(`${l}\n`));
   say(`Preparing ${new URL(options.databaseUrl).pathname.slice(1)} (migrations, demo seed)…`);
   await freshDatabase(options.databaseUrl);
-  const appNow = anchorNow(CANONICAL_ANCHOR);
+  // Offline, the canonical anchor and a pinned clock (the recordings are keyed on them). Live, as a walk-in
+  // reset does: "Working day, now", with the demo clock running from it.
+  const anchor: Anchor =
+    options.ai === 'live'
+      ? anchorFromInstant(new Date(), 'Asia/Dubai', { workingDay: true })
+      : CANONICAL_ANCHOR;
+  const appNow = options.ai === 'live' ? null : anchorNow(CANONICAL_ANCHOR);
   const handle = createDb(options.databaseUrl, { max: 1 });
   const db = connect(options.databaseUrl, { max: 2 });
   const env = parseEnv({
@@ -156,7 +162,7 @@ export async function runInbox(options: {
     ...aiEnv(options.ai),
     APP_ENV: 'test',
     DATABASE_URL: options.databaseUrl,
-    APP_NOW: appNow.toISOString(),
+    ...(appNow ? { APP_NOW: appNow.toISOString() } : {}),
     MAILER_DRIVER: 'fake',
     LOG_LEVEL: process.env.INBOX_LOG_LEVEL ?? 'error',
     FORWARDING_IMAP_HOST: 'memory.inbox-check.test',
@@ -174,7 +180,7 @@ export async function runInbox(options: {
     forwardingMailbox: () => box,
   });
   try {
-    const seeded = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'inbox-check-password' });
+    const seeded = await seedDemo(handle.db, { anchor, password: 'inbox-check-password' });
     // Open to guests, with room for a whole run.
     await rawDb(db)
       .insert(schema.demoInboxes)

@@ -106,6 +106,8 @@ test('the operator opens the demo inbox to guests, keeps extra senders and close
     await expect(section).toContainText(/Open until \d\d:\d\d/);
     await expect(section).toContainText('demo@usemarsa.com is open to guests');
     await expect(section).toContainText('Guests this hour: 0 of 30');
+    // The E2E server has no shared mailbox: it says so instead of claiming to read one.
+    await expect(section).toContainText('this server reads no mailbox');
 
     const senders = section.getByRole('textbox', { name: /Always allowed/ });
     await senders.fill('gmail.com');
@@ -113,7 +115,9 @@ test('the operator opens the demo inbox to guests, keeps extra senders and close
     await expect(section.getByRole('alert')).toContainText('gmail.com is a free-mail domain');
     await senders.fill('Ali@GulfLine.ae, @kanoo-demo.ae');
     await section.getByRole('button', { name: 'Save senders' }).click();
-    await expect(section.getByRole('status')).toContainText('Saved 2 extra senders.');
+    await expect(section.getByRole('status').filter({ hasText: 'Saved' })).toHaveText(
+      'Saved 2 extra senders.',
+    );
     await page.reload();
     await expect(section.getByRole('textbox', { name: /Always allowed/ })).toHaveValue(
       'ali@gulfline.ae\n@kanoo-demo.ae',
