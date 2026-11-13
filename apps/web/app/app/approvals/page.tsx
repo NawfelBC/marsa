@@ -1,7 +1,8 @@
-import { tenantsRepo } from '@marsa/db';
+import { tenantsRepo, liveRepo } from '@marsa/db';
 import { EmptyState } from '@marsa/ui';
 import { CircleCheck } from 'lucide-react';
 import type { Metadata } from 'next';
+import { LiveRefresh } from '../_components/live-refresh';
 import { notFound } from 'next/navigation';
 import { AppScreen } from '../_shell/screen';
 import { BulkChases } from './_components/bulk-chases';
@@ -38,61 +39,66 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
         actingAs={queue.user.operator ? queue.user.name : null}
       />
     ) : null;
+  // B280: the list follows the live stream.
+  const after = await liveRepo.lastEventId(queue.scope);
   return (
-    <AppScreen
-      active="approvals"
-      mainClassName="flush fit"
-      desktop={
-        <>
-          <header className="ap-page-head">
-            <div className="page-head-text">
-              <h1 className="h1 sm">Approvals</h1>
-              <span className="meta">{SUB}</span>
-            </div>
-            {nothingWaiting ? null : <DepartmentFilter queue={queue} variant="desktop" />}
-          </header>
-          <div className="aq-split">
-            {nothingWaiting ? null : <QueueList queue={queue} selectedId={first?.id ?? null} />}
-            <div className="ap-pane">
-              {bulk}
-              {detail ? (
-                <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
-              ) : (
-                <EmptyState
-                  icon={<CircleCheck size={18} strokeWidth={1.8} aria-hidden />}
-                  tone="ok"
-                  title="All caught up"
-                >
-                  Nothing is waiting for your decision. New drafts appear here the moment the crew finishes
-                  them.
-                </EmptyState>
-              )}
-            </div>
-          </div>
-          {detail ? (
-            <ApprovalKeys
-              prevHref={null}
-              nextHref={detail.next ? queueHref(queue.dept, detail.next.id) : null}
-            />
-          ) : null}
-        </>
-      }
-      mobile={{
-        title: 'Approvals',
-        subtitle: queue.decidableCount > 0 ? `${queue.decidableCount} waiting` : undefined,
-        dense: true,
-        body: (
+    <>
+      <LiveRefresh after={after} />
+      <AppScreen
+        active="approvals"
+        mainClassName="flush fit"
+        desktop={
           <>
-            <h1 className="sr-only">Approvals</h1>
-            {nothingWaiting ? null : <DepartmentFilter queue={queue} variant="mobile" />}
-            <p className="meta" style={{ margin: 0 }}>
-              {SUB}
-            </p>
-            {bulk}
-            <QueueItems queue={queue} />
+            <header className="ap-page-head">
+              <div className="page-head-text">
+                <h1 className="h1 sm">Approvals</h1>
+                <span className="meta">{SUB}</span>
+              </div>
+              {nothingWaiting ? null : <DepartmentFilter queue={queue} variant="desktop" />}
+            </header>
+            <div className="aq-split">
+              {nothingWaiting ? null : <QueueList queue={queue} selectedId={first?.id ?? null} />}
+              <div className="ap-pane">
+                {bulk}
+                {detail ? (
+                  <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
+                ) : (
+                  <EmptyState
+                    icon={<CircleCheck size={18} strokeWidth={1.8} aria-hidden />}
+                    tone="ok"
+                    title="All caught up"
+                  >
+                    Nothing is waiting for your decision. New drafts appear here the moment the crew finishes
+                    them.
+                  </EmptyState>
+                )}
+              </div>
+            </div>
+            {detail ? (
+              <ApprovalKeys
+                prevHref={null}
+                nextHref={detail.next ? queueHref(queue.dept, detail.next.id) : null}
+              />
+            ) : null}
           </>
-        ),
-      }}
-    />
+        }
+        mobile={{
+          title: 'Approvals',
+          subtitle: queue.decidableCount > 0 ? `${queue.decidableCount} waiting` : undefined,
+          dense: true,
+          body: (
+            <>
+              <h1 className="sr-only">Approvals</h1>
+              {nothingWaiting ? null : <DepartmentFilter queue={queue} variant="mobile" />}
+              <p className="meta" style={{ margin: 0 }}>
+                {SUB}
+              </p>
+              {bulk}
+              <QueueItems queue={queue} />
+            </>
+          ),
+        }}
+      />
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
+import { LiveRefresh } from '../../_components/live-refresh';
 import { notFound } from 'next/navigation';
-import { rateMemoryRepo } from '@marsa/db';
+import { rateMemoryRepo, liveRepo } from '@marsa/db';
 import { z } from 'zod';
 import { AppScreen } from '../../_shell/screen';
 import { InboxDesktop, MessagePane, messageTitle } from '../_components/inbox';
@@ -51,27 +52,32 @@ export default async function MessagePage({
       evidence={evidence}
     />
   );
+  // B280: the list follows the live stream.
+  const after = await liveRepo.lastEventId(p.scope);
   return (
-    <AppScreen
-      active="inbox"
-      mainClassName="flush fit"
-      desktop={
-        <InboxDesktop data={p.data} query={p.query} message={message} now={p.now} timeZone={p.timeZone}>
-          {pane}
-        </InboxDesktop>
-      }
-      mobile={{
-        title: message.m.channel === 'whatsapp' ? 'WhatsApp' : 'Email',
-        subtitle: messageTitle(message.m),
-        back: { href: inboxHref(p.query), label: 'Inbox' },
-        // The top bar's title is not a heading: the page still needs its h1.
-        body: (
-          <>
-            <h1 className="sr-only">{messageTitle(message.m)}</h1>
+    <>
+      <LiveRefresh after={after} />
+      <AppScreen
+        active="inbox"
+        mainClassName="flush fit"
+        desktop={
+          <InboxDesktop data={p.data} query={p.query} message={message} now={p.now} timeZone={p.timeZone}>
             {pane}
-          </>
-        ),
-      }}
-    />
+          </InboxDesktop>
+        }
+        mobile={{
+          title: message.m.channel === 'whatsapp' ? 'WhatsApp' : 'Email',
+          subtitle: messageTitle(message.m),
+          back: { href: inboxHref(p.query), label: 'Inbox' },
+          // The top bar's title is not a heading: the page still needs its h1.
+          body: (
+            <>
+              <h1 className="sr-only">{messageTitle(message.m)}</h1>
+              {pane}
+            </>
+          ),
+        }}
+      />
+    </>
   );
 }

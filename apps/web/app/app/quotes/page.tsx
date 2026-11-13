@@ -3,7 +3,7 @@ import { formatDuration } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import { pipelinePeriod } from '@marsa/core/pipeline';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
-import { pipelineRepo, tenantsRepo } from '@marsa/db';
+import { pipelineRepo, tenantsRepo, liveRepo } from '@marsa/db';
 import {
   Badge,
   Button,
@@ -19,6 +19,7 @@ import {
 } from '@marsa/ui';
 import { Plus, Search, Tag } from 'lucide-react';
 import type { Metadata } from 'next';
+import { LiveRefresh } from '../_components/live-refresh';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
@@ -548,30 +549,35 @@ export default async function QuotesPage({
     </>
   );
 
+  // B280: the list follows the live stream.
+  const after = await liveRepo.lastEventId(scope);
   return (
-    <AppScreen
-      active="quotes"
-      mainClassName="flush"
-      desktop={desktop}
-      mobile={{
-        title: 'Quotes',
-        subtitle: period.label,
-        // Quotes opens from More on a phone (design/screens/PhoneQuotes): back to it, no tab bar.
-        back: { href: '/app/more', label: 'More' },
-        ...(canAct
-          ? {
-              actions: (
-                <IconButton
-                  touch
-                  href="/app/quotes/new"
-                  label="New quote"
-                  icon={<Plus {...TOP_ICON_PROPS} />}
-                />
-              ),
-            }
-          : {}),
-        body: mobileBody,
-      }}
-    />
+    <>
+      <LiveRefresh after={after} />
+      <AppScreen
+        active="quotes"
+        mainClassName="flush"
+        desktop={desktop}
+        mobile={{
+          title: 'Quotes',
+          subtitle: period.label,
+          // Quotes opens from More on a phone (design/screens/PhoneQuotes): back to it, no tab bar.
+          back: { href: '/app/more', label: 'More' },
+          ...(canAct
+            ? {
+                actions: (
+                  <IconButton
+                    touch
+                    href="/app/quotes/new"
+                    label="New quote"
+                    icon={<Plus {...TOP_ICON_PROPS} />}
+                  />
+                ),
+              }
+            : {}),
+          body: mobileBody,
+        }}
+      />
+    </>
   );
 }
