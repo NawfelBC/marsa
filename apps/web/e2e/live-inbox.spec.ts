@@ -1,0 +1,130 @@
+import { randomUUID } from 'node:crypto';
+import AxeBuilder from '@axe-core/playwright';
+import { forTenant, inboxRepo, systemContext } from '@marsa/db';
+import { rawDb, schema } from '@marsa/db/admin';
+import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
+import { eq } from 'drizzle-orm';
+import { expect, test, type Page } from '@playwright/test';
+import { DEMO, signedIn, uniqueEmail } from './helpers';
+
+// The live demo inbox (B280): an email stored while Live › Incoming is open appears as a card without a
+// reload, then the Inbox list takes in the next one by itself; the operator opens the demo inbox to
+// guests, is refused a free-mail domain, saves extra senders and closes it. Both widths.
+
+const password = 'live-inbox-password-1';
+const main = (page: Page) => page.locator('main:visible');
+
+async function noSideScroll(page: Page) {
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+async function seriousAxe(page: Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  return results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id);
+}
+
+async function company() {
+  const db = testDb();
+  const t = await createTestTenant(db, { name: 'Incoming Freight', package: 'growth' });
+  const email = uniqueEmail('owner');
+  await createTestUser(db, t.id, { role: 'owner', email, password, name: 'Mona Test' });
+  const [conn] = await rawDb(db)
+    .insert(schema.connections)
+    .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'quotes@' })
+    .returning({ id: schema.connections.id });
+  const scope = forTenant(db, systemContext(t.id, randomUUID()));
+  const store = (subject: string, from = 'Layla Haddad') =>
+    inboxRepo.storeInbound(scope, {
+      connectionId: conn!.id,
+      mailboxId: null,
+      channel: 'email',
+      externalId: randomUUID(),
+      internetMessageId: `<${randomUUID()}@gmail.com>`,
+      threadExternalId: null,
+      fromAddress: 'layla.haddad@gmail.com',
+      fromName: from,
+      to: ['demo@usemarsa.com'],
+      cc: [],
+      subject,
+      bodyText: 'Could you quote 2 pallets from Jebel Ali to Riyadh?',
+      bodyHtmlSanitized: null,
+      receivedAt: new Date(),
+      headers: {},
+      rawStorageKey: null,
+    });
+  return { db, tenantId: t.id, email, store };
+}
+
+test('Live › Incoming shows an email the moment it is stored, with its path, without a reload', async ({
+  page,
+}) => {
+  const c = await company();
+  try {
+    await signedIn(page, c.email, '/app/live?view=incoming', password);
+    const list = main(page).getByRole('region', { name: 'Incoming emails and messages' });
+    await expect(list).toContainText('Nothing has arrived today yet');
+    // The stream is open before the email arrives.
+    await page.waitForTimeout(1500);
+    await c.store('Quote please: 2 pallets Jebel Ali to Riyadh');
+    const card = list.getByRole('article').filter({ hasText: 'Quote please: 2 pallets Jebel Ali to Riyadh' });
+    await expect(card).toBeVisible({ timeout: 15_000 });
+    await expect(card).toContainText('Layla Haddad');
+    await expect(card).toContainText('Stored');
+    await expect(card).toContainText('Waiting to be read');
+    await expect(card).toContainText('just now');
+    await expect(main(page).getByRole('link', { name: 'Incoming' })).toHaveAttribute('aria-current', /.+/);
+    await noSideScroll(page);
+    expect(await seriousAxe(page)).toEqual([]);
+  } finally {
+    await c.db.close();
+  }
+});
+
+test('the Inbox list takes in a new email by itself', async ({ page }) => {
+  const c = await company();
+  try {
+    await c.store('First request: 1x40HC Shanghai to Jebel Ali');
+    await signedIn(page, c.email, '/app/inbox', password);
+    await expect(main(page)).toContainText('First request: 1x40HC Shanghai to Jebel Ali');
+    await page.waitForTimeout(1500);
+    await c.store('Second request: LCL 3 cbm to Karachi', 'Imran Saleem');
+    await expect(main(page)).toContainText('Second request: LCL 3 cbm to Karachi', { timeout: 15_000 });
+    await noSideScroll(page);
+  } finally {
+    await c.db.close();
+  }
+});
+
+test('the operator opens the demo inbox to guests, keeps extra senders and closes it', async ({ page }) => {
+  const db = testDb();
+  try {
+    await signedIn(page, DEMO.operator, '/ops/demo');
+    const section = main(page).getByRole('region', { name: 'Live demo inbox' });
+    await expect(section).toContainText('Allowed senders only');
+    await section.getByRole('button', { name: 'Open the demo inbox' }).click();
+    await expect(section).toContainText(/Open until \d\d:\d\d/);
+    await expect(section).toContainText('demo@usemarsa.com is open to guests');
+    await expect(section).toContainText('Guests this hour: 0 of 30');
+
+    const senders = section.getByRole('textbox', { name: /Always allowed/ });
+    await senders.fill('gmail.com');
+    await section.getByRole('button', { name: 'Save senders' }).click();
+    await expect(section.getByRole('alert')).toContainText('gmail.com is a free-mail domain');
+    await senders.fill('Ali@GulfLine.ae, @kanoo-demo.ae');
+    await section.getByRole('button', { name: 'Save senders' }).click();
+    await expect(section.getByRole('status')).toContainText('Saved 2 extra senders.');
+    await page.reload();
+    await expect(section.getByRole('textbox', { name: /Always allowed/ })).toHaveValue(
+      'ali@gulfline.ae\n@kanoo-demo.ae',
+    );
+    await noSideScroll(page);
+    expect(await seriousAxe(page)).toEqual([]);
+
+    await section.getByRole('button', { name: 'Close now' }).click();
+    await expect(section).toContainText('Allowed senders only');
+  } finally {
+    await rawDb(db).delete(schema.demoInboxes).where(eq(schema.demoInboxes.alias, 'demo@usemarsa.com'));
+    await db.close();
+  }
+});
