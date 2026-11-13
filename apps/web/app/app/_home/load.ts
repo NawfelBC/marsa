@@ -12,7 +12,7 @@ import {
   PHONE_SPARK_BOX,
   watchDoor,
 } from '@marsa/core/home';
-import { localDay, periodSoFar, untilReal } from '@marsa/core/metrics';
+import { localDay, periodSoFar, todayAcrossClocks } from '@marsa/core/metrics';
 import { needsAttention } from '@marsa/core/shipments';
 import { localDateString, zonedTime } from '@marsa/core/time';
 import { liveRepo, metrics, quotesRepo, shipmentViewsRepo, trackingRepo } from '@marsa/db';
@@ -46,7 +46,7 @@ export async function loadHome(shell: ShellData) {
   const { scope, tenant, rules, pending, now, user } = shell;
   const tz = tenant.timezone;
   const realNow = clock.now();
-  const day = untilReal(localDay(now, tz), realNow);
+  const day = todayAcrossClocks(localDay(now, tz), realNow);
   const monthStart = zonedTime(`${localDateString(now, tz).slice(0, 7)}-01`, '00:00', tz);
   const [rows, catches, tasksToday, finished, afterEventId] = await Promise.all([
     // In the Shipments list's own order, so the first that needs attention is the tab's first row.
@@ -54,7 +54,7 @@ export async function loadHome(shell: ShellData) {
     metrics.moneyCatches(scope, { start: monthStart, end: realNow }),
     metrics.tasksHandled(
       scope,
-      untilReal(periodSoFar('today', now, tz, rules.general.workdayStart), realNow),
+      todayAcrossClocks(periodSoFar('today', now, tz, rules.general.workdayStart), realNow),
     ),
     liveRepo.finishedSince(scope, day.start, 4),
     liveRepo.lastEventId(scope),

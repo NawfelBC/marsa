@@ -31,6 +31,20 @@ export function untilReal(period: Period, realNow: Date): Period {
   return realNow > period.end ? { start: period.start, end: realNow } : period;
 }
 
+/**
+ * "Today so far" for the live views (Live, Home) on either side of a demo clock (B280). Behind real time it
+ * is `untilReal`. Ahead of it ("Advance time"), rows the crew writes now are stamped with the real time,
+ * which can fall before the demo's midnight: the start moves back by the same gap so they still count.
+ * Equal clocks change nothing.
+ */
+export function todayAcrossClocks(period: Period, realNow: Date): Period {
+  if (realNow >= period.end) return untilReal(period, realNow);
+  return {
+    start: new Date(period.start.getTime() - (period.end.getTime() - realNow.getTime())),
+    end: period.end,
+  };
+}
+
 /** The tenant's workday start today → now (empty before the workday starts). */
 export function workdaySoFar(now: Date, timeZone: string, workdayStart: string): Period {
   const start = zonedTime(localDateString(now, timeZone), workdayStart, timeZone);

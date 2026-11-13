@@ -1,7 +1,7 @@
 import 'server-only';
 import { CREW, CREW_ROLE_KEYS, SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
 import { briefScheduleWords, bucketCounts } from '@marsa/core/live';
-import { localDay, periodSoFar, untilReal } from '@marsa/core/metrics';
+import { localDay, periodSoFar, todayAcrossClocks } from '@marsa/core/metrics';
 import { briefsRepo, liveRepo, metrics, tenantsRepo, usersRepo, type TenantDb } from '@marsa/db';
 import type { Rules } from '@marsa/core/rules';
 import { clock } from '@/lib/server';
@@ -15,13 +15,13 @@ export async function loadLive(
 ) {
   const { now, timeZone: tz, rules } = input;
   const realNow = clock.now();
-  const period = untilReal(
+  const period = todayAcrossClocks(
     input.period === 'week'
       ? periodSoFar('week', now, tz, rules.general.workdayStart)
       : periodSoFar('today', now, tz, rules.general.workdayStart),
     realNow,
   );
-  const day = untilReal(localDay(now, tz), realNow);
+  const day = todayAcrossClocks(localDay(now, tz), realNow);
   const hourAgo = new Date(realNow.getTime() - 3_600_000);
   const [crewRows, tasks, actions, checked, quotes, byCrew, finished, times, afterEventId] =
     await Promise.all([

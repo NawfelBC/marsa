@@ -15,6 +15,7 @@ import {
   median,
   percentOf,
   periodSoFar,
+  todayAcrossClocks,
   untilReal,
   quarterSoFar,
   monthName,
@@ -196,5 +197,29 @@ describe('untilReal', () => {
     const period = untilReal({ start, end: demoNow }, realNow);
     expect(period.start).toEqual(start);
     expect(period.end.toISOString()).toBe(end);
+  });
+});
+
+describe('todayAcrossClocks (B280)', () => {
+  const start = new Date('2026-10-28T20:00:00Z'); // the demo's midnight in Dubai
+  const demoNow = new Date('2026-10-29T03:00:00Z');
+  it.each([
+    [
+      'behind real time: as untilReal',
+      new Date('2026-10-29T05:00:00Z'),
+      start.toISOString(),
+      '2026-10-29T05:00:00.000Z',
+    ],
+    ['the same clock: unchanged', demoNow, start.toISOString(), demoNow.toISOString()],
+    // Advanced 5 h past midnight: an email the crew handles now is stamped 22:00 the day before.
+    [
+      'ahead of real time: the start moves back by the gap',
+      new Date('2026-10-28T22:00:00Z'),
+      '2026-10-28T15:00:00.000Z',
+      demoNow.toISOString(),
+    ],
+  ])('%s', (_name, realNow, from, to) => {
+    const period = todayAcrossClocks({ start, end: demoNow }, realNow);
+    expect([period.start.toISOString(), period.end.toISOString()]).toEqual([from, to]);
   });
 });
