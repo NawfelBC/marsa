@@ -29,14 +29,24 @@ Plan (tasks → files → tests):
 8. [x] Rate sheet by email → approval "Import this rate sheet?" → next request priced from it.
 9. [x] Reset keeps the address and guest settings; removes guest emails.
 10. [x] `docs/DEMO-LIVE-INBOX.md` + `pnpm demo:inbox-check` (fake mailbox, end to end).
-11. [ ] Review ritual; PROGRESS/DECISIONS; Needs Nawfel (deploy steps).
+11. [x] Review ritual; PROGRESS/DECISIONS; Needs Nawfel (deploy steps).
 
-State (2026-11-14, early morning): tasks 1–10 done. Coverage run 6 (live Gemini, all fixes but the last):
-32/40 priced or sent to suppliers (80%), 0 silent; the other 8 asked the customer for missing details
-(DG/reefer ready date and incoterm by B257, no weight or volume, and two "19 t each" FCL requests now read
-as per container). Independent review: 13 findings, all fixed (B282). Integration suite green after two
-customer-question recordings were re-recorded (the mode now in words). In flight: final coverage run 7,
-`demo:check` with record-missing then offline, e2e of the touched screens, screenshot review.
+State (2026-11-14, done; `git log` head), verified locally:
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (core 2,489 incl. demo-inbox, incoming, emailed-sheet, legs,
+  request, metrics; web 430 incl. the authz matrix), `pnpm test:integration` (db incl. tenancy, the reset
+  keeping the inbox, migration 0039 test through 0042's and 0041's down scripts; crew incl.
+  `emailed-sheet.int.test.ts` 5; worker incl. `demo-inbox.int.test.ts` 10).
+- `pnpm e2e` 427 passed, 0 failed (with `SMTP_HOST=127.0.0.1`, the known slow localhost lookup); after the
+  last CSS change `live-inbox`, `wow`, `m13`, `kit`, `screens`, `ops` re-run green (58). Screenshots
+  `docs/screenshots/b280-*.png`, reviewed (screenshot review: padding, phone wrap, label weight fixed).
+- `TZ=UTC pnpm demo:check` 9/9 offline (one tender recording re-recorded: the question now says "sea
+  freight, FCL"); `pnpm seed:verify` green; `pnpm demo:inbox-check` passes offline (8 s).
+- Live AI: coverage 34/40 (85%) priced or sent to suppliers, 0 silent
+  (`docs/evals/live-inbox-coverage-2026-11-14.md`); rate sheet by email end to end passed
+  (`pnpm --filter @marsa/worker inbox-rate-sheet`).
+- Independent review: 13 findings, all fixed (B282). Long runs need `caffeinate -ims` (lid-closed sleep).
+
+Next concrete step: none for this task (deploy is Nawfel's call). Good point to start a fresh session.
 
 Needs Nawfel (live demo inbox):
 - Deploy (not done, by the brief): `pnpm verify <sha>` on the final commit, then the Deploy workflow
