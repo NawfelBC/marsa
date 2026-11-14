@@ -26,9 +26,7 @@
   "recordedAt": "2026-11-13T21:36:55.170Z",
   "latencyMs": 13350,
   "input": {
-    "assumptions": [
-      "Rates subject to space and final dimensions"
-    ],
+    "assumptions": ["Rates subject to space and final dimensions"],
     "channel": "email",
     "customer": {
       "contactName": "Layla Haddad",
@@ -38,9 +36,7 @@
     "missingInfo": [],
     "options": [
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "Road freight",
           "Batha border clearance",
@@ -54,9 +50,7 @@
         "transitDays": "3 days"
       },
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "Road freight",
           "Batha border clearance",
@@ -70,9 +64,7 @@
         "transitDays": "3 days"
       },
       {
-        "keyExclusions": [
-          "Duties and taxes"
-        ],
+        "keyExclusions": ["Duties and taxes"],
         "keyInclusions": [
           "Road freight",
           "Batha border clearance",
@@ -90,9 +82,7 @@
     "originalSubject": "Quote please: 2 pallets Jebel Ali to Riyadh",
     "request": "Road freight Jebel Ali → Riyadh (Al Olaya), 640 kg, general cargo, ready {{day+2}}",
     "signature": "Sara Thomas\nKanzara Cargo Services",
-    "styleRules": [
-      "Write \"all-in\" next to every price"
-    ],
+    "styleRules": ["Write \"all-in\" next to every price"],
     "tone": "formal",
     "validUntil": "{{day+7}}"
   },
