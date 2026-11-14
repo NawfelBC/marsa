@@ -25,21 +25,31 @@ Plan (tasks → files → tests):
    code (`packages/core/src/incoming.ts`) → unit + e2e 1440/390.
 5. [x] Inbox, Quotes, Approvals refresh from the stream (debounced `router.refresh`) → e2e.
 6. [x] Demo clock: an email's time moves by the demo offset, so "now" in real time is "now" on the demo.
-7. [ ] Coverage: 40 requests, live AI, outcomes report; seed partners/LCL/UAE origins; recordings green.
+7. [x] Coverage: 40 requests, live AI, outcomes report; seed partners/LCL/UAE origins; recordings green.
 8. [x] Rate sheet by email → approval "Import this rate sheet?" → next request priced from it.
-9. [ ] Reset keeps the address and guest settings; removes guest emails.
+9. [x] Reset keeps the address and guest settings; removes guest emails.
 10. [x] `docs/DEMO-LIVE-INBOX.md` + `pnpm demo:inbox-check` (fake mailbox, end to end).
 11. [ ] Review ritual; PROGRESS/DECISIONS; Needs Nawfel (deploy steps).
 
-State (2026-11-14, night): tasks 1–6, 8, 10 done and committed; e2e `live-inbox.spec.ts` 6/6 (1440 and
-390). Rate sheet by email verified live end to end (`pnpm --filter @marsa/worker inbox-rate-sheet`: sheet
-offered → approved → imported 2 rates → next request Jebel Ali → Salalah priced AED 6,612 in 30 s).
-Coverage (task 7) runs found and fixed: FCL per-container weight, UAE districts, road legs (the truck
-delivers), unsolicited "rate reply" sheets, a stalled Gemini call (deadline), single-file pricing
-(concurrency 3), plus 12 partners and 3 rate sheets (B282). Two runs "stalled" for 15 min: the Mac's
-maintenance sleep (pmset log), not the code; runs now go under `caffeinate -i`. In flight: coverage run 4,
-`demo:check` re-run (scenario 10 timed out overnight, likely the same sleep), independent review.
-Next concrete step: read coverage 4 and demo:check 2; fix review findings; B282 in DECISIONS; Needs Nawfel.
+State (2026-11-14, early morning): tasks 1–10 done. Coverage run 6 (live Gemini, all fixes but the last):
+32/40 priced or sent to suppliers (80%), 0 silent; the other 8 asked the customer for missing details
+(DG/reefer ready date and incoterm by B257, no weight or volume, and two "19 t each" FCL requests now read
+as per container). Independent review: 13 findings, all fixed (B282). Integration suite green after two
+customer-question recordings were re-recorded (the mode now in words). In flight: final coverage run 7,
+`demo:check` with record-missing then offline, e2e of the touched screens, screenshot review.
+
+Needs Nawfel (live demo inbox):
+- Deploy (not done, by the brief): `pnpm verify <sha>` on the final commit, then the Deploy workflow
+  (migrations 0041 and 0042 apply on start); check `/api/health` shows the commit. Then on the live demo:
+  /ops/demo › Reset demo ("Working day, now") so the 12 new partners and 3 rate sheets are in, and run the
+  runbook's "thirty minutes before" steps (`docs/DEMO-LIVE-INBOX.md`).
+- The live worker must have the shared mailbox variables (`FORWARDING_IMAP_*`), as today; the 12 s reading
+  runs only while the demo inbox is open (about 600 short IMAP logins in two hours on Spacemail).
+- Costs: live AI per guest email (classify, extract, draft: a few US cents each); the coverage run is about
+  US$1 per 40 emails. No new Azure resources.
+- Check the 12 new fictional partner names are not real companies (B92), as for earlier demo names.
+- Decide whether "Import this rate sheet?" should stay on for pilots (B281: on for every tenant, an approval
+  only; to limit it to demo companies, guard the send in `documents.ts`).
 
 ## Per-leg supplier contacts (started 2026-11-06, decisions B271–B279)
 
