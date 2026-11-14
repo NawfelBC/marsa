@@ -150,6 +150,20 @@ describe('prepareRequest (02 §3.6 steps 3–5)', () => {
     );
     expect(perBox.missing).toEqual([]);
     expect(perBox.request!.grossKg).toBe(48_000);
+    // "19 t each" on 2 x 20GP: tonnes each are containers.
+    expect(
+      prepareRequest(
+        {
+          ...fcl,
+          grossWeight: 19,
+          grossWeightUnit: 't',
+          grossWeightIsPerPiece: true,
+          pieces: null,
+          containers: [{ type: '20GP', count: 2 }],
+        },
+        { ...ctx, requestText: '2x20GP of ghee in tins, 19 t each' },
+      ).request!.grossKg,
+    ).toBe(38_000);
     // Per carton, not per container: the customer is still asked for the number of pieces.
     const perCarton = prepareRequest(
       {

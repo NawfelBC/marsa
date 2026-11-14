@@ -278,9 +278,9 @@ const KG: Record<'kg' | 'lb' | 't', (v: number) => number> = {
 };
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
-/** "24 tons per container", "26 t per box", "each 40HC 22 t" (B282). */
+/** "24 tons per container", "26 t per box", "each 40HC 22 t", "19 t each" (tonnes each are boxes; B282). */
 const PER_CONTAINER =
-  /\b(per|each|a|every|\/)\s*(container|cntr|ctnr|box|unit|20['′’]?|40['′’]?(hc|gp|dv)?|40hc|20gp|40gp)\b|\beach\s+(container|box|40hc|20gp|40gp)\b/i;
+  /\b(per|each|a|every|\/)\s*(container|cntr|ctnr|box|unit|20['′’]?|40['′’]?(hc|gp|dv)?|40hc|20gp|40gp)\b|\beach\s+(container|box|40hc|20gp|40gp)\b|\d\s*(t|tons?|tonnes?|mt)\s+each\b/i;
 
 export function prepareRequest(
   facts: RequestFacts,
