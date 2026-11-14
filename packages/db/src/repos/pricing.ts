@@ -87,6 +87,7 @@ export async function ratesByIds(scope: TenantDb, ids: string[]) {
       originCode: rates.originCode,
       destinationCode: rates.destinationCode,
       routing: rates.routing,
+      service: rates.service,
       unit: rates.unit,
       breaks: rates.breaks,
       currency: rates.currency,

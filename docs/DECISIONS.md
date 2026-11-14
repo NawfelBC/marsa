@@ -2376,3 +2376,9 @@ extended, not duplicated. Decisions B251+.
     its recordings are unchanged), or from the saved mapping's service column. The approval shows lanes by
     name (codes beneath), a Truck column, and "(default)" with a note when the sheet gives no end date (the
     rate memory's max age, `validToDefaulted`).
+  - Also from that test: the quote's evidence bar said "Chargeable weight computed from the dimensions" for a
+    truck priced per shipment with no dimensions. It now says where the weight came from (dimensions, or
+    the actual weight), and is left out when every rate is per truck or per container (the weight does not
+    change those prices). The rate source names the truck type. A bare weekday the model passes on as the
+    ready date ("Sunday", "this Thursday") is the next such day (`weekdayDate`), not "not given"; "Sun 1
+    Nov" or "next week" are unchanged (one recording holds "Sun 1 Nov", so its input stays the same).

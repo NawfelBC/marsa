@@ -31,6 +31,8 @@ import { shellData } from '../../_shell/data';
 
 // The approval queue and one approval's detail (02 §2.5), loaded on the server for both layouts.
 
+const PER_UNIT_NOT_WEIGHT = new Set<RateUnit>(['per_shipment', 'per_20', 'per_40', 'per_40hc']);
+
 export const DEPARTMENTS = [
   { key: 'all', label: 'All' },
   { key: 'sales', label: 'Sales' },
@@ -286,8 +288,11 @@ export async function quoteTrace(
     currency: quote.currency,
     request: quote.request ? { fromName: quote.request.fromName, bodyText: quote.request.bodyText } : null,
     evidence: quote.extractedEvidence as QuoteTraceInput['evidence'],
+    // B282: a price per truck or per container does not depend on the weight: no chargeable weight shown.
     chargeable:
-      quote.chargeableWeightKg !== null && chargeCheck
+      quote.chargeableWeightKg !== null &&
+      chargeCheck &&
+      !(rateRows.length > 0 && rateRows.every((r) => PER_UNIT_NOT_WEIGHT.has(r.unit as RateUnit)))
         ? { kg: Number(quote.chargeableWeightKg), working: chargeCheck.message.split(' = ')[0]! }
         : null,
     options: options.map((o) => ({
@@ -304,7 +309,8 @@ export async function quoteTrace(
       const first = (r.breaks as Array<{ minQty: number; priceMinor: number }>)[0];
       return {
         id: r.id,
-        lane: `${r.originCode.slice(2)} → ${r.destinationCode.slice(2)} · ${r.routing ?? 'direct'}`,
+        // The truck type or service when the sheet named one ("40ft flatbed"), else the routing.
+        lane: `${r.originCode.slice(2)} → ${r.destinationCode.slice(2)} · ${r.routing ?? (r.service && r.service !== 'direct' ? r.service : 'direct')}`,
         price: first
           ? `${formatMoney(first.priceMinor, r.currency, { decimals: 'always' })} / ${UNIT_TEXT[r.unit as RateUnit] ?? r.unit}`
           : '—',

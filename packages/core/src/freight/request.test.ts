@@ -8,6 +8,7 @@ import {
   specialCargoOf,
   supplierNeeds,
   type RequestFacts,
+  weekdayDate,
 } from './request';
 
 const WORKING = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
@@ -490,5 +491,21 @@ describe('what suppliers need before they can quote (B257)', () => {
     ],
   ])('%s', (_l, over, fields) => {
     expect(supplierNeeds({ ...base, ...over }).map((m) => m.field)).toEqual(fields);
+  });
+});
+
+describe('weekdayDate (B282)', () => {
+  // 2026-11-12 is a Thursday.
+  it.each([
+    ['Sunday', '2026-11-15'],
+    ['on sun', '2026-11-15'],
+    ['this Thursday', '2026-11-19'],
+    ['Fri.', '2026-11-13'],
+    ['Sun 1 Nov', null],
+    ['next week', null],
+    ['asap', null],
+    [null, null],
+  ])('%s', (text, want) => {
+    expect(weekdayDate(text, '2026-11-12')).toBe(want);
   });
 });

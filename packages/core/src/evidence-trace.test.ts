@@ -74,6 +74,18 @@ const draft = [
 ].join('\n');
 
 describe('quote traces (Approvals §8, Replay §2)', () => {
+  it.each([
+    ['3 × 120×80×100 cm ÷ 6,000', 'Chargeable weight computed from the dimensions'],
+    [
+      '2 × 50×40×30 cm ÷ 6,000 = 20 kg; actual 420 kg is higher',
+      'Chargeable weight: the actual weight, heavier than the volume weight',
+    ],
+    ['20,000 kg actual', 'Chargeable weight: the actual weight (no dimensions given)'],
+  ])('says where the chargeable weight came from (B282): %s', (working, note) => {
+    const { items } = quoteTraces({ ...q1194, chargeable: { kg: 480, working } });
+    expect(items.find((i) => i.id === 'chargeable')?.note).toBe(note);
+  });
+
   it('builds the sources from stored evidence only; a phrase not in the email is dropped', () => {
     const { sources } = quoteTraces(q1194);
     expect(sources.map((s) => s.id)).toEqual(['email', 'calc', 'rates', 'margin', 'charges', 'customer']);

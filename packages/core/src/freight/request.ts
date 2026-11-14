@@ -264,6 +264,18 @@ const REEFER = /rf|reefer|rh/i;
 /** Open top, flat rack, tank, platform and 45′: a dry container's rate is not their price. */
 const SPECIAL = /^45|ot$|opentop|fr$|flatrack|tank|tk$|platform|pl$/i;
 
+/** "Sunday", "on sun", "this Sunday" → the next Sunday after `today`; anything else (a date, "next week") null. */
+export function weekdayDate(text: string | null, today: string): string | null {
+  const m = /^\s*(?:on |this |coming )?(sun|mon|tue|wed|thu|fri|sat)[a-z]*\.?\s*$/i.exec(text ?? '');
+  if (!m) return null;
+  const want = m[1]!.toLowerCase();
+  for (let i = 1; i <= 7; i++) {
+    const d = addDays(today, i);
+    if (weekdayOf(d) === want) return d;
+  }
+  return null;
+}
+
 /** The next working day after `today` ("ready ASAP" and dates in the past are priced for it). */
 export function nextWorkingDay(today: string, workingDays: Weekday[]): string {
   let d = addDays(today, 1);
@@ -400,7 +412,8 @@ export function prepareRequest(
   // Only a real date counts: words the model passed on ("next week") would compare as text with every
   // rate's validity and make them all look expired.
   const iso = facts.readyDate !== null && /^\d{4}-\d{2}-\d{2}$/.test(facts.readyDate);
-  let readyDate = iso ? facts.readyDate : null;
+  // B282: a bare weekday the model passed on ("Sunday", "this Sunday") is the next such day.
+  let readyDate = iso ? facts.readyDate : weekdayDate(facts.readyDate, ctx.today);
   if (readyDate === null || readyDate < ctx.today) {
     const was =
       facts.readyDate === 'asap'

@@ -192,7 +192,13 @@ export function quoteTraces(q: QuoteTraceInput): { sources: TraceSource[]; items
       text: `${formatNumber(q.chargeable.kg)} kg`,
       sourceId: 'calc',
       rowId: 'calc:kg',
-      note: 'Chargeable weight computed from the dimensions',
+      // From what the working shows (B282): the dimensions, or the actual weight when it is the heavier
+      // or no sizes were given.
+      note: q.chargeable.working.includes('÷')
+        ? /actual/.test(q.chargeable.working)
+          ? 'Chargeable weight: the actual weight, heavier than the volume weight'
+          : 'Chargeable weight computed from the dimensions'
+        : 'Chargeable weight: the actual weight (no dimensions given)',
     });
   }
 
