@@ -46,11 +46,15 @@ State (2026-11-14, done; `git log` head), verified locally:
   (`pnpm --filter @marsa/worker inbox-rate-sheet`).
 - Independent review: 13 findings, all fixed (B282). Long runs need `caffeinate -ims` (lid-closed sleep).
 
-Next concrete step: none for this task (deploy is Nawfel's call). Good point to start a fresh session.
+Deployed (2026-11-14): `pnpm verify` passed on `de144840` (e2e 427, demo scenarios 9/9; Mailpit on
+127.0.0.1:1027) and tagged it; the first verify on `f03d3691` failed only on one unformatted recording.
+Deploy run 43575883035 (CI skipped as verified), migrations 0041 and 0042 applied; `/api/health` reports
+`de144840`. Not done: "Reset demo" on the live demo (the new partners and rate sheets arrive with it).
+
+Next concrete step: none for this task. Good point to start a fresh session.
 
 Needs Nawfel (live demo inbox):
-- Deploy (not done, by the brief): `pnpm verify <sha>` on the final commit, then the Deploy workflow
-  (migrations 0041 and 0042 apply on start); check `/api/health` shows the commit. Then on the live demo:
+- Deployed `de144840` on 2026-11-14 (see above). On the live demo:
   /ops/demo › Reset demo ("Working day, now") so the 12 new partners and 3 rate sheets are in, and run the
   runbook's "thirty minutes before" steps (`docs/DEMO-LIVE-INBOX.md`).
 - The live worker must have the shared mailbox variables (`FORWARDING_IMAP_*`), as today; the 12 s reading
