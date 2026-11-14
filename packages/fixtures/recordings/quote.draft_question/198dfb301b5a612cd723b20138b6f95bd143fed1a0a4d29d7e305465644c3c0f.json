@@ -1,0 +1,48 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "198dfb301b5a612cd723b20138b6f95bd143fed1a0a4d29d7e305465644c3c0f",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Al Fajr Building Materials\",\"name\":\"Al Fajr Building Materials\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"origin\",\"why\":\"where the cargo is collected\"},{\"field\":\"destination\",\"why\":\"where the cargo goes\"},{\"field\":\"container type and number\",\"why\":\"FCL i",
+  "response": {
+    "data": {
+      "subject": "Re: Sea freight tender 2027 - Al Fajr Building Materials",
+      "body": "Dear Al Fajr Building Materials,\n\nThank you for your request. We understand you are inquiring about sea freight, FCL.\n\nCould you please provide the origin?\nCould you please provide the destination?\nCould you please provide the container type and number?\n\nWe will send the price as soon as we receive these details.\n\nRegards,\nSara Thomas\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Sea freight tender 2027 - Al Fajr Building Materials\",\n  \"body\": \"Dear Al Fajr Building Materials,\\n\\nThank you for your request. We understand you are inquiring about sea freight, FCL.\\n\\nCould you please provide the origin?\\nCould you please provide the destination?\\nCould you please provide the container type and number?\\n\\nWe will send the price as soon as we receive these details.\\n\\nRegards,\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 787,
+    "outputTokens": 127
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-11-14T00:02:34.570Z",
+  "latencyMs": 1048,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Al Fajr Building Materials",
+      "name": "Al Fajr Building Materials"
+    },
+    "language": "en",
+    "missingInfo": [
+      {
+        "field": "origin",
+        "why": "where the cargo is collected"
+      },
+      {
+        "field": "destination",
+        "why": "where the cargo goes"
+      },
+      {
+        "field": "container type and number",
+        "why": "FCL is priced per container"
+      }
+    ],
+    "originalMessageExcerpt": "Dear Sir/Madam, Please find attached our sea freight tender for 2027. Kindly return your rates in the same file. Regards, Procurement Department Al Fajr Building Materials LLC",
+    "originalSubject": "Sea freight tender 2027 - Al Fajr Building Materials",
+    "requestSummary": "sea freight, FCL",
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}
