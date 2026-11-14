@@ -175,6 +175,8 @@ export const PAYLOAD_SCHEMAS = {
           validFrom: z.iso.date(),
           validTo: z.iso.date(),
           lanes: z.number().int().min(1),
+          /** Rows with no end date in the sheet run for the default period (B282). */
+          validToDefaulted: z.boolean().default(false),
           rates: z.array(EmailedRate).min(1).max(500),
         }),
       )

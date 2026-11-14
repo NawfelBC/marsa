@@ -20,6 +20,9 @@ export const SHEET_MODE_WORDS: Record<Mode, string> = {
 /** Rows one emailed sheet may import (a larger sheet goes through Settings › Rate sheets). */
 export const MAX_EMAILED_RATES = 500;
 
+/** An observation with the service it was quoted for when known (a truck type: "40ft flatbed"). */
+export type SheetObservation = NormalisedObservation & { service?: string | null };
+
 export interface EmailedSheet {
   mode: Mode;
   /** The currency most rows are in (each row keeps its own). */
@@ -29,6 +32,8 @@ export interface EmailedSheet {
   rates: ParsedRate[];
   /** Lanes (origin → destination) in the sheet. */
   lanes: number;
+  /** Some rows gave no end date: they run for the default period (rate memory's max age). */
+  validToDefaulted: boolean;
 }
 
 export type SkipReason = 'sold' | 'low_confidence' | 'no_lane' | 'expired' | 'unverified';
@@ -42,12 +47,13 @@ export interface EmailedSheetResult {
 const MODE_ORDER: Mode[] = ['air', 'sea_fcl', 'sea_lcl', 'road'];
 
 export function ratesFromObservations(
-  observations: readonly NormalisedObservation[],
+  observations: readonly SheetObservation[],
   input: { today: string; maxAgeDays: number; accepted: number },
 ): EmailedSheetResult {
   const skipped: EmailedSheetResult['skipped'] = {};
   const skip = (r: SkipReason) => void (skipped[r] = (skipped[r] ?? 0) + 1);
   const byMode = new Map<Mode, ParsedRate[]>();
+  const defaulted = new Set<Mode>();
   let kept = 0;
   let truncated = 0;
   for (const o of observations) {
@@ -79,7 +85,8 @@ export function ratesFromObservations(
       destinationCode: o.destinationCode,
       viaCode: o.viaCode,
       carrierName: o.partyName,
-      service: o.viaCode ? 'transshipment' : 'direct',
+      // The truck type or service as written, so two trucks on one lane stay two prices (B282).
+      service: o.service?.trim().slice(0, 60) || (o.viaCode ? 'transshipment' : 'direct'),
       routing: null,
       transitDays: o.transitDays,
       unit: o.unit,
@@ -91,6 +98,7 @@ export function ratesFromObservations(
       validTo,
     };
     byMode.set(o.mode, [...(byMode.get(o.mode) ?? []), rate]);
+    if (!o.validTo) defaulted.add(o.mode);
   }
   const sheets = MODE_ORDER.filter((m) => byMode.has(m)).map((mode) => {
     const rates = byMode.get(mode)!;
@@ -107,6 +115,7 @@ export function ratesFromObservations(
         .at(-1)!,
       rates,
       lanes: new Set(rates.map((r) => `${r.originCode}>${r.destinationCode}`)).size,
+      validToDefaulted: defaulted.has(mode),
     };
   });
   return { sheets, skipped, truncated };
@@ -165,4 +174,28 @@ export function laneBackedBySource(o: Pick<NormalisedObservation, 'evidence'>, s
  */
 export function checkedAiRow(o: NormalisedObservation): NormalisedObservation {
   return { ...o, surcharges: [], minChargeMinor: null };
+}
+
+const TRUCK =
+  /\b((\d+(\.\d+)?\s*(ft|feet|foot|'|′|m)\s*)?(flat\s*-?bed|curtain\s*-?\s*sider|low\s*-?\s*bed|step\s*-?\s*deck|box\s+truck|reefer(\s+truck)?|refrigerated(\s+truck)?|tipper|tanker|trailer)|\d+(\.\d+)?\s*-?\s*(t|ton|tons|tonne|tonnes)\s+(truck|pick\s*-?\s*up|lorry))\b/i;
+
+/** The truck type in a line of a sheet ("40ft flatbed", "3-tonne pickup"), as written; null without one. */
+export function truckTypeIn(line: string): string | null {
+  const m = TRUCK.exec(line);
+  return m ? m[0].replace(/\s+/g, ' ').trim() : null;
+}
+
+/**
+ * The service a road price is for, read by code from the sheet line that holds the price's own quote
+ * (B282): two trucks on one lane stay two prices. Null when the line names no truck.
+ */
+export function serviceFromSource(
+  o: Pick<NormalisedObservation, 'evidence'>,
+  sourceText: string,
+): string | null {
+  const quote = o.evidence.price?.quote;
+  if (!quote) return null;
+  const q = squash(quote);
+  const line = sourceText.split(/\r?\n/).find((l) => squash(l).includes(q));
+  return line ? truckTypeIn(line) : null;
 }

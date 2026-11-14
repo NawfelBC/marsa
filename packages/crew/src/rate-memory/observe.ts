@@ -115,7 +115,7 @@ export async function sheetObservations(
   file: { id: string; filename: string; storageKey: string },
   observedOn: string,
   maxAgeDays: number,
-): Promise<NormalisedObservation[] | null> {
+): Promise<Array<NormalisedObservation & { service: string }> | null> {
   const stored = await deps.storage.get(file.storageKey);
   if (!stored) return null;
   const tables = await readTables(stored.bytes, file.filename);
@@ -166,6 +166,8 @@ export async function sheetObservations(
           validFrom: r.validFrom === observedOn ? null : r.validFrom,
           validTo: hasValidTo ? r.validTo : null,
           partyName: r.carrierName,
+          // The sheet's own service column (a truck type), kept for an emailed sheet's import (B282).
+          service: r.service,
           surcharges: r.surcharges,
           confidence: 1,
           evidence: { mapping: { quote: `Saved mapping "${template.name}"`, confidence: 1 } },
@@ -279,7 +281,11 @@ export async function observeRates(deps: ObserveDeps, messageId: string): Promis
       dedupeKey: sha(dedupeMaterial({ ...o, tenantId: scope.tenantId, observedOn, sourceRef })),
     });
   };
-  for (const { o, fileId } of fromSheets) add(o, 'rate_sheet_attachment', fileId, null);
+  // Rate memory has no service column: the import's service stays out of the observation.
+  for (const { o, fileId } of fromSheets) {
+    const { service: _service, ...observation } = o as NormalisedObservation & { service?: string };
+    add(observation, 'rate_sheet_attachment', fileId, null);
+  }
   const found = extracted.ok ? extracted.data.observations : [];
   for (const raw of found) {
     // A sold price only from mail the forwarder sent, a bought one only from mail sent to them.

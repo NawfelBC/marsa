@@ -1,13 +1,15 @@
 import { callAi, type AiRuntime } from '@marsa/ai';
 import {
   checkedAiRow,
+  serviceFromSource,
+  type SheetObservation,
   laneBackedBySource,
   priceBackedBySource,
   ratesFromObservations,
   SHEET_MODE_WORDS,
   type EmailedSheetResult,
 } from '@marsa/core/freight';
-import { normaliseObservation, reachesCrew, type NormalisedObservation } from '@marsa/core/rate-memory';
+import { normaliseObservation, reachesCrew } from '@marsa/core/rate-memory';
 import type { Rules } from '@marsa/core/rules';
 import { aiThresholds } from '@marsa/core/thresholds';
 import { localDateString } from '@marsa/core/time';
@@ -81,7 +83,7 @@ export async function proposeEmailedSheet(
     const accepted = aiThresholds((tenant.aiConfig as Record<string, unknown>).thresholds).accepted;
 
     // Code first: a saved mapping with a currency column reads the sheet without the AI.
-    let observations: NormalisedObservation[] | null = SHEET.test(file.filename)
+    let observations: SheetObservation[] | null = SHEET.test(file.filename)
       ? await sheetObservations(
           { scope, ai: deps.ai, storage: deps.storage, timeZone: deps.timeZone },
           { id: file.id, filename: file.filename, storageKey: file.storageKey },
@@ -134,7 +136,11 @@ export async function proposeEmailedSheet(
       // A price is offered only when its quote is in the sheet and carries that number (checked by code).
       observations = read
         .filter((o) => priceBackedBySource(o, text ?? '') && laneBackedBySource(o, text ?? ''))
-        .map(checkedAiRow);
+        .map((o) => ({
+          ...checkedAiRow(o),
+          // A truck's type, read by code from the price's own line of the sheet (B282).
+          service: o.mode === 'road' ? serviceFromSource(o, text ?? '') : null,
+        }));
       unverified = read.length - observations.length;
     }
     await task.step(
@@ -161,6 +167,7 @@ export async function proposeEmailedSheet(
       validFrom: s.validFrom,
       validTo: s.validTo,
       lanes: s.lanes,
+      validToDefaulted: s.validToDefaulted,
       rates: s.rates,
     }));
     const lanes = sheets.reduce((n, s) => n + s.lanes, 0);
@@ -184,7 +191,9 @@ export async function proposeEmailedSheet(
         summary: `From ${sender}: ${total} ${total === 1 ? 'rate' : 'rates'} on ${lanes} ${lanes === 1 ? 'lane' : 'lanes'} (${sheets.map((s) => SHEET_MODE_WORDS[s.mode]).join(', ')}), valid until ${sheets
           .map((s) => s.validTo)
           .sort()
-          .at(-1)}`,
+          .at(
+            -1,
+          )}${sheets.some((s) => s.validToDefaulted) ? ' (no end date in the sheet: the default period)' : ''}`,
         payload: { messageId: m.id, fileId: file.id, filename: file.filename.slice(0, 255), sheets },
         evidence: {
           emailedSheet: {

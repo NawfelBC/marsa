@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
-import { forTenant, inboxRepo, systemContext } from '@marsa/db';
+import { DEFAULT_RULES } from '@marsa/core/rules';
+import { approvalsRepo, forTenant, inboxRepo, systemContext } from '@marsa/db';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { eq } from 'drizzle-orm';
@@ -140,5 +141,83 @@ test('the operator opens the demo inbox to guests, keeps extra senders and close
   } finally {
     await rawDb(db).delete(schema.demoInboxes).where(eq(schema.demoInboxes.alias, 'demo@usemarsa.com'));
     await db.close();
+  }
+});
+
+test('an emailed rate sheet shows its lanes by name, each truck type and a defaulted end date (B282)', async ({
+  page,
+}) => {
+  const c = await company();
+  try {
+    const [file] = await rawDb(c.db)
+      .insert(schema.files)
+      .values({
+        tenantId: c.tenantId,
+        storageKey: `e2e/${randomUUID()}.xlsx`,
+        filename: 'Oman trucking.xlsx',
+        mimeType: 'application/octet-stream',
+        sizeBytes: 1,
+        sha256: randomUUID(),
+        source: 'email_attachment',
+      })
+      .returning({ id: schema.files.id });
+    const rate = (service: string, priceMinor: number) => ({
+      originCode: 'AEJEA',
+      destinationCode: 'OMSLL',
+      viaCode: null,
+      carrierName: null,
+      service,
+      routing: null,
+      transitDays: 3,
+      unit: 'per_shipment',
+      breaks: [{ minQty: 0, priceMinor }],
+      minChargeMinor: null,
+      currency: 'AED',
+      surcharges: [],
+      validFrom: '2026-11-12',
+      validTo: '2027-01-11',
+    });
+    const { id } = await approvalsRepo.createApproval(
+      forTenant(c.db, systemContext(c.tenantId, randomUUID(), 'pricing_officer')),
+      {
+        crewRoleKey: 'pricing_officer',
+        kind: 'import_rate_sheet',
+        title: 'Import this rate sheet? Oman trucking.xlsx',
+        summary: 'From Hamad: 2 rates on 1 lane (Road), valid until 2027-01-11',
+        payload: {
+          messageId: randomUUID(),
+          fileId: file!.id,
+          filename: 'Oman trucking.xlsx',
+          sheets: [
+            {
+              name: 'Oman trucking',
+              mode: 'road',
+              currency: 'AED',
+              validFrom: '2026-11-12',
+              validTo: '2027-01-11',
+              lanes: 1,
+              validToDefaulted: true,
+              rates: [rate('40ft flatbed', 520_000), rate('40ft curtain-sider', 560_000)],
+            },
+          ],
+        },
+        evidence: { emailedSheet: { readBy: 'ai', skipped: {}, truncated: 0 } },
+        subjectType: 'file',
+        subjectId: file!.id,
+        idempotencyKey: randomUUID(),
+      },
+      { rules: DEFAULT_RULES, now: new Date() },
+    );
+    await signedIn(page, c.email, `/app/approvals/${id}`, password);
+    const m = main(page);
+    await expect(m).toContainText('Jebel Ali → Salalah');
+    await expect(m).toContainText('40ft flatbed');
+    await expect(m).toContainText('40ft curtain-sider');
+    await expect(m).toContainText('AED 5,600 / shipment');
+    await expect(m).toContainText('The sheet gives no end date');
+    await noSideScroll(page);
+    expect(await seriousAxe(page)).toEqual([]);
+  } finally {
+    await c.db.close();
   }
 });

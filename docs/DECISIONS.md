@@ -2370,3 +2370,9 @@ extended, not duplicated. Decisions B251+.
     share one request and never show an older answer; the card's open/close answer is the last action's.
   - To reverse a seed addition: remove the entries from `PROCUREMENT_SUPPLIERS` and `DEMO_RATE_SHEETS`
     (and their test counts).
+  - **After the first live test (Nawfel, 2026-11-14):** an emailed truck sheet listed two prices for Jebel
+    Ali → Salalah with nothing to tell them apart. The truck type is now kept as the rate's service: read
+    by code from the sheet line that holds the price's own quote (`serviceFromSource`, so the AI prompt and
+    its recordings are unchanged), or from the saved mapping's service column. The approval shows lanes by
+    name (codes beneath), a Truck column, and "(default)" with a note when the sheet gives no end date (the
+    rate memory's max age, `validToDefaulted`).

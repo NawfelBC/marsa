@@ -349,4 +349,36 @@ describe('a rate sheet by email (B281)', () => {
       'road:failed',
     ]);
   });
+
+  it('two trucks on one lane keep their types; a sheet with no end date says so (B282)', async () => {
+    const truck = (price: number, quote: string) => ({
+      ...obs({ dest: 'Salalah', locode: 'OMSLL', price, quote }),
+      mode: 'road',
+      unit: 'per_shipment',
+      origin: field('Jebel Ali', 'Jebel Ali'),
+      originLocode: 'AEJEA',
+      currency: field('AED', 'AED'),
+      validTo: field(null, null),
+    });
+    answer = [truck(5200, 'AED 5,200'), truck(5600, 'AED 5,600')];
+    const fileId = await emailedSheet('Oman trucking.xlsx', [
+      ['Origin', 'Destination', 'Truck', 'Rate'],
+      ['Jebel Ali', 'Salalah', '40ft flatbed', 'AED 5,200'],
+      ['Jebel Ali', 'Salalah', '40ft curtain-sider', 'AED 5,600'],
+    ]);
+    const outcome = await proposeEmailedSheet(deps(), { fileId });
+    expect(outcome).toMatchObject({ kind: 'proposed', rates: 2 });
+    if (outcome.kind !== 'proposed') return;
+    const approval = await approvalsRepo.getApproval(scope, outcome.approvalId);
+    const sheets = approval!.payload.sheets as Array<{
+      validToDefaulted: boolean;
+      rates: Array<{ service: string; breaks: unknown }>;
+    }>;
+    expect(sheets[0]!.rates.map((r) => [r.service, r.breaks])).toEqual([
+      ['40ft flatbed', [{ minQty: 0, priceMinor: 520_000 }]],
+      ['40ft curtain-sider', [{ minQty: 0, priceMinor: 560_000 }]],
+    ]);
+    expect(sheets[0]!.validToDefaulted).toBe(true);
+    expect(approval!.summary).toContain('(no end date in the sheet: the default period)');
+  });
 });

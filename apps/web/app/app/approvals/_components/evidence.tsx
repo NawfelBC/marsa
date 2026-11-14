@@ -1,6 +1,7 @@
 import { forwardedSenderNote } from '@marsa/core/forwarding';
 import { USUAL_PICK_LABEL, type UsualPick } from '@marsa/core/quotes';
 import { formatAmount, formatMoney } from '@marsa/core/format';
+import { locodeName } from '@marsa/core/locodes';
 import { clockTime, percentOf, shortDate } from '@marsa/core/metrics';
 import { Badge, CheckLine, CheckList, DataTable, Fact, FactsStrip, Panel, Section } from '@marsa/ui';
 import { Check, TriangleAlert } from 'lucide-react';
@@ -24,6 +25,9 @@ type Option = {
 const airport = (code: string | null) => (code && code.length === 5 ? code.slice(2) : (code ?? '—'));
 
 /** Splits text around the quoted source spans, which are wrapped in <mark>. */
+/** A UN/LOCODE's place name ("Jebel Ali"), or the code itself when unknown. */
+const placeName = (code: string) => locodeName(code) ?? code;
+
 export function highlight(text: string, quotes: string[]): ReactNode[] {
   const spans = quotes
     .map((q) => {
@@ -336,10 +340,12 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
         name: string;
         mode: string;
         validTo: string;
+        validToDefaulted?: boolean;
         rates: Array<{
           originCode: string;
           destinationCode: string;
           viaCode: string | null;
+          service: string;
           unit: string;
           breaks: Array<{ minQty: number; priceMinor: number }>;
           minChargeMinor: number | null;
@@ -381,9 +387,29 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
                   {
                     key: 'lane',
                     header: 'Lane',
-                    render: (r) =>
-                      `${r.originCode} → ${r.destinationCode}${r.viaCode ? ` via ${r.viaCode}` : ''}`,
+                    // Names first ("Jebel Ali → Salalah"), the codes the rates are stored under beneath.
+                    render: (r) => (
+                      <span className="stack" style={{ gap: 2 }}>
+                        <span>
+                          {placeName(r.originCode)} → {placeName(r.destinationCode)}
+                          {r.viaCode ? ` via ${placeName(r.viaCode)}` : ''}
+                        </span>
+                        <span className="meta mono">
+                          {r.originCode} → {r.destinationCode}
+                        </span>
+                      </span>
+                    ),
                   },
+                  ...(sheet.rates.some((r) => !['direct', 'transshipment'].includes(r.service))
+                    ? [
+                        {
+                          key: 'service',
+                          header: sheet.mode === 'road' ? 'Truck' : 'Service',
+                          render: (r: (typeof sheet.rates)[number]) =>
+                            ['direct', 'transshipment'].includes(r.service) ? '—' : r.service,
+                        },
+                      ]
+                    : []),
                   {
                     key: 'price',
                     header: 'Price',
@@ -415,12 +441,23 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
                             .join(', ')
                         : 'None',
                   },
-                  { key: 'to', header: 'Valid to', hideNarrow: true, render: (r) => r.validTo },
+                  {
+                    key: 'to',
+                    header: 'Valid to',
+                    hideNarrow: true,
+                    render: (r) => (sheet.validToDefaulted ? `${r.validTo} (default)` : r.validTo),
+                  },
                 ]}
               />
             </Panel>
           </Section>
         ))}
+        {(p.sheets ?? []).some((x) => x.validToDefaulted) ? (
+          <span className="meta">
+            The sheet gives no end date: its rates run for the default period of your rate settings, to the
+            date shown.
+          </span>
+        ) : null}
         <span className="meta">
           {e.readBy === 'mapping'
             ? 'Read by the saved column mapping.'
