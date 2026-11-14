@@ -171,6 +171,10 @@ export const ACTIONS: Record<string, Guard> = {
   'app/ops/demo/actions.ts#setReplyPaceAction': operator,
   'app/ops/demo/actions.ts#setCrewPausedAction': operator,
   'app/ops/demo/actions.ts#clearOutboxAction': operator,
+  // B280: the live demo inbox (demo tenants only, checked in the action).
+  'app/ops/demo/inbox-actions.ts#openDemoInboxAction': operator,
+  'app/ops/demo/inbox-actions.ts#closeDemoInboxAction': operator,
+  'app/ops/demo/inbox-actions.ts#saveExtraSendersAction': operator,
   'app/ops/demo/actions.ts#advanceTimeAction': operator,
   'app/ops/demo/scenario-actions.ts#runScenarioAction': operator,
   'app/ops/demo/scenario-actions.ts#tryOwnRfqAction': operator,
@@ -230,6 +234,7 @@ export const ROUTES: Record<string, Guard> = {
   'app/api/files/ops/[tenantId]/[id]/route.ts#GET': operator,
   // The crew's live events (FEATURES-WOW §0.2): the signed-in user's tenant only, never an operator's.
   'app/api/live/route.ts#GET': app(),
+  'app/api/live/incoming/route.ts#GET': app(),
   'app/api/webhooks/graph/route.ts#POST': { guard: 'webhook', why: 'Microsoft Graph: clientState checked.' },
   'app/api/webhooks/whatsapp/route.ts#GET': {
     guard: 'webhook',

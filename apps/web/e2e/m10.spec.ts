@@ -417,6 +417,9 @@ test.describe('WhatsApp replies (M10)', () => {
     // The demo has none waiting: no tab.
     await signedIn(page, DEMO.faisal, '/app/approvals');
     await expect(page.getByRole('link', { name: /^WhatsApp replies/ })).toHaveCount(0);
+    // Leave first: a list that follows the live stream (B280) may have a refresh in flight, whose answer
+    // would set the session cookie again after it is cleared.
+    await page.goto('about:blank');
     await page.context().clearCookies();
     const c = await salesCompany();
     await signedIn(page, c.owner, '/app/approvals', password);

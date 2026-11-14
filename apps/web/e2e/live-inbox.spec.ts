@@ -12,6 +12,7 @@ import { DEMO, signedIn, uniqueEmail } from './helpers';
 // guests, is refused a free-mail domain, saves extra senders and closes it. Both widths.
 
 const password = 'live-inbox-password-1';
+const SCREENSHOTS = new URL('../../../docs/screenshots/', import.meta.url).pathname;
 const main = (page: Page) => page.locator('main:visible');
 
 async function noSideScroll(page: Page) {
@@ -58,7 +59,7 @@ async function company() {
 
 test('Live › Incoming shows an email the moment it is stored, with its path, without a reload', async ({
   page,
-}) => {
+}, info) => {
   const c = await company();
   try {
     await signedIn(page, c.email, '/app/live?view=incoming', password);
@@ -73,6 +74,9 @@ test('Live › Incoming shows an email the moment it is stored, with its path, w
     await expect(card).toContainText('Stored');
     await expect(card).toContainText('Waiting to be read');
     await expect(card).toContainText('just now');
+    await c.store('Rate request DXB to New York JFK, 750 kg', 'Omar Rahimi');
+    await expect(list.getByRole('article')).toHaveCount(2, { timeout: 15_000 });
+    await page.screenshot({ path: `${SCREENSHOTS}b280-incoming-${info.project.name}.png` });
     await expect(main(page).getByRole('link', { name: 'Incoming' })).toHaveAttribute('aria-current', /.+/);
     await noSideScroll(page);
     expect(await seriousAxe(page)).toEqual([]);
@@ -96,7 +100,9 @@ test('the Inbox list takes in a new email by itself', async ({ page }) => {
   }
 });
 
-test('the operator opens the demo inbox to guests, keeps extra senders and closes it', async ({ page }) => {
+test('the operator opens the demo inbox to guests, keeps extra senders and closes it', async ({
+  page,
+}, info) => {
   const db = testDb();
   try {
     await signedIn(page, DEMO.operator, '/ops/demo');
@@ -124,6 +130,8 @@ test('the operator opens the demo inbox to guests, keeps extra senders and close
     );
     await noSideScroll(page);
     expect(await seriousAxe(page)).toEqual([]);
+    await section.scrollIntoViewIfNeeded();
+    await section.screenshot({ path: `${SCREENSHOTS}b280-demo-inbox-${info.project.name}.png` });
 
     await section.getByRole('button', { name: 'Close now' }).click();
     await expect(section).toContainText('Allowed senders only');
