@@ -13,7 +13,7 @@ Decisions: B280 (the inbox, Incoming, the demo clock), B281 (a rate sheet by ema
    worker with an in-memory mailbox, sends one guest email ("2 pallets Jebel Ali to Riyadh") and follows it
    to a priced draft, offline from recordings. It ends with `demo:inbox-check passed` in about a minute.
 2. Optional, with live AI (a few cents): `pnpm --filter @marsa/worker inbox-coverage` sends the 40
-   coverage requests and writes `docs/coverage/live-inbox-<date>.md`. Expect at least 80% priced or sent
+   coverage requests and writes `docs/evals/live-inbox-coverage-<date>.md`. Expect at least 80% priced or sent
    to suppliers and none silent.
 3. Check that the live demo is on the latest deploy: `https://usemarsa.com/api/health` shows the commit.
 

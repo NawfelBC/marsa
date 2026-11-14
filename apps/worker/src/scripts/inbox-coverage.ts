@@ -4,7 +4,7 @@ import { describeResult, runInbox, type AiMode, type InboxResult } from './inbox
 
 // The live demo inbox's coverage (B280): forty realistic requests sent as guests to demo@usemarsa.com, the
 // real worker with live Gemini, and where each one ended. Target: at least 80% end in a priced draft or
-// supplier requests; none ends silently. Writes docs/coverage/live-inbox-<date>.md.
+// supplier requests; none ends silently. Writes docs/evals/live-inbox-coverage-<date>.md.
 // `pnpm --filter @marsa/worker inbox-coverage [-- --only air-01,fcl-02] [-- --offline]`
 
 const DRAFT = new Set([
@@ -53,9 +53,9 @@ const report = [
   '',
 ].join('\n');
 if (!only) {
-  const dir = new URL('../../../../docs/coverage/', import.meta.url).pathname;
+  const dir = new URL('../../../../docs/evals/', import.meta.url).pathname;
   mkdirSync(dir, { recursive: true });
-  writeFileSync(`${dir}live-inbox-${date}.md`, report);
+  writeFileSync(`${dir}live-inbox-coverage-${date}.md`, report);
 }
 process.stdout.write(
   `\n${drafts}/${results.length} (${share}%) priced or sent to suppliers; ${silent.length} silent.\n`,

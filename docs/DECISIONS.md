@@ -2331,7 +2331,7 @@ extended, not duplicated. Decisions B251+.
   (`apps/worker/src/scripts/coverage-set.ts`: air, sea FCL and LCL, road; import, export, cross-trade; DG,
   reefer; Arabic; messy and WhatsApp-style; attachment-only; multi-route; fictional names) are sent as guests
   through the real worker with live Gemini (`pnpm --filter @marsa/worker inbox-coverage`, report in
-  `docs/coverage/`). What the runs found, and what changed:
+  `docs/evals/live-inbox-coverage-2026-11-14.md`: 34 of 40 priced or sent to suppliers, none silent). What the runs found, and what changed:
   - **Pricing gaps (fixed in code):** a weight "per container" on FCL is per container (only when the
     request says so; "12 kg per carton" still asks for the piece count); UAE districts and free zones (Al
     Quoz, DIP, JAFZA, Deira, Mussafah, KIZAD, SAIF Zone…) are priced from their city's airport, port or
