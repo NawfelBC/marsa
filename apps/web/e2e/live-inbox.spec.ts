@@ -76,6 +76,8 @@ test('Live › Incoming shows an email the moment it is stored, with its path, w
     await expect(card).toContainText('just now');
     await c.store('Rate request DXB to New York JFK, 750 kg', 'Omar Rahimi');
     await expect(list.getByRole('article')).toHaveCount(2, { timeout: 15_000 });
+    // After the arrival highlight (1.6 s).
+    await page.waitForTimeout(2_000);
     await page.screenshot({ path: `${SCREENSHOTS}b280-incoming-${info.project.name}.png` });
     await expect(main(page).getByRole('link', { name: 'Incoming' })).toHaveAttribute('aria-current', /.+/);
     await noSideScroll(page);

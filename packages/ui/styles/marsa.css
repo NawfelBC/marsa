@@ -1169,8 +1169,18 @@ textarea.inp {
   font-weight: var(--fw-medium);
 }
 .ctl span.d {
+  display: block;
   font-size: var(--fs-caption);
   color: var(--muted);
+}
+/* A control row whose buttons would squeeze its words on a phone puts them below (B280). */
+@media (max-width: 767px) {
+  .ctl:has(> .ops-btns) {
+    flex-wrap: wrap;
+  }
+  .ctl:has(> .ops-btns) > div:first-child {
+    flex: 1 1 100%;
+  }
 }
 details.sec {
   border-bottom: 1px solid var(--line);
@@ -13395,6 +13405,7 @@ a.hm-li:hover .x strong {
 }
 /* Live › Incoming (B280): one card per email, its path and where it ended. */
 .lv-in-list {
+  padding: var(--space-6) var(--space-10) var(--space-10);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr));
   gap: var(--space-3-5);
@@ -13473,7 +13484,12 @@ a.hm-li:hover .x strong {
   background: var(--hover);
 }
 .lv-in-res .lv-lane-name > span:first-child {
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-medium);
+}
+@media (max-width: 767px) {
+  .lv-in-list {
+    padding: 0;
+  }
 }
 .lv-in-res .lv-lane-name .meta {
   white-space: normal;
