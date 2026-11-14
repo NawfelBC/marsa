@@ -50,6 +50,10 @@ Deployed (2026-11-14): `pnpm verify` passed on `de144840` (e2e 427, demo scenari
 127.0.0.1:1027) and tagged it; the first verify on `f03d3691` failed only on one unformatted recording.
 Deploy run 43575883035 (CI skipped as verified), migrations 0041 and 0042 applied; `/api/health` reports
 `de144840`. Not done: "Reset demo" on the live demo (the new partners and rate sheets arrive with it).
+Then (same day), after Nawfel's first live tests: truck types kept on emailed sheets, lane names and a
+defaulted end date on the approval, the evidence bar's weight wording, weekday ready dates (B282). `pnpm
+verify` passed on `d4899ea8` (e2e 429, scenarios 9/9); Deploy run 43621140671; `/api/health` reports
+`d4899ea8`.
 
 Next concrete step: none for this task. Good point to start a fresh session.
 
